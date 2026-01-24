@@ -91,8 +91,12 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
             ViewBag.auditPlanId = auditPlanId;
 
             // 1. Check if checklist is JSON-based first to determine data loading strategy
-            var checklistCheck = await _internalAuditPlanChecklistRepository.FirstOrDefaultAsync(c => c.InternalAuditPlanId == auditPlanId);
+            var checklistCheck = await _internalAuditPlanChecklistRepository.FirstOrDefaultAsync(c => c.InternalAuditPlanId == auditPlanId && c.Type == Type);
             bool isJsonBasedChecklist = checklistCheck != null && !string.IsNullOrWhiteSpace(checklistCheck.JsonData);
+
+            // Pass checklist ID early for use in edit handlers
+            ViewBag.InternalAuditChecklistId = checklistCheck?.Id;
+            ViewBag.IsJsonBased = isJsonBasedChecklist;
 
             // Execute all repository calls in parallel
             var allSchedulesTask = _internalAuditScheduleRepository.GetAllListAsync();
@@ -287,13 +291,9 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
             ViewBag.MainClause = new List<string>();
             ViewBag.MainClausePer = new List<double?>();
 
-            // Check if checklist is JSON-based
-            var checklist = await _internalAuditPlanChecklistRepository.FirstOrDefaultAsync(c => c.InternalAuditPlanId == auditPlanId && c.Type == Type);
-            bool isJsonBased = checklist != null && !string.IsNullOrWhiteSpace(checklist.JsonData);
-
-            // Pass checklist ID and isJsonBased flag to the view
-            ViewBag.InternalAuditChecklistId = checklist?.Id;
-            ViewBag.IsJsonBased = isJsonBased;
+            // Check if checklist is JSON-based (reuse checklistCheck from earlier query)
+            var checklist = checklistCheck;
+            bool isJsonBased = isJsonBasedChecklist;
 
             if (isJsonBased)
             {

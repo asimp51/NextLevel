@@ -85,7 +85,8 @@ namespace GRC.Web.Areas.App.Controllers
             List<AuditFindingOrganizationUnitLookupTableDto> AuditCriteria;
 
             // Check if this is JSON-based or database-based checklist
-            bool isJsonBased = await _auditFindingsAppService.IsJsonBasedChecklist(InternalAuditChecklistId);
+            // Use planId to find the checklist
+            bool isJsonBased = await _auditFindingsAppService.IsJsonBasedChecklist(planId);
 
             if (id.HasValue || (isJsonBased && !string.IsNullOrEmpty(questionGuid) && Isview))
             {

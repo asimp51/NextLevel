@@ -1468,7 +1468,7 @@
                         var questionGuid = $("#QuestionGuid").val() || "";
 
                         _createOrEditModal.open({
-                            planid: planId,
+                            planId: planId,
                             InternalAuditChecklistId: InternalAuditChecklistId,
                             qId: qId,
                             SubClauseText: SubClauseText,
@@ -1562,7 +1562,7 @@
                         findingWasSaved = false;
 
                         _createOrEditModal.open({
-                            planid: planId,
+                            planId: planId,
                             InternalAuditChecklistId: InternalAuditChecklistId,
                             qId: qId,
                             SubClauseText: SubClauseText,
@@ -1626,7 +1626,7 @@
                 var InternalAuditChecklistId = $("#InternalAuditPlanChecklistId").val()
                 var questionGuid = $("#QuestionGuid").val() || "";
 
-                _createOrEditModal.open({ id: this.id, InternalAuditChecklistId: InternalAuditChecklistId, planid: planId, qId: qId, SubClauseText: SubClauseText, AuditScheduleId: AuditScheduleId, ChecklistType: ChecklistType, OrganizationProcessId: OrganizationProcessId, questionGuid: questionGuid, Isview: true });
+                _createOrEditModal.open({ id: this.id, InternalAuditChecklistId: InternalAuditChecklistId, planId: planId, qId: qId, SubClauseText: SubClauseText, AuditScheduleId: AuditScheduleId, ChecklistType: ChecklistType, OrganizationProcessId: OrganizationProcessId, questionGuid: questionGuid, Isview: true });
 
                 return false;
             });

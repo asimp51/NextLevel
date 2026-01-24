@@ -162,27 +162,27 @@
                                                       <td>
                                                           @if (itm.ResolutionStatus == 1)
                                                         {
-                                                        <span class="label badge1 badge-warning">Pending</span>
+                                                        <span class="badge1 badge-warning">Pending</span>
                                                         }
                                             else if (itm.ResolutionStatus == 2 && itm.CurrentFile == true && (itm.DueDate != null && itm.DueDate <= DateTime.Now))
                                             {
-                                                        <span class="label badge1 badge-success">Current</span>
+                                                        <span class="badge1 badge-success">Current</span>
                                                         }
                                                         else if (itm.ResolutionStatus == 2)
                                                         {
-                                                        <span class="label badge1 badge-success">Approved</span>
+                                                        <span class="badge1 badge-success">Approved</span>
                                                         }
                                                         else if (itm.ResolutionStatus == 3)
                                                         {
-                                                        <span class="label badge1 badge-danger">Rejected</span>
+                                                        <span class="badge1 badge-danger">Rejected</span>
                                                         }
                                                          else if (itm.ResolutionStatus == 4)
                                                         {
-                                                        <span class="label badge1 badge-secondary">Draft</span>
+                                                        <span class="badge1 badge-secondary">Draft</span>
                                                         }
                                                          else if (itm.ResolutionStatus == 5)
                                                         {
-                                                        <span class="label badge1 badge-dark">Obsolete</span>
+                                                        <span class="badge1 badge-dark">Obsolete</span>
                                                         }
                                                     </td>
                                                     <!--end::Name=-->
@@ -216,8 +216,13 @@
                                 </table>
                             </div>
                         </div>
-                        @* Workflow Section *@
-                        @if (Model.ProjectFile.IsApproval && Model.ProjectFile.ProjectFileWorkflows != null && Model.ProjectFile.ProjectFileWorkflows.Count > 0)
+                        @* Workflow Section - Show if approval workflow exists on this or parent document *@
+                        @{
+                            var hasWorkflows = Model.ProjectFile.ProjectFileWorkflows != null && Model.ProjectFile.ProjectFileWorkflows.Count > 0;
+                            var parentHasWorkflows = Model.ProjectFiles != null && Model.ProjectFiles.Any(p => p.ProjectFileWorkflows != null && p.ProjectFileWorkflows.Count > 0);
+                            var showWorkflowSection = Model.ProjectFile.IsApproval || hasWorkflows || parentHasWorkflows;
+                        }
+                        @if (showWorkflowSection)
                         {
                             <div class="card mb-g">
                                 <div class="card-body pb-0 px-4">
@@ -423,27 +428,27 @@
                                                       <td>
                                                           @if (itm.ResolutionStatus == 1)
                                                         {
-                                                        <span class="label badge1 badge-warning">Pending</span>
+                                                        <span class="badge1 badge-warning">Pending</span>
                                                         }
                                                          else if (itm.ResolutionStatus == 2 && itm.CurrentFile==true && (itm.DueDate != null && itm.DueDate >= DateTime.Now))
                                                         {
-                                                        <span class="label badge1 badge-success">Current</span>
+                                                        <span class="badge1 badge-success">Current</span>
                                                         }
                                                         else if (itm.ResolutionStatus == 2)
                                                         {
-                                                        <span class="label badge1 badge-success">Approved</span>
+                                                        <span class="badge1 badge-success">Approved</span>
                                                         }
                                                         else if (itm.ResolutionStatus == 3)
                                                         {
-                                                        <span class="label badge1 badge-danger">Rejected</span>
+                                                        <span class="badge1 badge-danger">Rejected</span>
                                                         }
                                                           else if (itm.ResolutionStatus == 4)
                                                         {
-                                                        <span class="label badge1 badge-secondary">Draft</span>
+                                                        <span class="badge1 badge-secondary">Draft</span>
                                                         }
                                                          else if (itm.ResolutionStatus == 5)
                                                         {
-                                                        <span class="label badge1 badge-dark">Obsolete</span>
+                                                        <span class="badge1 badge-dark">Obsolete</span>
                                                         }
                                                     </td>
                                                     <!--end::Name=-->
@@ -477,8 +482,13 @@
                                 </table>
                             </div>
                         </div>
-                        @* Workflow Section *@
-                        @if (Model.ProjectFile.IsApproval && Model.ProjectFile.ProjectFileWorkflows != null && Model.ProjectFile.ProjectFileWorkflows.Count > 0)
+                        @* Workflow Section - Show if approval workflow exists on this or parent document *@
+                        @{
+                            var hasWorkflows = Model.ProjectFile.ProjectFileWorkflows != null && Model.ProjectFile.ProjectFileWorkflows.Count > 0;
+                            var parentHasWorkflows = Model.ProjectFiles != null && Model.ProjectFiles.Any(p => p.ProjectFileWorkflows != null && p.ProjectFileWorkflows.Count > 0);
+                            var showWorkflowSection = Model.ProjectFile.IsApproval || hasWorkflows || parentHasWorkflows;
+                        }
+                        @if (showWorkflowSection)
                         {
                             <div class="card mb-g">
                                 <div class="card-body pb-0 px-4">

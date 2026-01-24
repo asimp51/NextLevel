@@ -3994,7 +3994,11 @@
 				<text name="YouAreNotAuthorizedToAcknowledge">غير مصرح لك بالتأكيد على هذا المستند.</text>
 				<text name="OnlyRejectedDocumentsCanBeResubmitted">يمكن إعادة تقديم المستندات المرفوضة فقط للموافقة.</text>
 				<text name="OnlyDocumentCreatorCanResubmit">يمكن لمنشئ المستند فقط إعادة التقديم للموافقة.</text>
+				<text name="ResubmitForApproval">إعادة التقديم للموافقة</text>
+				<text name="ResubmitForApprovalConfirmMessage">هل أنت متأكد من إعادة تقديم هذا المستند للموافقة؟ سيتم إنشاء نسخة جديدة.</text>
+				<text name="DocumentResubmittedSuccessfully">تم إعادة تقديم المستند للموافقة بنجاح.</text>
 				<text name="NoWorkflowFoundForThisDocument">لم يتم العثور على سير عمل لهذا المستند.</text>
+				<text name="NoWorkflowUsersFound">لم يتم العثور على مستخدمين في سير العمل لهذا المستند.</text>
 				<text name="TargetUserNotFoundProbablyDeleted">تعذر العثور على المستخدم المستهدف. ربما تم حذفه.</text>
 				<text name="UserLockedOutMessage">تم قفل حساب المستخدم. يرجى المحاولة مرة أخرى لاحقًا.</text>
 				<text name="SendSecurityCode">إرسال رمز الأمان.</text>

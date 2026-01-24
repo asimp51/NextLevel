@@ -1377,6 +1377,7 @@
     <Content Include="Areas\App\Views\InternalAuditPlans\_GetProcecces.cshtml" />
     <Content Include="Areas\App\Views\InternalAuditPlans\_ViewAuditPlanChecklistModel.cshtml" />
     <Content Include="Areas\App\Views\InternalAuditScheduleAuditCriteriases\CreateOrEdit.cshtml" />
+    <None Include="Areas\App\Views\InternalAuditPlans\_QuestionCommunicationPanel.cshtml" />
     <None Include="Areas\App\Views\InternalAuditScheduleAuditCriteriases\Index.cshtml" />
     <Content Include="Areas\App\Views\InternalAuditScheduleAuditCriteriases\ViewInternalAuditScheduleAuditCriterias.cshtml" />
     <Content Include="Areas\App\Views\InternalAuditScheduleDepartmentses\CreateOrEdit.cshtml" />

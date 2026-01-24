@@ -2211,7 +2211,7 @@ else
                             <a href='javascript:void(0);' class='btn btn-sm  btn-icon btn-inline-block mr-1 deletedata' title='Delete Record' data-id="${full.auditFinding.id}">
                                  <i class=\"fal fa-trash\"></i>
                              </a>
-                            <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' data-id="${full.auditFinding.id}" title='Go to finding'>
+                            <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' data-id="${full.auditFinding.id}" data-planid="${full.auditFinding.internalAuditPlanId}" data-questionguid="${full.questionGuid || ''}" title='Go to finding'>
                                  <i class=\"fal fa-edit\"></i>
                             </a>
                         </div>`;
@@ -2372,11 +2372,12 @@ else
                             $(document).on('click', '.editdata', function (e) {
                                 e.stopImmediatePropagation();
 
-                                var userId = $(this).attr("data-id");
-                                var planId = $("#planIdf").val();
+                                var findingId = $(this).attr("data-id");
+                                var planId = @auditPlanId;
+                                var questionGuid = $(this).attr("data-questionguid");
                                 var internalAuditChecklistId = $("#internalAuditChecklistIdf").val();
 
-                                _createOrEditModal.open({ id: userId, isReportRefresh: 3, planId: planId, InternalAuditChecklistId: internalAuditChecklistId })
+                                _createOrEditModal.open({ id: findingId, isReportRefresh: 3, planId: planId, InternalAuditChecklistId: internalAuditChecklistId, questionGuid: questionGuid })
                             });
                             $(document).on('click', '.deletedata', function () {
                                 var userId = $(this).attr("data-id");

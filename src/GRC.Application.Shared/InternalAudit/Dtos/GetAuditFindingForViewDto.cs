@@ -19,6 +19,7 @@ namespace GRC.InternalAudit.Dtos
         public int NonConfirmatyFindingCount { get; set; }
         public int TotalFindingCount { get; set; }
 
+        public string QuestionGuid { get; set; }
 
     }
 }

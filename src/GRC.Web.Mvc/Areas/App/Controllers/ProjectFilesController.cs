@@ -49,11 +49,17 @@ namespace GRC.Web.Areas.App.Controllers
         } 
        
 
-			public async Task<PartialViewResult> CreateOrEditModal(int? id)
+			public async Task<PartialViewResult> CreateOrEditModal(int? id, bool isResubmit = false)
 			{
 				GetProjectFileForEditOutput getProjectFileForEditOutput;
 
-				if (id.HasValue){
+				if (id.HasValue && isResubmit)
+				{
+					// Resubmit rejected document - get pre-populated data for new version
+					getProjectFileForEditOutput = await _projectFilesAppService.GetRejectedDocumentForResubmit((int)id);
+				}
+				else if (id.HasValue)
+				{
 					getProjectFileForEditOutput = await _projectFilesAppService.GetProjectFileForEdit(new EntityDto { Id = (int) id });
 				}
 				else {
@@ -67,15 +73,16 @@ namespace GRC.Web.Areas.App.Controllers
 					ProjectFile = getProjectFileForEditOutput.ProjectFile,
 					ProjectName = getProjectFileForEditOutput.ProjectName,
                     ProjectFileUserList = await _projectFilesAppService.UserListWithDepartment(),
-                    SelectedApproversId = await _projectFilesAppService.GetSelectedUser(id),
+                    SelectedApproversId = isResubmit ? null : await _projectFilesAppService.GetSelectedUser(id), // Don't load old approvers for resubmit
                     DocumentTypeDocumentTypeName = getProjectFileForEditOutput.DocumentTypeDocumentTypeName,
                     DocumentCategoryDocumentCategoryName = getProjectFileForEditOutput.DocumentCategoryDocumentCategoryName,
                     OrganizationUnitDisplayName = getProjectFileForEditOutput.OrganizationUnitDisplayName,
                     DocumentManagementDocumentTypeList = await _documentManagementsAppService.GetAllDocumentTypeForTableDropdown(),
                     DocumentManagementDocumentCategoryList = await _documentManagementsAppService.GetAllDocumentCategoryForTableDropdown(),
                     DocumentManagementOrganizationUnitList = await _documentManagementsAppService.GetAllOrganizationUnitForTableDropdown(),
+                    IsResubmit = isResubmit, // Flag for view to show resubmit-specific UI
 
-                    //	ProjectFileProjectList = await _projectFilesAppService.GetAllProjectForTableDropdown((int)getProjectFileForEditOutput.ProjectFile.RecordId),                
+                    //	ProjectFileProjectList = await _projectFilesAppService.GetAllProjectForTableDropdown((int)getProjectFileForEditOutput.ProjectFile.RecordId),
                 };
 
 				return PartialView("_CreateOrEditModal", viewModel);

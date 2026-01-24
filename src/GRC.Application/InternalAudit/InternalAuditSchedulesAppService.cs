@@ -764,15 +764,36 @@ namespace GRC.InternalAudit
 
                     foreach (var itm1 in itm)
                     {
-                        var q1 = new PercentageDto
+                        PercentageDto q1;
+
+                        if (useJsonData)
                         {
-                            Question = itm1.Question,
-                            Description = itm1.Description,
-                            QuestionId = itm1.QuestionId,
-                            CreatorUserId = itm1.QCreator,
-                            AuditfindingId = itm1.auditfindingId,
-                            Compliant = itm1.finding ?? 0
-                        };
+                            // JSON-based: QuestionId is int, QuestionGuid is string
+                            q1 = new PercentageDto
+                            {
+                                Question = itm1.Question,
+                                Description = itm1.Description,
+                                QuestionId = (int?)itm1.QuestionId,
+                                QuestionGuid = (string)itm1.QuestionGuid,
+                                CreatorUserId = itm1.QCreator,
+                                AuditfindingId = itm1.auditfindingId ?? 0,
+                                Compliant = itm1.finding ?? 0
+                            };
+                        }
+                        else
+                        {
+                            // Database-based: QuestionId comes from stored procedure, no QuestionGuid
+                            q1 = new PercentageDto
+                            {
+                                Question = itm1.Question,
+                                Description = itm1.Description,
+                                QuestionId = (int?)itm1.QuestionId,
+                                QuestionGuid = null,
+                                CreatorUserId = itm1.QCreator,
+                                AuditfindingId = itm1.auditfindingId ?? 0,
+                                Compliant = itm1.finding ?? 0
+                            };
+                        }
 
                         if (itm1.finding == 1 || itm1.finding == 2)
                         {
@@ -1918,7 +1939,8 @@ namespace GRC.InternalAudit
                                         SubId = clause.ClauseId,
                                         Question = question.Question ?? "",
                                         Description = question.Description ?? question.Question ?? "",
-                                        QuestionId = question.QuestionGuid ?? question.QId.ToString(),
+                                        QuestionId = question.QId,
+                                        QuestionGuid = question.QuestionGuid,
                                         QCreator = question.CreatedBy ?? 0,
                                         auditfindingId = (int?)null,
                                         finding = question.FindingId,
@@ -1951,7 +1973,8 @@ namespace GRC.InternalAudit
                                         SubId = process.ProcessId,
                                         Question = question.Question ?? "",
                                         Description = question.Description ?? question.Question ?? "",
-                                        QuestionId = question.QuestionGuid ?? question.QId.ToString(),
+                                        QuestionId = question.QId,
+                                        QuestionGuid = question.QuestionGuid,
                                         QCreator = question.CreatedBy ?? 0,
                                         auditfindingId = (int?)null,
                                         finding = question.FindingId,

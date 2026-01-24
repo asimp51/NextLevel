@@ -164,6 +164,7 @@ namespace GRC.InternalAudit.Dtos
         public int? Compliant { get; set; }
         public string Question { get; set; }
         public int? QuestionId { get; set; }
+        public string QuestionGuid { get; set; }
 
         public string Description { get; set; }
         public long? CreatorUserId { get; set; }

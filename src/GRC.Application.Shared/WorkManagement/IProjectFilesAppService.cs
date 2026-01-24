@@ -63,5 +63,12 @@ namespace GRC.WorkManagement
 		/// </summary>
 		Task<WorkflowSummaryPdfOutput> GenerateWorkflowSummaryPdf(GenerateWorkflowPdfInput input);
 
+		// Resubmit Rejected Document
+		/// <summary>
+		/// Get rejected document data for resubmission
+		/// Returns pre-populated data for creating a new version
+		/// </summary>
+		Task<GetProjectFileForEditOutput> GetRejectedDocumentForResubmit(int rejectedDocumentId);
+
     }
 }

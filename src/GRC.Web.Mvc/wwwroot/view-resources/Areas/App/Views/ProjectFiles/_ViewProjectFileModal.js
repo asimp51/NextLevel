@@ -535,6 +535,31 @@
                 // Open the workflow modal to setup approvers
                 _createOrEditModal1.open({ id: data.Id });
             });
+
+            // Bind Resubmit for Approval button click
+            $('#btnResubmitDocument').off('click').on('click', function(e) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                var projectFileId = $(this).data('project-file-id');
+
+                abp.message.confirm(
+                    app.localize('ResubmitForApprovalConfirmMessage', 'Are you sure you want to resubmit this document for approval? This will create a new version.'),
+                    app.localize('ResubmitForApproval'),
+                    function(isConfirmed) {
+                        if (isConfirmed) {
+                            // Open the edit modal with resubmit flag
+                            _createOrEditModal1.open({
+                                id: projectFileId,
+                                isResubmit: true
+                            }, function() {
+                                // Close the current modal after resubmission
+                                _modalManager.close();
+                                abp.event.trigger('app.viewProjectFileModalSaved');
+                            });
+                        }
+                    }
+                );
+            });
         };
 
         this.save = function () {

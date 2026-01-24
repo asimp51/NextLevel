@@ -35,5 +35,10 @@ namespace GRC.Web.Areas.App.Models.ProjectFiles
 
     };
         public bool IsEditMode => ProjectFile.Id.HasValue;
+
+        /// <summary>
+        /// Flag to indicate this is a resubmission of a rejected document
+        /// </summary>
+        public bool IsResubmit { get; set; }
     }
 }
