@@ -1,61 +1,817 @@
 /**
  * ViewProjectFileModal Styles
+ * Purple theme design for document workflow approval modal
  */
 
-/* Modal styling */
-.modal-content2 .modal-body {
-    padding-bottom: 0;
+/* CSS Variables */
+.view-project-file-modal {
+    --pf-primary-color: #341F97;
+    --pf-primary-light: #5D3FD3;
+    --pf-primary-lighter: #E8E4F9;
+    --pf-secondary-color: #f8f9fa;
+    --pf-text-dark: #333333;
+    --pf-text-light: #666666;
+    --pf-border-color: #e1e5eb;
+    --pf-success-color: #28a745;
+    --pf-warning-color: #ffc107;
+    --pf-danger-color: #dc3545;
+    --pf-card-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    --pf-transition: all 0.3s ease;
+    --pf-workflow-bg: #f0f8ff;
 }
 
-.modal-content2 {
-    border-radius: 20px;
-    box-shadow: 0px 0px 20px 0px rgba(0, 0, 0, 0.24);
+/* Modal Fullscreen */
+.view-project-file-modal .modal-dialog {
+    max-width: 95%;
+    margin: 1.75rem auto;
 }
 
-.modal-backdrop {
-    background-color: #fff !important;
+.view-project-file-modal .modal-content {
+    border-radius: 10px;
+    border: none;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
 }
 
-.modal-backdrop.show {
-    opacity: .85 !important;
+/* Header Styles */
+.view-project-file-modal .modal-header {
+    background: linear-gradient(135deg, var(--pf-primary-color) 0%, var(--pf-primary-light) 100%);
+    color: white;
+    border-radius: 10px 10px 0 0;
+    padding: 20px 25px;
+    border-bottom: none;
+    flex-wrap: wrap;
+    gap: 15px;
+    position: relative;
 }
 
-.modal-header1 {
-    background-color: #fff;
-    border-top-left-radius: 20px;
-    border-top-right-radius: 20px;
-    text-align: center;
-    align-items: center;
-    padding: 0.2rem 1.25rem;
-}
-
-.modal-header1 .modal-title {
-    margin-top: 25px;
-    color: #000;
+.view-project-file-modal .modal-header .modal-title {
+    color: white;
+    font-size: 22px;
+    font-weight: 600;
     width: 100%;
-    text-align: center;
-    font-size: 25px;
 }
 
-.modal-body-wrp {
-    max-height: 446px;
+.view-project-file-modal .modal-header .close {
+    color: white;
+    opacity: 0.8;
+    text-shadow: none;
+    font-size: 28px;
+    position: absolute;
+    right: 20px;
+    top: 15px;
+}
+
+.view-project-file-modal .modal-header .close:hover {
+    opacity: 1;
+}
+
+/* Header Button Group */
+.view-project-file-modal .header-btn-group {
+    display: flex;
+    justify-content: flex-end; /* Right align in LTR, Left align in RTL */
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+    width: 100%;
+}
+
+.view-project-file-modal .header-btn-group .btn {
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: var(--pf-transition);
+    font-size: 13px;
+}
+
+.view-project-file-modal .header-btn-group .btn-pf-primary {
+    background-color: white;
+    color: var(--pf-primary-color);
+    border: none;
+}
+
+.view-project-file-modal .header-btn-group .btn-pf-primary:hover {
+    background-color: var(--pf-primary-lighter);
+}
+
+.view-project-file-modal .header-btn-group .btn-pf-outline {
+    background-color: transparent;
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.view-project-file-modal .header-btn-group .btn-pf-outline:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    border-color: white;
+}
+
+/* Status Ribbon Override */
+.view-project-file-modal .status-ribbon {
+    position: absolute;
+    top: 15px;
+    right: 60px;
+}
+
+/* Modal Body */
+.view-project-file-modal .modal-body {
+    padding: 25px;
+    background-color: #f5f7fb;
+    max-height: calc(100vh - 200px);
     overflow-y: auto;
 }
 
-/* Workflow diagram styles */
-#customWorkflowSection {
-    display: none;
+/* Card Styles */
+.view-project-file-modal .pf-card {
+    background-color: white;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: var(--pf-card-shadow);
+    margin-bottom: 20px;
 }
 
-.workflow-stage {
-    background-color: #f8f9fa;
+.view-project-file-modal .pf-card-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 20px;
+    color: var(--pf-primary-color);
+    display: flex;
+    align-items: center;
+    gap: 10px;
 }
 
-.workflow-stage h5 {
+.view-project-file-modal .pf-card-title i {
+    font-size: 20px;
+}
+
+/* Document Info Section */
+.view-project-file-modal .document-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--pf-border-color);
+}
+
+.view-project-file-modal .document-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 10px;
+    background: var(--pf-primary-lighter);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.view-project-file-modal .document-icon i {
+    font-size: 28px;
+    color: var(--pf-primary-color);
+}
+
+.view-project-file-modal .document-name {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--pf-text-dark);
+    margin: 0;
+}
+
+/* Info Grid */
+.view-project-file-modal .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.view-project-file-modal .info-item {
+    margin-bottom: 5px;
+}
+
+.view-project-file-modal .info-label {
+    font-size: 12px;
+    color: var(--pf-text-light);
+    margin-bottom: 4px;
+    font-weight: 500;
+    text-transform: uppercase;
+}
+
+.view-project-file-modal .info-value {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--pf-text-dark);
+}
+
+.view-project-file-modal .info-value input,
+.view-project-file-modal .info-value textarea,
+.view-project-file-modal .info-value select {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--pf-border-color);
+    border-radius: 6px;
+    font-size: 14px;
+    transition: var(--pf-transition);
+}
+
+.view-project-file-modal .info-value input:focus,
+.view-project-file-modal .info-value textarea:focus,
+.view-project-file-modal .info-value select:focus {
+    outline: none;
+    border-color: var(--pf-primary-color);
+    box-shadow: 0 0 0 3px rgba(52, 31, 151, 0.1);
+}
+
+.view-project-file-modal .info-value textarea {
+    resize: vertical;
+    min-height: 60px;
+}
+
+/* Notes Section */
+.view-project-file-modal .notes-section {
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px solid var(--pf-border-color);
+}
+
+/* Badge Styles */
+.view-project-file-modal .pf-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.view-project-file-modal .pf-badge-primary {
+    background-color: var(--pf-primary-lighter);
+    color: var(--pf-primary-color);
+}
+
+.view-project-file-modal .pf-badge-success {
+    background-color: rgba(40, 167, 69, 0.15);
+    color: var(--pf-success-color);
+}
+
+.view-project-file-modal .pf-badge-warning {
+    background-color: rgba(255, 193, 7, 0.15);
+    color: #d39e00;
+}
+
+.view-project-file-modal .pf-badge-danger {
+    background-color: rgba(220, 53, 69, 0.15);
+    color: var(--pf-danger-color);
+}
+
+.view-project-file-modal .pf-badge-secondary {
+    background-color: #e9ecef;
+    color: #6c757d;
+}
+
+/* Status Indicator */
+.view-project-file-modal .status-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.view-project-file-modal .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.view-project-file-modal .status-dot.success {
+    background-color: var(--pf-success-color);
+}
+
+.view-project-file-modal .status-dot.warning {
+    background-color: var(--pf-warning-color);
+}
+
+.view-project-file-modal .status-dot.danger {
+    background-color: var(--pf-danger-color);
+}
+
+/* Tabs Styles */
+.view-project-file-modal .pf-tabs-header {
+    display: flex;
+    border-bottom: 2px solid var(--pf-border-color);
     margin-bottom: 15px;
+    margin-top: 15px;
 }
 
-/* Status balls */
+.view-project-file-modal .pf-tab-btn {
+    padding: 10px 18px;
+    background: none;
+    border: none;
+    font-weight: 600;
+    color: var(--pf-text-light);
+    cursor: pointer;
+    position: relative;
+    transition: var(--pf-transition);
+    font-size: 13px;
+}
+
+.view-project-file-modal .pf-tab-btn:hover {
+    color: var(--pf-primary-color);
+}
+
+.view-project-file-modal .pf-tab-btn.active {
+    color: var(--pf-primary-color);
+}
+
+.view-project-file-modal .pf-tab-btn.active::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background-color: var(--pf-primary-color);
+    border-radius: 3px 3px 0 0;
+}
+
+.view-project-file-modal .pf-tab-content {
+    display: none;
+    padding: 10px 0;
+}
+
+.view-project-file-modal .pf-tab-content.active {
+    display: block;
+}
+
+/* Content Grid - 75/25 Split */
+.view-project-file-modal .content-grid {
+    display: grid;
+    grid-template-columns: 75fr 25fr;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+@media (max-width: 1200px) {
+    .view-project-file-modal .content-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Workflow Section */
+.view-project-file-modal .workflow-container {
+    background-color: var(--pf-workflow-bg);
+    border-radius: 10px;
+    padding: 20px;
+}
+
+.view-project-file-modal .workflow-type-badge {
+    background-color: var(--pf-primary-lighter);
+    padding: 8px 15px;
+    border-radius: 6px;
+    display: inline-block;
+    margin-bottom: 15px;
+    font-weight: 600;
+    color: var(--pf-primary-color);
+    font-size: 13px;
+}
+
+.view-project-file-modal .workflow-stage {
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px dashed var(--pf-border-color);
+}
+
+.view-project-file-modal .workflow-stage:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+.view-project-file-modal .stage-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.view-project-file-modal .stage-title {
+    font-weight: 600;
+    color: var(--pf-text-dark);
+    font-size: 15px;
+}
+
+.view-project-file-modal .stage-type {
+    font-size: 12px;
+    color: var(--pf-text-light);
+    margin-top: 2px;
+}
+
+/* Approvers List */
+.view-project-file-modal .approvers-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.view-project-file-modal .approver-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background-color: white;
+    border-radius: 8px;
+    border-left: 4px solid var(--pf-primary-color);
+    transition: var(--pf-transition);
+}
+
+.view-project-file-modal .approver-item:hover {
+    transform: translateX(3px);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.view-project-file-modal .approver-item.approved {
+    border-left-color: var(--pf-success-color);
+}
+
+.view-project-file-modal .approver-item.rejected {
+    border-left-color: var(--pf-danger-color);
+}
+
+.view-project-file-modal .approver-item.pending {
+    border-left-color: var(--pf-warning-color);
+}
+
+/* Avatar Styles */
+.view-project-file-modal .avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+.view-project-file-modal .avatar-initials {
+    background-color: var(--pf-primary-color);
+    color: white;
+    font-size: 13px;
+}
+
+.view-project-file-modal .avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.view-project-file-modal .approver-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.view-project-file-modal .approver-name {
+    font-weight: 600;
+    color: var(--pf-text-dark);
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.view-project-file-modal .approver-status {
+    font-size: 11px;
+    color: var(--pf-text-light);
+    margin-top: 1px;
+}
+
+/* Recent Activity Section */
+.view-project-file-modal .activity-container {
+    max-height: 450px;
+    overflow-y: auto;
+}
+
+.view-project-file-modal .activity-item {
+    display: flex;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    background-color: var(--pf-secondary-color);
+    border-left: 3px solid transparent;
+}
+
+.view-project-file-modal .activity-item.approved {
+    border-left-color: var(--pf-success-color);
+}
+
+.view-project-file-modal .activity-item.rejected {
+    border-left-color: var(--pf-danger-color);
+}
+
+.view-project-file-modal .activity-item.updated {
+    border-left-color: var(--pf-warning-color);
+}
+
+.view-project-file-modal .activity-item.created {
+    border-left-color: var(--pf-primary-color);
+}
+
+.view-project-file-modal .activity-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: var(--pf-primary-lighter);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--pf-primary-color);
+    flex-shrink: 0;
+    font-size: 12px;
+}
+
+.view-project-file-modal .activity-icon.success {
+    background-color: rgba(40, 167, 69, 0.15);
+    color: var(--pf-success-color);
+}
+
+.view-project-file-modal .activity-icon.danger {
+    background-color: rgba(220, 53, 69, 0.15);
+    color: var(--pf-danger-color);
+}
+
+.view-project-file-modal .activity-icon.warning {
+    background-color: rgba(255, 193, 7, 0.15);
+    color: #d39e00;
+}
+
+.view-project-file-modal .activity-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.view-project-file-modal .activity-user {
+    font-weight: 600;
+    font-size: 12px;
+    color: var(--pf-primary-color);
+    margin-bottom: 1px;
+}
+
+.view-project-file-modal .activity-time {
+    font-size: 10px;
+    color: var(--pf-text-light);
+    margin-bottom: 3px;
+}
+
+.view-project-file-modal .activity-action {
+    font-size: 11px;
+    color: var(--pf-text-dark);
+}
+
+.view-project-file-modal .activity-stage-badge {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 2px 6px;
+    background-color: rgba(0, 0, 0, 0.05);
+    border-radius: 4px;
+    font-size: 10px;
+}
+
+/* Footer Cards */
+.view-project-file-modal .footer-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 0;
+}
+
+@media (max-width: 992px) {
+    .view-project-file-modal .footer-cards {
+        grid-template-columns: 1fr;
+    }
+}
+
+.view-project-file-modal .footer-card {
+    background-color: white;
+    border-radius: 10px;
+    padding: 15px;
+    box-shadow: var(--pf-card-shadow);
+}
+
+.view-project-file-modal .footer-card h4 {
+    font-size: 14px;
+    margin-bottom: 12px;
+    color: var(--pf-primary-color);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.view-project-file-modal .footer-card .empty-state {
+    text-align: center;
+    padding: 15px 10px;
+    color: var(--pf-text-light);
+}
+
+.view-project-file-modal .footer-card .empty-state i {
+    font-size: 28px;
+    margin-bottom: 8px;
+    color: var(--pf-border-color);
+    display: block;
+}
+
+.view-project-file-modal .footer-card .empty-state p {
+    margin: 0;
+    font-size: 12px;
+}
+
+.view-project-file-modal .retention-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    background-color: var(--pf-primary-lighter);
+    color: var(--pf-primary-color);
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+/* Modal Footer */
+.view-project-file-modal .modal-footer {
+    background-color: #f8f9fa;
+    border-top: 1px solid var(--pf-border-color);
+    padding: 15px 25px;
+    border-radius: 0 0 10px 10px;
+}
+
+.view-project-file-modal .modal-footer .btn {
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+.view-project-file-modal .modal-footer .btn-primary {
+    background-color: var(--pf-primary-color);
+    border-color: var(--pf-primary-color);
+}
+
+.view-project-file-modal .modal-footer .btn-primary:hover {
+    background-color: var(--pf-primary-light);
+    border-color: var(--pf-primary-light);
+}
+
+.view-project-file-modal .modal-footer .btn-warning {
+    background-color: var(--pf-warning-color);
+    border-color: var(--pf-warning-color);
+    color: #333;
+}
+
+/* Table Styles */
+.view-project-file-modal .table {
+    font-size: 12px;
+}
+
+.view-project-file-modal .table th {
+    background-color: var(--pf-primary-lighter);
+    color: var(--pf-primary-color);
+    font-weight: 600;
+    border: none;
+    padding: 10px;
+    font-size: 11px;
+    text-transform: uppercase;
+}
+
+.view-project-file-modal .table td {
+    vertical-align: middle;
+    padding: 10px;
+}
+
+/* Scrollbar Styles */
+.view-project-file-modal .activity-container::-webkit-scrollbar,
+.view-project-file-modal .modal-body::-webkit-scrollbar {
+    width: 6px;
+}
+
+.view-project-file-modal .activity-container::-webkit-scrollbar-track,
+.view-project-file-modal .modal-body::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 3px;
+}
+
+.view-project-file-modal .activity-container::-webkit-scrollbar-thumb,
+.view-project-file-modal .modal-body::-webkit-scrollbar-thumb {
+    background: var(--pf-primary-lighter);
+    border-radius: 3px;
+}
+
+.view-project-file-modal .activity-container::-webkit-scrollbar-thumb:hover,
+.view-project-file-modal .modal-body::-webkit-scrollbar-thumb:hover {
+    background: var(--pf-primary-color);
+}
+
+/* Action Links */
+.view-project-file-modal .action-link {
+    color: var(--pf-primary-color);
+    text-decoration: none;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+}
+
+.view-project-file-modal .action-link:hover {
+    text-decoration: underline;
+    color: var(--pf-primary-light);
+}
+
+/* Reminder Item */
+.view-project-file-modal .reminder-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--pf-border-color);
+    font-size: 12px;
+}
+
+.view-project-file-modal .reminder-item:last-child {
+    border-bottom: none;
+}
+
+/* Dropdown Styles */
+.view-project-file-modal .dropdown-menu {
+    border-radius: 8px;
+    box-shadow: var(--pf-card-shadow);
+    border: 1px solid var(--pf-border-color);
+}
+
+.view-project-file-modal .dropdown-item {
+    padding: 10px 15px;
+    font-size: 13px;
+}
+
+.view-project-file-modal .dropdown-item:hover {
+    background-color: var(--pf-primary-lighter);
+    color: var(--pf-primary-color);
+}
+
+/* Animations */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.view-project-file-modal .activity-item {
+    animation: fadeInUp 0.3s ease-out;
+}
+
+.view-project-file-modal .activity-item:nth-child(2) { animation-delay: 0.05s; }
+.view-project-file-modal .activity-item:nth-child(3) { animation-delay: 0.1s; }
+.view-project-file-modal .activity-item:nth-child(4) { animation-delay: 0.15s; }
+.view-project-file-modal .activity-item:nth-child(5) { animation-delay: 0.2s; }
+
+/* Empty State */
+.view-project-file-modal .empty-state-large {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--pf-text-light);
+}
+
+.view-project-file-modal .empty-state-large i {
+    font-size: 48px;
+    margin-bottom: 15px;
+    color: var(--pf-border-color);
+}
+
+/* Add Button */
+.view-project-file-modal .btn-add {
+    width: 100%;
+    margin-top: 10px;
+    background-color: transparent;
+    border: 1px dashed var(--pf-primary-color);
+    color: var(--pf-primary-color);
+    padding: 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.view-project-file-modal .btn-add:hover {
+    background-color: var(--pf-primary-lighter);
+}
+
+/* Legacy support - keep old styles for backward compatibility */
 .status-ball {
     display: inline-block;
     width: 10px;
@@ -64,207 +820,102 @@
     margin-right: 5px;
 }
 
-.status-ball.yellow {
-    background-color: #ffc107;
+.status-ball.yellow { background-color: #ffc107; }
+.status-ball.green { background-color: #28a745; }
+.status-ball.red { background-color: #dc3545; }
+.status-ball.dark { background-color: #343a40; }
+
+/* Workflow diagram legacy styles */
+#customWorkflowSection { display: none; }
+
+.workflow-stage { background-color: #f8f9fa; }
+.workflow-stage h5 { margin-bottom: 15px; }
+
+/* ========================================
+   RTL (Right-to-Left) Support
+   ======================================== */
+
+/* Close button position */
+[dir="rtl"] .view-project-file-modal .modal-header .close {
+    right: auto;
+    left: 20px;
 }
 
-.status-ball.green {
-    background-color: #28a745;
+/* Status ribbon position */
+[dir="rtl"] .view-project-file-modal .status-ribbon {
+    right: auto;
+    left: 60px;
 }
 
-.status-ball.red {
-    background-color: #dc3545;
+/* Tab active indicator */
+[dir="rtl"] .view-project-file-modal .pf-tab-btn.active::after {
+    left: auto;
+    right: 0;
 }
 
-.status-ball.dark {
-    background-color: #343a40;
-}
-
-/* Activity timeline styles */
-.timeline {
-    position: relative;
-    padding-left: 30px;
-}
-
-.timeline:before {
-    content: '';
-    position: absolute;
-    left: 10px;
-    top: 0;
-    bottom: 0;
-    width: 2px;
-    background: #dee2e6;
-}
-
-.timeline-item {
-    position: relative;
-    padding: 15px 0;
-    border-bottom: 1px solid #e9ecef;
-}
-
-.timeline-item:before {
-    content: '';
-    position: absolute;
-    left: -24px;
-    top: 20px;
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: #007bff;
-    border: 2px solid #fff;
-}
-
-.timeline-item:last-child {
-    border-bottom: none;
-}
-
-.timeline-action {
-    font-weight: 600;
-    color: #495057;
-}
-
-.timeline-user {
-    color: #6c757d;
-    font-size: 0.9em;
-}
-
-.timeline-date {
-    color: #adb5bd;
-    font-size: 0.85em;
-}
-
-
-/* Activity History Timeline Styles */
-.timeline {
-    position: relative;
-    padding-left: 30px;
-}
-
-.timeline-item {
-    position: relative;
-    padding-bottom: 15px;
-}
-
-.timeline-marker {
-    position: absolute;
-    left: -30px;
-    top: 0;
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    background-color: #f8f9fa;
-    border: 2px solid #dee2e6;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 10px;
-    z-index: 1;
-}
-
-    .timeline-marker.text-success {
-        border-color: #28a745;
-        background-color: #d4edda;
-        color: #155724;
-    }
-
-    .timeline-marker.text-danger {
-        border-color: #dc3545;
-        background-color: #f8d7da;
-        color: #721c24;
-    }
-
-    .timeline-marker.text-info {
-        border-color: #17a2b8;
-        background-color: #d1ecf1;
-        color: #0c5460;
-    }
-
-    .timeline-marker.text-warning {
-        border-color: #ffc107;
-        background-color: #fff3cd;
-        color: #856404;
-    }
-
-.timeline-content {
-    padding-left: 10px;
-    border-left: 2px solid #dee2e6;
-    margin-left: -30px;
-    padding-left: 40px;
-    min-height: 40px;
-}
-
-.timeline-item:last-child .timeline-content {
+/* Approver item border - switch from left to right */
+[dir="rtl"] .view-project-file-modal .approver-item {
     border-left: none;
+    border-right: 4px solid var(--pf-primary-color);
 }
 
-/* Activity History Tab Table Styles */
-#activityHistory table tbody tr:hover {
-    background-color: #f8f9fa;
+[dir="rtl"] .view-project-file-modal .approver-item:hover {
+    transform: translateX(-3px);
 }
 
-#activityHistory .badge {
-    font-size: 85%;
+[dir="rtl"] .view-project-file-modal .approver-item.approved {
+    border-left-color: transparent;
+    border-right-color: var(--pf-success-color);
 }
 
-/* Activity Sidebar Card Styles */
-.activity-sidebar-list .card {
-    transition: transform 0.2s, box-shadow 0.2s;
-    border: 1px solid #e3e6f0;
+[dir="rtl"] .view-project-file-modal .approver-item.rejected {
+    border-left-color: transparent;
+    border-right-color: var(--pf-danger-color);
 }
 
-.activity-sidebar-list .card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1) !important;
+[dir="rtl"] .view-project-file-modal .approver-item.pending {
+    border-left-color: transparent;
+    border-right-color: var(--pf-warning-color);
 }
 
-.activity-sidebar-list .badge-pill {
-    width: 32px;
-    height: 32px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+/* Activity item border - switch from left to right */
+[dir="rtl"] .view-project-file-modal .activity-item {
+    border-left: none;
+    border-right: 3px solid transparent;
 }
 
-.activity-sidebar-list .badge-success {
-    background-color: #1cc88a;
+[dir="rtl"] .view-project-file-modal .activity-item.approved {
+    border-left-color: transparent;
+    border-right-color: var(--pf-success-color);
 }
 
-.activity-sidebar-list .badge-danger {
-    background-color: #e74a3b;
+[dir="rtl"] .view-project-file-modal .activity-item.rejected {
+    border-left-color: transparent;
+    border-right-color: var(--pf-danger-color);
 }
 
-.activity-sidebar-list .badge-info {
-    background-color: #36b9cc;
+[dir="rtl"] .view-project-file-modal .activity-item.updated {
+    border-left-color: transparent;
+    border-right-color: var(--pf-warning-color);
 }
 
-.activity-sidebar-list .badge-warning {
-    background-color: #f6c23e;
+[dir="rtl"] .view-project-file-modal .activity-item.created {
+    border-left-color: transparent;
+    border-right-color: var(--pf-primary-color);
 }
 
-.activity-sidebar-list .badge-secondary {
-    background-color: #858796;
+/* Status ball margin */
+[dir="rtl"] .status-ball {
+    margin-right: 0;
+    margin-left: 5px;
 }
 
-#activitySidebar {
-    max-height: 500px;
-    overflow-y: auto;
+/* Dropdown menu alignment */
+[dir="rtl"] .view-project-file-modal .dropdown-menu {
+    text-align: right;
 }
 
-/* Custom scrollbar for activity sidebar */
-#activitySidebar::-webkit-scrollbar {
-    width: 6px;
-}
-
-#activitySidebar::-webkit-scrollbar-track {
-    background: #f1f1f1;
-    border-radius: 10px;
-}
-
-#activitySidebar::-webkit-scrollbar-thumb {
-    background: #888;
-    border-radius: 10px;
-}
-
-#activitySidebar::-webkit-scrollbar-thumb:hover {
-    background: #555;
+[dir="rtl"] .view-project-file-modal .dropdown-item i {
+    margin-right: 0;
+    margin-left: 8px;
 }

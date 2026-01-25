@@ -768,7 +768,7 @@ namespace GRC.InternalAudit
 
                         if (useJsonData)
                         {
-                            // JSON-based: QuestionId is int, QuestionGuid is string
+                            // JSON-based: QuestionId is int, QuestionGuid is string, Files from JSON
                             q1 = new PercentageDto
                             {
                                 Question = itm1.Question,
@@ -777,12 +777,13 @@ namespace GRC.InternalAudit
                                 QuestionGuid = (string)itm1.QuestionGuid,
                                 CreatorUserId = itm1.QCreator,
                                 AuditfindingId = itm1.auditfindingId ?? 0,
-                                Compliant = itm1.finding ?? 0
+                                Compliant = itm1.finding ?? 0,
+                                Files = itm1.Files as List<QuestionFileReportDto> ?? new List<QuestionFileReportDto>()
                             };
                         }
                         else
                         {
-                            // Database-based: QuestionId comes from stored procedure, no QuestionGuid
+                            // Database-based: QuestionId comes from stored procedure, no QuestionGuid, no Files
                             q1 = new PercentageDto
                             {
                                 Question = itm1.Question,
@@ -791,7 +792,8 @@ namespace GRC.InternalAudit
                                 QuestionGuid = null,
                                 CreatorUserId = itm1.QCreator,
                                 AuditfindingId = itm1.auditfindingId ?? 0,
-                                Compliant = itm1.finding ?? 0
+                                Compliant = itm1.finding ?? 0,
+                                Files = new List<QuestionFileReportDto>()
                             };
                         }
 
@@ -1931,6 +1933,62 @@ namespace GRC.InternalAudit
                                 // Include question if it has been answered (findingId exists)
                                 if (question.FindingId != null)
                                 {
+                                    // Collect all files for this question
+                                    var allFiles = new List<QuestionFileReportDto>();
+
+                                    // 1. Direct question files
+                                    if (question.Files != null)
+                                    {
+                                        allFiles.AddRange(question.Files.Select(f => new QuestionFileReportDto
+                                        {
+                                            FileGuid = f.FileGuid ?? f.Id,
+                                            FilePath = f.FilePath,
+                                            FileName = f.FileName,
+                                            FileExtension = f.FileExtension,
+                                            ContentType = f.ContentType,
+                                            IsImage = IsImageFile(f.FileExtension ?? f.ContentType)
+                                        }));
+                                    }
+
+                                    // 2. Approved files from communications
+                                    if (question.Communications != null)
+                                    {
+                                        foreach (var comm in question.Communications)
+                                        {
+                                            // Check Files property
+                                            if (comm.Files != null)
+                                            {
+                                                allFiles.AddRange(comm.Files
+                                                    .Where(f => string.Equals(f.ApprovalStatus, "Approved", StringComparison.OrdinalIgnoreCase))
+                                                    .Select(f => new QuestionFileReportDto
+                                                    {
+                                                        FileGuid = f.FileGuid ?? f.Id,
+                                                        FilePath = f.FilePath,
+                                                        FileName = f.FileName,
+                                                        FileExtension = f.FileExtension,
+                                                        ContentType = f.ContentType,
+                                                        IsImage = IsImageFile(f.FileExtension ?? f.ContentType)
+                                                    }));
+                                            }
+
+                                            // Check Attachments property (alternative storage)
+                                            if (comm.Attachments != null)
+                                            {
+                                                allFiles.AddRange(comm.Attachments
+                                                    .Where(f => string.Equals(f.ApprovalStatus, "Approved", StringComparison.OrdinalIgnoreCase))
+                                                    .Select(f => new QuestionFileReportDto
+                                                    {
+                                                        FileGuid = f.FileGuid ?? f.Id,
+                                                        FilePath = f.FilePath,
+                                                        FileName = f.FileName,
+                                                        FileExtension = f.FileExtension,
+                                                        ContentType = f.ContentType,
+                                                        IsImage = IsImageFile(f.FileExtension ?? f.ContentType)
+                                                    }));
+                                            }
+                                        }
+                                    }
+
                                     reportData.Add(new
                                     {
                                         Name = master.MasterName ?? "",
@@ -1944,7 +2002,8 @@ namespace GRC.InternalAudit
                                         QCreator = question.CreatedBy ?? 0,
                                         auditfindingId = (int?)null,
                                         finding = question.FindingId,
-                                        Count = 1
+                                        Count = 1,
+                                        Files = allFiles
                                     });
                                 }
                             }
@@ -1965,6 +2024,62 @@ namespace GRC.InternalAudit
                                 // Include question if it has been answered (findingId exists)
                                 if (question.FindingId != null)
                                 {
+                                    // Collect all files for this question
+                                    var allFiles = new List<QuestionFileReportDto>();
+
+                                    // 1. Direct question files
+                                    if (question.Files != null)
+                                    {
+                                        allFiles.AddRange(question.Files.Select(f => new QuestionFileReportDto
+                                        {
+                                            FileGuid = f.FileGuid ?? f.Id,
+                                            FilePath = f.FilePath,
+                                            FileName = f.FileName,
+                                            FileExtension = f.FileExtension,
+                                            ContentType = f.ContentType,
+                                            IsImage = IsImageFile(f.FileExtension ?? f.ContentType)
+                                        }));
+                                    }
+
+                                    // 2. Approved files from communications
+                                    if (question.Communications != null)
+                                    {
+                                        foreach (var comm in question.Communications)
+                                        {
+                                            // Check Files property
+                                            if (comm.Files != null)
+                                            {
+                                                allFiles.AddRange(comm.Files
+                                                    .Where(f => string.Equals(f.ApprovalStatus, "Approved", StringComparison.OrdinalIgnoreCase))
+                                                    .Select(f => new QuestionFileReportDto
+                                                    {
+                                                        FileGuid = f.FileGuid ?? f.Id,
+                                                        FilePath = f.FilePath,
+                                                        FileName = f.FileName,
+                                                        FileExtension = f.FileExtension,
+                                                        ContentType = f.ContentType,
+                                                        IsImage = IsImageFile(f.FileExtension ?? f.ContentType)
+                                                    }));
+                                            }
+
+                                            // Check Attachments property (alternative storage)
+                                            if (comm.Attachments != null)
+                                            {
+                                                allFiles.AddRange(comm.Attachments
+                                                    .Where(f => string.Equals(f.ApprovalStatus, "Approved", StringComparison.OrdinalIgnoreCase))
+                                                    .Select(f => new QuestionFileReportDto
+                                                    {
+                                                        FileGuid = f.FileGuid ?? f.Id,
+                                                        FilePath = f.FilePath,
+                                                        FileName = f.FileName,
+                                                        FileExtension = f.FileExtension,
+                                                        ContentType = f.ContentType,
+                                                        IsImage = IsImageFile(f.FileExtension ?? f.ContentType)
+                                                    }));
+                                            }
+                                        }
+                                    }
+
                                     reportData.Add(new
                                     {
                                         Name = department.DepartmentName ?? "",
@@ -1978,7 +2093,8 @@ namespace GRC.InternalAudit
                                         QCreator = question.CreatedBy ?? 0,
                                         auditfindingId = (int?)null,
                                         finding = question.FindingId,
-                                        Count = 1
+                                        Count = 1,
+                                        Files = allFiles
                                     });
                                 }
                             }
@@ -2272,6 +2388,28 @@ namespace GRC.InternalAudit
             }
 
             return findingsList;
+        }
+
+        /// <summary>
+        /// Helper method to determine if a file is an image based on extension or content type
+        /// </summary>
+        private bool IsImageFile(string extensionOrContentType)
+        {
+            if (string.IsNullOrWhiteSpace(extensionOrContentType))
+                return false;
+
+            var value = extensionOrContentType.ToLowerInvariant();
+
+            // Check common image extensions
+            var imageExtensions = new[] { ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp", ".svg", "jpg", "jpeg", "png", "gif", "bmp", "webp", "svg" };
+            if (imageExtensions.Any(ext => value.Contains(ext)))
+                return true;
+
+            // Check content types
+            if (value.StartsWith("image/"))
+                return true;
+
+            return false;
         }
 
         #endregion

@@ -1752,9 +1752,10 @@
             });
         }
 
-        //$('.save-button').click(function () {
-        //    $("#target").submit();
-        //});
+        $('.save-button').click(function (e) {
+            e.preventDefault();
+            $("#ManagementOfChangeInformationsForm").submit();
+        });
 
             $("#ManagementOfChangeInformationsForm").submit(function (e) {
             e.preventDefault();
@@ -1825,56 +1826,11 @@
                 managementOfChange.Approvers = Approvers;
                 managementOfChange.RiskIdentification = Control;
                 
-                // Collect and serialize cost items as JSON
-                var costItems = [];
-                $('#cost-items-container .cost-item').each(function() {
-                    var costItem = {
-                        description: $(this).find('.cost-description').val() || '',
-                        amount: parseFloat($(this).find('.cost-amount').val()) || 0,
-                        comments: $(this).find('.cost-comments').val() || ''
-                    };
-                    
-                    // Only add items with description or amount
-                    if (costItem.description || costItem.amount > 0) {
-                        costItems.push(costItem);
-                    }
-                });
-                managementOfChange.CostItemsJson = JSON.stringify(costItems);
-                
-                // Collect and serialize training items as JSON
-                var trainingItems = [];
-                $('#training-items-container .training-item').each(function() {
-                    var trainingItem = {
-                        description: $(this).find('.training-description').val() || '',
-                        duration: $(this).find('.training-duration').val() || '',
-                        type: $(this).find('.training-type').val() || '',
-                        numberOfTrainees: parseInt($(this).find('.training-trainees').val()) || 0,
-                        notes: $(this).find('.training-notes').val() || ''
-                    };
-                    
-                    // Only add items with description
-                    if (trainingItem.description) {
-                        trainingItems.push(trainingItem);
-                    }
-                });
-                managementOfChange.TrainingItemsJson = JSON.stringify(trainingItems);
-                
-                // Collect and serialize impact items as JSON
-                var impactItems = [];
-                $('#impact-items-container .impact-item').each(function() {
-                    var impactItem = {
-                        categoryId: $(this).find('.impact-category').val() || '',
-                        subCategoryId: $(this).find('.impact-subcategory').val() || '',
-                        impactLevel: $(this).find('.impact-level').val() || 'none',
-                        comments: $(this).find('.impact-comment').val() || ''
-                    };
-                    
-                    // Only add items with category and subcategory
-                    if (impactItem.categoryId && impactItem.subCategoryId) {
-                        impactItems.push(impactItem);
-                    }
-                });
-                managementOfChange.ImpactItemsJson = JSON.stringify(impactItems);
+                // Use JSON values from hidden inputs (updated by the accordion form handlers)
+                // CostItemsJson, TrainingItemsJson, and ImpactItemsJson are already set in hidden fields
+                managementOfChange.CostItemsJson = $('#ManagementOfChange_CostItemsJson').val() || '[]';
+                managementOfChange.TrainingItemsJson = $('#ManagementOfChange_TrainingItemsJson').val() || '[]';
+                managementOfChange.ImpactItemsJson = $('#ManagementOfChange_ImpactItemsJson').val() || '[]';
                 var options = {
                     initialFormData: new FormData(),
                     showLeafArrayIndexes: true,
@@ -2299,7 +2255,791 @@
             // Refresh Select2
             $('#mocProcesses').trigger('change');
         }
-        
-        
+
+        // ============= NEW MOC ACCORDION DESIGN FUNCTIONALITY =============
+
+        // QR Code Generation
+        function generateQRCode() {
+            var mocCode = $('#ManagementOfChange_AutoCode').val() || 'MOC-New';
+            var mocId = $('#ManagementOfChange_Id').val();
+            var qrContainer = document.getElementById('qrcode-container');
+
+            if (!qrContainer) return;
+
+            // Clear existing QR code
+            qrContainer.innerHTML = '';
+
+            // Generate QR code with MOC URL or code
+            var qrUrl = window.location.origin + '/App/ManagementOfChanges/View/' + (mocId || 'new');
+
+            if (typeof qrcode !== 'undefined') {
+                var qr = qrcode(0, 'M');
+                qr.addData(qrUrl);
+                qr.make();
+                qrContainer.innerHTML = qr.createImgTag(3, 4);
+            }
+        }
+
+        // TypeOfChange conditional field handling
+        function initializeTypeOfChangeConditional() {
+            $('#ManagementOfChange_TypeOfChangeId').on('change', function() {
+                var selectedText = $(this).find('option:selected').text().toLowerCase();
+
+                // Show/hide vendor container based on type
+                if (selectedText.includes('vendor') || selectedText.includes('supplier') || selectedText.includes('third party')) {
+                    $('#vendor-container').slideDown();
+                } else {
+                    $('#vendor-container').slideUp();
+                    $('#ManagementOfChange_VendorId').val('');
+                }
+
+                // Show/hide software container based on type
+                if (selectedText.includes('software') || selectedText.includes('application') || selectedText.includes('system') || selectedText.includes('it')) {
+                    $('#software-container').slideDown();
+                } else {
+                    $('#software-container').slideUp();
+                    $('#ManagementOfChange_SoftwareId').val('');
+                }
+            });
+
+            // Trigger change on page load to set initial state
+            $('#ManagementOfChange_TypeOfChangeId').trigger('change');
+        }
+
+        // Duration toggle for temporary date
+        function initializeDurationToggle() {
+            $('#ManagementOfChange_ChangeDuration').on('change', function() {
+                var value = $(this).val();
+                if (value == '2') { // Temporary
+                    $('#temporary-date-container').slideDown();
+                } else {
+                    $('#temporary-date-container').slideUp();
+                    $('#ManagementOfChange_ImplementationDate').val('');
+                }
+            });
+        }
+
+        // Formal study toggle
+        function initializeFormalStudyToggle() {
+            $('input[name="IsFormalStudy"]').on('change', function() {
+                if ($(this).val() == '1') {
+                    $('#study-details').slideDown();
+                } else {
+                    $('#study-details').slideUp();
+                    $('#ManagementOfChange_StudyDetails').val('');
+                }
+            });
+        }
+
+        // Training toggle
+        function initializeTrainingToggle() {
+            $('input[name="IsFormalTraining"]').on('change', function() {
+                if ($(this).val() == '1') {
+                    $('#training-items-container').slideDown();
+                } else {
+                    $('#training-items-container').slideUp();
+                }
+            });
+        }
+
+        // ============= IMPACT ITEMS MANAGEMENT =============
+        var impactItemCounter = 0;
+        var impactItems = [];
+
+        function initializeImpactItems() {
+            // Load existing impact items from JSON
+            var existingJson = $('#ManagementOfChange_ImpactItemsJson').val();
+            if (existingJson) {
+                try {
+                    impactItems = JSON.parse(existingJson);
+                    impactItems.forEach(function(item, index) {
+                        renderImpactItem(item, index);
+                    });
+                    updateImpactChart();
+                } catch(e) {
+                    console.error('Error parsing impact items:', e);
+                }
+            }
+
+            // Add impact button handler
+            $('#add-impact').on('click', function() {
+                var categoryId = $('#ManagementOfChange_MOCCategoryId').val();
+                var categoryText = $('#ManagementOfChange_MOCCategoryId option:selected').text();
+                var subCategoryId = $('#ManagementOfChange_MOCSubCategoryId').val();
+                var subCategoryText = $('#ManagementOfChange_MOCSubCategoryId option:selected').text();
+
+                if (!categoryId) {
+                    abp.notify.warn(app.localize('PleaseSelectCategory'));
+                    return;
+                }
+
+                var item = {
+                    categoryId: categoryId,
+                    categoryName: categoryText,
+                    subCategoryId: subCategoryId,
+                    subCategoryName: subCategoryText || ''
+                };
+
+                impactItems.push(item);
+                renderImpactItem(item, impactItems.length - 1);
+                updateImpactItemsJson();
+                updateImpactChart();
+
+                // Clear selections
+                $('#ManagementOfChange_MOCCategoryId').val('');
+                $('#ManagementOfChange_MOCSubCategoryId').val('');
+            });
+        }
+
+        function renderImpactItem(item, index) {
+            var displayText = item.categoryName;
+            if (item.subCategoryName) {
+                displayText += ' - ' + item.subCategoryName;
+            }
+
+            var html = '<div class="impact-item" data-index="' + index + '">';
+            html += '<span class="impact-item-title">' + displayText + '</span>';
+            html += '<button type="button" class="btn-remove-impact" data-index="' + index + '" title="Remove">';
+            html += '<i class="la la-times"></i>';
+            html += '</button>';
+            html += '</div>';
+
+            $('#impact-items-container').append(html);
+
+            // Bind remove event
+            $('.btn-remove-impact[data-index="' + index + '"]').on('click', function() {
+                var idx = $(this).data('index');
+                impactItems.splice(idx, 1);
+                rebuildImpactItems();
+            });
+        }
+
+        function rebuildImpactItems() {
+            $('#impact-items-container').empty();
+            impactItems.forEach(function(item, index) {
+                renderImpactItem(item, index);
+            });
+            updateImpactItemsJson();
+            updateImpactChart();
+        }
+
+        function updateImpactItemsJson() {
+            $('#ManagementOfChange_ImpactItemsJson').val(JSON.stringify(impactItems));
+        }
+
+        // ============= COST ITEMS MANAGEMENT =============
+        var costItemCounter = 0;
+        var costItems = [];
+
+        function initializeCostItems() {
+            // Load existing cost items from JSON
+            var existingJson = $('#ManagementOfChange_CostItemsJson').val();
+            if (existingJson) {
+                try {
+                    costItems = JSON.parse(existingJson);
+                    costItems.forEach(function(item, index) {
+                        renderCostItem(item, index);
+                    });
+                    updateCostCharts();
+                } catch(e) {
+                    console.error('Error parsing cost items:', e);
+                }
+            }
+
+            // Add cost button handler
+            $('#add-cost').on('click', function() {
+                costItemCounter++;
+                var item = {
+                    id: costItemCounter,
+                    description: '',
+                    estimatedCost: 0,
+                    actualCost: 0,
+                    category: ''
+                };
+                costItems.push(item);
+                renderCostItem(item, costItems.length - 1);
+                updateCostItemsJson();
+            });
+        }
+
+        function renderCostItem(item, index) {
+            var html = '<div class="cost-item" data-index="' + index + '">';
+            html += '<div class="row">';
+            html += '<div class="col-md-4">';
+            html += '<input type="text" class="form-control cost-description" placeholder="' + (app.localize('CostDescription') || 'Description') + '" value="' + (item.description || '') + '" />';
+            html += '</div>';
+            html += '<div class="col-md-3">';
+            html += '<input type="number" class="form-control cost-estimated" placeholder="' + (app.localize('EstimatedCost') || 'Estimated') + '" value="' + (item.estimatedCost || 0) + '" />';
+            html += '</div>';
+            html += '<div class="col-md-3">';
+            html += '<input type="number" class="form-control cost-actual" placeholder="' + (app.localize('ActualCost') || 'Actual') + '" value="' + (item.actualCost || 0) + '" />';
+            html += '</div>';
+            html += '<div class="col-md-2">';
+            html += '<button type="button" class="btn btn-outline-danger btn-remove-cost" data-index="' + index + '">';
+            html += '<i class="la la-trash"></i>';
+            html += '</button>';
+            html += '</div>';
+            html += '</div>';
+            html += '</div>';
+
+            $('#cost-items-container').append(html);
+
+            // Bind events
+            var $item = $('.cost-item[data-index="' + index + '"]');
+
+            $item.find('.cost-description').on('change', function() {
+                costItems[index].description = $(this).val();
+                updateCostItemsJson();
+            });
+
+            $item.find('.cost-estimated').on('change', function() {
+                costItems[index].estimatedCost = parseFloat($(this).val()) || 0;
+                updateCostItemsJson();
+                updateCostCharts();
+            });
+
+            $item.find('.cost-actual').on('change', function() {
+                costItems[index].actualCost = parseFloat($(this).val()) || 0;
+                updateCostItemsJson();
+                updateCostCharts();
+            });
+
+            $item.find('.btn-remove-cost').on('click', function() {
+                var idx = $(this).data('index');
+                costItems.splice(idx, 1);
+                rebuildCostItems();
+            });
+        }
+
+        function rebuildCostItems() {
+            $('#cost-items-container').empty();
+            costItems.forEach(function(item, index) {
+                renderCostItem(item, index);
+            });
+            updateCostItemsJson();
+            updateCostCharts();
+        }
+
+        function updateCostItemsJson() {
+            $('#ManagementOfChange_CostItemsJson').val(JSON.stringify(costItems));
+        }
+
+        // ============= TRAINING ITEMS MANAGEMENT =============
+        var trainingItemCounter = 0;
+        var trainingItems = [];
+
+        function initializeTrainingItems() {
+            // Load existing training items from JSON
+            var existingJson = $('#ManagementOfChange_TrainingItemsJson').val();
+            if (existingJson) {
+                try {
+                    trainingItems = JSON.parse(existingJson);
+                    trainingItems.forEach(function(item, index) {
+                        renderTrainingItem(item, index);
+                    });
+                } catch(e) {
+                    console.error('Error parsing training items:', e);
+                }
+            }
+
+            // Add training button handler
+            $('#add-training').on('click', function() {
+                trainingItemCounter++;
+                var item = {
+                    id: trainingItemCounter,
+                    trainingName: '',
+                    targetAudience: '',
+                    scheduledDate: '',
+                    status: 'Pending'
+                };
+                trainingItems.push(item);
+                renderTrainingItem(item, trainingItems.length - 1);
+                updateTrainingItemsJson();
+            });
+        }
+
+        function renderTrainingItem(item, index) {
+            var html = '<div class="training-item" data-index="' + index + '">';
+            html += '<div class="row">';
+            html += '<div class="col-md-4">';
+            html += '<input type="text" class="form-control training-name" placeholder="' + (app.localize('TrainingName') || 'Training Name') + '" value="' + (item.trainingName || '') + '" />';
+            html += '</div>';
+            html += '<div class="col-md-3">';
+            html += '<input type="text" class="form-control training-audience" placeholder="' + (app.localize('TargetAudience') || 'Target Audience') + '" value="' + (item.targetAudience || '') + '" />';
+            html += '</div>';
+            html += '<div class="col-md-3">';
+            html += '<input type="date" class="form-control training-date" value="' + (item.scheduledDate || '') + '" />';
+            html += '</div>';
+            html += '<div class="col-md-2">';
+            html += '<button type="button" class="btn btn-outline-danger btn-remove-training" data-index="' + index + '">';
+            html += '<i class="la la-trash"></i>';
+            html += '</button>';
+            html += '</div>';
+            html += '</div>';
+            html += '</div>';
+
+            $('#training-items-container').append(html);
+
+            // Bind events
+            var $item = $('.training-item[data-index="' + index + '"]');
+
+            $item.find('.training-name').on('change', function() {
+                trainingItems[index].trainingName = $(this).val();
+                updateTrainingItemsJson();
+            });
+
+            $item.find('.training-audience').on('change', function() {
+                trainingItems[index].targetAudience = $(this).val();
+                updateTrainingItemsJson();
+            });
+
+            $item.find('.training-date').on('change', function() {
+                trainingItems[index].scheduledDate = $(this).val();
+                updateTrainingItemsJson();
+            });
+
+            $item.find('.btn-remove-training').on('click', function() {
+                var idx = $(this).data('index');
+                trainingItems.splice(idx, 1);
+                rebuildTrainingItems();
+            });
+        }
+
+        function rebuildTrainingItems() {
+            $('#training-items-container').empty();
+            trainingItems.forEach(function(item, index) {
+                renderTrainingItem(item, index);
+            });
+            updateTrainingItemsJson();
+        }
+
+        function updateTrainingItemsJson() {
+            $('#ManagementOfChange_TrainingItemsJson').val(JSON.stringify(trainingItems));
+        }
+
+        // ============= CHARTS INITIALIZATION (ApexCharts) =============
+        var impactChart = null;
+        var costChart = null;
+        var costPieChart = null;
+
+        function initializeCharts() {
+            // Initialize Impact Chart (Bar)
+            var impactChartEl = document.getElementById('impactChart');
+            if (impactChartEl) {
+                var impactOptions = {
+                    series: [{
+                        name: app.localize('ImpactAreas') || 'Impact Areas',
+                        data: []
+                    }],
+                    chart: {
+                        type: 'bar',
+                        height: 250,
+                        toolbar: {
+                            show: false
+                        }
+                    },
+                    plotOptions: {
+                        bar: {
+                            borderRadius: 4,
+                            horizontal: false,
+                            columnWidth: '55%',
+                        }
+                    },
+                    dataLabels: {
+                        enabled: false
+                    },
+                    colors: ['#341F97', '#5D3FD3', '#9C88FF', '#C8B6FF'],
+                    title: {
+                        text: app.localize('ImpactByCategory') || 'Impact by Category',
+                        align: 'center',
+                        style: {
+                            fontSize: '14px',
+                            fontWeight: 600,
+                            color: '#341F97'
+                        }
+                    },
+                    xaxis: {
+                        categories: [],
+                        labels: {
+                            style: {
+                                fontSize: '11px'
+                            }
+                        }
+                    },
+                    yaxis: {
+                        min: 0,
+                        forceNiceScale: true,
+                        labels: {
+                            formatter: function(val) {
+                                return Math.floor(val);
+                            }
+                        }
+                    },
+                    fill: {
+                        opacity: 0.8
+                    },
+                    tooltip: {
+                        y: {
+                            formatter: function(val) {
+                                return val + ' items';
+                            }
+                        }
+                    }
+                };
+
+                impactChart = new ApexCharts(impactChartEl, impactOptions);
+                impactChart.render();
+            }
+
+            // Initialize Cost Bar Chart
+            var costChartEl = document.getElementById('costChart');
+            if (costChartEl) {
+                var costOptions = {
+                    series: [
+                        {
+                            name: app.localize('Estimated') || 'Estimated',
+                            data: []
+                        },
+                        {
+                            name: app.localize('Actual') || 'Actual',
+                            data: []
+                        }
+                    ],
+                    chart: {
+                        type: 'bar',
+                        height: 250,
+                        toolbar: {
+                            show: false
+                        }
+                    },
+                    plotOptions: {
+                        bar: {
+                            borderRadius: 4,
+                            horizontal: false,
+                            columnWidth: '55%',
+                        }
+                    },
+                    dataLabels: {
+                        enabled: false
+                    },
+                    colors: ['#341F97', '#198754'],
+                    title: {
+                        text: app.localize('CostComparison') || 'Cost Comparison',
+                        align: 'center',
+                        style: {
+                            fontSize: '14px',
+                            fontWeight: 600,
+                            color: '#341F97'
+                        }
+                    },
+                    xaxis: {
+                        categories: [],
+                        labels: {
+                            style: {
+                                fontSize: '11px'
+                            }
+                        }
+                    },
+                    yaxis: {
+                        min: 0,
+                        labels: {
+                            formatter: function(val) {
+                                return '$' + val.toLocaleString();
+                            }
+                        }
+                    },
+                    fill: {
+                        opacity: 0.8
+                    },
+                    tooltip: {
+                        y: {
+                            formatter: function(val) {
+                                return '$' + val.toLocaleString();
+                            }
+                        }
+                    },
+                    legend: {
+                        position: 'top'
+                    }
+                };
+
+                costChart = new ApexCharts(costChartEl, costOptions);
+                costChart.render();
+            }
+
+            // Initialize Cost Pie Chart (Donut)
+            var costPieChartEl = document.getElementById('costPieChart');
+            if (costPieChartEl) {
+                var costPieOptions = {
+                    series: [0, 0],
+                    chart: {
+                        type: 'donut',
+                        height: 250
+                    },
+                    labels: [app.localize('Estimated') || 'Estimated', app.localize('Actual') || 'Actual'],
+                    colors: ['#341F97', '#198754'],
+                    title: {
+                        text: app.localize('CostDistribution') || 'Cost Distribution',
+                        align: 'center',
+                        style: {
+                            fontSize: '14px',
+                            fontWeight: 600,
+                            color: '#341F97'
+                        }
+                    },
+                    plotOptions: {
+                        pie: {
+                            donut: {
+                                size: '65%',
+                                labels: {
+                                    show: true,
+                                    total: {
+                                        show: true,
+                                        label: app.localize('Total') || 'Total',
+                                        formatter: function(w) {
+                                            return '$' + w.globals.seriesTotals.reduce((a, b) => a + b, 0).toLocaleString();
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    dataLabels: {
+                        enabled: true,
+                        formatter: function(val) {
+                            return val.toFixed(1) + '%';
+                        }
+                    },
+                    legend: {
+                        position: 'bottom'
+                    },
+                    tooltip: {
+                        y: {
+                            formatter: function(val) {
+                                return '$' + val.toLocaleString();
+                            }
+                        }
+                    }
+                };
+
+                costPieChart = new ApexCharts(costPieChartEl, costPieOptions);
+                costPieChart.render();
+            }
+        }
+
+        function updateImpactChart() {
+            if (!impactChart) return;
+
+            // Group impact items by category
+            var categoryCount = {};
+            impactItems.forEach(function(item) {
+                if (item.categoryName) {
+                    categoryCount[item.categoryName] = (categoryCount[item.categoryName] || 0) + 1;
+                }
+            });
+
+            var categories = Object.keys(categoryCount);
+            var data = Object.values(categoryCount);
+
+            impactChart.updateOptions({
+                xaxis: {
+                    categories: categories
+                }
+            });
+            impactChart.updateSeries([{
+                name: app.localize('ImpactAreas') || 'Impact Areas',
+                data: data
+            }]);
+        }
+
+        function updateCostCharts() {
+            var categories = [];
+            var estimatedData = [];
+            var actualData = [];
+            var totalEstimated = 0;
+            var totalActual = 0;
+
+            costItems.forEach(function(item, index) {
+                categories.push(item.description || ('Item ' + (index + 1)));
+                estimatedData.push(item.estimatedCost || 0);
+                actualData.push(item.actualCost || 0);
+                totalEstimated += (item.estimatedCost || 0);
+                totalActual += (item.actualCost || 0);
+            });
+
+            // Update bar chart
+            if (costChart) {
+                costChart.updateOptions({
+                    xaxis: {
+                        categories: categories
+                    }
+                });
+                costChart.updateSeries([
+                    {
+                        name: app.localize('Estimated') || 'Estimated',
+                        data: estimatedData
+                    },
+                    {
+                        name: app.localize('Actual') || 'Actual',
+                        data: actualData
+                    }
+                ]);
+            }
+
+            // Update pie chart
+            if (costPieChart) {
+                costPieChart.updateSeries([totalEstimated, totalActual]);
+            }
+        }
+
+        // ============= ATTACHMENT UPLOAD HANDLING =============
+        function initializeAttachmentUpload() {
+            var uploadArea = document.getElementById('attachment-box');
+            var fileInput = document.getElementById('attachments');
+
+            if (!uploadArea || !fileInput) return;
+
+            // Click to upload
+            uploadArea.addEventListener('click', function() {
+                fileInput.click();
+            });
+
+            // Drag and drop
+            uploadArea.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+            });
+
+            uploadArea.addEventListener('dragleave', function() {
+                uploadArea.classList.remove('dragover');
+            });
+
+            uploadArea.addEventListener('drop', function(e) {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                handleFiles(e.dataTransfer.files);
+            });
+
+            // File input change
+            fileInput.addEventListener('change', function() {
+                handleFiles(this.files);
+            });
+        }
+
+        function handleFiles(files) {
+            var fileList = document.getElementById('attachment-list');
+            if (!fileList) return;
+
+            for (var i = 0; i < files.length; i++) {
+                var file = files[i];
+                mocAllFiles.push(file);
+
+                var fileItem = document.createElement('div');
+                fileItem.className = 'file-item d-flex justify-content-between align-items-center p-2 border rounded mt-2';
+                fileItem.innerHTML = '<span><i class="la la-file"></i> ' + file.name + ' (' + formatFileSize(file.size) + ')</span>' +
+                    '<button type="button" class="btn btn-sm btn-outline-danger" onclick="removeNewFile(this, ' + (mocAllFiles.length - 1) + ')">' +
+                    '<i class="la la-times"></i></button>';
+                fileList.appendChild(fileItem);
+            }
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            var k = 1024;
+            var sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            var i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        // Global function for removing new files
+        window.removeNewFile = function(btn, index) {
+            mocAllFiles.splice(index, 1);
+            $(btn).closest('.file-item').remove();
+        };
+
+        // ============= SEND FOR APPROVAL INTEGRATION =============
+        var _sendForApprovalModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/ManagementOfChanges/SendForApprovalModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ManagementOfChanges/_SendForApprovalModal.js',
+            modalClass: 'SendMOCForApprovalModal'
+        });
+
+        function initializeSendForApproval() {
+            $('#btnSendForApproval').on('click', function() {
+                var mocId = $('#ManagementOfChange_Id').val();
+
+                if (!mocId || mocId === '0') {
+                    abp.message.warn(app.localize('PleaseSaveTheMOCFirst') || 'Please save the MOC first before sending for approval.');
+                    return;
+                }
+
+                _sendForApprovalModal.open({ id: mocId });
+            });
+
+            // Refresh when approval is sent
+            abp.event.on('app.moc.approvalSent', function() {
+                abp.event.trigger('app.createOrEditManagementOfChangeModalSaved');
+            });
+        }
+
+        // ============= MOC SUB CATEGORY CASCADING =============
+        function initializeMOCCategoryCascading() {
+            $('#ManagementOfChange_MOCCategoryId').on('change', function() {
+                var categoryId = $(this).val();
+
+                if (!categoryId) {
+                    $('#ManagementOfChange_MOCSubCategoryId').empty().append('<option value="">' + (app.localize('SelectSubCategory') || 'Select Sub-Category') + '</option>');
+                    return;
+                }
+
+                // Load sub-categories
+                _managementOfChangesService.getMOCSubCategoryByMOCCategoryId(parseInt(categoryId))
+                    .done(function(result) {
+                        var $select = $('#ManagementOfChange_MOCSubCategoryId');
+                        $select.empty().append('<option value="">' + (app.localize('SelectSubCategory') || 'Select Sub-Category') + '</option>');
+
+                        result.forEach(function(item) {
+                            $select.append('<option value="' + item.id + '">' + item.displayName + '</option>');
+                        });
+                    });
+            });
+        }
+
+        // ============= INITIALIZE ALL NEW FUNCTIONALITY =============
+        function initializeNewMOCFunctionality() {
+            // Generate QR code
+            generateQRCode();
+
+            // Initialize conditional field handlers
+            initializeTypeOfChangeConditional();
+            initializeDurationToggle();
+            initializeFormalStudyToggle();
+            initializeTrainingToggle();
+
+            // Initialize dynamic items
+            initializeImpactItems();
+            initializeCostItems();
+            initializeTrainingItems();
+
+            // Initialize charts
+            initializeCharts();
+
+            // Initialize attachment upload
+            initializeAttachmentUpload();
+
+            // Initialize Send for Approval
+            initializeSendForApproval();
+
+            // Initialize MOC category cascading
+            initializeMOCCategoryCascading();
+        }
+
+        // Call initialization when modal is ready
+        // This will be called from the init function
+        setTimeout(function() {
+            initializeNewMOCFunctionality();
+        }, 100);
+
+
     };
 })(jQuery);

@@ -42,7 +42,8 @@ namespace GRC.Web.Areas.App.Views.InternalAuditPlans.Components.AddEditQuestionC
                     Question = getChecklistQuestionForEditOutput.ChecklistQuestion.Question,
                     QuestionId = (int)getChecklistQuestionForEditOutput.ChecklistQuestion.Id,
                     ChecklistSubClauseId = getChecklistQuestionForEditOutput.ChecklistQuestion.ChecklistSubClauseId,
-                    InternalAuditPlanChecklistId = InternalAuditPlanChecklistId
+                    InternalAuditPlanChecklistId = InternalAuditPlanChecklistId,
+                    QuestionGuid = getChecklistQuestionForEditOutput.AuditQuestion?.QuestionGuid
                 };
 
 

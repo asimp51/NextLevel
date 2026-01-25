@@ -3,6 +3,7 @@
 
         var _projectFilesService = abp.services.app.projectFiles;
         var _projectFileWorkflowsService = abp.services.app.projectFileWorkflows;
+        var _remindersService = abp.services.app.reminders;
 
         var _modalManager;
         var _$projectFileInformationForm = null;
@@ -591,7 +592,6 @@
 
         });
         abp.event.on('app.ReloadProjectFileApproverModel', function (data) {
-            debugger;
             $.ajax({
                 method: 'POST',
                 url: abp.appPath + "App/ProjectFiles/RestoreProjectFile",
@@ -601,14 +601,22 @@
                 success: function (response) {
                     $("#ProjectFileInformationsTab").html("")
                     $("#ProjectFileInformationsTab").html(response)
-                    //$("#ProjectFiles_Tags").select2({
-                    //    tags: true,
-                    //    tokenSeparators: [',', ' ']
-                    //});
                     $('.date-picker').datetimepicker({
                         locale: abp.localization.currentLanguage.name,
                         format: 'L'
                     });
+
+                    // Initialize tabs for the restore modal
+                    initializeRestoreTabs();
+
+                    // Initialize DataTable for version history if exists
+                    initializeRestoreDataTable();
+
+                    // Load reminders for the restore modal
+                    var restoredProjectFileId = $('input[name="id"]').val();
+                    if (restoredProjectFileId) {
+                        loadRemindersRestore(restoredProjectFileId);
+                    }
                 }
             });
         });
@@ -666,10 +674,139 @@
                         locale: abp.localization.currentLanguage.name,
                         format: 'L'
                     });
+
+                    // Initialize tabs for the restore modal
+                    initializeRestoreTabs();
+
+                    // Initialize DataTable for version history if exists
+                    initializeRestoreDataTable();
+
+                    // Load reminders for the restore modal
+                    var restoredProjectFileId = $('input[name="id"]').val();
+                    if (restoredProjectFileId) {
+                        loadRemindersRestore(restoredProjectFileId);
+                    }
                 }
             });
 
         });
+
+        // Initialize tabs for restore modal
+        function initializeRestoreTabs() {
+            $('.view-project-file-modal .pf-tab-btn').off('click').on('click', function() {
+                var tabId = $(this).data('tab');
+
+                // Update active states
+                $(this).closest('.pf-tabs-header').find('.pf-tab-btn').removeClass('active');
+                $(this).addClass('active');
+
+                // Show/hide content
+                $(this).closest('.pf-card').find('.pf-tab-content').removeClass('active');
+                $('#' + tabId + '-tab').addClass('active');
+            });
+        }
+
+        // Initialize DataTable for restore modal version history
+        function initializeRestoreDataTable() {
+            var table = $('#FileHistoryVersionRestore');
+            if (table.length && !$.fn.DataTable.isDataTable(table)) {
+                table.DataTable({
+                    info: false,
+                    order: [],
+                    serverSide: false,
+                    pageLength: 5,
+                    lengthChange: false,
+                    ordering: false,
+                    searching: false,
+                    language: {
+                        emptyTable: '<div class="d-flex flex-column flex-center"><i class="fas fa-inbox fa-3x text-muted mb-3"></i><div class="text-muted">No versions found</div></div>'
+                    }
+                });
+            }
+        }
+
+        // Load reminders for the restore modal
+        function loadRemindersRestore(projectFileId) {
+            if (!_remindersService) {
+                $('#reminderRestore').html('<div class="empty-state"><i class="far fa-bell"></i><p>' + app.localize('NoRemindersFound') + '</p></div>');
+                return;
+            }
+            // ModuleId 8 is for Document Management / ProjectFiles
+            _remindersService.getRemindersByRecordId(parseInt(projectFileId), 8)
+                .done(function (reminders) {
+                    displayRemindersRestore(reminders);
+                })
+                .fail(function () {
+                    $('#reminderRestore').html('<div class="empty-state"><i class="far fa-bell"></i><p>' + app.localize('NoRemindersFound') + '</p></div>');
+                });
+        }
+
+        // Display reminders in the restore modal footer card
+        function displayRemindersRestore(reminders) {
+            if (!reminders || reminders.length === 0) {
+                $('#reminderRestore').html('<div class="empty-state"><i class="far fa-bell"></i><p>' + app.localize('NoRemindersFound') + '</p></div>');
+                return;
+            }
+
+            var html = '';
+            reminders.forEach(function (reminder) {
+                var reminderDate = moment(reminder.reminderDate).format('MMM DD, YYYY');
+                var isPast = moment(reminder.reminderDate).isBefore(moment());
+                var statusClass = isPast ? 'text-danger' : 'text-success';
+
+                html += '<div class="reminder-item">';
+                html += '<div>';
+                html += '<i class="fas fa-bell ' + statusClass + ' mr-1"></i>';
+                html += '<strong>' + reminderDate + '</strong><br/>';
+                html += '<small class="text-muted">' + (reminder.message || '') + '</small>';
+                html += '</div>';
+                html += '<div>';
+                html += '<a href="#" class="edit-reminder-restore action-link mr-1" data-reminder-id="' + reminder.id + '" title="' + app.localize('Edit') + '">';
+                html += '<i class="fas fa-edit"></i></a>';
+                html += '<a href="#" class="delete-reminder-restore action-link text-danger" data-reminder-id="' + reminder.id + '" title="' + app.localize('Delete') + '">';
+                html += '<i class="fas fa-trash-alt"></i></a>';
+                html += '</div>';
+                html += '</div>';
+            });
+
+            $('#reminderRestore').html(html);
+
+            // Bind edit/delete handlers for restore modal
+            $('.edit-reminder-restore').off('click').on('click', function (e) {
+                e.preventDefault();
+                var reminderId = $(this).data('reminder-id');
+                // Open reminder edit modal - you may need to implement this
+                console.log('Edit reminder:', reminderId);
+            });
+
+            $('.delete-reminder-restore').off('click').on('click', function (e) {
+                e.preventDefault();
+                var reminderId = $(this).data('reminder-id');
+                deleteReminderRestore(reminderId);
+            });
+        }
+
+        // Delete reminder for restore modal
+        function deleteReminderRestore(reminderId) {
+            abp.message.confirm(
+                app.localize('ReminderDeleteWarningMessage'),
+                app.localize('AreYouSure'),
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        _remindersService.delete({ id: reminderId })
+                            .done(function () {
+                                abp.notify.success(app.localize('SuccessfullyDeleted'));
+                                // Reload reminders
+                                var projectFileId = $('input[name="id"]').val();
+                                if (projectFileId) {
+                                    loadRemindersRestore(projectFileId);
+                                }
+                            });
+                    }
+                }
+            );
+        }
+
         $(document).on("click", "#file-upload", function (event) {
             event.stopImmediatePropagation()
 

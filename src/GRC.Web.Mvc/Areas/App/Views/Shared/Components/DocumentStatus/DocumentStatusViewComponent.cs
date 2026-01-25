@@ -74,8 +74,7 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.DocumentStatus
         {
             get
             {
-                var sizeClass = Size == "large" ? "kt-badge--inline" : "";
-                return $"label kt-badge kt-badge--{StatusColor} {sizeClass}";
+                return $"badge1 badge-{StatusColor}";
             }
         }
 

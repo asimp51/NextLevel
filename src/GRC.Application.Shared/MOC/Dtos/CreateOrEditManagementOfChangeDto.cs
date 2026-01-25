@@ -105,6 +105,10 @@ namespace GRC.MOC.Dtos
 
         public int? ProcessId { get; set; }
 
+        public int? VendorId { get; set; }
+
+        public int? SoftwareId { get; set; }
+
         public int? MOCCategoryId { get; set; }
 
         public int? MOCSubCategoryId { get; set; }

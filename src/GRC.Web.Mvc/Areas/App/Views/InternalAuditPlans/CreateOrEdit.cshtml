@@ -129,9 +129,9 @@
                                        type="text"
                                        value="@(Model.InternalAuditPlan.StartDate.HasValue && Model.InternalAuditPlan.EndDate.HasValue ? Model.InternalAuditPlan.StartDate.Value.ToString("dd/MM/yyyy") + " - " + Model.InternalAuditPlan.EndDate.Value.ToString("dd/MM/yyyy") : "")" />
                             </div>
-                            <!-- Hidden fields for form serialization -->
-                            <input type="hidden" id="InternalAuditPlan_StartDate" name="startDate" value="@Model.InternalAuditPlan.StartDate" />
-                            <input type="hidden" id="InternalAuditPlan_EndDate" name="endDate" value="@Model.InternalAuditPlan.EndDate" />
+                            <!-- Hidden fields for form serialization (formatted as dd/MM/yyyy for JS parseDate function) -->
+                            <input type="hidden" id="InternalAuditPlan_StartDate" name="startDate" value="@(Model.InternalAuditPlan.StartDate.HasValue ? Model.InternalAuditPlan.StartDate.Value.ToString("dd/MM/yyyy") : "")" />
+                            <input type="hidden" id="InternalAuditPlan_EndDate" name="endDate" value="@(Model.InternalAuditPlan.EndDate.HasValue ? Model.InternalAuditPlan.EndDate.Value.ToString("dd/MM/yyyy") : "")" />
                         </div>
                         <div class="col-md-2 mb-3">
                             <label class="form-label" for="ManagementReview_StartTime">@L("ManDays")<span class="text-danger">*</span></label>

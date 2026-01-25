@@ -13001,6 +13001,9 @@ namespace GRC.Migrations
                     b.Property<string>("Signature")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("SoftwareId")
+                        .HasColumnType("int");
+
                     b.Property<string>("StudyDetails")
                         .HasColumnType("nvarchar(max)");
 
@@ -13014,6 +13017,9 @@ namespace GRC.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("TypeOfChangeId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("VendorId")
                         .HasColumnType("int");
 
                     b.Property<long?>("VerifiedById")
@@ -13035,9 +13041,13 @@ namespace GRC.Migrations
 
                     b.HasIndex("ProjectFileId");
 
+                    b.HasIndex("SoftwareId");
+
                     b.HasIndex("TenantId");
 
                     b.HasIndex("TypeOfChangeId");
+
+                    b.HasIndex("VendorId");
 
                     b.HasIndex("VerifiedById");
 
@@ -21398,9 +21408,17 @@ namespace GRC.Migrations
                         .WithMany()
                         .HasForeignKey("ProjectFileId");
 
+                    b.HasOne("GRC.BCM.BCSoftware", "SoftwareFk")
+                        .WithMany()
+                        .HasForeignKey("SoftwareId");
+
                     b.HasOne("GRC.MOC.TypeOfChange", "TypeOfChangeFk")
                         .WithMany()
                         .HasForeignKey("TypeOfChangeId");
+
+                    b.HasOne("GRC.BCM.Vendor", "VendorFk")
+                        .WithMany()
+                        .HasForeignKey("VendorId");
 
                     b.HasOne("GRC.Authorization.Users.User", "VerifiedByFk")
                         .WithMany()

@@ -114,7 +114,7 @@
     <div class="col-lg-12">
         <!-- Main Horizontal Tabs (Process) -->
         <div class="custom-tabs-system">
-            <!-- Horizontal Tabs Header -->
+            <!-- Desktop: Horizontal Tabs Header (hidden on mobile) -->
             <div class="horizontal-tabs-header">
                 <div class="nav horizontal-nav" role="tablist">
                     @for (int i = 0; i < data.Count; i++)
@@ -128,13 +128,21 @@
                 </div>
             </div>
 
-            <!-- Horizontal Tab Content -->
+            <!-- Desktop: Horizontal Tab Content / Mobile: Accordion -->
             <div class="horizontal-tab-content">
                 @for (int i = 0; i < data.Count; i++)
                 {
-                    <div class="tab-pane @(i == 0 ? "active" : "")" id="process_tab_@data[i].ProcessId">
+                    <!-- Mobile: Process Accordion Header (hidden on desktop) -->
+                    <h2 class="resp-accordion master-accordion @(i == 0 ? "resp-tab-active" : "")"
+                        data-process-id="@data[i].ProcessId"
+                        data-tab-target="#process_tab_@data[i].ProcessId">
+                        @data[i].ProcessName
+                        <span class="resp-arrow"></span>
+                    </h2>
+
+                    <div class="tab-pane @(i == 0 ? "active resp-tab-content-active" : "resp-accordion-closed")" id="process_tab_@data[i].ProcessId">
                         <div class="vertical-tabs-container">
-                            <!-- Vertical Tabs Navigation (Department/SubClause) -->
+                            <!-- Desktop: Vertical Tabs Navigation (hidden on mobile) -->
                             <div class="vertical-tabs-nav">
                                 <div class="nav vertical-nav" role="tablist">
                                     @for (int j = 0; j < data[i].SubClause.Count; j++)
@@ -150,11 +158,21 @@
                                 </div>
                             </div>
 
-                            <!-- Vertical Tab Content -->
+                            <!-- Vertical Tab Content with Mobile Accordions -->
                             <div class="vertical-tab-content">
                                 @for (int j = 0; j < data[i].SubClause.Count; j++)
                                 {
-                                    <div class="tab-pane department-content @(i == 0 && j == 0 ? "active" : "")"
+                                    <!-- Mobile: Department/SubClause Accordion Header (hidden on desktop) -->
+                                    <h2 class="resp-accordion clause-accordion @(i == 0 && j == 0 ? "resp-tab-active" : "")"
+                                        data-process-id="@data[i].ProcessId"
+                                        data-department-id="@data[i].SubClause[j].ClauseId"
+                                        data-department-name="@data[i].SubClause[j].ClauseName"
+                                        data-tab-target="#dept_@(data[i].ProcessId)_@(data[i].SubClause[j].ClauseId)">
+                                        @data[i].SubClause[j].ClauseName
+                                        <span class="resp-arrow"></span>
+                                    </h2>
+
+                                    <div class="tab-pane department-content @(i == 0 && j == 0 ? "active resp-tab-content-active" : "resp-accordion-closed")"
                                          id="dept_@(data[i].ProcessId)_@(data[i].SubClause[j].ClauseId)"
                                          data-process-id="@data[i].ProcessId"
                                          data-department-id="@data[i].SubClause[j].ClauseId">

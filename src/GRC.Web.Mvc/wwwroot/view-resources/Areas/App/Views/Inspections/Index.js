@@ -47,26 +47,16 @@
 
         // Status rendering helper
         function renderStatus(status) {
-            if (status == null) return '<span class="badge badge-secondary">-</span>';
+            if (status == null) return '<span class="badge1 badge-secondary">-</span>';
             switch (status) {
                 case 1:
-                    return '<span class="badge badge-primary">' + app.localize('Scheduled') + '</span>';
+                    return '<span class="badge1 badge-warning">Pending</span>';
                 case 2:
-                    return '<span class="badge badge-info">' + app.localize('InProgress') + '</span>';
+                    return '<span class="badge1 badge-success">Completed</span>';
                 case 3:
-                    return '<span class="badge badge-warning">' + app.localize('OnHold') + '</span>';
-                case 4:
-                    return '<span class="badge badge-secondary">' + app.localize('Completed') + '</span>';
-                case 5:
-                    return '<span class="badge badge-success">' + app.localize('Passed') + '</span>';
-                case 6:
-                    return '<span class="badge badge-danger">' + app.localize('Failed') + '</span>';
-                case 7:
-                    return '<span class="badge badge-dark">' + app.localize('ReInspection') + '</span>';
-                case 8:
-                    return '<span class="badge badge-secondary">' + app.localize('Cancelled') + '</span>';
+                    return '<span class="badge1 badge-danger">Cancelled</span>';
                 default:
-                    return '<span class="badge badge-secondary">' + status + '</span>';
+                    return '<span class="badge1 badge-secondary">' + status + '</span>';
             }
         }
 

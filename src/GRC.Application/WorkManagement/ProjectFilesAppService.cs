@@ -13,6 +13,7 @@ using Abp.Net.Mail;
 using Abp.Notifications;
 using Abp.Organizations;
 using Abp.RealTime;
+using Abp.Runtime.Security;
 using Abp.UI;
 using GRC.Authorization;
 using GRC.Authorization.Users;
@@ -47,6 +48,17 @@ using System.Text;
 using System.Threading.Tasks;
 using PuppeteerSharp;
 using PuppeteerSharp.Media;
+// Syncfusion for PDF generation and document conversion
+using Syncfusion.Pdf;
+using Syncfusion.Pdf.Parsing;
+using Syncfusion.HtmlConverter;
+using Syncfusion.DocIO;
+using Syncfusion.DocIO.DLS;
+using Syncfusion.DocIORenderer;
+using Syncfusion.XlsIO;
+using Syncfusion.XlsIORenderer;
+using Syncfusion.Presentation;
+using Syncfusion.PresentationRenderer;
 
 namespace GRC.WorkManagement
 {
@@ -246,8 +258,7 @@ namespace GRC.WorkManagement
                                            FileName = o.DocumentName,
                                            Id = o.Id,
                                            CreationTime = o.CreationTime,
-                                           CreatorUserId = o.CreatorUserId,
-                                           ResolutionStatus = o.ResolutionStatus
+                                           CreatorUserId = o.CreatorUserId
                                        },
                                        ProjectName = s1 == null || s1.Name == null ? "" : s1.Name.ToString(),
                                        ApprovalStatusName = _projectFileWorkflowRepository.GetAll().Where(c => c.ProjectFileId == o.Id && c.UserId == AbpSession.UserId).FirstOrDefault().Status == 1 ? "Approved" : "Rejected",
@@ -2463,6 +2474,31 @@ namespace GRC.WorkManagement
                 typeName = docType?.DocumentTypeName ?? "";
             }
 
+            // Determine approval date with fallback logic
+            // 1. Use projectFile.ApprovalDate if available
+            // 2. If document is approved (status 2) but ApprovalDate is null, use last workflow action date
+            // 3. If document is rejected (status 3), use last workflow action date as rejection date
+            DateTime? approvalDate = projectFile.ApprovalDate;
+            if (!approvalDate.HasValue && (projectFile.ResolutionStatus == 2 || projectFile.ResolutionStatus == 3))
+            {
+                // Get the last action date from workflows
+                var lastActionDate = workflows
+                    .Where(w => w.Status.HasValue)
+                    .Select(w => w.AcknowledgedDate ?? w.ReviewedDate ?? w.SignedDate ?? w.LastModificationTime)
+                    .Where(d => d.HasValue)
+                    .OrderByDescending(d => d)
+                    .FirstOrDefault();
+
+                approvalDate = lastActionDate ?? projectFile.LastModificationTime;
+
+                // Fix the database - update the ApprovalDate permanently
+                if (approvalDate.HasValue)
+                {
+                    projectFile.ApprovalDate = approvalDate;
+                    await _projectFileRepository.UpdateAsync(projectFile);
+                }
+            }
+
             // Build workflow summary data
             var summaryData = new WorkflowSummaryPdfDto
             {
@@ -2472,7 +2508,7 @@ namespace GRC.WorkManagement
                 Version = projectFile.Version,
                 StatusCode = projectFile.ResolutionStatus ?? 1,
                 Status = GetStatusText(projectFile.ResolutionStatus),
-                ApprovalDate = projectFile.ApprovalDate,
+                ApprovalDate = approvalDate,
                 CreatedBy = creator != null ? $"{creator.Name} {creator.Surname}" : "",
                 CreationTime = projectFile.CreationTime,
                 Department = departmentName,
@@ -2515,7 +2551,12 @@ namespace GRC.WorkManagement
             byte[] pdfBytes;
             string fileName;
 
-            if (input.PdfType == 2 && !string.IsNullOrEmpty(projectFile.FilePath))
+            // Check if we have a document to include (legacy Bytes, new FilePath, or RecordId pattern)
+            bool hasDocument = (projectFile.Bytes != null && projectFile.Bytes.Length > 0) ||
+                               !string.IsNullOrEmpty(projectFile.FilePath) ||
+                               (projectFile.RecordId != null && !string.IsNullOrEmpty(projectFile.FileName));
+
+            if (input.PdfType == 2 && hasDocument)
             {
                 // Option 2: Document with Summary
                 pdfBytes = await GenerateDocumentWithSummaryPdf(projectFile, summaryData, timezoneId);
@@ -2553,48 +2594,272 @@ namespace GRC.WorkManagement
             // Generate the summary PDF first
             var summaryPdfBytes = await GenerateSummaryOnlyPdf(data, timezoneId);
 
-            // Try to download the original document
+            // Try to get the original document bytes
             byte[] originalDocBytes = null;
-            bool isOriginalPdf = false;
 
-            if (!string.IsNullOrEmpty(projectFile.FilePath))
+            // SCENARIO 1: Legacy - Check if Bytes field has data directly in database
+            if (projectFile.Bytes != null && projectFile.Bytes.Length > 0)
+            {
+                Logger.Info($"Using legacy Bytes from database - Size: {projectFile.Bytes.Length} bytes");
+                originalDocBytes = projectFile.Bytes;
+            }
+            // SCENARIO 2: New - FilePath exists (encrypted), need to decrypt and download from Azure
+            else if (!string.IsNullOrEmpty(projectFile.FilePath))
             {
                 try
                 {
                     var container = await _blobMethods.SetUpContainer();
-                    // Use the same pattern as GetProjectFileForEdit (line 572)
-                    var directory = "DocumentManagement/" + projectFile.RecordId + "/";
-                    var fileName = projectFile.FileName + projectFile.FileExtension;
-                    originalDocBytes = await _blobMethods.DownloadToByteArray(container, directory, fileName);
-                    isOriginalPdf = projectFile.FilePath.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase);
+
+                    // Decrypt the FilePath
+                    var decryptedPath = SimpleStringCipher.Instance.Decrypt(projectFile.FilePath);
+                    Logger.Info($"Downloading from encrypted FilePath - Decrypted: {decryptedPath}");
+
+                    // Download using the decrypted path
+                    var result = await _blobMethods.DownloadToByteArray(container, decryptedPath);
+                    if (result != null)
+                    {
+                        originalDocBytes = result.Item1;
+                        Logger.Info($"Successfully downloaded from FilePath - Size: {originalDocBytes?.Length ?? 0} bytes");
+                    }
                 }
                 catch (Exception ex)
                 {
-                    // Log error but continue with just summary
-                    Logger.Error($"Error downloading original document: {ex.Message}");
+                    Logger.Error($"Error downloading from FilePath: {ex.Message}", ex);
+                }
+            }
+            // SCENARIO 3: Fallback - Try using RecordId/Id pattern
+            else if (projectFile.RecordId != null || !string.IsNullOrEmpty(projectFile.FileName))
+            {
+                try
+                {
+                    var container = await _blobMethods.SetUpContainer();
+                    var recordId = projectFile.RecordId ?? projectFile.Id;
+                    var directory = "DocumentManagement/" + recordId + "/";
+                    var fileName = projectFile.FileName + (projectFile.FileExtension ?? "");
+
+                    Logger.Info($"Downloading using RecordId pattern - Directory: {directory}, FileName: {fileName}");
+
+                    originalDocBytes = await _blobMethods.DownloadToByteArray(container, directory, fileName);
+
+                    // If download with RecordId failed, try with document's own Id
+                    if ((originalDocBytes == null || originalDocBytes.Length == 0) && projectFile.RecordId != null)
+                    {
+                        Logger.Info($"Retrying with document's own Id: {projectFile.Id}");
+                        var fallbackDirectory = "DocumentManagement/" + projectFile.Id + "/";
+                        originalDocBytes = await _blobMethods.DownloadToByteArray(container, fallbackDirectory, fileName);
+                    }
+
+                    if (originalDocBytes != null && originalDocBytes.Length > 0)
+                    {
+                        Logger.Info($"Successfully downloaded using RecordId pattern - Size: {originalDocBytes.Length} bytes");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Logger.Error($"Error downloading using RecordId pattern: {ex.Message}", ex);
                 }
             }
 
-            // If original is PDF, merge them; otherwise just return summary
-            if (originalDocBytes != null && isOriginalPdf)
+            if (originalDocBytes == null || originalDocBytes.Length == 0)
             {
-                return MergePdfs(originalDocBytes, summaryPdfBytes);
+                Logger.Warn($"Could not get document bytes - Bytes: {projectFile.Bytes?.Length ?? 0}, FilePath: {projectFile.FilePath}, RecordId: {projectFile.RecordId}, FileName: {projectFile.FileName}");
             }
 
-            // If original is not PDF or couldn't be downloaded, return summary only
+            // If we have the original document, convert to PDF if needed and merge
+            if (originalDocBytes != null && originalDocBytes.Length > 0)
+            {
+                byte[] originalPdfBytes = null;
+                var extension = projectFile.FileExtension?.ToLowerInvariant() ?? "";
+
+                Logger.Info($"Converting document to PDF - Extension: {extension}, Size: {originalDocBytes.Length} bytes");
+
+                try
+                {
+                    // Convert document to PDF based on extension
+                    originalPdfBytes = extension switch
+                    {
+                        ".pdf" => originalDocBytes, // Already PDF
+                        ".doc" => ConvertWordToPdf(originalDocBytes),
+                        ".docx" => ConvertWordToPdf(originalDocBytes),
+                        ".xls" => ConvertExcelToPdf(originalDocBytes),
+                        ".xlsx" => ConvertExcelToPdf(originalDocBytes),
+                        ".ppt" => ConvertPowerPointToPdf(originalDocBytes),
+                        ".pptx" => ConvertPowerPointToPdf(originalDocBytes),
+                        _ => null // Unsupported format
+                    };
+
+                    if (originalPdfBytes != null && originalPdfBytes.Length > 0)
+                    {
+                        Logger.Info($"Document converted successfully - PDF Size: {originalPdfBytes.Length} bytes");
+                        var mergedPdf = MergePdfs(originalPdfBytes, summaryPdfBytes);
+                        Logger.Info($"PDFs merged successfully - Final Size: {mergedPdf.Length} bytes");
+                        return mergedPdf;
+                    }
+                    else
+                    {
+                        Logger.Warn($"Document conversion returned empty result for extension: {extension}");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Logger.Error($"Error converting document to PDF - Extension: {extension}, Error: {ex.Message}", ex);
+                }
+            }
+            else
+            {
+                Logger.Warn($"No original document bytes to convert - originalDocBytes is null or empty");
+            }
+
+            // If conversion failed or format not supported, return summary only
             return summaryPdfBytes;
         }
 
         /// <summary>
-        /// Merge two PDFs into one - returns summary only for now (PDF merging requires additional library)
-        /// TODO: Add PDF merging using a compatible library when needed
+        /// Convert Word document to PDF using Syncfusion
+        /// </summary>
+        private byte[] ConvertWordToPdf(byte[] wordBytes)
+        {
+            using (var inputStream = new MemoryStream(wordBytes))
+            using (var outputStream = new MemoryStream())
+            {
+                // Load the Word document
+                using (var wordDocument = new WordDocument(inputStream, Syncfusion.DocIO.FormatType.Automatic))
+                {
+                    // Create PDF renderer
+                    using (var renderer = new DocIORenderer())
+                    {
+                        // Convert to PDF
+                        using (var pdfDocument = renderer.ConvertToPDF(wordDocument))
+                        {
+                            pdfDocument.Save(outputStream);
+                        }
+                    }
+                }
+                return outputStream.ToArray();
+            }
+        }
+
+        /// <summary>
+        /// Convert Excel document to PDF using Syncfusion
+        /// </summary>
+        private byte[] ConvertExcelToPdf(byte[] excelBytes)
+        {
+            using (var inputStream = new MemoryStream(excelBytes))
+            using (var outputStream = new MemoryStream())
+            {
+                using (var excelEngine = new ExcelEngine())
+                {
+                    var application = excelEngine.Excel;
+                    application.DefaultVersion = ExcelVersion.Xlsx;
+
+                    // Load the Excel workbook
+                    var workbook = application.Workbooks.Open(inputStream);
+
+                    // Configure page setup for each worksheet to fit content to page width
+                    foreach (IWorksheet worksheet in workbook.Worksheets)
+                    {
+                        // Fit all columns on one page (width), let rows flow to multiple pages
+                        worksheet.PageSetup.FitToPagesTall = 0; // 0 = auto (as many pages as needed)
+                        worksheet.PageSetup.FitToPagesWide = 1; // Fit all columns to 1 page width
+
+                        // Enable fit to page scaling
+                        worksheet.PageSetup.IsFitToPage = true;
+
+                        // Set smaller margins for more content space
+                        worksheet.PageSetup.LeftMargin = 0.25;
+                        worksheet.PageSetup.RightMargin = 0.25;
+                        worksheet.PageSetup.TopMargin = 0.5;
+                        worksheet.PageSetup.BottomMargin = 0.5;
+                    }
+
+                    // Create PDF renderer with converter settings
+                    var renderer = new XlsIORenderer();
+                    var converterSettings = new XlsIORendererSettings();
+                    converterSettings.IsConvertBlankPage = false;
+
+                    // Convert to PDF
+                    using (var pdfDocument = renderer.ConvertToPDF(workbook, converterSettings))
+                    {
+                        pdfDocument.Save(outputStream);
+                    }
+                }
+                return outputStream.ToArray();
+            }
+        }
+
+        /// <summary>
+        /// Convert PowerPoint document to PDF using Syncfusion
+        /// </summary>
+        private byte[] ConvertPowerPointToPdf(byte[] pptBytes)
+        {
+            using (var inputStream = new MemoryStream(pptBytes))
+            using (var outputStream = new MemoryStream())
+            {
+                // Load the PowerPoint presentation
+                using (var presentation = Syncfusion.Presentation.Presentation.Open(inputStream))
+                {
+                    // Create PDF renderer
+                    using (var pdfDocument = PresentationToPdfConverter.Convert(presentation))
+                    {
+                        pdfDocument.Save(outputStream);
+                    }
+                }
+                return outputStream.ToArray();
+            }
+        }
+
+        /// <summary>
+        /// Merge two PDFs into one using Syncfusion
         /// </summary>
         private byte[] MergePdfs(byte[] pdf1, byte[] pdf2)
         {
-            // For now, just return the summary PDF (pdf2)
-            // PDF merging requires PdfSharp or similar library which needs to be added to the project
-            // The summary contains all workflow information which is the primary requirement
-            return pdf2;
+            // Keep streams open until after save - Syncfusion requires streams to remain open
+            MemoryStream stream1 = null;
+            MemoryStream stream2 = null;
+            PdfLoadedDocument document1 = null;
+            PdfLoadedDocument document2 = null;
+
+            try
+            {
+                using (var outputStream = new MemoryStream())
+                {
+                    using (var finalDocument = new PdfDocument())
+                    {
+                        // Load first PDF (original document) - keep stream open
+                        stream1 = new MemoryStream(pdf1);
+                        document1 = new PdfLoadedDocument(stream1);
+
+                        // Import all pages from first PDF
+                        PdfDocumentBase.Merge(finalDocument, document1);
+
+                        // Load second PDF (workflow summary) - keep stream open
+                        stream2 = new MemoryStream(pdf2);
+                        document2 = new PdfLoadedDocument(stream2);
+
+                        // Import all pages from second PDF
+                        PdfDocumentBase.Merge(finalDocument, document2);
+
+                        // Save the merged document
+                        finalDocument.Save(outputStream);
+                    }
+
+                    return outputStream.ToArray();
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.Error($"Error merging PDFs: {ex.Message}", ex);
+                // If merge fails, return the summary PDF
+                return pdf2;
+            }
+            finally
+            {
+                // Clean up - dispose in reverse order
+                document2?.Close(true);
+                document1?.Close(true);
+                stream2?.Dispose();
+                stream1?.Dispose();
+            }
         }
 
         /// <summary>
@@ -2865,45 +3130,105 @@ namespace GRC.WorkManagement
         }
 
         /// <summary>
-        /// Convert HTML to PDF using PuppeteerSharp
+        /// Convert HTML to PDF using Syncfusion HtmlConverter
         /// </summary>
         private async Task<byte[]> GeneratePdfFromHtml(string htmlContent)
         {
-            // Download Chromium browser if not already downloaded
-            var browserFetcher = new BrowserFetcher();
-            await browserFetcher.DownloadAsync();
-
-            // Launch headless browser
-            await using var browser = await Puppeteer.LaunchAsync(new LaunchOptions
+            return await Task.Run(() =>
             {
-                Headless = true,
-                Args = new[] { "--no-sandbox", "--disable-setuid-sandbox" }
-            });
-
-            await using var page = await browser.NewPageAsync();
-
-            // Set content
-            await page.SetContentAsync(htmlContent);
-
-            // Wait for content to be fully loaded
-            await page.WaitForNetworkIdleAsync();
-
-            // Generate PDF
-            var pdfOptions = new PdfOptions
-            {
-                Format = PaperFormat.A4,
-                PrintBackground = true,
-                Landscape = false,
-                MarginOptions = new MarginOptions
+                try
                 {
-                    Top = "20px",
-                    Bottom = "20px",
-                    Left = "20px",
-                    Right = "20px"
-                }
-            };
+                    // Initialize the HTML to PDF converter with Blink rendering engine
+                    var htmlConverter = new HtmlToPdfConverter(HtmlRenderingEngine.Blink);
 
-            return await page.PdfDataAsync(pdfOptions);
+                    // Set converter settings
+                    var blinkConverterSettings = new BlinkConverterSettings
+                    {
+                        // Set page margins
+                        Margin = new Syncfusion.Pdf.Graphics.PdfMargins
+                        {
+                            Top = 20,
+                            Bottom = 20,
+                            Left = 20,
+                            Right = 20
+                        },
+                        // Set page size
+                        PdfPageSize = Syncfusion.Pdf.PdfPageSize.A4,
+                        // Enable background
+                        EnableJavaScript = true,
+                        // Set viewport size for proper rendering
+                        ViewPortSize = new Syncfusion.Drawing.Size(1024, 0)
+                    };
+
+                    htmlConverter.ConverterSettings = blinkConverterSettings;
+
+                    // Convert HTML string to PDF
+                    using (var pdfDocument = htmlConverter.Convert(htmlContent, ""))
+                    {
+                        using (var outputStream = new MemoryStream())
+                        {
+                            pdfDocument.Save(outputStream);
+                            return outputStream.ToArray();
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Logger.Error($"Syncfusion HTML to PDF failed: {ex.Message}. Falling back to Puppeteer.");
+                    // Fallback to Puppeteer if Syncfusion fails
+                    return GeneratePdfFromHtmlWithPuppeteer(htmlContent).Result;
+                }
+            });
+        }
+
+        /// <summary>
+        /// Fallback: Convert HTML to PDF using PuppeteerSharp
+        /// </summary>
+        private async Task<byte[]> GeneratePdfFromHtmlWithPuppeteer(string htmlContent)
+        {
+            try
+            {
+                // Download Chromium browser if not already downloaded
+                var browserFetcher = new BrowserFetcher();
+                await browserFetcher.DownloadAsync();
+
+                // Launch headless browser
+                await using var browser = await Puppeteer.LaunchAsync(new LaunchOptions
+                {
+                    Headless = true,
+                    Args = new[] { "--no-sandbox", "--disable-setuid-sandbox" }
+                });
+
+                await using var page = await browser.NewPageAsync();
+
+                // Set content
+                await page.SetContentAsync(htmlContent);
+
+                // Wait for content to be fully loaded
+                await page.WaitForNetworkIdleAsync();
+
+                // Generate PDF
+                var pdfOptions = new PdfOptions
+                {
+                    Format = PaperFormat.A4,
+                    PrintBackground = true,
+                    Landscape = false,
+                    MarginOptions = new MarginOptions
+                    {
+                        Top = "20px",
+                        Bottom = "20px",
+                        Left = "20px",
+                        Right = "20px"
+                    }
+                };
+
+                return await page.PdfDataAsync(pdfOptions);
+            }
+            catch (Exception ex)
+            {
+                Logger.Error($"Puppeteer HTML to PDF also failed: {ex.Message}");
+                throw new UserFriendlyException(L("PdfGenerationFailed"));
+            }
         }
 
         /// <summary>

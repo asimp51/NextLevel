@@ -339,7 +339,8 @@
                 internalAuditPlanChecklistId: _currentChecklistId,
                 questionGuid: _currentQuestionGuid
             }).done(function(result) {
-                _communications = result.items || [];
+                // Service returns Communications (not items)
+                _communications = result.communications || result.items || [];
 
                 if (_communications.length === 0) {
                     showEmpty();

@@ -170,7 +170,24 @@ namespace GRC.InternalAudit.Dtos
         public long? CreatorUserId { get; set; }
         public int AuditfindingId { get; set; }
 
+        /// <summary>
+        /// Files attached to the question (from JSON-based checklists)
+        /// </summary>
+        public List<QuestionFileReportDto> Files { get; set; }
 
+    }
+
+    /// <summary>
+    /// Simplified file DTO for audit report display
+    /// </summary>
+    public class QuestionFileReportDto
+    {
+        public string FileGuid { get; set; }
+        public string FilePath { get; set; }
+        public string FileName { get; set; }
+        public string FileExtension { get; set; }
+        public string ContentType { get; set; }
+        public bool IsImage { get; set; }
     }
     public class SubClasueDto
     {

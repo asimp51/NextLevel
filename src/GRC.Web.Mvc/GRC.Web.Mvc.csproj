@@ -773,6 +773,7 @@
     <Compile Include="Areas\App\Views\RiskHazards\Components\Risk\RiskViewComponent.cs" />
     <Compile Include="Areas\App\Views\Shared\Components\AppTimelineComments\AppTimelineCommentsViewComponent.cs" />
     <Compile Include="Areas\App\Views\Shared\Components\DocumentStatus\DocumentStatusViewComponent.cs" />
+    <Compile Include="Areas\App\Views\Shared\Components\MOCStats\MOCStatsViewComponent.cs" />
     <Compile Include="Areas\App\Views\Shared\Components\RiskByRiskType\RiskByRiskTypeViewComponent.cs" />
     <Compile Include="Areas\App\Views\Shared\Components\KPIDashboardFilter\KPIDashboardFilterViewComponent.cs" />
     <Compile Include="Areas\App\Views\Shared\Components\RiskActivity\RiskActivityViewComponent.cs" />
@@ -1376,8 +1377,8 @@
     <Content Include="Areas\App\Views\InternalAuditPlans\_GetPlan.cshtml" />
     <Content Include="Areas\App\Views\InternalAuditPlans\_GetProcecces.cshtml" />
     <Content Include="Areas\App\Views\InternalAuditPlans\_ViewAuditPlanChecklistModel.cshtml" />
+    <Content Include="Areas\App\Views\InternalAuditPlans\_QuestionCommunicationPanel.cshtml" />
     <Content Include="Areas\App\Views\InternalAuditScheduleAuditCriteriases\CreateOrEdit.cshtml" />
-    <None Include="Areas\App\Views\InternalAuditPlans\_QuestionCommunicationPanel.cshtml" />
     <None Include="Areas\App\Views\InternalAuditScheduleAuditCriteriases\Index.cshtml" />
     <Content Include="Areas\App\Views\InternalAuditScheduleAuditCriteriases\ViewInternalAuditScheduleAuditCriterias.cshtml" />
     <Content Include="Areas\App\Views\InternalAuditScheduleDepartmentses\CreateOrEdit.cshtml" />
@@ -2012,6 +2013,7 @@
     <Content Include="Areas\App\Views\TaskStatuses\_CreateOrEditModal.cshtml" />
     <Content Include="Areas\App\Views\TaskStatuses\_ViewTaskStatusModal.cshtml" />
     <Content Include="Areas\App\Views\RiskHazards\_RiskTypeExposureDetailModal.cshtml" />
+    <None Include="Areas\App\Views\Shared\Components\MOCStats\Default.cshtml" />
     <None Include="Areas\App\Views\TblAssetSubCategories\CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\TblAssetSubCategories\Index.cshtml" />
     <None Include="Areas\App\Views\TblAssetSubCategories\ViewTblAssetSubCategory.cshtml" />

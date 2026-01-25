@@ -33,6 +33,7 @@ using GRC.MRM.Dtos;
 using Newtonsoft.Json;
 using Microsoft.AspNetCore.Http;
 using GRC.CAR.Dtos;
+using GRC.BCM;
 
 namespace GRC.MOC
 {
@@ -55,8 +56,10 @@ namespace GRC.MOC
         private readonly IRepository<Todolist> _todolistRepository;
         private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly IRepository<GRC.DocumentControl.DocumentManagement, int> _lookup_documentManagementRepository;
+        private readonly IRepository<Vendor> _vendorRepository;
+        private readonly IRepository<BCSoftware> _softwareRepository;
 
-        public ManagementOfChangesAppService(IRepository<GRC.DocumentControl.DocumentManagement, int> lookup_documentManagementRepository,IRepository<Todolist> todolistRepository,IRepository<ProjectFile> projectFileRepository,IRepository<ProjectFileWorkflow> projectFileWorkflowRepository, IStoreProcedureRepository storeProcedureRepository, IRepository<RiskIdentification> riskIdentificationRepository,IRepository<RiskCategory> riskCategoryRepository,IRepository<MOCCategory> mocCategoryRepository,IRepository<MOCSubCategory> mocSubCategoryRepository,IRepository<GRC.BCM.BIProcess> biProcessRepository,IRepository<ManagementOfChange> managementOfChangeRepository, IManagementOfChangesExcelExporter managementOfChangesExcelExporter, IRepository<User, long> lookup_userRepository, IRepository<TypeOfChange, int> lookup_typeOfChangeRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IHttpContextAccessor httpContextAccessor)
+        public ManagementOfChangesAppService(IRepository<GRC.DocumentControl.DocumentManagement, int> lookup_documentManagementRepository,IRepository<Todolist> todolistRepository,IRepository<ProjectFile> projectFileRepository,IRepository<ProjectFileWorkflow> projectFileWorkflowRepository, IStoreProcedureRepository storeProcedureRepository, IRepository<RiskIdentification> riskIdentificationRepository,IRepository<RiskCategory> riskCategoryRepository,IRepository<MOCCategory> mocCategoryRepository,IRepository<MOCSubCategory> mocSubCategoryRepository,IRepository<GRC.BCM.BIProcess> biProcessRepository,IRepository<ManagementOfChange> managementOfChangeRepository, IManagementOfChangesExcelExporter managementOfChangesExcelExporter, IRepository<User, long> lookup_userRepository, IRepository<TypeOfChange, int> lookup_typeOfChangeRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IHttpContextAccessor httpContextAccessor, IRepository<Vendor> vendorRepository, IRepository<BCSoftware> softwareRepository)
         {
             _lookup_documentManagementRepository = lookup_documentManagementRepository;
             _managementOfChangeRepository = managementOfChangeRepository;
@@ -74,6 +77,8 @@ namespace GRC.MOC
             _projectFileRepository = projectFileRepository;
             _todolistRepository = todolistRepository;
             _httpContextAccessor = httpContextAccessor;
+            _vendorRepository = vendorRepository;
+            _softwareRepository = softwareRepository;
 
         }
 
@@ -444,15 +449,16 @@ namespace GRC.MOC
 
         public async Task<List<ProjectFileWorkflowDto>> GetSelectedUser(int? id)
         {
-           
-                return ObjectMapper.Map<List<ProjectFileWorkflowDto>>((from p in _projectFileRepository.GetAll()
-                                                                       join pa in _projectFileWorkflowRepository.GetAll() on p.Id equals pa.ProjectFileId
-                                                                       where p.RecordId == id && p.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC
-                                                                       select pa).ToList());
-            
-            
+            var workflows = await _projectFileWorkflowRepository.GetAll()
+                .Include(w => w.UserFk)
+                    .ThenInclude(u => u.OrganizationUnitFK)
+                .Where(w => _projectFileRepository.GetAll()
+                    .Any(p => p.Id == w.ProjectFileId
+                        && p.RecordId == id
+                        && p.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC))
+                .ToListAsync();
 
-
+            return ObjectMapper.Map<List<ProjectFileWorkflowDto>>(workflows);
         }
 
         public async Task<GetManagementOfChangeForViewDto> GetManagementOfChangeForView(int id)
@@ -822,6 +828,28 @@ namespace GRC.MOC
                 {
                     Id = organizationUnit.Id,
                     DisplayName = organizationUnit == null || organizationUnit.DisplayName == null ? "" : organizationUnit.DisplayName.ToString()
+                }).ToListAsync();
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_ManagementOfChanges)]
+        public async Task<List<ManagementOfChangeTypeOfChangeLookupTableDto>> GetAllVendorForTableDropdown()
+        {
+            return await _vendorRepository.GetAll()
+                .Select(vendor => new ManagementOfChangeTypeOfChangeLookupTableDto
+                {
+                    Id = vendor.Id,
+                    DisplayName = vendor == null || vendor.SupplierName == null ? "" : vendor.SupplierName.ToString()
+                }).ToListAsync();
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_ManagementOfChanges)]
+        public async Task<List<ManagementOfChangeTypeOfChangeLookupTableDto>> GetAllSoftwareForTableDropdown()
+        {
+            return await _softwareRepository.GetAll()
+                .Select(software => new ManagementOfChangeTypeOfChangeLookupTableDto
+                {
+                    Id = software.Id,
+                    DisplayName = software == null || software.ApplicationName == null ? "" : software.ApplicationName.ToString()
                 }).ToListAsync();
         }
 

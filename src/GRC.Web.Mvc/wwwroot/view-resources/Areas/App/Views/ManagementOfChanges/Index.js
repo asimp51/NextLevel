@@ -15,7 +15,7 @@
 			'delete': abp.auth.hasPermission('Pages.ManagementOfChanges.Delete')
 		};
 
-		var _createOrEditModal = new app.XLModalManager({
+		var _createOrEditModal = new app.FullScreenModalManager({
 			viewUrl: abp.appPath + 'App/ManagementOfChanges/CreateOrEditModal',
 			scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ManagementOfChanges/_CreateOrEditModal.js',
 			modalClass: 'CreateOrEditManagementOfChangeModal'
@@ -172,35 +172,35 @@
 						var Type = {
 							1:
 							{
-								'title': 'Pending',
-								'class': 'label kt-badge kt-badge--warning kt-badge--inline'
+								'title': app.localize('Pending'),
+								'class': 'badge1 badge-warning'
 							},
 							2:
 							{
-								'title': 'Approved',
-								'class': 'label kt-badge kt-badge--success kt-badge--inline'
+								'title': app.localize('Approved'),
+								'class': 'badge1 badge-success'
 							},
 							3:
 							{
-								'title': 'Rejected',
-								'class': 'label kt-badge kt-badge--danger kt-badge--inline'
+								'title': app.localize('Rejected'),
+								'class': 'badge1 badge-danger'
 							},
 							4:
 							{
-								'title': 'Implemented',
-								'class': 'label kt-badge kt-badge--info kt-badge--inline'
+								'title': app.localize('Implemented'),
+								'class': 'badge1 badge-info'
 							},
 							5:
 							{
-								'title': 'Canclled',
-								'class': 'label kt-badge kt-badge--secondary kt-badge--inline'
+								'title': app.localize('Cancelled'),
+								'class': 'badge1 badge-secondary'
 							},
 
 
 
 						};
 						if (typeof Type[data] === 'undefined') {
-							return '<span class="label kt-badge kt-badge--warning kt-badge--inline">Pending</span>';
+							return '<span class="badge1 badge-warning">' + app.localize('Pending') + '</span>';
 						}
 						return '<span class="' + Type[data].class + '">' + Type[data].title + '</span>';
 

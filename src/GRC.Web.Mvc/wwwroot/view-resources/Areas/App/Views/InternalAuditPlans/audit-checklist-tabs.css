@@ -402,63 +402,188 @@ html[lang="ar-SA"] .numeric {
 }
 
 /* ========================================================================
-   Responsive Design - Complete RTL Support
+   Easy Responsive Tabs Style - Accordion Headers
+   Hidden on Desktop, Shown on Mobile (< 768px)
    ======================================================================== */
 
-@media (max-width: 768px) {
-    /* Vertical Tabs Mobile */
-    .vertical-tabs-container {
-        flex-direction: column;
+/* Accordion headers - HIDDEN by default on desktop */
+h2.resp-accordion {
+    display: none;
+    cursor: pointer;
+    padding: 10px 15px;
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    background: #f5f5f5;
+    border: 1px solid #c1c1c1;
+    border-top: 0;
+    color: #495057;
+    position: relative;
+}
+
+h2.resp-accordion:first-of-type {
+    border-top: 1px solid #c1c1c1;
+}
+
+h2.resp-accordion:hover {
+    background: #e9ecef;
+}
+
+h2.resp-accordion.resp-tab-active {
+    background: #DBDBDB;
+    border-bottom: 0;
+}
+
+/* Accordion Arrow */
+.resp-arrow {
+    width: 0;
+    height: 0;
+    float: right;
+    margin-top: 3px;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 12px solid #c1c1c1;
+}
+
+[dir="rtl"] .resp-arrow,
+html[lang="ar"] .resp-arrow,
+html[lang="ar-SA"] .resp-arrow {
+    float: left;
+}
+
+h2.resp-tab-active .resp-arrow {
+    border: none;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-bottom: 12px solid #9B9797;
+}
+
+/* RTL support for accordion headers */
+[dir="rtl"] h2.resp-accordion,
+html[lang="ar"] h2.resp-accordion,
+html[lang="ar-SA"] h2.resp-accordion {
+    text-align: right;
+    padding: 10px 15px 10px 40px; /* Extra padding on left for arrow */
+}
+
+[dir="rtl"] h2.resp-accordion .resp-arrow,
+html[lang="ar"] h2.resp-accordion .resp-arrow,
+html[lang="ar-SA"] h2.resp-accordion .resp-arrow {
+    float: left;
+    margin-left: 0;
+    margin-right: auto;
+}
+
+/* Tab content - hidden by default, shown when active */
+.resp-tab-content {
+    display: none;
+    padding: 15px;
+    border: 1px solid #c1c1c1;
+}
+
+.resp-tab-content-active,
+.resp-content-active {
+    display: block;
+}
+
+/* Accordion closed state */
+.resp-accordion-closed {
+    display: none;
+}
+
+/* ========================================================================
+   Responsive Design - Easy Responsive Tabs Accordion Mode
+   On mobile: Hide tabs, show accordion headers
+   ======================================================================== */
+
+@media only screen and (max-width: 768px) {
+    /* HIDE all tab lists on mobile */
+    .horizontal-tabs-header,
+    ul.resp-tabs-list,
+    .horizontal-nav,
+    .vertical-tabs-nav {
+        display: none !important;
     }
 
+    /* SHOW accordion headers on mobile */
+    h2.resp-accordion {
+        display: block;
+    }
+
+    /* Vertical tabs container - stack vertically on mobile */
+    .vertical-tabs-container {
+        flex-direction: column;
+        min-height: auto;
+    }
+
+    .vertical-tabs-container .resp-tabs-container,
+    .vertical-tab-content {
+        border: none;
+        float: none;
+        width: 100%;
+        min-height: 100px;
+        clear: none;
+    }
+
+    /* Tab content styling for mobile accordion */
+    .resp-tab-content,
+    .clause-content,
+    .department-content {
+        border: 1px solid #c1c1c1;
+        border-top-color: #5AB1D0;
+    }
+
+    .resp-tab-content:last-child,
+    .clause-content:last-child,
+    .department-content:last-child {
+        border-bottom: 1px solid #c1c1c1;
+    }
+
+    /* Show active content */
+    .resp-tab-content-active,
+    .clause-content.resp-tab-content-active,
+    .department-content.resp-tab-content-active,
+    .clause-content.active,
+    .department-content.active {
+        display: block;
+    }
+
+    /* Hide inactive/closed content */
+    .resp-accordion-closed {
+        display: none !important;
+    }
+
+    /* RTL support for mobile accordion */
     [dir="rtl"] .vertical-tabs-container,
     html[lang="ar"] .vertical-tabs-container,
     html[lang="ar-SA"] .vertical-tabs-container {
         flex-direction: column;
     }
 
-    .vertical-tabs-nav {
-        width: 100%;
-        border-right: none;
-        border-bottom: 1px solid #dee2e6;
-        max-height: 200px;
-    }
-
-    [dir="rtl"] .vertical-tabs-nav,
-    html[lang="ar"] .vertical-tabs-nav,
-    html[lang="ar-SA"] .vertical-tabs-nav {
-        border-left: none;
-        border-bottom: 1px solid #dee2e6;
-    }
-
-    /* Horizontal Tabs Mobile */
-    .horizontal-nav {
-        flex-direction: column;
-        gap: 4px;
-    }
-
-        .horizontal-nav .nav-link {
-            border-radius: 4px;
-            text-align: left;
-        }
-
-    [dir="rtl"] .horizontal-nav .nav-link,
-    html[lang="ar"] .horizontal-nav .nav-link,
-    html[lang="ar-SA"] .horizontal-nav .nav-link {
+    [dir="rtl"] .vertical-tab-content,
+    html[lang="ar"] .vertical-tab-content,
+    html[lang="ar-SA"] .vertical-tab-content {
         text-align: right;
     }
 
-    .horizontal-nav .nav-link.active {
-        border: 1px solid #dee2e6;
-        border-left: 3px solid #341F97;
-        border-radius: 4px;
+    [dir="rtl"] h2.resp-accordion,
+    html[lang="ar"] h2.resp-accordion,
+    html[lang="ar-SA"] h2.resp-accordion {
+        text-align: right;
+        direction: rtl;
     }
 
-    [dir="rtl"] .horizontal-nav .nav-link.active,
-    html[lang="ar"] .horizontal-nav .nav-link.active,
-    html[lang="ar-SA"] .horizontal-nav .nav-link.active {
-        border-left: 1px solid #dee2e6;
-        border-right: 3px solid #341F97;
+    [dir="rtl"] .resp-tab-content,
+    [dir="rtl"] .clause-content,
+    [dir="rtl"] .department-content,
+    html[lang="ar"] .resp-tab-content,
+    html[lang="ar"] .clause-content,
+    html[lang="ar"] .department-content,
+    html[lang="ar-SA"] .resp-tab-content,
+    html[lang="ar-SA"] .clause-content,
+    html[lang="ar-SA"] .department-content {
+        text-align: right;
+        direction: rtl;
     }
 
     /* Pagination Mobile */
@@ -471,10 +596,10 @@ html[lang="ar-SA"] .numeric {
         gap: 2px;
     }
 
-        .pagination .page-link {
-            padding: 6px 12px;
-            font-size: 14px;
-        }
+    .pagination .page-link {
+        padding: 5px 10px;
+        font-size: 12px;
+    }
 
     /* Icons Mobile */
     .btn-with-icon {
@@ -483,23 +608,20 @@ html[lang="ar-SA"] .numeric {
 }
 
 @media (max-width: 480px) {
-    .horizontal-nav .nav-link {
-        padding: 10px 16px;
-        font-size: 14px;
-    }
-
-    .vertical-tabs-nav {
-        width: 100%;
-    }
-
-    .vertical-nav .nav-link {
-        padding: 10px 16px;
+    h2.resp-accordion {
+        padding: 8px 12px;
         font-size: 13px;
+    }
+
+    .resp-tab-content,
+    .clause-content,
+    .department-content {
+        padding: 10px;
     }
 
     .pagination .page-link {
         padding: 4px 8px;
-        font-size: 13px;
+        font-size: 11px;
     }
 }
 

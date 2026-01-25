@@ -1809,7 +1809,7 @@
 		<text name="ImplementationDate">Implementation date</text>
 		<text name="ImplementeeSignature">Implementee signature</text>
 		<text name="ManagementOfChangesHeaderInfo">Management of changes header info</text>
-		<text name="CreateNewManagementOfChange">Create new management of change</text>
+		<text name="CreateNewManagementOfChange">Create New MOC</text>
 		<text name="ChangeManagementPlan">Change Request</text>
 		<text name="EditChangeManagementPlan">Edit Change Management Plan</text>
 

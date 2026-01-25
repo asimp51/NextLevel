@@ -1,0 +1,95 @@
+@using GRC.Web.Areas.App.Startup
+@using GRC.Authorization
+@model GRC.Web.Areas.App.Models.Inspections.InspectionsViewModel
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.InspectionsSetup;
+}
+
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/Inspections/Setup.js" asp-append-version="true"></script>
+}
+
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fal fa-clipboard-check"></i>@L("Setup")
+    </h1>
+</div>
+<div class="row border">
+    <div class="col-lg-12">
+        <ul class="nav nav-tabs mt-3" role="tablist">
+            <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#tab_direction-1" role="tab" aria-selected="true">@L("InspectionTypes")</a></li>
+            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab_direction-2" role="tab" aria-selected="false">@L("InspectionLocations")</a></li>
+        </ul>
+        <div class="tab-content p-3">
+            <!-- Tab 1: Inspection Types -->
+            <div class="tab-pane fade active show" id="tab_direction-1" role="tabpanel">
+                <div id="panel-1" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+                    <div class="panel-container show">
+                        <div class="panel-content">
+                            <div class="form-group row">
+                                <div class="col-md-4">
+                                    <div class="input-group">
+                                        <input type="text" id="InpectionTypesTableFilter" class="form-control form-control-sm m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
+                                        <div class="input-group-btn">
+                                            <button id="GetInpectionTypesButton" class="btn btn-sm btn-primary" type="submit">
+                                                <i class="fa fa-search"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            @if (IsGranted(AppPermissions.Pages_InpectionTypes_Create))
+                            {
+                                <button style="float:left" id="CreateNewInpectionTypeButton" class="btn btn-primary btn-sm mr-3 mb-3"><i class="fa fa-plus"></i> @L("CreateNewInpectionType")</button>
+                            }
+                            <table id="InpectionTypesTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>@L("Title")</th>
+                                        <th>@L("Description")</th>
+                                        <th>@L("Actions")</th>
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Tab 2: Inspection Locations -->
+            <div class="tab-pane fade" id="tab_direction-2" role="tabpanel">
+                <div id="panel-2" class="" data-panel-collapsed data-panel-fullscreen data-panel-close>
+                    <div class="panel-container show">
+                        <div class="panel-content">
+                            <div class="form-group row">
+                                <div class="col-md-4">
+                                    <div class="input-group">
+                                        <input type="text" id="InspectionLocationsTableFilter" class="form-control form-control-sm m-input" placeholder="@L("SearchWithThreeDot")" value="@Model.FilterText">
+                                        <div class="input-group-btn">
+                                            <button id="GetInspectionLocationsButton" class="btn btn-sm btn-primary" type="submit">
+                                                <i class="fa fa-search"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            @if (IsGranted(AppPermissions.Pages_InspectionLocations_Create))
+                            {
+                                <button style="float:left" id="CreateNewInspectionLocationButton" class="btn btn-primary btn-sm mr-3 mb-3"><i class="fa fa-plus"></i> @L("CreateNewInspectionLocation")</button>
+                            }
+                            <table id="InspectionLocationsTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>@L("Title")</th>
+                                        <th>@L("Description")</th>
+                                        <th>@L("Actions")</th>
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -41,6 +41,9 @@ namespace GRC.MOC
 
         Task<List<ManagementOfChangeOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown();
 
+        Task<List<ManagementOfChangeTypeOfChangeLookupTableDto>> GetAllVendorForTableDropdown();
+        Task<List<ManagementOfChangeTypeOfChangeLookupTableDto>> GetAllSoftwareForTableDropdown();
+
         // Send for Approval Workflow
         Task SendForApproval(SendMOCForApprovalInput input);
         Task<WorkflowDefinitionDto> GetMOCWorkflowDefinition(int mocId);

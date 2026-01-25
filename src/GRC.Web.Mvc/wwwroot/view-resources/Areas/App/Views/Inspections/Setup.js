@@ -165,16 +165,16 @@
                     data: "inspectionLocation.title",
                     name: "title"
                 },
+                //{
+                //    targets: 1,
+                //    data: "inspectionLocation.description",
+                //    name: "description",
+                //    render: function (data) {
+                //        return data || '-';
+                //    }
+                //},
                 {
                     targets: 1,
-                    data: "inspectionLocation.description",
-                    name: "description",
-                    render: function (data) {
-                        return data || '-';
-                    }
-                },
-                {
-                    targets: 2,
                     data: null,
                     orderable: false,
                     defaultContent: '',

@@ -1,0 +1,434 @@
+@using GRC.Authorization;
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.ProjectFiles
+@using GRC.Web.Areas.App.Views.Shared.Components.UserSignature
+
+@model ProjectFileViewModel
+
+@{
+    // Determine file icon based on extension
+    var fileIconClass = Model.ProjectFile.FileExtension switch
+    {
+        ".docx" => "fas fa-file-word",
+        ".doc" => "fas fa-file-word",
+        ".xlsx" => "fas fa-file-excel",
+        ".xls" => "fas fa-file-excel",
+        ".pdf" => "fas fa-file-pdf",
+        ".pptx" => "fas fa-file-powerpoint",
+        ".ppt" => "fas fa-file-powerpoint",
+        ".zip" => "fas fa-file-archive",
+        _ => "fas fa-file-alt"
+    };
+
+    // Determine if user can edit
+    var canEdit = Model.ProjectFile.CreatorUserId == AbpSession.UserId || IsGranted(AppPermissions.Pages_DocumentManagements_Edit);
+
+    // Determine status badge
+    var statusBadgeClass = Model.ProjectFile.ResolutionStatus switch
+    {
+        1 => "pf-badge-warning",
+        2 => "pf-badge-success",
+        3 => "pf-badge-danger",
+        _ => "pf-badge-secondary"
+    };
+
+    var statusText = Model.ProjectFile.ResolutionStatus switch
+    {
+        1 => L("Pending"),
+        2 => L("Approved"),
+        3 => L("Rejected"),
+        _ => L("Draft")
+    };
+
+    // Workflow type text
+    var workflowTypeText = Model.ProjectFile.FlowType switch
+    {
+        1 => L("ParallelWorkflow"),
+        2 => L("SerialWorkflow"),
+        3 => L("CustomWorkflow"),
+        _ => L("NoWorkflow")
+    };
+}
+
+<div class="view-project-file-modal">
+    <!-- Modal Header -->
+    <div class="modal-header">
+        @* Status Ribbon *@
+        <div class="status-ribbon">
+            @await Component.InvokeAsync("DocumentStatus", new {
+                resolutionStatus = Model.ProjectFile.ResolutionStatus,
+                currentFile = Model.ProjectFile.CurrentFile,
+                dueDate = Model.ProjectFile.DueDate,
+                size = "ribbon"
+            })
+        </div>
+
+        <h3 class="modal-title">
+            <span><b>@Html.Raw(L("ApprovalWorkflowfor") + " " + (Model.ProjectFile.DocumentName ?? Model.AutoCode))</b></span>
+        </h3>
+
+        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+
+        <!-- Header Action Buttons -->
+        <div class="header-btn-group">
+            <button type="button" id="@Model.ProjectFile.Id" data-approval="@(!Model.ProjectFile.IsApproval ? "approval" : "view")" class="btn btn-pf-primary approval">
+                <i class="fas fa-sitemap"></i> @(!Model.ProjectFile.IsApproval ? L("StartApprovalWorkflow") : L("ViewApprovalWorkflow"))
+            </button>
+            <a asp-action="ViewFile" asp-route-id="@Model.ProjectFile.Id" target="_blank" class="btn btn-pf-primary">
+                <i class="fas fa-eye"></i> @L("View")
+            </a>
+            <a asp-action="DownloadFile" asp-route-id="@Model.ProjectFile.Id" target="_blank" class="btn btn-pf-primary">
+                <i class="fas fa-download"></i> @L("Download")
+            </a>
+
+            @if (canEdit && Model.ProjectFile.CurrentFile == true && Model.MOC != null && Model.MOC.IsApproved == 2)
+            {
+                <button type="button" id="@(Model.ProjectFile.ParentId ?? Model.ProjectFile.Id)" class="btn btn-pf-primary upload">
+                    <i class="fas fa-upload"></i> @(Model.ProjectFile.ResolutionStatus == 3 ? L("UploadNewFile") : L("UploadNewVersion"))
+                </button>
+            }
+
+            @* PDF Download options - show only for approved or rejected documents *@
+            @if (Model.ProjectFile.ResolutionStatus == 2 || Model.ProjectFile.ResolutionStatus == 3)
+            {
+                <div class="btn-group">
+                    <button type="button" class="btn btn-pf-outline dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        <i class="fas fa-file-pdf"></i> @L("DownloadPDF")
+                    </button>
+                    <div class="dropdown-menu">
+                        <a class="dropdown-item" asp-action="DownloadWorkflowSummary" asp-route-id="@Model.ProjectFile.Id" target="_blank">
+                            <i class="fas fa-list-alt mr-2"></i> @L("WorkflowSummaryOnly")
+                        </a>
+                        <a class="dropdown-item" asp-action="DownloadDocumentWithSummary" asp-route-id="@Model.ProjectFile.Id" target="_blank">
+                            <i class="fas fa-file-pdf mr-2"></i> @L("DocumentWithSummary")
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Modal Body -->
+    <div class="modal-body" id="ProjectFileInformationsModal">
+        <form name="ProjectFileInformationsForm" role="form" novalidate class="form-validation">
+            <input type="hidden" name="id" value="@Model.ProjectFile.Id" />
+            <input type="hidden" id="flowType" name="flowType" value="@Model.ProjectFile.FlowType" />
+            <input type="hidden" name="resolutionStatus" value="@Model.ProjectFile.ResolutionStatus" />
+            <input type="hidden" name="creatorUserId" value="@Model.ProjectFile.CreatorUserId" />
+
+            <!-- Document Info Section (100% width) -->
+            <div class="pf-card">
+                <h2 class="pf-card-title">
+                    <i class="fas fa-file-alt"></i> @L("DocumentInformation")
+                </h2>
+
+                <!-- Document Header with Icon -->
+                <div class="document-header">
+                    <div class="document-icon">
+                        <i class="@fileIconClass"></i>
+                    </div>
+                    <div>
+                        <h3 class="document-name">@Model.ProjectFile.DocumentName</h3>
+                        <span class="pf-badge @statusBadgeClass">@statusText</span>
+                        @if (Model.ProjectFile.CurrentFile == true)
+                        {
+                            <span class="status-indicator ml-2">
+                                <span class="status-dot success"></span>
+                                <small>@L("Current")</small>
+                            </span>
+                        }
+                    </div>
+                </div>
+
+                <!-- Info Grid -->
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-label">@L("DocumentID")</div>
+                        <div class="info-value">@Model.ProjectFile.AutoCode</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">@L("DocumentNo")</div>
+                        <div class="info-value">
+                            @if (canEdit)
+                            {
+                                <input type="text" id="ProjectFiles_DocumentNo" value="@Model.ProjectFile.DocumentNo" name="documentNo" class="form-control" />
+                            }
+                            else
+                            {
+                                @Model.ProjectFile.DocumentNo
+                            }
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">@L("CreationTime")</div>
+                        <div class="info-value">@Model.ProjectFile.CreationTime.ToLocalTime().ToString("g")</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">@L("EffectiveDate")</div>
+                        <div class="info-value">
+                            @if (canEdit && Model.ProjectFile.IsApproved)
+                            {
+                                <input class="form-control date-picker" id="ProjectFiles_DueDate" value="@Model.ProjectFile.DueDate" type="text" name="dueDate" />
+                            }
+                            else
+                            {
+                                @(Model.ProjectFile.DueDate?.ToString("d") ?? L("ToBeDetermined"))
+                            }
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">@L("Version")</div>
+                        <div class="info-value">
+                            @if (canEdit && Model.ProjectFile.IsApproved)
+                            {
+                                <input class="form-control" id="ProjectFiles_Version" value="@Model.ProjectFile.Version" type="text" name="version" />
+                            }
+                            else
+                            {
+                                @(Model.ProjectFile.Version ?? "1.0")
+                            }
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">@L("WorkflowType")</div>
+                        <div class="info-value">
+                            <span class="pf-badge pf-badge-primary">@workflowTypeText</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notes Section -->
+                <div class="notes-section">
+                    <div class="info-label">@L("Notes")</div>
+                    <div class="info-value">
+                        @if (canEdit)
+                        {
+                            <textarea class="form-control" id="ProjectFiles_Notes" name="notes" rows="2">@Model.ProjectFile.Notes</textarea>
+                        }
+                        else
+                        {
+                            <p class="mb-0">@(Model.ProjectFile.Notes ?? L("NoNotesAvailable"))</p>
+                        }
+                    </div>
+                </div>
+
+                <!-- Tabs for Version History and Activity History -->
+                <div class="pf-tabs-header">
+                    <button type="button" class="pf-tab-btn active" data-tab="versions">
+                        <i class="fas fa-history mr-1"></i> @L("Otherversions")
+                    </button>
+                    <button type="button" class="pf-tab-btn" data-tab="history">
+                        <i class="fas fa-list-alt mr-1"></i> @L("ActivityHistory")
+                    </button>
+                </div>
+
+                <!-- Version History Tab -->
+                <div class="pf-tab-content active" id="versions-tab">
+                    <table id="FileHistoryVersion" class="table table-sm table-hover w-100">
+                        <thead>
+                            <tr>
+                                <th>@L("FileName")</th>
+                                <th>@L("CreationTime")</th>
+                                <th>@L("Status")</th>
+                                <th>@L("Restore")</th>
+                                <th>@L("Actions")</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.ProjectFiles.Count > 0)
+                            {
+                                @foreach (var itm in Model.ProjectFiles)
+                                {
+                                    <tr>
+                                        <td>
+                                            @await Component.InvokeAsync("DocumentStatus", new {
+                                                resolutionStatus = itm.ResolutionStatus,
+                                                currentFile = itm.CurrentFile,
+                                                dueDate = itm.DueDate,
+                                                size = "ball"
+                                            })
+                                            @itm.DocumentName
+                                        </td>
+                                        <td>@itm.CreationTime.ToLocalTime().ToString("g")</td>
+                                        <td>
+                                            @await Component.InvokeAsync("DocumentStatus", new {
+                                                resolutionStatus = itm.ResolutionStatus,
+                                                currentFile = itm.CurrentFile,
+                                                dueDate = itm.DueDate,
+                                                size = "badge"
+                                            })
+                                        </td>
+                                        <td>
+                                            <a href="#" id="@itm.Id" class="restore action-link"><i class="fas fa-undo"></i></a>
+                                        </td>
+                                        <td>
+                                            <a asp-action="DownloadFile" asp-route-id="@itm.Id" target="_blank" class="action-link mr-2">
+                                                <i class="fas fa-download"></i>
+                                            </a>
+                                            @if (itm.ParentId != null)
+                                            {
+                                                <a href="#" id="@itm.Id" class="delete action-link text-danger">
+                                                    <i class="fas fa-trash-alt"></i>
+                                                </a>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted">
+                                        <i class="fas fa-inbox fa-2x mb-2 d-block"></i>
+                                        @L("NoRecordFound")
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Activity History Tab -->
+                <div class="pf-tab-content" id="history-tab">
+                    <table class="table table-sm table-hover w-100">
+                        <thead>
+                            <tr>
+                                <th width="20%">@L("Date")</th>
+                                <th width="20%">@L("User")</th>
+                                <th width="30%">@L("Activity")</th>
+                                <th width="30%">@L("Details")</th>
+                            </tr>
+                        </thead>
+                        <tbody id="activityHistoryBody">
+                            <tr>
+                                <td colspan="4" class="text-center">
+                                    <i class="fas fa-spinner fa-spin mr-2"></i>@L("LoadWithThreeDot")
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Content Grid: Workflow (75%) | Recent Activity (25%) -->
+            @if (Model.ProjectFile.FlowType >= 1 && Model.ProjectFile.FlowType <= 3)
+            {
+                <div class="content-grid">
+                    <!-- Workflow Section (75%) -->
+                    <div class="pf-card">
+                        <h2 class="pf-card-title">
+                            <i class="fas fa-project-diagram"></i> @workflowTypeText
+                        </h2>
+
+                        <div class="workflow-type-badge">
+                            @L("WorkflowType"): @workflowTypeText
+                        </div>
+
+                        <div class="workflow-container" id="workflowContainer">
+                            <div id="customWorkflowSection" style="display: none;">
+                                <div id="customWorkflowDiagram"></div>
+                            </div>
+                            <div id="noWorkflowMessage" class="text-center text-muted py-4">
+                                <i class="fas fa-spinner fa-spin fa-2x mb-3 d-block"></i>
+                                @L("LoadingWorkflow")
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity Section (25%) -->
+                    <div class="pf-card">
+                        <h2 class="pf-card-title">
+                            <i class="fas fa-history"></i> @L("RecentActivity")
+                        </h2>
+
+                        <div class="activity-container" id="activitySidebar">
+                            <div class="text-center text-muted py-4">
+                                <i class="fas fa-spinner fa-spin fa-2x mb-3 d-block"></i>
+                                @L("LoadWithThreeDot")
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <!-- Footer Cards Section -->
+            <div class="footer-cards">
+                <!-- Reminders Card -->
+                <div class="footer-card">
+                    <h4><i class="fas fa-bell"></i> @L("Reminders")</h4>
+                    <div id="reminder">
+                        <div class="empty-state">
+                            <i class="far fa-bell"></i>
+                            <p>@L("NoRemindersFound")</p>
+                        </div>
+                    </div>
+                    <a href="#" id="@Model.ProjectFile.Id" class="btn btn-add reminder">
+                        <i class="fas fa-plus"></i> @L("AddNewReminder")
+                    </a>
+                </div>
+
+                <!-- Shared To Card -->
+                <div class="footer-card">
+                    <h4><i class="fas fa-share-alt"></i> @L("SharedTo")</h4>
+                    <div class="empty-state">
+                        <i class="fas fa-users"></i>
+                        <p>@L("NotSharedYet")</p>
+                    </div>
+                    <a href="#" id="@Model.ProjectFile.Id" class="action-link edit">
+                        <i class="fas fa-edit"></i> @L("EditSharingSettings")
+                    </a>
+                </div>
+
+                <!-- Retention Card -->
+                <div class="footer-card">
+                    <h4><i class="fas fa-archive"></i> @L("Retention")</h4>
+                    <div class="text-center py-3">
+                        @{
+                            var isInfinite = Model.ProjectFile.RetentionType == 1 || Model.ProjectFile.RetentionType == 3;
+                            var retentionText = isInfinite ? L("Infinite") :
+                                (Model.ProjectFile.RetentionMoveTo == 1 ?
+                                    (L("MovatoRecyclebin") + " on " + Model.ProjectFile.RetentionDate?.ToString("d")) :
+                                    (L("DeletePermanently") + " on " + Model.ProjectFile.RetentionDate?.ToString("d")));
+                        }
+                        <div class="retention-badge">
+                            @if (isInfinite)
+                            {
+                                <i class="fas fa-infinity"></i>
+                            }
+                            else
+                            {
+                                <i class="fas fa-clock"></i>
+                            }
+                            <span>@retentionText</span>
+                        </div>
+                    </div>
+                    <a href="#" id="@Model.ProjectFile.Id" class="action-link retention">
+                        <i class="fas fa-edit"></i> @L("EditRetention")
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Modal Footer -->
+    @if (canEdit)
+    {
+        <div class="modal-footer">
+            @* Show Resubmit button only for rejected documents *@
+            @if (Model.ProjectFile.ResolutionStatus == 3)
+            {
+                <button type="button" class="btn btn-warning" id="btnResubmitDocument" data-project-file-id="@Model.ProjectFile.Id">
+                    <i class="fas fa-redo"></i> @L("ResubmitForApproval")
+                </button>
+            }
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">@L("Cancel")</button>
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> @L("Save")
+            </button>
+        </div>
+    }
+    else
+    {
+        @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
+    }
+</div>

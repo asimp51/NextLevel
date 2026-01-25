@@ -447,6 +447,118 @@
         initializeCustomTabs();
 
         // ====================================================================
+        // MOBILE ACCORDION HANDLERS (Easy Responsive Tabs style with slideUp/slideDown)
+        // ====================================================================
+
+        // Master accordion click handler (for switching between processes on mobile)
+        $(document).on('click', 'h2.resp-accordion.master-accordion', function() {
+            var $this = $(this);
+            var processId = $this.data('process-id');
+            var $tabContent = $this.next('.tab-pane');
+
+            // If clicking already active accordion, close it
+            if ($this.hasClass('resp-tab-active')) {
+                $tabContent.slideUp('', function() {
+                    $(this).addClass('resp-accordion-closed');
+                });
+                $this.removeClass('resp-tab-active');
+                return false;
+            }
+
+            // Close all other master accordions
+            $('h2.resp-accordion.master-accordion.resp-tab-active').removeClass('resp-tab-active');
+            $('.horizontal-tab-content > .tab-pane').slideUp().removeClass('resp-tab-content-active').addClass('resp-accordion-closed');
+
+            // Open this accordion with slide animation
+            $this.addClass('resp-tab-active');
+            $tabContent.slideDown().addClass('resp-tab-content-active').removeClass('resp-accordion-closed');
+
+            // Also update the desktop horizontal tab
+            $('.horizontal-nav .nav-link').removeClass('active');
+            $('.horizontal-nav .nav-link[data-process-id="' + processId + '"]').addClass('active');
+
+            // Update hidden fields
+            $("#OrganizationProcessId").val(processId);
+            currentProcessId = processId;
+
+            // Clear current sub-clause to force reload
+            $("#ChecklistSubClauseId").val(0);
+            currentSubClauseId = 0;
+
+            // Click the first clause accordion within this process (after slide completes)
+            setTimeout(function() {
+                var $firstClauseAccordion = $tabContent.find('h2.resp-accordion.clause-accordion').first();
+                if ($firstClauseAccordion.length && !$firstClauseAccordion.hasClass('resp-tab-active')) {
+                    $firstClauseAccordion.click();
+                }
+            }, 300);
+        });
+
+        // Clause accordion click handler (for switching between departments on mobile)
+        $(document).on('click', 'h2.resp-accordion.clause-accordion', function() {
+            var $this = $(this);
+            var processId = $this.data('process-id');
+            var departmentId = $this.data('department-id');
+            var departmentName = $this.data('department-name');
+            var $tabContent = $this.next('.department-content');
+
+            // If clicking already active accordion, close it
+            if ($this.hasClass('resp-tab-active')) {
+                $tabContent.slideUp('', function() {
+                    $(this).addClass('resp-accordion-closed');
+                });
+                $this.removeClass('resp-tab-active');
+                return false;
+            }
+
+            // Close all other clause accordions within same vertical-tab-content
+            var $container = $this.closest('.vertical-tab-content');
+            $container.find('h2.resp-accordion.clause-accordion.resp-tab-active').removeClass('resp-tab-active');
+            $container.find('.department-content').slideUp().removeClass('resp-tab-content-active').addClass('resp-accordion-closed');
+
+            // Open this accordion with slide animation
+            $this.addClass('resp-tab-active');
+            $tabContent.slideDown().addClass('resp-tab-content-active').removeClass('resp-accordion-closed');
+
+            // Also update the desktop vertical tab
+            $this.closest('.vertical-tabs-container').find('.vertical-nav .nav-link').removeClass('active');
+            $this.closest('.vertical-tabs-container').find('.vertical-nav .nav-link[data-department-id="' + departmentId + '"]').addClass('active');
+
+            // Get current values from hidden fields
+            var currentSubClauseIdFromField = parseInt($("#ChecklistSubClauseId").val()) || 0;
+
+            // Skip reload if clicking the same sub-clause
+            if (departmentId == currentSubClauseIdFromField && processId == currentProcessId) {
+                console.log('Same department accordion clicked, skipping reload');
+                return;
+            }
+
+            console.log('=== DEPARTMENT ACCORDION CLICKED ===');
+            console.log('Process ID:', processId);
+            console.log('Department ID:', departmentId);
+
+            // Update hidden fields
+            var oldSubClauseId = currentSubClauseIdFromField;
+            $("#OldChecklistSubClauseId").val(oldSubClauseId);
+            $("#ChecklistSubClauseId").val(departmentId);
+            $("#OldOrganizationProcessId").val(currentProcessId);
+            $("#OrganizationProcessId").val(processId);
+            $("#SubClauseText").val(departmentName);
+            previousSubClauseId = oldSubClauseId;
+            currentSubClauseId = departmentId;
+            currentProcessId = processId;
+
+            // Clear old partial content
+            if (oldSubClauseId && oldSubClauseId != 0) {
+                var oldProcessId = parseInt($("#OldOrganizationProcessId").val()) || currentProcessId;
+                $("#" + oldProcessId + "Qpartial" + oldSubClauseId).empty();
+            }
+
+            // Load first question of this department
+            navigateToPage(1);
+        });
+
+        // ====================================================================
         // INITIAL PAGE LOAD - Load first question of first process/sub-clause
         // ====================================================================
         $(document).ready(function () {

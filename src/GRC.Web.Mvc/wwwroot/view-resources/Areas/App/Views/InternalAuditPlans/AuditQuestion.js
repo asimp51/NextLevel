@@ -406,6 +406,112 @@
         });
 
         // ====================================================================
+        // MOBILE ACCORDION HANDLERS (Easy Responsive Tabs style with slideUp/slideDown)
+        // ====================================================================
+
+        // Master accordion click handler (for switching between main sections on mobile)
+        $(document).on('click', 'h2.resp-accordion.master-accordion', function() {
+            var $this = $(this);
+            var masterId = $this.data('master-id');
+            var $tabContent = $this.next('.tab-pane');
+
+            // If clicking already active accordion, close it
+            if ($this.hasClass('resp-tab-active')) {
+                $tabContent.slideUp('', function() {
+                    $(this).addClass('resp-accordion-closed');
+                });
+                $this.removeClass('resp-tab-active');
+                return false;
+            }
+
+            // Close all other master accordions
+            $('h2.resp-accordion.master-accordion.resp-tab-active').removeClass('resp-tab-active');
+            $('.horizontal-tab-content > .tab-pane').slideUp().removeClass('resp-tab-content-active').addClass('resp-accordion-closed');
+
+            // Open this accordion with slide animation
+            $this.addClass('resp-tab-active');
+            $tabContent.slideDown().addClass('resp-tab-content-active').removeClass('resp-accordion-closed');
+
+            // Also update the desktop horizontal tab
+            $('.horizontal-nav .nav-link').removeClass('active');
+            $('.horizontal-nav .nav-link[data-master-id="' + masterId + '"]').addClass('active');
+
+            // Clear current clause to force reload
+            $("#ChecklistSubClauseId").val(0);
+            currentSubClauseId = 0;
+
+            // Click the first clause accordion within this master (after slide completes)
+            setTimeout(function() {
+                var $firstClauseAccordion = $tabContent.find('h2.resp-accordion.clause-accordion').first();
+                if ($firstClauseAccordion.length && !$firstClauseAccordion.hasClass('resp-tab-active')) {
+                    $firstClauseAccordion.click();
+                }
+            }, 300);
+        });
+
+        // Clause accordion click handler (for switching between sub-sections on mobile)
+        $(document).on('click', 'h2.resp-accordion.clause-accordion', function() {
+            var $this = $(this);
+            var clauseId = $this.data('clause-id');
+            var clauseGuid = $this.data('clause-guid') || null;
+            var clauseName = $this.data('clause-name');
+            var $tabContent = $this.next('.clause-content');
+
+            // If clicking already active accordion, close it
+            if ($this.hasClass('resp-tab-active')) {
+                $tabContent.slideUp('', function() {
+                    $(this).addClass('resp-accordion-closed');
+                });
+                $this.removeClass('resp-tab-active');
+                return false;
+            }
+
+            // Close all other clause accordions within same vertical-tab-content
+            var $container = $this.closest('.vertical-tab-content');
+            $container.find('h2.resp-accordion.clause-accordion.resp-tab-active').removeClass('resp-tab-active');
+            $container.find('.clause-content').slideUp().removeClass('resp-tab-content-active').addClass('resp-accordion-closed');
+
+            // Open this accordion with slide animation
+            $this.addClass('resp-tab-active');
+            $tabContent.slideDown().addClass('resp-tab-content-active').removeClass('resp-accordion-closed');
+
+            // Also update the desktop vertical tab
+            $this.closest('.vertical-tabs-container').find('.vertical-nav .nav-link').removeClass('active');
+            $this.closest('.vertical-tabs-container').find('.vertical-nav .nav-link[data-clause-id="' + clauseId + '"]').addClass('active');
+
+            // Get current clause ID from hidden field
+            var currentSubClauseIdFromField = parseInt($("#ChecklistSubClauseId").val()) || 0;
+
+            // Skip reload if clicking the same sub-clause
+            if (clauseId == currentSubClauseIdFromField) {
+                console.log('Same clause accordion clicked, skipping reload');
+                return;
+            }
+
+            console.log('=== CLAUSE ACCORDION CLICKED ===');
+            console.log('Clause ID:', clauseId);
+            console.log('Clause GUID:', clauseGuid);
+
+            // Update hidden fields
+            var oldClauseId = currentSubClauseIdFromField;
+            $("#OldChecklistSubClauseId").val(oldClauseId);
+            $("#ChecklistSubClauseId").val(clauseId);
+            $("#SubClauseGuid").val(clauseGuid);
+            $("#SubClauseText").val(clauseName);
+            previousSubClauseId = oldClauseId;
+            currentSubClauseId = clauseId;
+
+            // Clear old partial content
+            if (oldClauseId && oldClauseId != 0) {
+                $("#Qpartial" + oldClauseId).empty();
+                $("#paginationButtons" + oldClauseId).empty();
+            }
+
+            // Load first question of this sub-clause
+            navigateToPage(1);
+        });
+
+        // ====================================================================
         // INITIAL PAGE LOAD - Load first question of first sub-clause
         // ====================================================================
         $(document).ready(function () {

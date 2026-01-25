@@ -1718,7 +1718,7 @@
 		<text name="ImplementationDate">تاريخ التنفيذ</text>
 		<text name="ImplementeeSignature">توقيع المنفذ</text>
 		<text name="ManagementOfChangesHeaderInfo">معلومات رأس إدارة التغيير</text>
-		<text name="CreateNewManagementOfChange">إنشاء إدارة تغيير جديدة</text>
+		<text name="CreateNewManagementOfChange">إنشاء MOC جديد</text>
 		<text name="ChangeManagementPlan">طلب التغيير</text>
 		<text name="EditChangeManagementPlan">تحرير خطة إدارة التغيير</text>
 
@@ -3304,6 +3304,12 @@
 				<text name="SerialWorkflow">سير العمل التسلسلي</text>
 				<text name="ParallelWorkflowDescription">يمكن لجميع المعتمدين التصرف في وقت واحد</text>
 				<text name="SerialWorkflowDescription">يتصرف المعتمدون واحدًا تلو الآخر بالترتيب</text>
+				<text name="AllApprovers">جميع المعتمدين</text>
+				<text name="AllApproversActSimultaneously">يتصرف جميع المعتمدين في وقت واحد</text>
+				<text name="ApprovalSequence">تسلسل الاعتماد</text>
+				<text name="ApproversActOneAfterAnother">يتصرف المعتمدون واحدًا تلو الآخر</text>
+				<text name="ParallelApproval">الاعتماد المتوازي</text>
+				<text name="SerialApproval">الاعتماد التسلسلي</text>
 				<text name="ViewAllActivities">عرض جميع الأنشطة</text>
 
 				<text name="NotAnswered">لم يتم الإجابة</text>
@@ -4059,6 +4065,9 @@
 				<text name="DownloadPDF">تنزيل PDF</text>
 				<text name="WorkflowSummaryOnly">ملخص سير العمل فقط</text>
 				<text name="DocumentWithSummary">المستند مع الملخص</text>
+				<text name="DocumentOnly">المستند فقط</text>
+				<text name="DocApprovalSheet">ورقة اعتماد المستند</text>
+				<text name="DocumentWithApprovalSheet">المستند مع ورقة الاعتماد</text>
 				<text name="Internal">داخلي</text>
 				<text name="External">خارجي</text>
 
@@ -7185,7 +7194,7 @@
 			<text name="ImplementationDate">تاريخ التنفيذ</text>
 			<text name="ImplementeeSignature">توقيع المنفذ</text>
 			<text name="ManagementOfChangesHeaderInfo">معلومات رأس إدارة التغييرات</text>
-			<text name="CreateNewManagementOfChange">إنشاء إدارة تغيير جديدة</text>
+			<text name="CreateNewManagementOfChange">إنشاء MOC جديد</text>
 			<text name="ChangeManagementPlan">طلب التغيير</text>
 			<text name="EditChangeManagementPlan">تحرير خطة إدارة التغيير</text>
 			<text name="EditManagementOfChange">تحرير إدارة التغيير</text>
@@ -7415,6 +7424,9 @@
 			<text name="DeletePermanently">حذف نهائي في</text>
 			<text name="MovedtoRecyclebin">تم نقله إلى سلة المحذوفات في</text>
 			<text name="Otherversions">إصدارات أخرى</text>
+			<text name="VersionRestored">تم استعادة الإصدار</text>
+			<text name="DocumentInformation">معلومات الوثيقة</text>
+			<text name="PdfGenerationFailed">فشل في إنشاء ملف PDF. يرجى المحاولة مرة أخرى لاحقاً.</text>
 			<text name="MakeFlowChart">إنشاء مخطط انسيابي</text>
 			<text name="SelecttheChecklistType">اختر نوع قائمة المراجعة</text>
 			<text name="NotApproved">غير موافق عليه</text>

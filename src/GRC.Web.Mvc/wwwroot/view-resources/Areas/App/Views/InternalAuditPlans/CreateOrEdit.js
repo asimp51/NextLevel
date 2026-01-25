@@ -375,7 +375,16 @@
                 // Convert dates from dd/MM/yyyy to ISO DateTime format (yyyy-MM-ddTHH:mm:ss)
                 var parseDate = function (dateStr) {
                     if (!dateStr) return null;
+
+                    // If already in ISO format (contains '-' and has 4-digit year at start), return as-is with time
+                    if (dateStr.indexOf('-') > -1 && dateStr.match(/^\d{4}-/)) {
+                        // Already ISO format, ensure time component exists
+                        return dateStr.indexOf('T') > -1 ? dateStr : dateStr + 'T00:00:00';
+                    }
+
+                    // Parse dd/MM/yyyy format
                     var parts = dateStr.split('/');
+                    if (parts.length !== 3) return null;
                     return parts[2] + '-' + parts[1] + '-' + parts[0] + 'T00:00:00';
                 };
 
@@ -455,7 +464,16 @@
                 // Convert dates from dd/MM/yyyy to ISO DateTime format (yyyy-MM-ddTHH:mm:ss)
                 var parseDate = function (dateStr) {
                     if (!dateStr) return null;
+
+                    // If already in ISO format (contains '-' and has 4-digit year at start), return as-is with time
+                    if (dateStr.indexOf('-') > -1 && dateStr.match(/^\d{4}-/)) {
+                        // Already ISO format, ensure time component exists
+                        return dateStr.indexOf('T') > -1 ? dateStr : dateStr + 'T00:00:00';
+                    }
+
+                    // Parse dd/MM/yyyy format
                     var parts = dateStr.split('/');
+                    if (parts.length !== 3) return null;
                     return parts[2] + '-' + parts[1] + '-' + parts[0] + 'T00:00:00';
                 };
 
@@ -504,9 +522,15 @@
             // Convert dates from dd/MM/yyyy to ISO DateTime format (yyyy-MM-ddTHH:mm:ss) for proper server parsing
             var parseDate = function (dateStr) {
                 if (!dateStr) return null;
+
+                // If already in ISO format (contains '-' and has 4-digit year at start), return as-is with time
+                if (dateStr.indexOf('-') > -1 && dateStr.match(/^\d{4}-/)) {
+                    return dateStr.indexOf('T') > -1 ? dateStr : dateStr + 'T00:00:00';
+                }
+
+                // Parse dd/MM/yyyy format
                 var parts = dateStr.split('/');
-                // parts[0] = day, parts[1] = month, parts[2] = year
-                // Return ISO format with time component (00:00:00)
+                if (parts.length !== 3) return null;
                 return parts[2] + '-' + parts[1] + '-' + parts[0] + 'T00:00:00';
             };
 
@@ -676,9 +700,15 @@
             // Convert dates from dd/MM/yyyy to ISO DateTime format (yyyy-MM-ddTHH:mm:ss) for proper server parsing
             var parseDate = function (dateStr) {
                 if (!dateStr) return null;
+
+                // If already in ISO format (contains '-' and has 4-digit year at start), return as-is with time
+                if (dateStr.indexOf('-') > -1 && dateStr.match(/^\d{4}-/)) {
+                    return dateStr.indexOf('T') > -1 ? dateStr : dateStr + 'T00:00:00';
+                }
+
+                // Parse dd/MM/yyyy format
                 var parts = dateStr.split('/');
-                // parts[0] = day, parts[1] = month, parts[2] = year
-                // Return ISO format with time component (00:00:00)
+                if (parts.length !== 3) return null;
                 return parts[2] + '-' + parts[1] + '-' + parts[0] + 'T00:00:00';
             };
 
@@ -813,8 +843,15 @@
                             // Convert dates from dd/MM/yyyy to ISO DateTime format (yyyy-MM-ddTHH:mm:ss)
                             var parseDate = function (dateStr) {
                                 if (!dateStr) return null;
+
+                                // If already in ISO format (contains '-' and has 4-digit year at start), return as-is with time
+                                if (dateStr.indexOf('-') > -1 && dateStr.match(/^\d{4}-/)) {
+                                    return dateStr.indexOf('T') > -1 ? dateStr : dateStr + 'T00:00:00';
+                                }
+
+                                // Parse dd/MM/yyyy format
                                 var parts = dateStr.split('/');
-                                // Return ISO format with time component (00:00:00)
+                                if (parts.length !== 3) return null;
                                 return parts[2] + '-' + parts[1] + '-' + parts[0] + 'T00:00:00';
                             };
 
