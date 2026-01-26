@@ -1,12 +1,9 @@
 ﻿using GRC.LookUps;
-					using System.Collections.Generic;
-
-
+using System.Collections.Generic;
 using System;
 using System.Linq;
 using System.Linq.Dynamic.Core;
 using Abp.Linq.Extensions;
-using System.Collections.Generic;
 using System.Threading.Tasks;
 using Abp.Domain.Repositories;
 using GRC.Common.Exporting;
@@ -17,6 +14,10 @@ using GRC.Authorization;
 using Abp.Extensions;
 using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
+using GRC.StoreProcedure;
+using Microsoft.Data.SqlClient;
+using GRC.MRM.Dtos;
+using Abp.BackgroundJobs;
 
 namespace GRC.Common
 {
@@ -25,14 +26,23 @@ namespace GRC.Common
 		 private readonly IRepository<ApplicationReminder> _applicationReminderRepository;
 		 private readonly IApplicationRemindersExcelExporter _applicationRemindersExcelExporter;
 		 private readonly IRepository<TblTeam,int> _lookup_tblTeamRepository;
-		 
+		 private readonly IStoreProcedureRepository _storeProcedureRepository;
+		 private readonly IBackgroundJobManager _backgroundJobManager;
 
-		  public ApplicationRemindersAppService(IRepository<ApplicationReminder> applicationReminderRepository, IApplicationRemindersExcelExporter applicationRemindersExcelExporter , IRepository<TblTeam, int> lookup_tblTeamRepository) 
+
+		  public ApplicationRemindersAppService(
+			  IRepository<ApplicationReminder> applicationReminderRepository,
+			  IApplicationRemindersExcelExporter applicationRemindersExcelExporter,
+			  IRepository<TblTeam, int> lookup_tblTeamRepository,
+			  IStoreProcedureRepository storeProcedureRepository,
+			  IBackgroundJobManager backgroundJobManager)
 		  {
 			_applicationReminderRepository = applicationReminderRepository;
 			_applicationRemindersExcelExporter = applicationRemindersExcelExporter;
 			_lookup_tblTeamRepository = lookup_tblTeamRepository;
-		
+			_storeProcedureRepository = storeProcedureRepository;
+			_backgroundJobManager = backgroundJobManager;
+
 		  }
 
 		 public async Task<PagedResultDto<GetApplicationReminderForViewDto>> GetAll(GetAllApplicationRemindersInput input)
@@ -127,15 +137,59 @@ namespace GRC.Common
          {
             var applicationReminder = ObjectMapper.Map<ApplicationReminder>(input);
 
-			
+
 			if (AbpSession.TenantId != null)
 			{
 				applicationReminder.TenantId = (int?) AbpSession.TenantId;
 			}
-		
 
-            await _applicationReminderRepository.InsertAsync(applicationReminder);
+
+            var reminderId = await _applicationReminderRepository.InsertAndGetIdAsync(applicationReminder);
+
+			// Schedule background job to send notification
+			await ScheduleReminderNotification(reminderId, input);
          }
+
+		 /// <summary>
+		 /// Schedule background job to send reminder notification at the specified date/time
+		 /// </summary>
+		 private async Task ScheduleReminderNotification(int reminderId, CreateOrEditApplicationReminderDto input)
+		 {
+			var jobArgs = new ApplicationReminderNotificationJobArgs
+			{
+				TenantId = AbpSession.TenantId,
+				ReminderId = reminderId,
+				UserId = input.UserId,
+				TeamId = input.TblTeamId,
+				ExternalEmail = input.Email,
+				Message = input.Message,
+				ReminderDate = input.ReminderDate,
+				RecordId = input.RecordId,
+				ModuleId = input.ModuleId,
+				IsSingle = input.IsSingle,
+				SenderId = AbpSession.UserId
+			};
+
+			// Calculate delay until reminder date
+			var delay = input.ReminderDate - DateTime.Now;
+
+			if (delay.TotalSeconds > 0)
+			{
+				// Schedule job to run at reminder date
+				await _backgroundJobManager.EnqueueAsync<ApplicationReminderNotificationJob, ApplicationReminderNotificationJobArgs>(
+					jobArgs,
+					BackgroundJobPriority.Normal,
+					delay
+				);
+			}
+			else
+			{
+				// If reminder date is in the past or now, send immediately
+				await _backgroundJobManager.EnqueueAsync<ApplicationReminderNotificationJob, ApplicationReminderNotificationJobArgs>(
+					jobArgs
+				);
+			}
+		 }
 
 		 protected virtual async Task Update(CreateOrEditApplicationReminderDto input)
          {
@@ -212,6 +266,53 @@ namespace GRC.Common
 					.ToListAsync();
 
 				return ObjectMapper.Map<List<ApplicationReminderDto>>(reminders);
+			}
+
+			/// <summary>
+			/// Get users list with department hierarchy for dropdown
+			/// </summary>
+			public async Task<IEnumerable<Employee>> UserListWithDepartment()
+			{
+				var parameters = new SqlParameter[] {
+					new SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+				};
+				var data = ObjectMapper.Map<List<Employee>>(await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters));
+				var groupedData = data.GroupBy(c => new { c.DisplayName, c.Id, c.ParentId }).ToList();
+				List<Employee> result = new List<Employee>();
+
+				foreach (var group in groupedData)
+				{
+					var parentNode = new Employee
+					{
+						Id = group.Key.Id,
+						ParentId = group.Key.ParentId,
+						Fullname = group.Key.DisplayName,
+						Icon = "home",
+						Expanded = true,
+						HasTeam = true,
+						selectable = false,
+					};
+					result.Add(parentNode);
+					if (group.Key.ParentId != null)
+					{
+						foreach (var itm in group)
+						{
+							var childNode = new Employee
+							{
+								Id = (itm.Id + "-" + itm.UserId),
+								ParentId = group.Key.Id,
+								UserId = itm.UserId,
+								Fullname = itm.Fullname,
+								DesignationTitle = itm.DesignationTitle,
+								Expanded = true,
+								HasTeam = true,
+								selectable = true,
+							};
+							result.Add(childNode);
+						}
+					}
+				}
+				return result;
 			}
 
     }

@@ -3,6 +3,11 @@ using Abp.Net.Mail.Smtp;
 using MailKit.Net.Smtp;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Hosting;
+using System.Threading.Tasks;
+using Abp.Net.Mail;
+using Azure;
+
+
 
 namespace GRC.Net.Emailing
 {

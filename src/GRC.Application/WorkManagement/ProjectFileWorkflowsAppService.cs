@@ -19,13 +19,16 @@ using GRC.MRM.Dtos;
 using GRC.Notifications;
 using GRC.WorkManagement;
 using GRC.WorkManagement.Dtos;
+using GRC.WorkManagement.ProjectFileWorkFlowNotification;
 using GRC.WorkManagement.Exporting;
+using GRC.FileStorage;
 using Ical.Net.CalendarComponents;
 using Microsoft.EntityFrameworkCore;
 using Org.BouncyCastle.Asn1.Pkcs;
 using PayPalCheckoutSdk.Orders;
 using System;
-					using System.Collections.Generic;
+using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Linq.Dynamic.Core;
 using System.Net.Mail;
@@ -48,8 +51,9 @@ namespace GRC.WorkManagement
         private readonly IRepository<ManagementOfChange> _managementOfChangeRepository;
         private readonly ITodolistsAppService _todolistsAppService;
         protected readonly IBackgroundJobManager BackgroundJobManager;
+        private readonly IBlobMethods _blobMethods;
 
-        public ProjectFileWorkflowsAppService(IBackgroundJobManager backgroundJobManager,ITodolistsAppService todolistsAppService,IRepository<ManagementOfChange> managementOfChangeRepository,IOnlineClientManager<ChatChannel> onlineClientManager,IChatCommunicator chatCommunicator,UserManager userManager, IAppNotifier appNotifier, IUserEmailer userEmailer, IEmailSender emailSender, IRepository<ProjectFileWorkflow> projectFileWorkflowRepository, IProjectFileWorkflowsExcelExporter projectFileWorkflowsExcelExporter , IRepository<User, long> lookup_userRepository, IRepository<ProjectFile, int> lookup_projectFileRepository) 
+        public ProjectFileWorkflowsAppService(IBackgroundJobManager backgroundJobManager,ITodolistsAppService todolistsAppService,IRepository<ManagementOfChange> managementOfChangeRepository,IOnlineClientManager<ChatChannel> onlineClientManager,IChatCommunicator chatCommunicator,UserManager userManager, IAppNotifier appNotifier, IUserEmailer userEmailer, IEmailSender emailSender, IRepository<ProjectFileWorkflow> projectFileWorkflowRepository, IProjectFileWorkflowsExcelExporter projectFileWorkflowsExcelExporter , IRepository<User, long> lookup_userRepository, IRepository<ProjectFile, int> lookup_projectFileRepository, IBlobMethods blobMethods)
 		  {
             BackgroundJobManager = backgroundJobManager;
             _projectFileWorkflowRepository = projectFileWorkflowRepository;
@@ -64,6 +68,7 @@ namespace GRC.WorkManagement
 			_onlineClientManager = onlineClientManager;
 			_managementOfChangeRepository = managementOfChangeRepository;
 			_todolistsAppService = todolistsAppService;
+            _blobMethods = blobMethods;
         }
 
 		 public async Task<PagedResultDto<GetProjectFileWorkflowForViewDto>> GetAll(GetAllProjectFileWorkflowsInput input)
@@ -212,80 +217,43 @@ namespace GRC.WorkManagement
                     await _managementOfChangeRepository.UpdateAsync(moc);
 
                 }
-    
+
                 var projectFileWorkflow = await _projectFileWorkflowRepository.FirstOrDefaultAsync((int)input.Id);
-                ObjectMapper.Map(input, projectFileWorkflow);
-                await CurrentUnitOfWork.SaveChangesAsync();
-    
-                if (projectFile.FlowType == 2)
-                { 
-                    var userdata = projectFile.ProjectFileWorkflows.Where(c => c.Status == null).FirstOrDefault();
-              
-                    if (userdata != null)
+
+                // Upload attachment to Azure Blob Storage if present
+                if (input.Bytes != null && input.Bytes.Length > 0)
                 {
-                    userdata.ActivateFlow = true;
-                    var user = await UserManager.GetUserByIdAsync((long)userdata.UserId);
-                    var usermain = await UserManager.GetUserByIdAsync((long)userdata.CreatorUserId);
-                    //var projectFileWorkflow = await _projectFileWorkflowRepository.FirstOrDefaultAsync((int)input.Id);
-                    //	ObjectMapper.Map(input, projectFileWorkflow);
-                    //	await CurrentUnitOfWork.SaveChangesAsync();
-                    await _projectFileWorkflowRepository.UpdateAsync(userdata);
-                    if (projectFile.IsApproved != true)
-                       // await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), projectFile.FileName + " need your approval", NotificationSeverity.Info);
-                        await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), new LocalizableString("{0}needyourapproval", GRCConsts.LocalizationSourceName), new Dictionary<string, object> { { "0", projectFile.FileName } }, Abp.Notifications.NotificationSeverity.Info);
-
-                        //MailMessage mail = new MailMessage
-                        //{
-                        //    Subject = "File that need my approval",
-                        //    Body = "hello",//mailMessage.ToString(),
-                        //    IsBodyHtml = true,
-                        //    To = { user.EmailAddress },
-                        //    From = new MailAddress(usermain.EmailAddress)
-                        //};
-                        //await _emailSender.SendAsync(mail);
-                        input.FileName = projectFile.DocumentName;
-                        await BackgroundJobManager.EnqueueAsync<DocumentNotificationJob, TaskNotificationJobArgs>(new TaskNotificationJobArgs
-                        {
-                            TenantId = (int?)AbpSession.TenantId,
-                            WorkFlowApproval = input,
-                            NotificationType = 2,
-                            UserId = usermain.Id,
-                            SenderId = AbpSession.UserId
-                        });
-                        var receiver = new UserIdentifier((int?)AbpSession.TenantId, userdata.UserId.Value);
-                    var sender = new UserIdentifier(AbpSession.TenantId, AbpSession.UserId.Value);
-
-                    var clients = _onlineClientManager.GetAllByUserId(receiver);
-                    if (clients.Any())
+                    var blobUri = await UploadWorkflowAttachmentToAzure(input);
+                    if (!string.IsNullOrEmpty(blobUri))
                     {
-                        await _chatCommunicator.UpdateApproverCount(clients, new ApprovalDetails { Message = projectFile.FileName + " need your approval", UserId = userdata.UserId.Value });
-                    }
-                    else
-                    {
-                        await _chatCommunicator.UpdateApproverCount(
-               _onlineClientManager.GetAllByUserId(sender),
-new ApprovalDetails { Message = projectFile.FileName + " need your approval", UserId = userdata.UserId.Value });
-                        await _chatCommunicator.UpdateApproverCount(
-              _onlineClientManager.GetAllByUserId(receiver),
-new ApprovalDetails { Message = projectFile.FileName + " need your approval", UserId = userdata.UserId.Value });
+                        input.Bytes = null; // Clear bytes to avoid storing in DB
+                        projectFileWorkflow.FilePath = blobUri;
                     }
                 }
-            }
-                //            var projectFileWorkflows =  _projectFileWorkflowRepository.GetAll().Where(c=>c.ProjectFileId==input.Id).ToList();
-                //if(projectFileWorkflows.Count>0)
-                //{
-                //	foreach (var itm in projectFileWorkflows)
-                //	{
-                //		itm.ActivateFlow = false;
-                //		await _projectFileWorkflowRepository.UpdateAsync(itm);
-                //	}
-                //            }
+
+                ObjectMapper.Map(input, projectFileWorkflow);
+                await CurrentUnitOfWork.SaveChangesAsync();
+
+                // BUG FIX: After rejection, do NOT activate next user - workflow should stop
+                // The following block was removed as it incorrectly activated next user after rejection
             }
 			else if (projectFile.FlowType == 2 && input.Status == 1 )
 			{
 				projectFile.ResolutionStatus = 1;
 				await _lookup_projectFileRepository.UpdateAsync(projectFile);
                 var projectFileWorkflow = await _projectFileWorkflowRepository.FirstOrDefaultAsync((int)input.Id);
+
+                // Upload attachment to Azure Blob Storage if present
+                if (input.Bytes != null && input.Bytes.Length > 0)
+                {
+                    var blobUri = await UploadWorkflowAttachmentToAzure(input);
+                    if (!string.IsNullOrEmpty(blobUri))
+                    {
+                        input.Bytes = null; // Clear bytes to avoid storing in DB
+                        projectFileWorkflow.FilePath = blobUri;
+                    }
+                }
+
                 ObjectMapper.Map(input, projectFileWorkflow);
                 await CurrentUnitOfWork.SaveChangesAsync();
 				var userdata = projectFile.ProjectFileWorkflows.Where(c => c.Status == null).FirstOrDefault();
@@ -401,6 +369,18 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
 			else if (projectFile.FlowType == 1 && input.Status == 1)
 			{
 				var projectFileWorkflow = await _projectFileWorkflowRepository.FirstOrDefaultAsync((int)input.Id);
+
+                // Upload attachment to Azure Blob Storage if present
+                if (input.Bytes != null && input.Bytes.Length > 0)
+                {
+                    var blobUri = await UploadWorkflowAttachmentToAzure(input);
+                    if (!string.IsNullOrEmpty(blobUri))
+                    {
+                        input.Bytes = null; // Clear bytes to avoid storing in DB
+                        projectFileWorkflow.FilePath = blobUri;
+                    }
+                }
+
 				ObjectMapper.Map(input, projectFileWorkflow);
 				await CurrentUnitOfWork.SaveChangesAsync();
 				if (projectFile.FlowType == 1 && projectFile.ProjectFileWorkflows.Any(c => c.Status != null) && projectFile.ProjectFileWorkflows.All(c => c.Status == 1))
@@ -487,15 +467,24 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
               //  await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), projectFile.FileName + "is removed from your approvals", NotificationSeverity.Info);
                 await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), new LocalizableString("{0}isremovedfromyourapprovals", GRCConsts.LocalizationSourceName), new Dictionary<string, object> { { "0", projectFile.FileName } }, Abp.Notifications.NotificationSeverity.Info);
 
-                MailMessage mail = new MailMessage
-                {
-                    Subject = "You are removed from your approval",
-                    Body = "hello",//mailMessage.ToString(),
-                    IsBodyHtml = true,
-                    To = { user.EmailAddress },
-                    From = new MailAddress(usermain.EmailAddress)
-                };
-                await _emailSender.SendAsync(mail);
+                // Send email via background job
+                await BackgroundJobManager.EnqueueAsync<ProjectFileWorkFlowNotificationJob, ProjectFileWorkflowNotificationJobArgs>(
+                    new ProjectFileWorkflowNotificationJobArgs
+                    {
+                        TenantId = AbpSession.TenantId,
+                        UserId = user.Id,
+                        SenderId = usermain.Id,
+                        NotificationType = ProjectFileWorkflowNotificationJobArgs.RemovedFromApproval,
+                        ProjectFileWorkFlow = new GetProjectFileWorkflowViewDto
+                        {
+                            FileName = projectFile.FileName,
+                            ProjectFileId = projectFile.Id,
+                            TenantId = AbpSession.TenantId,
+                            CreationTime = projectFile.CreationTime,
+                            Status = projectFileWorkflow.Status
+                        }
+                    });
+
                 var receiver = new UserIdentifier((int?)AbpSession.TenantId, (long)projectFileWorkflow.UserId);
 
                 var clients = _onlineClientManager.GetAllByUserId(receiver);
@@ -520,15 +509,24 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
                     //   if (projectFile.IsApproved != true)
                     //       await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), projectFile.FileName + " need your approval", NotificationSeverity.Info);
 
-                    MailMessage mail1 = new MailMessage
-                    {
-                        Subject = "File that need my approval",
-                        Body = "hello",//mailMessage.ToString(),
-                        IsBodyHtml = true,
-                        To = { user.EmailAddress },
-                        From = new MailAddress(usermain1.EmailAddress)
-                    };
-                    await _emailSender.SendAsync(mail);
+                    // Send email via background job to next approver
+                    await BackgroundJobManager.EnqueueAsync<ProjectFileWorkFlowNotificationJob, ProjectFileWorkflowNotificationJobArgs>(
+                        new ProjectFileWorkflowNotificationJobArgs
+                        {
+                            TenantId = AbpSession.TenantId,
+                            UserId = user1.Id,
+                            SenderId = usermain1.Id,
+                            NotificationType = ProjectFileWorkflowNotificationJobArgs.NeedApproval,
+                            ProjectFileWorkFlow = new GetProjectFileWorkflowViewDto
+                            {
+                                FileName = projectFile.FileName,
+                                ProjectFileId = projectFile.Id,
+                                TenantId = AbpSession.TenantId,
+                                CreationTime = projectFile.CreationTime,
+                                Status = userdata.Status
+                            }
+                        });
+
                     var receiver1 = new UserIdentifier((int?)AbpSession.TenantId, userdata.UserId.Value);
                     var sender1 = new UserIdentifier(AbpSession.TenantId, AbpSession.UserId.Value);
 
@@ -639,6 +637,70 @@ new ApprovalDetails { Message = projectFile.FileName + " need your approval", Us
 						DisplayName = projectFile == null || projectFile.FileName == null ? "" : projectFile.FileName.ToString()
 					}).ToListAsync();
 			}
-							
+
+		/// <summary>
+		/// Upload workflow attachment to Azure Blob Storage
+		/// </summary>
+		private async Task<string> UploadWorkflowAttachmentToAzure(CreateOrEditProjectFileWorkflowDto input)
+		{
+			if (input.Bytes == null || input.Bytes.Length == 0)
+				return null;
+
+			try
+			{
+				var container = await _blobMethods.SetUpContainer();
+				var fileName = $"workflow-attachments/{input.ProjectFileId}/{Guid.NewGuid()}{Path.GetExtension(input.FileName)}";
+				var blob = await _blobMethods.UploadFromByteArray(input.Bytes, fileName, input.ContentType ?? "application/octet-stream");
+				return blob.Uri.AbsoluteUri;
+			}
+			catch (Exception ex)
+			{
+				Logger.Error("Error uploading workflow attachment to Azure", ex);
+				return null;
+			}
+		}
+
+		/// <summary>
+		/// Get workflow attachment for download
+		/// </summary>
+		public async Task<ProjectFileWorkflowDto> GetWorkflowAttachment(int workflowId)
+		{
+			var workflow = await _projectFileWorkflowRepository.FirstOrDefaultAsync(workflowId);
+			if (workflow == null)
+				return null;
+
+			var dto = new ProjectFileWorkflowDto
+			{
+				Id = workflow.Id,
+				FileName = workflow.FileName,
+				FileExtension = workflow.FileExtension,
+				ContentType = workflow.ContentType,
+				FilePath = workflow.FilePath
+			};
+
+			// If file is stored in Azure (has FilePath), download from Azure
+			if (!string.IsNullOrEmpty(workflow.FilePath))
+			{
+				try
+				{
+					var container = await _blobMethods.SetUpContainer();
+					var result = await _blobMethods.DownloadToByteArray(container, workflow.FilePath);
+					dto.Bytes = result.Item1;
+					dto.ContentType = result.Item2;
+				}
+				catch (Exception ex)
+				{
+					Logger.Error($"Error downloading workflow attachment from Azure. WorkflowId: {workflowId}", ex);
+				}
+			}
+			else if (workflow.Bytes != null)
+			{
+				// Fallback to bytes stored in database (legacy)
+				dto.Bytes = workflow.Bytes;
+			}
+
+			return dto;
+		}
+
     }
 }

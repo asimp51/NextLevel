@@ -118,6 +118,16 @@ namespace GRC.MOC
         [ForeignKey("ProcessId")]
         public BIProcess BIProcessFk { get; set; }
 
+        public virtual int? VendorId { get; set; }
+
+        [ForeignKey("VendorId")]
+        public Vendor VendorFk { get; set; }
+
+        public virtual int? SoftwareId { get; set; }
+
+        [ForeignKey("SoftwareId")]
+        public BCSoftware SoftwareFk { get; set; }
+
         public virtual int? MOCCategoryId { get; set; }
 
         [ForeignKey("MOCCategoryId")]

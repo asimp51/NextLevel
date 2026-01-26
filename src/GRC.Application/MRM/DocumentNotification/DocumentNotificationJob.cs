@@ -173,18 +173,42 @@ namespace GRC.Authorization.Users.Importing
                        // await _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), (args.Approval != null ? args.Approval.DocumentName : args.WorkFlowApproval.FileName) + " is Approved", NotificationSeverity.Info);
                         await _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), new LocalizableString("{0}isApproved", GRCConsts.LocalizationSourceName), new Dictionary<string, object> { { "0", (args.Approval != null ? args.Approval.DocumentName : args.WorkFlowApproval.FileName) } }, Abp.Notifications.NotificationSeverity.Success);
 
+                    else if (args.NotificationType == 4) // Rejection with details
+                    {
+                        var rejectionMessage = (args.Approval != null ? args.Approval.DocumentName : args.WorkFlowApproval?.FileName ?? "Document");
+                        if (!string.IsNullOrEmpty(args.RejectorName))
+                        {
+                            rejectionMessage += $" was rejected by {args.RejectorName}";
+                        }
+                        else
+                        {
+                            rejectionMessage += " was rejected";
+                        }
+                        if (!string.IsNullOrEmpty(args.RejectionComment))
+                        {
+                            rejectionMessage += $". Reason: {args.RejectionComment}";
+                        }
+                        await _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), new LocalizableString("{0}isRejected", GRCConsts.LocalizationSourceName), new Dictionary<string, object> { { "0", (args.Approval != null ? args.Approval.DocumentName : args.WorkFlowApproval?.FileName ?? "Document") } }, Abp.Notifications.NotificationSeverity.Warn);
+                    }
                     else await _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), new LocalizableString("{0}isRejected", GRCConsts.LocalizationSourceName), new Dictionary<string, object> { { "0", (args.Approval != null ? args.Approval.DocumentName : args.WorkFlowApproval.FileName) } }, Abp.Notifications.NotificationSeverity.Success);
 
                     //await _appNotifier.SendMessageAsync(userInfo.ToUserIdentifier(), (args.Approval != null ? args.Approval.DocumentName : args.WorkFlowApproval.FileName) + " is Rejected", NotificationSeverity.Info);
 
                     var mailMessage = new StringBuilder();
-                  
+
                     mailMessage = await _userEmailer.RepalceNotificationBody(args.NotificationType, args.TenantId);
                     mailMessage.Replace("{EMAIL_TITLE}", "DOCUMENT NOTIFICATION");
                     mailMessage.Replace("{FullName}", userInfo.FullName);
                     mailMessage.Replace("{Sender}", usermain.FullName);
-                    mailMessage.Replace("{DocumentName}", (args.Approval != null ? args.Approval.DocumentName : args.WorkFlowApproval.FileName));
+                    mailMessage.Replace("{DocumentName}", (args.Approval != null ? args.Approval.DocumentName : args.WorkFlowApproval?.FileName ?? "Document"));
                     mailMessage.Replace("{THIS_YEAR}", DateTime.Now.Year.ToString());
+
+                    // Add rejection details to email if available
+                    if (args.NotificationType == 4)
+                    {
+                        mailMessage.Replace("{RejectorName}", args.RejectorName ?? "");
+                        mailMessage.Replace("{RejectionComment}", args.RejectionComment ?? "No reason provided");
+                    }
 
                     MailMessage mail = new MailMessage
                             {

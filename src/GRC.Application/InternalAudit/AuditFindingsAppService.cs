@@ -200,7 +200,7 @@ namespace GRC.InternalAudit
 		 
 		 public async Task<GetAuditFindingForEditOutput> GetAuditFindingForEdit(EntityDto input,int? planId, bool Isview)
          {
-			var auditFinding = new AuditFinding();
+			AuditFinding auditFinding = null;
 			if (Isview)
             {
 				 auditFinding = (from a in _auditFindingRepository.GetAll()
@@ -210,7 +210,21 @@ namespace GRC.InternalAudit
             else
             {
 				 auditFinding = await _auditFindingRepository.FirstOrDefaultAsync(input.Id);
+			}
 
+			// ✅ Handle case where no finding exists (reportFinding=true but finding was never saved)
+			if (auditFinding == null)
+			{
+				// Return empty finding DTO for creating new finding
+				return new GetAuditFindingForEditOutput
+				{
+					AuditFinding = new CreateOrEditAuditFindingDto
+					{
+						InternalAuditPlanId = planId,
+						ChecklistQuestionId = input.Id,
+						Classification = 2 // Default to Non-Compliant
+					}
+				};
 			}
 
 			var output = new GetAuditFindingForEditOutput {AuditFinding = ObjectMapper.Map<CreateOrEditAuditFindingDto>(auditFinding)};
@@ -242,7 +256,7 @@ namespace GRC.InternalAudit
 		 public async Task<object> CreateOrEdit(CreateOrEditAuditFindingDto input, string questionGuid = null)
          {
             // Check if this is a JSON-based checklist
-            var isJsonBased = await IsJsonBasedChecklist(input.InternalAuditChecklistId);
+            var isJsonBased = await IsJsonBasedChecklist(input.InternalAuditPlanId);
 
             if (isJsonBased)
             {
@@ -367,19 +381,25 @@ namespace GRC.InternalAudit
 
         /// <summary>
         /// Check if a checklist is JSON-based (stores findings in JsonData) or database-based
+        /// Accepts either checklistId or planId to find the checklist
         /// </summary>
-        public virtual async Task<bool> IsJsonBasedChecklist(int? checklistId)
+        public virtual async Task<bool> IsJsonBasedChecklist(int? planId)
         {
-            if (!checklistId.HasValue || checklistId.Value == 0)
+            if (!planId.HasValue || planId.Value <= 0)
             {
                 return false;
             }
 
             var checklist = await _internalAuditPlanChecklistRepository
-                .FirstOrDefaultAsync(c => c.Id == checklistId.Value);
+                .FirstOrDefaultAsync(c => c.InternalAuditPlanId == planId.Value);
+
+            if (checklist == null)
+            {
+                return false;
+            }
 
             // If JsonData field is populated, it's JSON-based
-            return checklist != null && !string.IsNullOrWhiteSpace(checklist.JsonData);
+            return !string.IsNullOrWhiteSpace(checklist.JsonData);
         }
 
         /// <summary>
@@ -392,9 +412,19 @@ namespace GRC.InternalAudit
             int? planId,
             int? checklistId)
         {
-            // Step 1: Load checklist from database
-            var checklist = await _internalAuditPlanChecklistRepository
-                .FirstOrDefaultAsync(c => c.Id == checklistId);
+            // Step 1: Load checklist from database - try by checklistId first, then by planId
+            InternalAuditPlanChecklist checklist = null;
+
+            if (checklistId.HasValue && checklistId.Value > 0)
+            {
+                checklist = await _internalAuditPlanChecklistRepository
+                    .FirstOrDefaultAsync(c => c.Id == checklistId.Value);
+            }
+            else if (planId.HasValue && planId.Value > 0)
+            {
+                checklist = await _internalAuditPlanChecklistRepository
+                    .FirstOrDefaultAsync(c => c.InternalAuditPlanId == planId.Value);
+            }
 
             if (checklist == null || string.IsNullOrWhiteSpace(checklist.JsonData))
             {
@@ -427,13 +457,13 @@ namespace GRC.InternalAudit
                             {
                                 // Found the question!
                                 foundQuestion = question;
-                                findingData = question.Finding;
+                                findingData = question.Finding; // May be null for old data with reportFinding=true but no finding
                                 break;
                             }
                         }
-                        if (findingData != null) break;
+                        if (foundQuestion != null) break; // ✅ Break when question found (not when finding found)
                     }
-                    if (findingData != null) break;
+                    if (foundQuestion != null) break; // ✅ Break when question found (not when finding found)
                 }
             }
             else if (checklist.Type == 2)
@@ -457,13 +487,13 @@ namespace GRC.InternalAudit
                             {
                                 // Found the question!
                                 foundQuestion = question;
-                                findingData = question.Finding;
+                                findingData = question.Finding; // May be null for old data with reportFinding=true but no finding
                                 break;
                             }
                         }
-                        if (findingData != null) break;
+                        if (foundQuestion != null) break; // ✅ Break when question found (not when finding found)
                     }
-                    if (findingData != null) break;
+                    if (foundQuestion != null) break; // ✅ Break when question found (not when finding found)
                 }
             }
             else
@@ -899,6 +929,10 @@ namespace GRC.InternalAudit
         {
             var findings = new List<GetAuditFindingForViewDto>();
 
+            // Pre-load organization units for lookup (needed for clause-based findings)
+            var allOrgUnits = await _lookup_organizationUnitRepository.GetAllListAsync();
+            var orgUnitDict = allOrgUnits.ToDictionary(x => x.Id);
+
             try
             {
                 // Determine checklist type (1 = Clause-based, 2 = Process-based)
@@ -960,7 +994,9 @@ namespace GRC.InternalAudit
                                                             Id = 0
                                                         },
                                                         ChecklistQuestionQuestion = questionText,
-                                                        AuditCriteriaName = mainClauseName
+                                                        AuditCriteriaName = mainClauseName,
+                                                        OrganizationUnitDisplayName = "", // No department for placeholder
+                                                        QuestionGuid = question.QuestionGuid
                                                     });
                                                 }
                                                 else
@@ -968,6 +1004,13 @@ namespace GRC.InternalAudit
                                                     // Process each finding
                                                     foreach (var findingData in findingsList)
                                                     {
+                                                        // Look up OrganizationUnit display name
+                                                        string orgUnitDisplayName = "";
+                                                        if (findingData.OrganizationUnitId.HasValue && orgUnitDict.ContainsKey(findingData.OrganizationUnitId.Value))
+                                                        {
+                                                            orgUnitDisplayName = orgUnitDict[findingData.OrganizationUnitId.Value].DisplayName ?? "";
+                                                        }
+
                                                         findings.Add(new GetAuditFindingForViewDto
                                                         {
                                                             AuditFinding = new AuditFindingDto
@@ -979,10 +1022,13 @@ namespace GRC.InternalAudit
                                                                 Evidence = findingData.Evidence ?? "",
                                                                 Classification = findingData.Classification ?? 2,
                                                                 InternalAuditPlanId = auditPlanId,
+                                                                OrganizationUnitId = findingData.OrganizationUnitId ?? 0,
                                                                 Id = 0
                                                             },
                                                             ChecklistQuestionQuestion = questionText,
-                                                            AuditCriteriaName = mainClauseName
+                                                            AuditCriteriaName = mainClauseName,
+                                                            OrganizationUnitDisplayName = orgUnitDisplayName,
+                                                            QuestionGuid = question.QuestionGuid
                                                         });
                                                     }
                                                 }
@@ -1055,7 +1101,8 @@ namespace GRC.InternalAudit
                                                         },
                                                         ChecklistQuestionQuestion = questionText,
                                                         OrganizationProcessOrganizationProcessName = processName,
-                                                        OrganizationUnitDisplayName = deptName
+                                                        OrganizationUnitDisplayName = deptName,
+                                                        QuestionGuid = question.QuestionGuid
                                                     });
                                                 }
                                                 else
@@ -1080,7 +1127,8 @@ namespace GRC.InternalAudit
                                                             },
                                                             ChecklistQuestionQuestion = questionText,
                                                             OrganizationProcessOrganizationProcessName = processName,
-                                                            OrganizationUnitDisplayName = deptName
+                                                            OrganizationUnitDisplayName = deptName,
+                                                            QuestionGuid = question.QuestionGuid
                                                         });
                                                     }
                                                 }

@@ -1,0 +1,288 @@
+@using Newtonsoft.Json;
+@{
+    int Total = ViewBag.Total;
+    int Approved = ViewBag.Approved;
+    int Pending = ViewBag.Pending;
+    int Rejected = ViewBag.Rejected;
+
+    var ByStatusLabels = ViewBag.ByStatusLabels == null ? "[]" : ViewBag.ByStatusLabels;
+    var ByStatusCounts = ViewBag.ByStatusCounts == null ? "[]" : ViewBag.ByStatusCounts;
+
+    var ByPriorityLabels = ViewBag.ByPriorityLabels == null ? "[]" : ViewBag.ByPriorityLabels;
+    var ByPriorityCounts = ViewBag.ByPriorityCounts == null ? "[]" : ViewBag.ByPriorityCounts;
+
+    var ByDepartmentLabels = ViewBag.ByDepartmentLabels == null ? "[]" : ViewBag.ByDepartmentLabels;
+    var ByDepartmentCounts = ViewBag.ByDepartmentCounts == null ? "[]" : ViewBag.ByDepartmentCounts;
+
+    var ByTypeLabels = ViewBag.ByTypeLabels == null ? "[]" : ViewBag.ByTypeLabels;
+    var ByTypeCounts = ViewBag.ByTypeCounts == null ? "[]" : ViewBag.ByTypeCounts;
+
+    var ByMonthLabels = ViewBag.ByMonthLabels == null ? "[]" : ViewBag.ByMonthLabels;
+    var ByMonthCounts = ViewBag.ByMonthCounts == null ? "[]" : ViewBag.ByMonthCounts;
+}
+
+<!-- Summary Cards -->
+<div class="row">
+    <div class="col-sm-3 col-xl-3" title="@L("Total")">
+        <div class="p-3 bg-primary-300 rounded overflow-hidden position-relative text-white mb-g top-box">
+            <div class="">
+                <h3 class="display-4 d-block l-h-n m-0 fw-500">
+                    @Total
+                    <small class="m-0 l-h-n">@L("Total")</small>
+                </h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-3 col-xl-3" title="@L("Approved")">
+        <div class="p-3 bg-success-300 rounded overflow-hidden position-relative text-white mb-g top-box">
+            <div class="">
+                <h3 class="display-4 d-block l-h-n m-0 fw-500">
+                    @Approved
+                    <small class="m-0 l-h-n">@L("Approved")</small>
+                </h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-3 col-xl-3" title="@L("Pending")">
+        <div class="p-3 bg-warning-300 rounded overflow-hidden position-relative text-white mb-g top-box">
+            <div class="">
+                <h3 class="display-4 d-block l-h-n m-0 fw-500">
+                    @Pending
+                    <small class="m-0 l-h-n">@L("Pending")</small>
+                </h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-3 col-xl-3" title="@L("Rejected")">
+        <div class="p-3 bg-danger-300 rounded overflow-hidden position-relative text-white mb-g top-box">
+            <div class="">
+                <h3 class="display-4 d-block l-h-n m-0 fw-500">
+                    @Rejected
+                    <small class="m-0 l-h-n">@L("Rejected")</small>
+                </h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row 1 -->
+<div class="row">
+    <div class="col-lg-6 sortable-grid ui-sortable">
+        <div class="panel-container show" role="content">
+            <div class="panel-content">
+                <div class="card">
+                    <div class="card-body">
+                        <div id="mocStatusChart"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6 sortable-grid ui-sortable">
+        <div class="panel-container show" role="content">
+            <div class="panel-content">
+                <div class="card">
+                    <div class="card-body">
+                        <div id="mocPriorityChart"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row 2 -->
+<div class="row">
+    <div class="col-lg-6 sortable-grid ui-sortable">
+        <div class="panel-container show" role="content">
+            <div class="panel-content">
+                <div class="card">
+                    <div class="card-body">
+                        <div id="mocDepartmentChart"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6 sortable-grid ui-sortable">
+        <div class="panel-container show" role="content">
+            <div class="panel-content">
+                <div class="card">
+                    <div class="card-body">
+                        <div id="mocTrendChart"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    // Status Pie Chart
+    var statusOptions = {
+        series: @Html.Raw(ByStatusCounts),
+        chart: {
+            width: '100%',
+            height: 350,
+            type: 'pie',
+        },
+        labels: @Html.Raw(ByStatusLabels),
+        title: {
+            text: '@L("MOCByStatus")',
+            style: {
+                fontSize: '16px',
+                fontWeight: 'bold',
+            },
+        },
+        colors: ['#28a745', '#ffc107', '#dc3545'],
+        responsive: [{
+            breakpoint: 480,
+            options: {
+                chart: {
+                    width: 200
+                },
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }]
+    };
+    var statusChart = new ApexCharts(document.querySelector("#mocStatusChart"), statusOptions);
+    statusChart.render();
+
+    // Priority Bar Chart
+    var priorityOptions = {
+        series: [{
+            name: '@L("Count")',
+            data: @Html.Raw(ByPriorityCounts)
+        }],
+        chart: {
+            type: 'bar',
+            height: 350,
+            toolbar: {
+                show: true
+            }
+        },
+        title: {
+            text: '@L("MOCByPriority")',
+            style: {
+                fontSize: '16px',
+                fontWeight: 'bold',
+            },
+        },
+        plotOptions: {
+            bar: {
+                horizontal: false,
+                columnWidth: '55%',
+                distributed: true,
+            },
+        },
+        dataLabels: {
+            enabled: true
+        },
+        xaxis: {
+            categories: @Html.Raw(ByPriorityLabels),
+        },
+        yaxis: {
+            title: {
+                text: '@L("Count")'
+            }
+        },
+        legend: {
+            show: false
+        },
+        colors: ['#17a2b8', '#ffc107', '#fd7e14', '#dc3545']
+    };
+    var priorityChart = new ApexCharts(document.querySelector("#mocPriorityChart"), priorityOptions);
+    priorityChart.render();
+
+    // Department Bar Chart
+    var deptOptions = {
+        series: [{
+            name: '@L("Count")',
+            data: @Html.Raw(ByDepartmentCounts)
+        }],
+        chart: {
+            type: 'bar',
+            height: 350,
+            toolbar: {
+                show: true
+            }
+        },
+        title: {
+            text: '@L("MOCByDepartment")',
+            style: {
+                fontSize: '16px',
+                fontWeight: 'bold',
+            },
+        },
+        plotOptions: {
+            bar: {
+                horizontal: true,
+                columnWidth: '55%',
+            },
+        },
+        dataLabels: {
+            enabled: true
+        },
+        xaxis: {
+            categories: @Html.Raw(ByDepartmentLabels),
+        },
+        yaxis: {
+            title: {
+                text: '@L("Count")'
+            }
+        }
+    };
+    var deptChart = new ApexCharts(document.querySelector("#mocDepartmentChart"), deptOptions);
+    deptChart.render();
+
+    // Monthly Trend Line Chart
+    var trendOptions = {
+        series: [{
+            name: '@L("MOCCount")',
+            data: @Html.Raw(ByMonthCounts)
+        }],
+        chart: {
+            type: 'line',
+            height: 350,
+            toolbar: {
+                show: true
+            },
+            zoom: {
+                enabled: true
+            }
+        },
+        title: {
+            text: '@L("MOCTrendYTD")',
+            style: {
+                fontSize: '16px',
+                fontWeight: 'bold',
+            },
+        },
+        dataLabels: {
+            enabled: true
+        },
+        stroke: {
+            curve: 'smooth'
+        },
+        xaxis: {
+            categories: @Html.Raw(ByMonthLabels),
+        },
+        yaxis: {
+            title: {
+                text: '@L("Count")'
+            }
+        },
+        markers: {
+            size: 5
+        }
+    };
+    var trendChart = new ApexCharts(document.querySelector("#mocTrendChart"), trendOptions);
+    trendChart.render();
+</script>

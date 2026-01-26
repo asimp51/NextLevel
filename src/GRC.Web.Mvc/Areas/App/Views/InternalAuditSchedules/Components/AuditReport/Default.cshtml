@@ -24,6 +24,8 @@
 }
 <input type="hidden" id="planIdf" value="@auditPlanId" />
 <input type="hidden" id="typef" value="@Type" />
+<input type="hidden" id="internalAuditChecklistIdf" value="@ViewBag.InternalAuditChecklistId" />
+<input type="hidden" id="isJsonBasedf" value="@ViewBag.IsJsonBased" />
 
 @if (!IsReport)
 {
@@ -365,6 +367,37 @@
                                                                                 @Html.Raw(itm2.Description)
                                                                             </div>
 
+                                                                            @* Display attached files for this question *@
+                                                                            @if (itm2.Files != null && itm2.Files.Count > 0)
+                                                                            {
+                                                                                <div class="question-files mt-2 mb-2">
+                                                                                    <small class="text-muted"><i class="fal fa-paperclip"></i> @L("Attachments"):</small>
+                                                                                    <div class="d-flex flex-wrap mt-1">
+                                                                                        @foreach (var file in itm2.Files)
+                                                                                        {
+                                                                                            if (file.IsImage)
+                                                                                            {
+                                                                                                @* Display image thumbnail *@
+                                                                                                <a href="@Url.Action("ViewCommunicationFile", "InternalAuditSchedules", new { area = "App", filePath = file.FilePath })"
+                                                                                                   target="_blank" class="mr-2 mb-2" title="@file.FileName">
+                                                                                                    <img src="@Url.Action("ViewCommunicationFile", "InternalAuditSchedules", new { area = "App", filePath = file.FilePath })"
+                                                                                                         alt="@file.FileName"
+                                                                                                         style="max-width: 100px; max-height: 100px; border: 1px solid #ddd; border-radius: 4px; padding: 2px;" />
+                                                                                                </a>
+                                                                                            }
+                                                                                            else
+                                                                                            {
+                                                                                                @* Display document download link *@
+                                                                                                <a href="@Url.Action("DownloadCommunicationFile", "InternalAuditSchedules", new { area = "App", filePath = file.FilePath })"
+                                                                                                   class="btn btn-sm btn-outline-secondary mr-2 mb-2" title="@L("Download") @file.FileName">
+                                                                                                    <i class="fal fa-file-alt"></i> @file.FileName
+                                                                                                </a>
+                                                                                            }
+                                                                                        }
+                                                                                    </div>
+                                                                                </div>
+                                                                            }
+
                                                                             <script>
 
                                     var Question = document.getElementById('P@(itm2.QuestionId)');
@@ -404,6 +437,38 @@
                                                                             <div id="P@(itm2.QuestionId)">
                                                                                 @Html.Raw(itm2.Description)
                                                                             </div>
+
+                                                                            @* Display attached files for this question *@
+                                                                            @if (itm2.Files != null && itm2.Files.Count > 0)
+                                                                            {
+                                                                                <div class="question-files mt-2 mb-2">
+                                                                                    <small class="text-muted"><i class="fal fa-paperclip"></i> @L("Attachments"):</small>
+                                                                                    <div class="d-flex flex-wrap mt-1">
+                                                                                        @foreach (var file in itm2.Files)
+                                                                                        {
+                                                                                            if (file.IsImage)
+                                                                                            {
+                                                                                                @* Display image thumbnail *@
+                                                                                                <a href="@Url.Action("ViewCommunicationFile", "InternalAuditSchedules", new { area = "App", filePath = file.FilePath })"
+                                                                                                   target="_blank" class="mr-2 mb-2" title="@file.FileName">
+                                                                                                    <img src="@Url.Action("ViewCommunicationFile", "InternalAuditSchedules", new { area = "App", filePath = file.FilePath })"
+                                                                                                         alt="@file.FileName"
+                                                                                                         style="max-width: 100px; max-height: 100px; border: 1px solid #ddd; border-radius: 4px; padding: 2px;" />
+                                                                                                </a>
+                                                                                            }
+                                                                                            else
+                                                                                            {
+                                                                                                @* Display document download link *@
+                                                                                                <a href="@Url.Action("DownloadCommunicationFile", "InternalAuditSchedules", new { area = "App", filePath = file.FilePath })"
+                                                                                                   class="btn btn-sm btn-outline-secondary mr-2 mb-2" title="@L("Download") @file.FileName">
+                                                                                                    <i class="fal fa-file-alt"></i> @file.FileName
+                                                                                                </a>
+                                                                                            }
+                                                                                        }
+                                                                                    </div>
+                                                                                </div>
+                                                                            }
+
                                                                             <script>
 
                                     var Statement = document.getElementById('P@(itm2.QuestionId)');
@@ -1085,6 +1150,38 @@ else
                                         <div id="P@(itm2.QuestionId)" class="mt-3">
                                             @Html.Raw(itm2.Description)
                                         </div>
+
+                                        @* Display attached files for this question in report view *@
+                                        @if (itm2.Files != null && itm2.Files.Count > 0)
+                                        {
+                                            <div class="question-files mt-2 mb-2">
+                                                <small class="text-muted"><i class="fal fa-paperclip"></i> @L("Attachments"):</small>
+                                                <div class="d-flex flex-wrap mt-1">
+                                                    @foreach (var file in itm2.Files)
+                                                    {
+                                                        if (file.IsImage)
+                                                        {
+                                                            @* Display image thumbnail *@
+                                                            <a href="@Url.Action("ViewCommunicationFile", "InternalAuditSchedules", new { area = "App", filePath = file.FilePath })"
+                                                               target="_blank" class="mr-2 mb-2" title="@file.FileName">
+                                                                <img src="@Url.Action("ViewCommunicationFile", "InternalAuditSchedules", new { area = "App", filePath = file.FilePath })"
+                                                                     alt="@file.FileName"
+                                                                     style="max-width: 100px; max-height: 100px; border: 1px solid #ddd; border-radius: 4px; padding: 2px;" />
+                                                            </a>
+                                                        }
+                                                        else
+                                                        {
+                                                            @* Display document download link *@
+                                                            <a href="@Url.Action("DownloadCommunicationFile", "InternalAuditSchedules", new { area = "App", filePath = file.FilePath })"
+                                                               class="btn btn-sm btn-outline-secondary mr-2 mb-2" title="@L("Download") @file.FileName">
+                                                                <i class="fal fa-file-alt"></i> @file.FileName
+                                                            </a>
+                                                        }
+                                                    }
+                                                </div>
+                                            </div>
+                                        }
+
                                                         k++;
                                                     }
                                                     else if (itm2.Compliant == 2)
@@ -1096,6 +1193,37 @@ else
                                         <div id="P@(itm2.QuestionId)" class="mt-3">
                                             @Html.Raw(itm2.Description)
                                         </div>
+
+                                        @* Display attached files for this question in report view *@
+                                        @if (itm2.Files != null && itm2.Files.Count > 0)
+                                        {
+                                            <div class="question-files mt-2 mb-2">
+                                                <small class="text-muted"><i class="fal fa-paperclip"></i> @L("Attachments"):</small>
+                                                <div class="d-flex flex-wrap mt-1">
+                                                    @foreach (var file in itm2.Files)
+                                                    {
+                                                        if (file.IsImage)
+                                                        {
+                                                            @* Display image thumbnail *@
+                                                            <a href="@Url.Action("ViewCommunicationFile", "InternalAuditSchedules", new { area = "App", filePath = file.FilePath })"
+                                                               target="_blank" class="mr-2 mb-2" title="@file.FileName">
+                                                                <img src="@Url.Action("ViewCommunicationFile", "InternalAuditSchedules", new { area = "App", filePath = file.FilePath })"
+                                                                     alt="@file.FileName"
+                                                                     style="max-width: 100px; max-height: 100px; border: 1px solid #ddd; border-radius: 4px; padding: 2px;" />
+                                                            </a>
+                                                        }
+                                                        else
+                                                        {
+                                                            @* Display document download link *@
+                                                            <a href="@Url.Action("DownloadCommunicationFile", "InternalAuditSchedules", new { area = "App", filePath = file.FilePath })"
+                                                               class="btn btn-sm btn-outline-secondary mr-2 mb-2" title="@L("Download") @file.FileName">
+                                                                <i class="fal fa-file-alt"></i> @file.FileName
+                                                            </a>
+                                                        }
+                                                    }
+                                                </div>
+                                            </div>
+                                        }
 
                                                         k++;
                                                     }
@@ -2209,7 +2337,7 @@ else
                             <a href='javascript:void(0);' class='btn btn-sm  btn-icon btn-inline-block mr-1 deletedata' title='Delete Record' data-id="${full.auditFinding.id}">
                                  <i class=\"fal fa-trash\"></i>
                              </a>
-                            <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' data-id="${full.auditFinding.id}" title='Go to finding'>
+                            <a  class='btn btn-sm  btn-icon btn-inline-block mr-1 editdata' data-id="${full.auditFinding.id}" data-planid="${full.auditFinding.internalAuditPlanId}" data-questionguid="${full.questionGuid || ''}" title='Go to finding'>
                                  <i class=\"fal fa-edit\"></i>
                             </a>
                         </div>`;
@@ -2370,9 +2498,12 @@ else
                             $(document).on('click', '.editdata', function (e) {
                                 e.stopImmediatePropagation();
 
-                                var userId = $(this).attr("data-id");
+                                var findingId = $(this).attr("data-id");
+                                var planId = @auditPlanId;
+                                var questionGuid = $(this).attr("data-questionguid");
+                                var internalAuditChecklistId = $("#internalAuditChecklistIdf").val();
 
-                                _createOrEditModal.open({ id: userId, isReportRefresh: 3 })
+                                _createOrEditModal.open({ id: findingId, isReportRefresh: 3, planId: planId, InternalAuditChecklistId: internalAuditChecklistId, questionGuid: questionGuid })
                             });
                             $(document).on('click', '.deletedata', function () {
                                 var userId = $(this).attr("data-id");

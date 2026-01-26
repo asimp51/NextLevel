@@ -36,6 +36,8 @@ using GRC.StoreProcedure;
 using GRC.EntityFrameworkCore.StoreProcedure;
 using static Abp.Zero.Configuration.AbpZeroSettingNames;
 using GRC.MRM.Dtos;
+using Abp.BackgroundJobs;
+using GRC.Authorization.Users.UserNotification;
 
 namespace GRC.Authorization.Users
 {
@@ -63,6 +65,7 @@ namespace GRC.Authorization.Users
         private readonly IRepository<OrganizationUnitRole, long> _organizationUnitRoleRepository;
         private readonly IRepository<LTDesignation> _ltDesignationRepository;
 		private readonly IStoreProcedureRepository _storeProcedureRepository;
+		private readonly IBackgroundJobManager _backgroundJobManager;
 
 		public UserAppService(
             RoleManager roleManager,
@@ -83,7 +86,8 @@ namespace GRC.Authorization.Users
             IRepository<UserOrganizationUnit, long> userOrganizationUnitRepository,
             IRepository<OrganizationUnitRole, long> organizationUnitRoleRepository,
             IRepository<LTDesignation> ltDesignationRepository,
-			IStoreProcedureRepository storeProcedureRepository)
+			IStoreProcedureRepository storeProcedureRepository,
+			IBackgroundJobManager backgroundJobManager)
         {
             _roleManager = roleManager;
             _userEmailer = userEmailer;
@@ -104,6 +108,7 @@ namespace GRC.Authorization.Users
             _roleRepository = roleRepository;
             _ltDesignationRepository = ltDesignationRepository;
             _storeProcedureRepository = storeProcedureRepository;
+			_backgroundJobManager = backgroundJobManager;
 			AppUrlService = NullAppUrlService.Instance;
         }
 
@@ -342,11 +347,18 @@ namespace GRC.Authorization.Users
             if (input.SendActivationEmail)
             {
                 user.SetNewEmailConfirmationCode();
-                await _userEmailer.SendEmailActivationLinkAsync(
-                    user,
-                    AppUrlService.CreateEmailActivationUrlFormat(AbpSession.TenantId),
-                    input.User.Password
-                );
+                await CurrentUnitOfWork.SaveChangesAsync();
+
+                // Send email via background job
+                await _backgroundJobManager.EnqueueAsync<UserNotificationJob, UserNotificationJobArgs>(
+                    new UserNotificationJobArgs
+                    {
+                        TenantId = AbpSession.TenantId,
+                        UserId = user.Id,
+                        NotificationType = UserNotificationJobArgs.EmailActivation,
+                        Link = AppUrlService.CreateEmailActivationUrlFormat(AbpSession.TenantId),
+                        PlainPassword = input.User.Password
+                    });
             }
         }
         public long? GetRootParentId(long? organizationUnitId)
@@ -425,11 +437,18 @@ namespace GRC.Authorization.Users
             if (input.SendActivationEmail)
             {
                 user.SetNewEmailConfirmationCode();
-                await _userEmailer.SendEmailActivationLinkAsync(
-                    user,
-                    AppUrlService.CreateEmailActivationUrlFormat(AbpSession.TenantId),
-                    input.User.Password
-                );
+                await CurrentUnitOfWork.SaveChangesAsync();
+
+                // Send email via background job
+                await _backgroundJobManager.EnqueueAsync<UserNotificationJob, UserNotificationJobArgs>(
+                    new UserNotificationJobArgs
+                    {
+                        TenantId = AbpSession.TenantId,
+                        UserId = user.Id,
+                        NotificationType = UserNotificationJobArgs.EmailActivation,
+                        Link = AppUrlService.CreateEmailActivationUrlFormat(AbpSession.TenantId),
+                        PlainPassword = input.User.Password
+                    });
             }
         }
 

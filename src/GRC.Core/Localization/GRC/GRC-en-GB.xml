@@ -922,6 +922,11 @@
 		<text name="ReminderDateRange">Reminder date range</text>
 		<text name="NoRemindersFound">No reminders found</text>
 		<text name="ReminderDeleteWarningMessage">Are you sure you want to delete this reminder?</text>
+		<text name="SendTo">Send To</text>
+		<text name="Individual">Individual</text>
+		<text name="ExternalEmail">External Email</text>
+		<text name="EnterEmailForExternalRecipient">Enter email for external recipient</text>
+		<text name="ReminderNotification">Reminder: {0}</text>
 		<text name="ActivityHistory">Activity History</text>
 		<text name="DocumentCreated">Document created</text>
 		<text name="DocumentUpdated">Document updated</text>
@@ -1804,7 +1809,7 @@
 		<text name="ImplementationDate">Implementation date</text>
 		<text name="ImplementeeSignature">Implementee signature</text>
 		<text name="ManagementOfChangesHeaderInfo">Management of changes header info</text>
-		<text name="CreateNewManagementOfChange">Create new management of change</text>
+		<text name="CreateNewManagementOfChange">Create New MOC</text>
 		<text name="ChangeManagementPlan">Change Request</text>
 		<text name="EditChangeManagementPlan">Edit Change Management Plan</text>
 
@@ -4132,6 +4137,11 @@
 		<text name="CouldNotCompleteLoginOperation">Could not complete the login operation.</text>
 		<text name="UnAuthorizedOperation">Unauthorized Operation</text>
 		<text name="YouAreNotAuthorizedToPerformThisOperation">You are not authorized to perform this operation.</text>
+		<text name="YouAreNotAuthorizedToReview">You are not authorized to review this document.</text>
+		<text name="YouAreNotAuthorizedToAcknowledge">You are not authorized to acknowledge this document.</text>
+		<text name="OnlyRejectedDocumentsCanBeResubmitted">Only rejected documents can be resubmitted for approval.</text>
+		<text name="OnlyDocumentCreatorCanResubmit">Only the document creator can resubmit for approval.</text>
+		<text name="NoWorkflowFoundForThisDocument">No workflow found for this document.</text>
 		<text name="TargetUserNotFoundProbablyDeleted">Target user could not be found. It's probably deleted.</text>
 		<text name="UserLockedOutMessage">The user account has been locked out. Please try again later.</text>
 		<text name="SendSecurityCode">Send security code.</text>
@@ -4189,6 +4199,9 @@
 		<text name="ChooseAFolder">Choose a folder</text>
 
 		<text name="Download">Download</text>
+		<text name="DownloadPDF">Download PDF</text>
+		<text name="WorkflowSummaryOnly">Workflow Summary Only</text>
+		<text name="DocumentWithSummary">Document with Summary</text>
 		<text name="Internal">Internal</text>
 		<text name="External">External</text>
 
@@ -4198,6 +4211,7 @@
 		<text name="Usersinthisapprovalworkflow">Users in this approval workflow</text>
 
 		<text name="Resolution">Resolution</text>
+		<text name="MessageToApprovers">Message to Approvers</text>
 		<text name="YourDecision">Your Decision</text>
 		<text name="ResolutionResult">Resolution Result</text>
 		<text name="Parallel">Parallel</text>
@@ -5278,6 +5292,14 @@
 		</text>
 		<text name="DocumentManagementTitle">DOCUMENT MANAGEMENT NOTIFICATION</text>
 		<text name="DocumentDetails">To view the Document Management details, please login to the NEXT LEVEL application through the following link:</text>
+		<text name="FileNeedApprovalTitle">FILE APPROVAL REQUIRED</text>
+		<text name="FileNeedApprovalBody">
+			The file <b>"{0}"</b> requires your approval. Please review and take action.
+		</text>
+		<text name="RemovedFromApprovalTitle">REMOVED FROM APPROVAL</text>
+		<text name="RemovedFromApprovalBody">
+			You have been removed from the approval workflow for the file <b>"{0}"</b>.
+		</text>
 		<text name="CreateaContextReport">Create a Context Report</text>
 		<text name="CompanyInfo">Company Info</text>
 		<text name="GeneralInfo">General Info</text>
@@ -5623,7 +5645,6 @@
 		<text name="AuditeeList">Auditee List</text>
 		<text name="TypeYourQuestionOrRequestHere">Type your question or request here...</text>
 		<text name="ThisMessageWillBeSentToAllSelectedUsers">This message will be sent to all selected users for each selected question</text>
-		<text name="AttachFiles">Attach Files</text>
 		<text name="AttachEvidenceOrSupportingDocuments">Attach evidence or supporting documents (PDF, Word, Excel, Images)</text>
 		<text name="SelectedQuestions">Selected Questions</text>
 		<text name="NoQuestionsSelected">No questions selected</text>
@@ -5699,7 +5720,12 @@
 		<text name="ThinkProxUSA">Think Prox LLC, USA</text>
 		<text name="EvaluatetrackandimproveyourorganizationsEnterpriseRiskManagementmaturitywithactionableinsights">Evaluate, track, and improve your organization's Enterprise Risk Management maturity with actionable insights</text>
 		<text name="ERMMaturityAssessmentReport">ERM Maturity Assessment Report</text>
-		<text name="GeneratedOn">Generated on:</text>
+		<text name="GeneratedOn">Generated on</text>
+		<text name="FileAttached">File attached</text>
+		<text name="Confirmed">Confirmed</text>
+		<text name="Declined">Declined</text>
+		<text name="ReviewWorkflow">Review Workflow</text>
+		<text name="DocumentManagementSystem">Document Management System</text>
 		<text name="CurrentMaturityLevel">Current Maturity Level</text>
 		<text name="ERMMaturity">ERM Maturity</text>
 		<text name="Value14">14</text>
@@ -5979,6 +6005,28 @@
 		<text name="VendorType_FreelancerIndependentContractor">Freelancer / Independent Contractor</text>
 		<text name="VendorType_GovernmentPublicEntity">Government / Public Entity</text>
 		<text name="VendorType_NonProfitAssociation">Non-Profit / Association</text>
+
+		<!-- Communication Panel in AddEditQuestion -->
+		<text name="EvidenceAndCommunication">Evidence &amp; Communication</text>
+		<text name="EvidenceUpload">Evidence Upload</text>
+		<text name="CommunicationTimeline">Communication Timeline</text>
+		<text name="UploadedFiles">Uploaded Files</text>
+		<text name="LoadingCommunications">Loading communications...</text>
+		<text name="NoCommunicationsYet">No communications yet</text>
+		<text name="StartCommunicationFromAuditTab">Start communication from the Audit Communication tab to collaborate with auditees.</text>
+		<text name="TypeYourReplyHere">Type your reply here...</text>
+		<!--<text name="AttachFiles">Attach Files</text>-->
+		<text name="AcceptEvidence">Accept Evidence</text>
+		<text name="RequestMoreInfo">Request More Info</text>
+		<text name="RequestMore">Request More</text>
+		<text name="ReplySentSuccessfully">Reply sent successfully</text>
+		<text name="ErrorSendingReply">Error sending reply</text>
+		<text name="AcceptEvidenceConfirmMessage">Are you sure you want to accept this evidence? This will mark the question as compliant.</text>
+		<text name="EvidenceAccepted">Evidence accepted successfully</text>
+		<text name="ErrorUpdatingStatus">Error updating status</text>
+		<text name="PleaseEnterMessageForRequest">Please enter a message for your request</text>
+		<text name="RequestSentSuccessfully">Request sent successfully</text>
+		<text name="ErrorSendingRequest">Error sending request</text>
 
 	</texts>
 </localizationDictionary>

@@ -58,6 +58,7 @@ namespace GRC.Web.Areas.App.Controllers
 					ApplicationReminder = getApplicationReminderForEditOutput.ApplicationReminder,
 					TblTeamTeamName = getApplicationReminderForEditOutput.TblTeamTeamName,
 					ApplicationReminderTblTeamList = await _applicationRemindersAppService.GetAllTblTeamForTableDropdown(),
+					UserList = await _applicationRemindersAppService.UserListWithDepartment(),
 				};
 
 				return PartialView("_CreateOrEditModal", viewModel);

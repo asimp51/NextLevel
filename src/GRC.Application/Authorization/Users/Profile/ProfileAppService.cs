@@ -41,6 +41,7 @@ using Microsoft.Data.SqlClient;
 using GRC.MRM.Dtos;
 using GRC.Organizations.Dto;
 using GRC.Dto;
+using GRC.Authorization.Users.UserNotification;
 
 namespace GRC.Authorization.Users.Profile
 {
@@ -283,11 +284,16 @@ namespace GRC.Authorization.Users.Profile
 
             if (user.EmailAddress != input.EmailAddress)
             {
-                await _userEmailer.SendEmailChangeRequestLinkAsync(
-                    user,
-                    input.EmailAddress,
-                    AppUrlService.CreateEmailChangeRequestUrlFormat(AbpSession.TenantId)
-                );
+                // Send email via background job
+                await _backgroundJobManager.EnqueueAsync<UserNotificationJob, UserNotificationJobArgs>(
+                    new UserNotificationJobArgs
+                    {
+                        TenantId = AbpSession.TenantId,
+                        UserId = user.Id,
+                        NotificationType = UserNotificationJobArgs.EmailChangeRequest,
+                        Link = AppUrlService.CreateEmailChangeRequestUrlFormat(AbpSession.TenantId),
+                        NewEmailAddress = input.EmailAddress
+                    });
 
                 input.EmailAddress = user.EmailAddress;
             }

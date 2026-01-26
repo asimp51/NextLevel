@@ -849,6 +849,11 @@
 		<text name="ReminderDateRange">نطاق تاريخ التذكير</text>
 		<text name="NoRemindersFound">لم يتم العثور على تذكيرات</text>
 		<text name="ReminderDeleteWarningMessage">هل أنت متأكد أنك تريد حذف هذا التذكير؟</text>
+		<text name="SendTo">إرسال إلى</text>
+		<text name="Individual">فردي</text>
+		<text name="ExternalEmail">البريد الإلكتروني الخارجي</text>
+		<text name="EnterEmailForExternalRecipient">أدخل البريد الإلكتروني للمستلم الخارجي</text>
+		<text name="ReminderNotification">تذكير: {0}</text>
 		<text name="ActivityHistory">سجل النشاط</text>
 		<text name="DocumentCreated">تم إنشاء المستند</text>
 		<text name="DocumentUpdated">تم تحديث المستند</text>
@@ -1713,7 +1718,7 @@
 		<text name="ImplementationDate">تاريخ التنفيذ</text>
 		<text name="ImplementeeSignature">توقيع المنفذ</text>
 		<text name="ManagementOfChangesHeaderInfo">معلومات رأس إدارة التغيير</text>
-		<text name="CreateNewManagementOfChange">إنشاء إدارة تغيير جديدة</text>
+		<text name="CreateNewManagementOfChange">إنشاء MOC جديد</text>
 		<text name="ChangeManagementPlan">طلب التغيير</text>
 		<text name="EditChangeManagementPlan">تحرير خطة إدارة التغيير</text>
 
@@ -3299,6 +3304,12 @@
 				<text name="SerialWorkflow">سير العمل التسلسلي</text>
 				<text name="ParallelWorkflowDescription">يمكن لجميع المعتمدين التصرف في وقت واحد</text>
 				<text name="SerialWorkflowDescription">يتصرف المعتمدون واحدًا تلو الآخر بالترتيب</text>
+				<text name="AllApprovers">جميع المعتمدين</text>
+				<text name="AllApproversActSimultaneously">يتصرف جميع المعتمدين في وقت واحد</text>
+				<text name="ApprovalSequence">تسلسل الاعتماد</text>
+				<text name="ApproversActOneAfterAnother">يتصرف المعتمدون واحدًا تلو الآخر</text>
+				<text name="ParallelApproval">الاعتماد المتوازي</text>
+				<text name="SerialApproval">الاعتماد التسلسلي</text>
 				<text name="ViewAllActivities">عرض جميع الأنشطة</text>
 
 				<text name="NotAnswered">لم يتم الإجابة</text>
@@ -3985,6 +3996,15 @@
 				<text name="CouldNotCompleteLoginOperation">تعذر إكمال عملية تسجيل الدخول.</text>
 				<text name="UnAuthorizedOperation">عملية غير مصرح بها</text>
 				<text name="YouAreNotAuthorizedToPerformThisOperation">أنت غير مصرح لك بتنفيذ هذه العملية.</text>
+				<text name="YouAreNotAuthorizedToReview">غير مصرح لك بمراجعة هذا المستند.</text>
+				<text name="YouAreNotAuthorizedToAcknowledge">غير مصرح لك بالتأكيد على هذا المستند.</text>
+				<text name="OnlyRejectedDocumentsCanBeResubmitted">يمكن إعادة تقديم المستندات المرفوضة فقط للموافقة.</text>
+				<text name="OnlyDocumentCreatorCanResubmit">يمكن لمنشئ المستند فقط إعادة التقديم للموافقة.</text>
+				<text name="ResubmitForApproval">إعادة التقديم للموافقة</text>
+				<text name="ResubmitForApprovalConfirmMessage">هل أنت متأكد من إعادة تقديم هذا المستند للموافقة؟ سيتم إنشاء نسخة جديدة.</text>
+				<text name="DocumentResubmittedSuccessfully">تم إعادة تقديم المستند للموافقة بنجاح.</text>
+				<text name="NoWorkflowFoundForThisDocument">لم يتم العثور على سير عمل لهذا المستند.</text>
+				<text name="NoWorkflowUsersFound">لم يتم العثور على مستخدمين في سير العمل لهذا المستند.</text>
 				<text name="TargetUserNotFoundProbablyDeleted">تعذر العثور على المستخدم المستهدف. ربما تم حذفه.</text>
 				<text name="UserLockedOutMessage">تم قفل حساب المستخدم. يرجى المحاولة مرة أخرى لاحقًا.</text>
 				<text name="SendSecurityCode">إرسال رمز الأمان.</text>
@@ -4042,6 +4062,12 @@
 				<text name="ChooseAFolder">اختر مجلد</text>
 
 				<text name="Download">تنزيل</text>
+				<text name="DownloadPDF">تنزيل PDF</text>
+				<text name="WorkflowSummaryOnly">ملخص سير العمل فقط</text>
+				<text name="DocumentWithSummary">المستند مع الملخص</text>
+				<text name="DocumentOnly">المستند فقط</text>
+				<text name="DocApprovalSheet">ورقة اعتماد المستند</text>
+				<text name="DocumentWithApprovalSheet">المستند مع ورقة الاعتماد</text>
 				<text name="Internal">داخلي</text>
 				<text name="External">خارجي</text>
 
@@ -4051,6 +4077,7 @@
 				<text name="Usersinthisapprovalworkflow">المستخدمون في سير العمل هذا للموافقة</text>
 
 				<text name="Resolution">القرار</text>
+				<text name="MessageToApprovers">رسالة إلى الموافقين</text>
 				<text name="YourDecision">قرارك</text>
 				<text name="ResolutionResult">نتيجة القرار</text>
 				<text name="Parallel">متوازي</text>
@@ -6303,7 +6330,6 @@
 			<text name="GRC.DocumentControl.FormBuilder">منشئ النماذج</text>
 			<text name="FormBuilder">منشئ النماذج</text>
 			<text name="RiskTreatmentPlan">خطة معالجة المخاطر</text>
-			<!--<text name="Accept">قبول</text>-->
 			<text name="TransferMitigateAvoid">نقل/تخفيف/تجنب</text>
 			<text name="GRC.DocumentManagement.FormBuilder">منشئ النماذج</text>
 			<text name="JsonData">بيانات JSON</text>
@@ -7168,7 +7194,7 @@
 			<text name="ImplementationDate">تاريخ التنفيذ</text>
 			<text name="ImplementeeSignature">توقيع المنفذ</text>
 			<text name="ManagementOfChangesHeaderInfo">معلومات رأس إدارة التغييرات</text>
-			<text name="CreateNewManagementOfChange">إنشاء إدارة تغيير جديدة</text>
+			<text name="CreateNewManagementOfChange">إنشاء MOC جديد</text>
 			<text name="ChangeManagementPlan">طلب التغيير</text>
 			<text name="EditChangeManagementPlan">تحرير خطة إدارة التغيير</text>
 			<text name="EditManagementOfChange">تحرير إدارة التغيير</text>
@@ -7398,6 +7424,9 @@
 			<text name="DeletePermanently">حذف نهائي في</text>
 			<text name="MovedtoRecyclebin">تم نقله إلى سلة المحذوفات في</text>
 			<text name="Otherversions">إصدارات أخرى</text>
+			<text name="VersionRestored">تم استعادة الإصدار</text>
+			<text name="DocumentInformation">معلومات الوثيقة</text>
+			<text name="PdfGenerationFailed">فشل في إنشاء ملف PDF. يرجى المحاولة مرة أخرى لاحقاً.</text>
 			<text name="MakeFlowChart">إنشاء مخطط انسيابي</text>
 			<text name="SelecttheChecklistType">اختر نوع قائمة المراجعة</text>
 			<text name="NotApproved">غير موافق عليه</text>
@@ -8861,6 +8890,10 @@
 		<text name="documentManagementNotification">المستند <b>"{0}"</b> في انتظار مراجعتك وموافقتك الآن. نظرًا لأن إدارة هذا المستند متأخرة بشكل كبير بمقدار {1} يومًا من تاريخ إنشاء "{2}"، يُرجى اتخاذ الإجراء الفوري للمضي قدمًا في هذه العملية.</text>
 		<text name="DocumentManagementTitle">إشعار إدارة المستندات</text>
 		<text name="DocumentDetails">لعرض تفاصيل إدارة المستندات، يُرجى تسجيل الدخول إلى تطبيق NEXT LEVEL من خلال الرابط التالي:</text>
+		<text name="FileNeedApprovalTitle">مطلوب موافقة على الملف</text>
+		<text name="FileNeedApprovalBody">الملف <b>"{0}"</b> يتطلب موافقتك. يرجى المراجعة واتخاذ الإجراء المناسب.</text>
+		<text name="RemovedFromApprovalTitle">تمت إزالتك من الموافقة</text>
+		<text name="RemovedFromApprovalBody">تمت إزالتك من سير عمل الموافقة للملف <b>"{0}"</b>.</text>
 	    <text name="Obsolete">غير صالح</text>
 		<text name="NextLevelisaskingyoutoapproveadocument">المستوى التالي يطلب منك الموافقة على مستند</text>
         <text name="NextLevelisaskingyoutoapproveaMOC"> المستوى التالي يطلب منك الموافقة على إدارة التغيير (MOC)</text>
@@ -9431,7 +9464,12 @@
 		<text name="PleaseWaitCompileData">يرجى الانتظار أثناء تجميع البيانات</text>
 		<text name="NoReportGenerated">لم يتم إنشاء أي تقرير</text>
 		<text name="ConfigureReportOptions">قم بتكوين خيارات التقرير أعلاه ثم انقر على "إنشاء التقرير"</text>
-		<text name="GeneratedOn">تم الإنشاء في:</text>
+		<text name="GeneratedOn">تم الإنشاء في</text>
+		<text name="FileAttached">ملف مرفق</text>
+		<text name="Confirmed">مؤكد</text>
+		<text name="Declined">مرفوض</text>
+		<text name="ReviewWorkflow">سير عمل المراجعة</text>
+		<text name="DocumentManagementSystem">نظام إدارة المستندات</text>
 		<text name="SavedReportTemplates">قوالب التقارير المحفوظة</text>
 		<text name="NoSavedTemplates">لا توجد قوالب محفوظة بعد. قم بتكوين التقرير وحفظه لإنشاء قالب.</text>
 		<text name="GenerateKPI">إنشاء مؤشرات الأداء الرئيسية</text>
@@ -9635,11 +9673,7 @@
 		<text name="AttachFiles">إرفاق ملفات</text>
 		<text name="AcceptEvidence">قبول الدليل</text>
 		<text name="RequestMoreInfo">طلب معلومات إضافية</text>
-		<!--<text name="Accept">قبول</text>-->
 		<text name="RequestMore">طلب المزيد</text>
-		<!--<text name="Send">إرسال</text>
-		<text name="You">أنت</text>
-		<text name="Auditee">الجهة المدققة</text>-->
 		<text name="ReplySentSuccessfully">تم إرسال الرد بنجاح</text>
 		<text name="ErrorSendingReply">خطأ في إرسال الرد</text>
 		<text name="AcceptEvidenceConfirmMessage">هل أنت متأكد من قبول هذا الدليل؟ سيتم تحديد السؤال كمتوافق.</text>

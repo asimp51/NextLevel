@@ -24,12 +24,14 @@ namespace GRC.Web.Areas.App.Controllers
     public class ProjectFilesController : GRCControllerBase
     {
         private readonly IProjectFilesAppService _projectFilesAppService;
+        private readonly IProjectFileWorkflowsAppService _projectFileWorkflowsAppService;
         private readonly IDocumentManagementsAppService _documentManagementsAppService;
         private readonly IHostEnvironment _env;
         private readonly TenantManager _tenantManager;
-        public ProjectFilesController(TenantManager tenantManager,IHostEnvironment env,IDocumentManagementsAppService documentManagementsAppService,IProjectFilesAppService projectFilesAppService)
+        public ProjectFilesController(TenantManager tenantManager,IHostEnvironment env,IDocumentManagementsAppService documentManagementsAppService,IProjectFilesAppService projectFilesAppService, IProjectFileWorkflowsAppService projectFileWorkflowsAppService)
         {
             _projectFilesAppService = projectFilesAppService;
+            _projectFileWorkflowsAppService = projectFileWorkflowsAppService;
             _documentManagementsAppService = documentManagementsAppService;
             _env = env;
             _tenantManager = tenantManager;
@@ -47,11 +49,17 @@ namespace GRC.Web.Areas.App.Controllers
         } 
        
 
-			public async Task<PartialViewResult> CreateOrEditModal(int? id)
+			public async Task<PartialViewResult> CreateOrEditModal(int? id, bool isResubmit = false)
 			{
 				GetProjectFileForEditOutput getProjectFileForEditOutput;
 
-				if (id.HasValue){
+				if (id.HasValue && isResubmit)
+				{
+					// Resubmit rejected document - get pre-populated data for new version
+					getProjectFileForEditOutput = await _projectFilesAppService.GetRejectedDocumentForResubmit((int)id);
+				}
+				else if (id.HasValue)
+				{
 					getProjectFileForEditOutput = await _projectFilesAppService.GetProjectFileForEdit(new EntityDto { Id = (int) id });
 				}
 				else {
@@ -65,15 +73,16 @@ namespace GRC.Web.Areas.App.Controllers
 					ProjectFile = getProjectFileForEditOutput.ProjectFile,
 					ProjectName = getProjectFileForEditOutput.ProjectName,
                     ProjectFileUserList = await _projectFilesAppService.UserListWithDepartment(),
-                    SelectedApproversId = await _projectFilesAppService.GetSelectedUser(id),
+                    SelectedApproversId = isResubmit ? null : await _projectFilesAppService.GetSelectedUser(id), // Don't load old approvers for resubmit
                     DocumentTypeDocumentTypeName = getProjectFileForEditOutput.DocumentTypeDocumentTypeName,
                     DocumentCategoryDocumentCategoryName = getProjectFileForEditOutput.DocumentCategoryDocumentCategoryName,
                     OrganizationUnitDisplayName = getProjectFileForEditOutput.OrganizationUnitDisplayName,
                     DocumentManagementDocumentTypeList = await _documentManagementsAppService.GetAllDocumentTypeForTableDropdown(),
                     DocumentManagementDocumentCategoryList = await _documentManagementsAppService.GetAllDocumentCategoryForTableDropdown(),
                     DocumentManagementOrganizationUnitList = await _documentManagementsAppService.GetAllOrganizationUnitForTableDropdown(),
+                    IsResubmit = isResubmit, // Flag for view to show resubmit-specific UI
 
-                    //	ProjectFileProjectList = await _projectFilesAppService.GetAllProjectForTableDropdown((int)getProjectFileForEditOutput.ProjectFile.RecordId),                
+                    //	ProjectFileProjectList = await _projectFilesAppService.GetAllProjectForTableDropdown((int)getProjectFileForEditOutput.ProjectFile.RecordId),
                 };
 
 				return PartialView("_CreateOrEditModal", viewModel);
@@ -154,6 +163,20 @@ namespace GRC.Web.Areas.App.Controllers
 
             return File(getProjectFileForEditOutput.ProjectFile.Bytes, getProjectFileForEditOutput.ProjectFile.ContentType, getProjectFileForEditOutput.ProjectFile.FileName+ getProjectFileForEditOutput.ProjectFile.FileExtension);
         }
+
+        /// <summary>
+        /// Download workflow attachment file from Azure Blob Storage
+        /// </summary>
+        public async Task<IActionResult> DownloadWorkflowAttachment(int id)
+        {
+            var workflowAttachment = await _projectFileWorkflowsAppService.GetWorkflowAttachment(id);
+            if (workflowAttachment == null || workflowAttachment.Bytes == null)
+            {
+                return NotFound();
+            }
+            return File(workflowAttachment.Bytes, workflowAttachment.ContentType ?? "application/octet-stream", workflowAttachment.FileName + workflowAttachment.FileExtension);
+        }
+
         public async Task<PartialViewResult> ViewProjectFileModal(int id)
         {
           
@@ -275,6 +298,37 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_CustomWorkflowBuilderModal", viewModel);
         }
 
+        /// <summary>
+        /// Download workflow summary PDF only
+        /// </summary>
+        [HttpGet]
+        public async Task<IActionResult> DownloadWorkflowSummary(int id)
+        {
+            var input = new GenerateWorkflowPdfInput
+            {
+                ProjectFileId = id,
+                PdfType = 1 // Summary only
+            };
+
+            var result = await _projectFilesAppService.GenerateWorkflowSummaryPdf(input);
+            return File(result.PdfBytes, result.ContentType, result.FileName);
+        }
+
+        /// <summary>
+        /// Download document with workflow summary appended
+        /// </summary>
+        [HttpGet]
+        public async Task<IActionResult> DownloadDocumentWithSummary(int id)
+        {
+            var input = new GenerateWorkflowPdfInput
+            {
+                ProjectFileId = id,
+                PdfType = 2 // Document with summary
+            };
+
+            var result = await _projectFilesAppService.GenerateWorkflowSummaryPdf(input);
+            return File(result.PdfBytes, result.ContentType, result.FileName);
+        }
 
 
     }

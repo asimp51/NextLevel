@@ -1,7 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>
-    <text name="GRC.Inpection.Inspection">Inspection</text>
+  <texts>    <text name="GRC.Inpection.Inspection">Inspection</text>
     <text name="ChecklistId">Checklist id</text>
     <text name="ExternalUser">External user</text>
     <text name="InternalUser">Internal user</text>
@@ -917,7 +916,16 @@
     <text name="ApplicationReminders">Application Reminders</text>
     <text name="ReminderDateRange">Reminder date range</text>
     <text name="NoRemindersFound">No reminders found</text>
+    <text name="NotSharedYet">Not shared yet</text>
+    <text name="EditSharingSettings">Edit Sharing Settings</text>
+    <text name="ToBeDetermined">To be determined</text>
+    <text name="NoNotesAvailable">No notes available</text>
     <text name="ReminderDeleteWarningMessage">Are you sure you want to delete this reminder?</text>
+    <text name="SendTo">Send To</text>
+    <text name="Individual">Individual</text>
+    <text name="ExternalEmail">External Email</text>
+    <text name="EnterEmailForExternalRecipient">Enter email for external recipient</text>
+    <text name="ReminderNotification">Reminder: {0}</text>
     <text name="ActivityHistory">Activity History</text>
     <text name="DocumentCreated">Document created</text>
     <text name="DocumentUpdated">Document updated</text>
@@ -1800,7 +1808,7 @@
     <text name="ImplementationDate">Implementation date</text>
     <text name="ImplementeeSignature">Implementee signature</text>
     <text name="ManagementOfChangesHeaderInfo">Management of changes header info</text>
-    <text name="CreateNewManagementOfChange">Create new management of change</text>
+    <text name="CreateNewManagementOfChange">Create New MOC</text>
     <text name="ChangeManagementPlan">Change Request</text>
     <text name="EditChangeManagementPlan">Edit Change Management Plan</text>
 
@@ -2060,6 +2068,9 @@
     <text name="MovedtoRecyclebin">Moved to Recycle Bin at</text>
 
     <text name="Otherversions">Other versions</text>
+    <text name="VersionRestored">Version Restored</text>
+    <text name="DocumentInformation">Document Information</text>
+    <text name="PdfGenerationFailed">Failed to generate PDF. Please try again later.</text>
 
     <text name="MakeFlowChart">Make Flowchart</text>
 
@@ -3423,6 +3434,12 @@
 	  <text name="SerialWorkflow">Serial Workflow</text>
 	  <text name="ParallelWorkflowDescription">All approvers can act simultaneously</text>
 	  <text name="SerialWorkflowDescription">Approvers act one after another in order</text>
+	  <text name="AllApprovers">All Approvers</text>
+	  <text name="AllApproversActSimultaneously">All approvers act simultaneously</text>
+	  <text name="ApprovalSequence">Approval Sequence</text>
+	  <text name="ApproversActOneAfterAnother">Approvers act one after another</text>
+	  <text name="ParallelApproval">Parallel Approval</text>
+	  <text name="SerialApproval">Serial Approval</text>
 	  <text name="ViewAllActivities">View All Activities</text>
 
 	  <text name="NotAnswered">Not Answered</text>
@@ -4128,6 +4145,15 @@
     <text name="CouldNotCompleteLoginOperation">Could not complete the login operation.</text>
     <text name="UnAuthorizedOperation">Unauthorized Operation</text>
     <text name="YouAreNotAuthorizedToPerformThisOperation">You are not authorized to perform this operation.</text>
+    <text name="YouAreNotAuthorizedToReview">You are not authorized to review this document.</text>
+    <text name="YouAreNotAuthorizedToAcknowledge">You are not authorized to acknowledge this document.</text>
+    <text name="OnlyRejectedDocumentsCanBeResubmitted">Only rejected documents can be resubmitted for approval.</text>
+    <text name="OnlyDocumentCreatorCanResubmit">Only the document creator can resubmit for approval.</text>
+    <text name="ResubmitForApproval">Resubmit for Approval</text>
+    <text name="ResubmitForApprovalConfirmMessage">Are you sure you want to resubmit this document for approval? This will create a new version.</text>
+    <text name="DocumentResubmittedSuccessfully">Document has been resubmitted for approval successfully.</text>
+    <text name="NoWorkflowFoundForThisDocument">No workflow found for this document.</text>
+    <text name="NoWorkflowUsersFound">No workflow users found for this document.</text>
     <text name="TargetUserNotFoundProbablyDeleted">Target user could not be found. It's probably deleted.</text>
     <text name="UserLockedOutMessage">The user account has been locked out. Please try again later.</text>
     <text name="SendSecurityCode">Send security code.</text>
@@ -4185,6 +4211,12 @@
     <text name="ChooseAFolder">Choose a folder</text>
 
     <text name="Download">Download</text>
+    <text name="DownloadPDF">Download PDF</text>
+    <text name="WorkflowSummaryOnly">Workflow Summary Only</text>
+    <text name="DocumentWithSummary">Document with Summary</text>
+    <text name="DocumentOnly">Document Only</text>
+    <text name="DocApprovalSheet">Document Approval Sheet</text>
+    <text name="DocumentWithApprovalSheet">Document with Approval Sheet</text>
     <text name="Internal">Internal</text>
     <text name="External">External</text>
 
@@ -4194,6 +4226,7 @@
 	  <text name="Usersinthisapprovalworkflow">Users in this approval workflow</text>
 
     <text name="Resolution">Resolution</text>
+    <text name="MessageToApprovers">Message to Approvers</text>
     <text name="YourDecision">Your Decision</text>
     <text name="ResolutionResult">Resolution Result</text>
     <text name="Parallel">Parallel</text>
@@ -5266,6 +5299,10 @@
 	  <text name="documentManagementNotification">The document <b>\"{0}\"</b>  is now awaiting your review and approval. As this Document Management is significantly overdue by {1} days from the Creation date of \"{2}\", your immediate action is requested to move this process forward.</text>
 	  <text name="DocumentManagementTitle">DOCUMENT MANAGEMENT NOTIFICATION</text>
 	  <text name="DocumentDetails">To view the Document Management details, please login to the NEXT LEVEL application through the following link:</text>
+	  <text name="FileNeedApprovalTitle">FILE APPROVAL REQUIRED</text>
+	  <text name="FileNeedApprovalBody">The file <b>"{0}"</b> requires your approval. Please review and take action.</text>
+	  <text name="RemovedFromApprovalTitle">REMOVED FROM APPROVAL</text>
+	  <text name="RemovedFromApprovalBody">You have been removed from the approval workflow for the file <b>"{0}"</b>.</text>
 	  <text name="CreateaContextReport">Create a Context Report</text>
 	  <text name="CompanyInfo">Company Info</text>
 	  <text name="GeneralInfo">General Info</text>
@@ -5611,7 +5648,6 @@
 	  <text name="AuditeeList">Auditee List</text>
 	  <text name="TypeYourQuestionOrRequestHere">Type your question or request here...</text>
 	  <text name="ThisMessageWillBeSentToAllSelectedUsers">This message will be sent to all selected users for each selected question</text>
-	  <text name="AttachFiles">Attach Files</text>
 	  <text name="AttachEvidenceOrSupportingDocuments">Attach evidence or supporting documents (PDF, Word, Excel, Images)</text>
 	  <text name="SelectedQuestions">Selected Questions</text>
 	  <text name="NoQuestionsSelected">No questions selected</text>
@@ -5687,7 +5723,12 @@
 	  <text name="ThinkProxUSA">Think Prox LLC, USA</text>
 	  <text name="EvaluatetrackandimproveyourorganizationsEnterpriseRiskManagementmaturitywithactionableinsights">Evaluate, track, and improve your organization's Enterprise Risk Management maturity with actionable insights</text>
 	  <text name="ERMMaturityAssessmentReport">ERM Maturity Assessment Report</text>
-	  <text name="GeneratedOn">Generated on:</text>
+	  <text name="GeneratedOn">Generated on</text>
+	  <text name="FileAttached">File attached</text>
+	  <text name="Confirmed">Confirmed</text>
+	  <text name="Declined">Declined</text>
+	  <text name="ReviewWorkflow">Review Workflow</text>
+	  <text name="DocumentManagementSystem">Document Management System</text>
 	  <text name="CurrentMaturityLevel">Current Maturity Level</text>
 	  <text name="ERMMaturity">ERM Maturity</text>
 	  <text name="Value14">14</text>
@@ -5980,11 +6021,7 @@
 	  <!--<text name="AttachFiles">Attach Files</text>-->
 	  <text name="AcceptEvidence">Accept Evidence</text>
 	  <text name="RequestMoreInfo">Request More Info</text>
-	  <!--<text name="Accept">Accept</text>-->
 	  <text name="RequestMore">Request More</text>
-	  <!--<text name="Send">Send</text>
-	  <text name="You">You</text>
-	  <text name="Auditee">Auditee</text>-->
 	  <text name="ReplySentSuccessfully">Reply sent successfully</text>
 	  <text name="ErrorSendingReply">Error sending reply</text>
 	  <text name="AcceptEvidenceConfirmMessage">Are you sure you want to accept this evidence? This will mark the question as compliant.</text>

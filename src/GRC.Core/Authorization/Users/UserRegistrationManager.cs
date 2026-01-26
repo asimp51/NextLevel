@@ -30,7 +30,7 @@ namespace GRC.Authorization.Users
         private readonly INotificationSubscriptionManager _notificationSubscriptionManager;
         private readonly IAppNotifier _appNotifier;
         private readonly IUserPolicy _userPolicy;
-        
+
 
         public UserRegistrationManager(
             TenantManager tenantManager,
@@ -90,6 +90,11 @@ namespace GRC.Authorization.Users
             if (!user.IsEmailConfirmed)
             {
                 user.SetNewEmailConfirmationCode();
+                // Note: Email sent synchronously here because:
+                // 1. This is in Core project (cannot reference Application layer job classes)
+                // 2. Registration is a one-time per-user operation
+                // 3. User is waiting for registration confirmation anyway
+                // For high-volume scenarios, consider using service interface pattern
                 await _userEmailer.SendEmailActivationLinkAsync(user, emailActivationLink);
             }
 

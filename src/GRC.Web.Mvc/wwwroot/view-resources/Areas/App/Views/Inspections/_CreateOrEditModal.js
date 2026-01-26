@@ -11,9 +11,11 @@
 
             var modal = _modalManager.getModal();
 
-            // Initialize flatpickr for date field
+            // Initialize flatpickr for datetime field
             flatpickr(modal.find('#Inspection_Date')[0], {
-                dateFormat: 'Y-m-d',
+                enableTime: true,
+                dateFormat: 'd-m-Y H:i',
+                time_24hr: true,
                 allowInput: true
             });
 

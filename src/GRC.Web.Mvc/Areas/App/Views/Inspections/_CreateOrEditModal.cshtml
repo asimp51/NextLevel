@@ -24,8 +24,8 @@
                 <div class="col-md-6">
                     <div class="form-group">
                         <label for="Inspection_Date">@L("Date")</label>
-                          <input class="form-control" id="Inspection_Date" type="text" name="date" value="@(Model.Inspection.Date?.ToString("yyyy-MM-dd"))" />
-                      </div>
+                        <input class="form-control" id="Inspection_Date" type="text" name="date" value="@(Model.Inspection.Date.ToString("dd-MM-yyyy HH:mm"))" />
+                    </div>
                 </div>
             </div>
 
@@ -71,7 +71,7 @@
             <div class="row">
                 <div class="col-md-12">
                     <div class="form-group">
-                        <label for="Inspection_InternalUser">@L("InternalUser")</label>
+                        <label for="Inspection_InternalUser">@L("AssignedTo")</label>
                         @Html.DropDownList("InternalUserList[]", new MultiSelectList(Model.InspectionUserReportList, "Id", "Text", null), new { @class = "form-control", @multiple = "multiple", id = "Inspection_InternalUser" })
                     </div>
                 </div>

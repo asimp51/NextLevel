@@ -37,7 +37,7 @@ namespace GRC.InternalAudit
 		Task<List<AuditFindingOrganizationProcessLookupTableDto>> GetAllOrganizationProcessForTableDropdown();
 		
 		Task<List<AuditFindingOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown();
-        Task<bool> IsJsonBasedChecklist(int? internalAuditChecklistId);
+        Task<bool> IsJsonBasedChecklist(int? planId);
         Task<GetAuditFindingForEditOutput> GetJsonBasedFindingForEdit(string questionGuid, int? planId, int? internalAuditChecklistId);
     }
 }

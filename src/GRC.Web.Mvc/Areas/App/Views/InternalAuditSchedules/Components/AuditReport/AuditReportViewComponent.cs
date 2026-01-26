@@ -91,8 +91,12 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
             ViewBag.auditPlanId = auditPlanId;
 
             // 1. Check if checklist is JSON-based first to determine data loading strategy
-            var checklistCheck = await _internalAuditPlanChecklistRepository.FirstOrDefaultAsync(c => c.InternalAuditPlanId == auditPlanId);
+            var checklistCheck = await _internalAuditPlanChecklistRepository.FirstOrDefaultAsync(c => c.InternalAuditPlanId == auditPlanId && c.Type == Type);
             bool isJsonBasedChecklist = checklistCheck != null && !string.IsNullOrWhiteSpace(checklistCheck.JsonData);
+
+            // Pass checklist ID early for use in edit handlers
+            ViewBag.InternalAuditChecklistId = checklistCheck?.Id;
+            ViewBag.IsJsonBased = isJsonBasedChecklist;
 
             // Execute all repository calls in parallel
             var allSchedulesTask = _internalAuditScheduleRepository.GetAllListAsync();
@@ -287,9 +291,9 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
             ViewBag.MainClause = new List<string>();
             ViewBag.MainClausePer = new List<double?>();
 
-            // Check if checklist is JSON-based
-            var checklist = await _internalAuditPlanChecklistRepository.FirstOrDefaultAsync(c => c.InternalAuditPlanId == auditPlanId && c.Type == Type);
-            bool isJsonBased = checklist != null && !string.IsNullOrWhiteSpace(checklist.JsonData);
+            // Check if checklist is JSON-based (reuse checklistCheck from earlier query)
+            var checklist = checklistCheck;
+            bool isJsonBased = isJsonBasedChecklist;
 
             if (isJsonBased)
             {
@@ -493,13 +497,77 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
                         // Get finding status from JSON
                         int findingStatus = question.FindingId ?? 0;
 
+                        // Build file list for this question - collect from all sources
+                        var questionFiles = new List<QuestionFileDto>();
+
+                        // 1. Files directly attached to the question
+                        if (question.Files != null && question.Files.Any())
+                        {
+                            questionFiles.AddRange(question.Files.Select(f => new QuestionFileDto
+                            {
+                                FileName = f.FileName,
+                                FilePath = f.FilePath,
+                                FileExtension = f.FileExtension,
+                                ContentType = f.ContentType,
+                                FileSize = f.FileSize ?? 0
+                            }));
+                        }
+
+                        // 2. Files from findings (if any)
+                        if (question.Findings != null && question.Findings.Any())
+                        {
+                            foreach (var finding in question.Findings.Where(f => f.Files != null && f.Files.Any()))
+                            {
+                                questionFiles.AddRange(finding.Files.Select(f => new QuestionFileDto
+                                {
+                                    FileName = f.FileName,
+                                    FilePath = f.FilePath,
+                                    FileExtension = f.FileExtension,
+                                    ContentType = f.ContentType,
+                                    FileSize = f.FileSize ?? 0
+                                }));
+                            }
+                        }
+                        // Also check legacy Finding object
+                        if (question.Finding?.Files != null && question.Finding.Files.Any())
+                        {
+                            questionFiles.AddRange(question.Finding.Files.Select(f => new QuestionFileDto
+                            {
+                                FileName = f.FileName,
+                                FilePath = f.FilePath,
+                                FileExtension = f.FileExtension,
+                                ContentType = f.ContentType,
+                                FileSize = f.FileSize ?? 0
+                            }));
+                        }
+
+                        // 3. Approved files from communications
+                        if (question.Communications != null && question.Communications.Any())
+                        {
+                            foreach (var comm in question.Communications.Where(c => c.Files != null && c.Files.Any()))
+                            {
+                                // Include files that are approved or have no approval status (legacy data)
+                                questionFiles.AddRange(comm.Files
+                                    .Where(f => f.ApprovalStatus == "Approved" || string.IsNullOrEmpty(f.ApprovalStatus))
+                                    .Select(f => new QuestionFileDto
+                                    {
+                                        FileName = f.FileName,
+                                        FilePath = f.FilePath,
+                                        FileExtension = f.FileExtension,
+                                        ContentType = f.ContentType,
+                                        FileSize = f.FileSize ?? 0
+                                    }));
+                            }
+                        }
+
                         questions.Add(new Percentage
                         {
                             Question = question.Question,
                             Description = question.Description ?? "",
                             QuestionId = question.QId,
                             Compliant = findingStatus,
-                            AuditfindingId = question.FindingId ?? 0 // JSON-based doesn't use database ID, handle null
+                            AuditfindingId = question.FindingId ?? 0, // JSON-based doesn't use database ID, handle null
+                            Files = questionFiles
                         });
 
                         // Build finding DTO from JSON if it's a non-compliant and should be reported
@@ -671,13 +739,77 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
                     {
                         int findingStatus = question.FindingId ?? 0;
 
+                        // Build file list for this question - collect from all sources
+                        var questionFiles = new List<QuestionFileDto>();
+
+                        // 1. Files directly attached to the question
+                        if (question.Files != null && question.Files.Any())
+                        {
+                            questionFiles.AddRange(question.Files.Select(f => new QuestionFileDto
+                            {
+                                FileName = f.FileName,
+                                FilePath = f.FilePath,
+                                FileExtension = f.FileExtension,
+                                ContentType = f.ContentType,
+                                FileSize = f.FileSize ?? 0
+                            }));
+                        }
+
+                        // 2. Files from findings (if any)
+                        if (question.Findings != null && question.Findings.Any())
+                        {
+                            foreach (var finding in question.Findings.Where(f => f.Files != null && f.Files.Any()))
+                            {
+                                questionFiles.AddRange(finding.Files.Select(f => new QuestionFileDto
+                                {
+                                    FileName = f.FileName,
+                                    FilePath = f.FilePath,
+                                    FileExtension = f.FileExtension,
+                                    ContentType = f.ContentType,
+                                    FileSize = f.FileSize ?? 0
+                                }));
+                            }
+                        }
+                        // Also check legacy Finding object
+                        if (question.Finding?.Files != null && question.Finding.Files.Any())
+                        {
+                            questionFiles.AddRange(question.Finding.Files.Select(f => new QuestionFileDto
+                            {
+                                FileName = f.FileName,
+                                FilePath = f.FilePath,
+                                FileExtension = f.FileExtension,
+                                ContentType = f.ContentType,
+                                FileSize = f.FileSize ?? 0
+                            }));
+                        }
+
+                        // 3. Approved files from communications
+                        if (question.Communications != null && question.Communications.Any())
+                        {
+                            foreach (var comm in question.Communications.Where(c => c.Files != null && c.Files.Any()))
+                            {
+                                // Include files that are approved or have no approval status (legacy data)
+                                questionFiles.AddRange(comm.Files
+                                    .Where(f => f.ApprovalStatus == "Approved" || string.IsNullOrEmpty(f.ApprovalStatus))
+                                    .Select(f => new QuestionFileDto
+                                    {
+                                        FileName = f.FileName,
+                                        FilePath = f.FilePath,
+                                        FileExtension = f.FileExtension,
+                                        ContentType = f.ContentType,
+                                        FileSize = f.FileSize ?? 0
+                                    }));
+                            }
+                        }
+
                         questions.Add(new Percentage
                         {
                             Question = question.Question,
                             Description = question.Description ?? "",
                             QuestionId = question.QId,
                             Compliant = findingStatus,
-                            AuditfindingId = 0 // JSON-based doesn't use database ID
+                            AuditfindingId = 0, // JSON-based doesn't use database ID
+                            Files = questionFiles
                         });
 
                         // Build finding DTO from JSON if it's a non-compliant and should be reported
@@ -910,7 +1042,29 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditReport
             public long CreatorUserId { get; set; }
             public int AuditfindingId { get; set; }
 
+            /// <summary>
+            /// Files attached to this question
+            /// </summary>
+            public List<QuestionFileDto> Files { get; set; } = new List<QuestionFileDto>();
+        }
 
+        /// <summary>
+        /// DTO for question file attachments
+        /// </summary>
+        public class QuestionFileDto
+        {
+            public string FileName { get; set; }
+            public string FilePath { get; set; }
+            public string FileExtension { get; set; }
+            public string ContentType { get; set; }
+            public long FileSize { get; set; }
+            public bool IsImage => !string.IsNullOrEmpty(FileExtension) &&
+                (FileExtension.ToLower() == ".jpg" ||
+                 FileExtension.ToLower() == ".jpeg" ||
+                 FileExtension.ToLower() == ".png" ||
+                 FileExtension.ToLower() == ".gif" ||
+                 FileExtension.ToLower() == ".bmp" ||
+                 FileExtension.ToLower() == ".webp");
         }
         public class SubClasue
         {

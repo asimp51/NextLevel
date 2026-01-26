@@ -13,6 +13,7 @@ using Abp.Net.Mail;
 using Abp.Notifications;
 using Abp.Organizations;
 using Abp.RealTime;
+using Abp.Runtime.Security;
 using Abp.UI;
 using GRC.Authorization;
 using GRC.Authorization.Users;
@@ -31,6 +32,7 @@ using GRC.Notifications;
 using GRC.StoreProcedure;
 using GRC.WorkManagement;
 using GRC.WorkManagement.Dtos;
+using GRC.WorkManagement.ProjectFileWorkFlowNotification;
 using GRC.WorkManagement.Exporting;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Data.SqlClient;
@@ -38,10 +40,25 @@ using Microsoft.EntityFrameworkCore;
 using PayPalCheckoutSdk.Orders;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Linq.Dynamic.Core;
 using System.Net.Mail;
+using System.Text;
 using System.Threading.Tasks;
+using PuppeteerSharp;
+using PuppeteerSharp.Media;
+// Syncfusion for PDF generation and document conversion
+using Syncfusion.Pdf;
+using Syncfusion.Pdf.Parsing;
+using Syncfusion.HtmlConverter;
+using Syncfusion.DocIO;
+using Syncfusion.DocIO.DLS;
+using Syncfusion.DocIORenderer;
+using Syncfusion.XlsIO;
+using Syncfusion.XlsIORenderer;
+using Syncfusion.Presentation;
+using Syncfusion.PresentationRenderer;
 
 namespace GRC.WorkManagement
 {
@@ -241,8 +258,7 @@ namespace GRC.WorkManagement
                                            FileName = o.DocumentName,
                                            Id = o.Id,
                                            CreationTime = o.CreationTime,
-                                           CreatorUserId = o.CreatorUserId,
-                                           ResolutionStatus = o.ResolutionStatus
+                                           CreatorUserId = o.CreatorUserId
                                        },
                                        ProjectName = s1 == null || s1.Name == null ? "" : s1.Name.ToString(),
                                        ApprovalStatusName = _projectFileWorkflowRepository.GetAll().Where(c => c.ProjectFileId == o.Id && c.UserId == AbpSession.UserId).FirstOrDefault().Status == 1 ? "Approved" : "Rejected",
@@ -1045,16 +1061,25 @@ namespace GRC.WorkManagement
           //  await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), projectFile.FileName + " need your approval", NotificationSeverity.Info);
             await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), new LocalizableString("{0}needyourapproval", GRCConsts.LocalizationSourceName), new Dictionary<string, object> { { "0", projectFile.FileName } }, Abp.Notifications.NotificationSeverity.Info);
 
-            MailMessage mail = new MailMessage
-                            {
-                                Subject = "File that need your approval",
-                                Body = "hello",//mailMessage.ToString(),
-                                IsBodyHtml = true,
-                                To = { user.EmailAddress },
-                                From = new MailAddress(usermain.EmailAddress)
-                            };
-                            await _emailSender.SendAsync(mail);
-                            var receiver = new UserIdentifier((int?)AbpSession.TenantId, user.Id);
+            // Send email via background job
+            await BackgroundJobManager.EnqueueAsync<ProjectFileWorkFlowNotificationJob, ProjectFileWorkflowNotificationJobArgs>(
+                new ProjectFileWorkflowNotificationJobArgs
+                {
+                    TenantId = AbpSession.TenantId,
+                    UserId = user.Id,
+                    SenderId = usermain.Id,
+                    NotificationType = ProjectFileWorkflowNotificationJobArgs.NeedApproval,
+                    ProjectFileWorkFlow = new GetProjectFileWorkflowViewDto
+                    {
+                        FileName = projectFile.FileName,
+                        ProjectFileId = projectFile.Id,
+                        TenantId = AbpSession.TenantId,
+                        CreationTime = projectFile.CreationTime,
+                        Status = projectFileWorkflow.Status
+                    }
+                });
+
+            var receiver = new UserIdentifier((int?)AbpSession.TenantId, user.Id);
                             var sender = new UserIdentifier(AbpSession.TenantId, AbpSession.UserId.Value);
 
                             var clients = _onlineClientManager.GetAllByUserId(receiver);
@@ -1208,15 +1233,24 @@ namespace GRC.WorkManagement
                     //    await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), projectFile.FileName + "is removed from your approvals", NotificationSeverity.Info);
                         await _appNotifier.SendMessageAsync(user.ToUserIdentifier(), new LocalizableString("{0}isremovedfromyourapprovals", GRCConsts.LocalizationSourceName), new Dictionary<string, object> { { "0", projectFile.FileName } }, Abp.Notifications.NotificationSeverity.Info);
 
-                        MailMessage mail = new MailMessage
-                        {
-                            Subject = "You are removed from your approval",
-                            Body = "hello",//mailMessage.ToString(),
-                            IsBodyHtml = true,
-                            To = { user.EmailAddress },
-                            From = new MailAddress(usermain.EmailAddress)
-                        };
-                        await _emailSender.SendAsync(mail);
+                        // Send email via background job
+                        await BackgroundJobManager.EnqueueAsync<ProjectFileWorkFlowNotificationJob, ProjectFileWorkflowNotificationJobArgs>(
+                            new ProjectFileWorkflowNotificationJobArgs
+                            {
+                                TenantId = AbpSession.TenantId,
+                                UserId = user.Id,
+                                SenderId = usermain.Id,
+                                NotificationType = ProjectFileWorkflowNotificationJobArgs.RemovedFromApproval,
+                                ProjectFileWorkFlow = new GetProjectFileWorkflowViewDto
+                                {
+                                    FileName = projectFile.FileName,
+                                    ProjectFileId = projectFile.Id,
+                                    TenantId = AbpSession.TenantId,
+                                    CreationTime = projectFile.CreationTime,
+                                    Status = itm.Status
+                                }
+                            });
+
                         var receiver = new UserIdentifier((int?)AbpSession.TenantId, (int)itm.UserId);
                         var sender = new UserIdentifier(AbpSession.TenantId, AbpSession.UserId.Value);
 
@@ -1342,15 +1376,17 @@ namespace GRC.WorkManagement
                         WorkflowStepType = definition.WorkflowType,
 
                         // Only activate Stage 1 initially
-                        ActivateFlow = (stage.StageNumber == 1),
+                        // For serial stages: only activate first step (StepOrder == 1)
+                        // For parallel stages: activate all steps in stage 1
+                        ActivateFlow = (stage.StageNumber == 1 && (stage.IsParallelStage || step.StepOrder == 1)),
 
                         Status = null  // Pending
                     };
 
                     await _projectFileWorkflowRepository.InsertAsync(workflow);
 
-                    // Send notification only to Stage 1 users
-                    if (stage.StageNumber == 1)
+                    // Send notification only to activated users
+                    if (workflow.ActivateFlow)
                     {
                         // Get the project file to create approval DTO for notification
                         var projectFile = await _projectFileRepository.FirstOrDefaultAsync(projectFileId);
@@ -1464,30 +1500,157 @@ namespace GRC.WorkManagement
         }
 
         /// <summary>
-        /// Check if current stage is complete and activate next stage
+        /// Get rejected document data for resubmission (pre-populate edit form)
+        /// Returns the document data so user can edit and upload new file
+        /// </summary>
+        public async Task<GetProjectFileForEditOutput> GetRejectedDocumentForResubmit(int rejectedDocumentId)
+        {
+            var projectFile = await _projectFileRepository.GetAsync(rejectedDocumentId);
+
+            // Verify the document was rejected
+            if (projectFile.ResolutionStatus != 3)
+            {
+                throw new UserFriendlyException(L("OnlyRejectedDocumentsCanBeResubmitted"));
+            }
+
+            // Verify the current user is the creator
+            if (projectFile.CreatorUserId != AbpSession.UserId)
+            {
+                throw new UserFriendlyException(L("OnlyDocumentCreatorCanResubmit"));
+            }
+
+            // Map to edit output (similar to GetProjectFileForEdit)
+            var output = new GetProjectFileForEditOutput
+            {
+                ProjectFile = ObjectMapper.Map<CreateProjectFileDto>(projectFile)
+            };
+
+            // Clear ID so it creates a new record
+            output.ProjectFile.Id = null;
+
+            // Set the ParentId to link to rejected document
+            output.ProjectFile.ParentId = rejectedDocumentId;
+
+            // Note: ParentId is used to track the resubmission chain
+
+            // Add resubmission note
+            output.ProjectFile.Notes = $"[Resubmission of rejected document ID: {rejectedDocumentId}]\n" +
+                $"Original rejection reason: {projectFile.Resolution}\n" +
+                (output.ProjectFile.Notes ?? "");
+
+            // Reset status fields for new submission
+            output.ProjectFile.ResolutionStatus = 1; // Pending
+            output.ProjectFile.IsApproved = false;
+
+            return output;
+        }
+
+        /// <summary>
+        /// Get version history for a document (all linked versions via ParentId)
+        /// </summary>
+        public async Task<List<ProjectFileVersionDto>> GetDocumentVersionHistory(int projectFileId)
+        {
+            var versions = new List<ProjectFileVersionDto>();
+
+            // Get the current document
+            var currentDoc = await _projectFileRepository.FirstOrDefaultAsync(projectFileId);
+            if (currentDoc == null) return versions;
+
+            // Find the root document (oldest version)
+            var rootId = projectFileId;
+            while (currentDoc.ParentId.HasValue)
+            {
+                rootId = currentDoc.ParentId.Value;
+                currentDoc = await _projectFileRepository.FirstOrDefaultAsync(rootId);
+                if (currentDoc == null) break;
+            }
+
+            // Get all versions starting from root
+            await GetVersionsRecursive(rootId, versions, 1);
+
+            return versions.OrderByDescending(v => v.VersionNumber).ToList();
+        }
+
+        private async Task GetVersionsRecursive(int docId, List<ProjectFileVersionDto> versions, int versionNumber)
+        {
+            var doc = await _projectFileRepository.FirstOrDefaultAsync(docId);
+            if (doc == null) return;
+
+            versions.Add(new ProjectFileVersionDto
+            {
+                Id = doc.Id,
+                VersionNumber = versionNumber,
+                DocumentName = doc.DocumentName,
+                FileName = doc.FileName,
+                ResolutionStatus = doc.ResolutionStatus,
+                Resolution = doc.Resolution,
+                CreationTime = doc.CreationTime,
+                CreatorUserId = doc.CreatorUserId
+            });
+
+            // Find child versions (documents that have this as ParentId)
+            var childVersions = await _projectFileRepository.GetAllListAsync(
+                p => p.ParentId == docId
+            );
+
+            foreach (var child in childVersions.OrderBy(c => c.CreationTime))
+            {
+                await GetVersionsRecursive(child.Id, versions, versionNumber + 1);
+            }
+        }
+
+        /// <summary>
+        /// Check if current stage is complete and activate next stage or next step in serial workflow
         /// </summary>
         private async Task CheckAndActivateNextStageAsync(int projectFileId, int currentStageNumber, int lastStatus)
         {
-            var currentStageSteps = await _projectFileWorkflowRepository.GetAllListAsync(
+            // Get ALL steps in current stage (not just activated ones)
+            var allCurrentStageSteps = await _projectFileWorkflowRepository.GetAllListAsync(
                 w => w.ProjectFileId == projectFileId &&
-                     w.StageNumber == currentStageNumber &&
-                     w.ActivateFlow == true
+                     w.StageNumber == currentStageNumber
             );
 
+            if (!allCurrentStageSteps.Any())
+                return;
+
+            // Check if any step was rejected
+            var rejectedStep = allCurrentStageSteps.FirstOrDefault(w => w.Status == 2);
+            if (rejectedStep != null)
+            {
+                await HandleWorkflowRejectionAsync(projectFileId, currentStageNumber, rejectedStep.UserId, rejectedStep.Comment);
+                return;
+            }
+
+            // Check if this is a serial stage
+            bool isSerialStage = allCurrentStageSteps.Any(w => w.IsParallelStep == false);
+
+            if (isSerialStage)
+            {
+                // For serial stages: find the next unactivated step
+                var nextSerialStep = allCurrentStageSteps
+                    .Where(w => !w.ActivateFlow && !w.Status.HasValue)
+                    .OrderBy(w => w.StepOrder)
+                    .FirstOrDefault();
+
+                if (nextSerialStep != null)
+                {
+                    // Activate next step in serial sequence
+                    nextSerialStep.ActivateFlow = true;
+                    await _projectFileWorkflowRepository.UpdateAsync(nextSerialStep);
+
+                    // Send notification to next user
+                    var projectFile = await _projectFileRepository.FirstOrDefaultAsync(projectFileId);
+                    var approvalDto = ObjectMapper.Map<EditProjectFileDto>(projectFile);
+                    await SendWorkflowNotificationAsync(nextSerialStep, projectFileId, approvalDto);
+                    return;  // Don't proceed to next stage yet
+                }
+            }
+
             // Check if all steps in current stage are complete
-            bool allStepsComplete = currentStageSteps.All(w => w.Status.HasValue);
+            bool allStepsComplete = allCurrentStageSteps.All(w => w.Status.HasValue);
 
             if (!allStepsComplete)
                 return;  // Wait for other steps in this stage
-
-            // Check if any step was rejected
-            bool anyRejected = currentStageSteps.Any(w => w.Status == 2);
-
-            if (anyRejected)
-            {
-                await HandleWorkflowRejectionAsync(projectFileId, currentStageNumber);
-                return;
-            }
 
             // All approved - activate next stage
             await ActivateNextStageAsync(projectFileId, currentStageNumber);
@@ -1518,34 +1681,69 @@ namespace GRC.WorkManagement
                 return;
             }
 
-            // Activate next stage steps
-            foreach (var step in nextStageSteps)
+            // Check if next stage is serial or parallel
+            bool isNextStageSerial = nextStageSteps.Any(w => w.IsParallelStep == false);
+
+            // Build approval DTO from projectFile for notification
+            var approvalDto = ObjectMapper.Map<EditProjectFileDto>(projectFile);
+
+            if (isNextStageSerial)
             {
-                step.ActivateFlow = true;
-                await _projectFileWorkflowRepository.UpdateAsync(step);
+                // Serial stage: only activate the first step (lowest StepOrder)
+                var firstStep = nextStageSteps.OrderBy(s => s.StepOrder).First();
+                firstStep.ActivateFlow = true;
+                await _projectFileWorkflowRepository.UpdateAsync(firstStep);
 
-                // Build approval DTO from projectFile for notification
-                var approvalDto = ObjectMapper.Map<EditProjectFileDto>(projectFile);
+                // Send notification to first user only
+                await SendWorkflowNotificationAsync(firstStep, projectFileId, approvalDto);
+            }
+            else
+            {
+                // Parallel stage: activate all steps
+                foreach (var step in nextStageSteps)
+                {
+                    step.ActivateFlow = true;
+                    await _projectFileWorkflowRepository.UpdateAsync(step);
 
-                // Send notification
-                await SendWorkflowNotificationAsync(step, projectFileId, approvalDto);
+                    // Send notification
+                    await SendWorkflowNotificationAsync(step, projectFileId, approvalDto);
+                }
             }
         }
 
         /// <summary>
         /// Handle workflow rejection
         /// </summary>
-        private async Task HandleWorkflowRejectionAsync(int projectFileId, int stageNumber)
+        private async Task HandleWorkflowRejectionAsync(int projectFileId, int stageNumber, long? rejectorUserId = null, string rejectionComment = null)
         {
             var projectFile = await _projectFileRepository.GetAsync(projectFileId);
 
+            // Get rejector name if available
+            string rejectorName = null;
+            if (rejectorUserId.HasValue)
+            {
+                var rejector = await UserManager.GetUserByIdAsync(rejectorUserId.Value);
+                rejectorName = rejector?.FullName;
+            }
+
+            // Build rejection message with details
+            var rejectionDetails = $"Rejected at Stage {stageNumber}";
+            if (!string.IsNullOrEmpty(rejectorName))
+            {
+                rejectionDetails += $" by {rejectorName}";
+            }
+            if (!string.IsNullOrEmpty(rejectionComment))
+            {
+                rejectionDetails += $". Reason: {rejectionComment}";
+            }
+
             projectFile.ResolutionStatus = 3; // Rejected
-            projectFile.Resolution = $"Rejected at Stage {stageNumber}";
+            projectFile.Resolution = rejectionDetails;
 
             await _projectFileRepository.UpdateAsync(projectFile);
 
-            // Send rejection notification
-            await SendWorkflowRejectionNotificationAsync(projectFileId, stageNumber);
+            // Send rejection notification with details
+            await SendWorkflowRejectionNotificationAsync(projectFileId, stageNumber, rejectorName, rejectionComment);
         }
 
         /// <summary>
@@ -1610,13 +1808,24 @@ namespace GRC.WorkManagement
         }
 
         /// <summary>
-        /// Send workflow rejection notification
+        /// Send workflow rejection notification with detailed information
         /// </summary>
-        private async Task SendWorkflowRejectionNotificationAsync(int projectFileId, int stageNumber)
+        private async Task SendWorkflowRejectionNotificationAsync(int projectFileId, int stageNumber, string rejectorName = null, string rejectionComment = null)
         {
             var projectFile = await _projectFileRepository.GetAsync(projectFileId);
 
-            // Notify creator
+            // Build notification message
+            var notificationMessage = $"{projectFile.DocumentName} was rejected at Stage {stageNumber}";
+            if (!string.IsNullOrEmpty(rejectorName))
+            {
+                notificationMessage += $" by {rejectorName}";
+            }
+            if (!string.IsNullOrEmpty(rejectionComment))
+            {
+                notificationMessage += $". Reason: {rejectionComment}";
+            }
+
+            // Notify creator via real-time notification
             if (projectFile.CreatorUserId.HasValue)
             {
                 var receiver = new UserIdentifier(AbpSession.TenantId, projectFile.CreatorUserId.Value);
@@ -1628,10 +1837,24 @@ namespace GRC.WorkManagement
                         clients,
                         new ApprovalDetails
                         {
-                            Message = projectFile.DocumentName + $" was rejected at Stage {stageNumber}",
+                            Message = notificationMessage,
                             UserId = projectFile.CreatorUserId.Value
                         });
                 }
+
+                // Send email notification via background job
+                var approvalDto = ObjectMapper.Map<EditProjectFileDto>(projectFile);
+                await BackgroundJobManager.EnqueueAsync<DocumentNotificationJob, TaskNotificationJobArgs>(
+                    new TaskNotificationJobArgs
+                    {
+                        TenantId = AbpSession.TenantId,
+                        Approval = approvalDto,
+                        NotificationType = 4, // Rejection notification type
+                        UserId = projectFile.CreatorUserId,
+                        SenderId = AbpSession.UserId,
+                        RejectionComment = rejectionComment,
+                        RejectorName = rejectorName
+                    });
             }
         }
 
@@ -2181,6 +2404,932 @@ namespace GRC.WorkManagement
 
             // Return original value for non-lookup fields
             return value;
+        }
+
+        #endregion
+
+        #region Workflow Summary PDF
+
+        /// <summary>
+        /// Generates workflow summary PDF
+        /// PdfType: 1 = Summary Only, 2 = Document with Summary
+        /// </summary>
+        public async Task<WorkflowSummaryPdfOutput> GenerateWorkflowSummaryPdf(GenerateWorkflowPdfInput input)
+        {
+            // Get timezone from database settings
+            string timezoneId = await SettingManager.GetSettingValueAsync(Abp.Timing.TimingSettingNames.TimeZone);
+            if (string.IsNullOrEmpty(timezoneId))
+            {
+                timezoneId = "Arab Standard Time"; // Default fallback
+            }
+
+            // Get the project file with all related data
+            var projectFile = await _projectFileRepository.GetAll()
+                .Include(p => p.ProjectFk)
+                .FirstOrDefaultAsync(p => p.Id == input.ProjectFileId);
+
+            if (projectFile == null)
+                throw new Abp.UI.UserFriendlyException(L("DocumentNotFound"));
+
+            // Get workflow participants
+            var workflows = await _projectFileWorkflowRepository.GetAll()
+                .Where(w => w.ProjectFileId == input.ProjectFileId)
+                .OrderBy(w => w.StageNumber ?? 0)
+                .ThenBy(w => w.StepOrder ?? 0)
+                .ThenBy(w => w.Id)
+                .ToListAsync();
+
+            // Get user details for all workflow participants
+            var userIds = workflows.Where(w => w.UserId.HasValue).Select(w => w.UserId.Value).Distinct().ToList();
+            var users = await _lookup_userRepository.GetAll()
+                .Where(u => userIds.Contains(u.Id))
+                .ToDictionaryAsync(u => u.Id, u => u);
+
+            // Get creator details
+            User creator = null;
+            if (projectFile.CreatorUserId.HasValue)
+            {
+                creator = await _lookup_userRepository.FirstOrDefaultAsync(projectFile.CreatorUserId.Value);
+            }
+
+            // Get department name
+            string departmentName = "";
+            if (projectFile.OrganizationUnitId.HasValue)
+            {
+                var dept = await _organizationUnitRepository.FirstOrDefaultAsync(projectFile.OrganizationUnitId.Value);
+                departmentName = dept?.DisplayName ?? "";
+            }
+
+            // Get document category and type names
+            string categoryName = "";
+            string typeName = "";
+            if (projectFile.DocumentCategoryId.HasValue)
+            {
+                var category = await _documentCategoryRepository.FirstOrDefaultAsync(projectFile.DocumentCategoryId.Value);
+                categoryName = category?.DocumentCategoryName ?? "";
+            }
+            if (projectFile.DocumentTypeId.HasValue)
+            {
+                var docType = await _documentTypeRepository.FirstOrDefaultAsync(projectFile.DocumentTypeId.Value);
+                typeName = docType?.DocumentTypeName ?? "";
+            }
+
+            // Determine approval date with fallback logic
+            // 1. Use projectFile.ApprovalDate if available
+            // 2. If document is approved (status 2) but ApprovalDate is null, use last workflow action date
+            // 3. If document is rejected (status 3), use last workflow action date as rejection date
+            DateTime? approvalDate = projectFile.ApprovalDate;
+            if (!approvalDate.HasValue && (projectFile.ResolutionStatus == 2 || projectFile.ResolutionStatus == 3))
+            {
+                // Get the last action date from workflows
+                var lastActionDate = workflows
+                    .Where(w => w.Status.HasValue)
+                    .Select(w => w.AcknowledgedDate ?? w.ReviewedDate ?? w.SignedDate ?? w.LastModificationTime)
+                    .Where(d => d.HasValue)
+                    .OrderByDescending(d => d)
+                    .FirstOrDefault();
+
+                approvalDate = lastActionDate ?? projectFile.LastModificationTime;
+
+                // Fix the database - update the ApprovalDate permanently
+                if (approvalDate.HasValue)
+                {
+                    projectFile.ApprovalDate = approvalDate;
+                    await _projectFileRepository.UpdateAsync(projectFile);
+                }
+            }
+
+            // Build workflow summary data
+            var summaryData = new WorkflowSummaryPdfDto
+            {
+                ProjectFileId = projectFile.Id,
+                DocumentName = projectFile.FileName,
+                DocumentNumber = projectFile.DocumentNo,
+                Version = projectFile.Version,
+                StatusCode = projectFile.ResolutionStatus ?? 1,
+                Status = GetStatusText(projectFile.ResolutionStatus),
+                ApprovalDate = approvalDate,
+                CreatedBy = creator != null ? $"{creator.Name} {creator.Surname}" : "",
+                CreationTime = projectFile.CreationTime,
+                Department = departmentName,
+                DocumentCategory = categoryName,
+                DocumentType = typeName
+            };
+
+            // Separate approval and review workflows
+            foreach (var wf in workflows)
+            {
+                var user = wf.UserId.HasValue && users.ContainsKey(wf.UserId.Value) ? users[wf.UserId.Value] : null;
+                var participant = new WorkflowParticipantDto
+                {
+                    UserId = wf.UserId ?? 0,
+                    UserName = user != null ? $"{user.Name} {user.Surname}" : $"User {wf.UserId}",
+                    Email = user?.EmailAddress ?? "",
+                    StatusCode = wf.Status,
+                    Status = GetParticipantStatusText(wf.Status, wf.WorkflowStepType),
+                    ActionDate = wf.AcknowledgedDate ?? wf.ReviewedDate ?? wf.SignedDate ?? wf.LastModificationTime,
+                    Comment = wf.Comment,
+                    HasAttachment = !string.IsNullOrEmpty(wf.FilePath),
+                    AttachmentName = wf.FileName ?? wf.FilePath,
+                    StageNumber = wf.StageNumber,
+                    StageName = wf.StageName,
+                    StepOrder = wf.StepOrder
+                };
+
+                // WorkflowStepType: 1=Approval, 2=Acknowledgement, 3=Review, 4=ESign
+                if (wf.WorkflowStepType == 3)
+                {
+                    summaryData.ReviewWorkflow.Add(participant);
+                }
+                else
+                {
+                    summaryData.ApprovalWorkflow.Add(participant);
+                }
+            }
+
+            // Generate PDF based on type
+            byte[] pdfBytes;
+            string fileName;
+
+            // Check if we have a document to include (legacy Bytes, new FilePath, or RecordId pattern)
+            bool hasDocument = (projectFile.Bytes != null && projectFile.Bytes.Length > 0) ||
+                               !string.IsNullOrEmpty(projectFile.FilePath) ||
+                               (projectFile.RecordId != null && !string.IsNullOrEmpty(projectFile.FileName));
+
+            if (input.PdfType == 2 && hasDocument)
+            {
+                // Option 2: Document with Summary
+                pdfBytes = await GenerateDocumentWithSummaryPdf(projectFile, summaryData, timezoneId);
+                fileName = $"{projectFile.FileName}_WithWorkflowSummary_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
+            }
+            else
+            {
+                // Option 1: Summary Only
+                pdfBytes = await GenerateSummaryOnlyPdf(summaryData, timezoneId);
+                fileName = $"{projectFile.FileName}_WorkflowSummary_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
+            }
+
+            return new WorkflowSummaryPdfOutput
+            {
+                PdfBytes = pdfBytes,
+                FileName = fileName,
+                ContentType = "application/pdf"
+            };
+        }
+
+        /// <summary>
+        /// Generate summary only PDF using HTML template
+        /// </summary>
+        private async Task<byte[]> GenerateSummaryOnlyPdf(WorkflowSummaryPdfDto data, string timezoneId)
+        {
+            var html = GenerateWorkflowSummaryHtml(data, timezoneId);
+            return await GeneratePdfFromHtml(html);
+        }
+
+        /// <summary>
+        /// Generate document PDF with workflow summary appended
+        /// </summary>
+        private async Task<byte[]> GenerateDocumentWithSummaryPdf(ProjectFile projectFile, WorkflowSummaryPdfDto data, string timezoneId)
+        {
+            // Generate the summary PDF first
+            var summaryPdfBytes = await GenerateSummaryOnlyPdf(data, timezoneId);
+
+            // Try to get the original document bytes
+            byte[] originalDocBytes = null;
+
+            // SCENARIO 1: Legacy - Check if Bytes field has data directly in database
+            if (projectFile.Bytes != null && projectFile.Bytes.Length > 0)
+            {
+                Logger.Info($"Using legacy Bytes from database - Size: {projectFile.Bytes.Length} bytes");
+                originalDocBytes = projectFile.Bytes;
+            }
+            // SCENARIO 2: New - FilePath exists (encrypted), need to decrypt and download from Azure
+            else if (!string.IsNullOrEmpty(projectFile.FilePath))
+            {
+                try
+                {
+                    var container = await _blobMethods.SetUpContainer();
+
+                    // Decrypt the FilePath
+                    var decryptedPath = SimpleStringCipher.Instance.Decrypt(projectFile.FilePath);
+                    Logger.Info($"Downloading from encrypted FilePath - Decrypted: {decryptedPath}");
+
+                    // Download using the decrypted path
+                    var result = await _blobMethods.DownloadToByteArray(container, decryptedPath);
+                    if (result != null)
+                    {
+                        originalDocBytes = result.Item1;
+                        Logger.Info($"Successfully downloaded from FilePath - Size: {originalDocBytes?.Length ?? 0} bytes");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Logger.Error($"Error downloading from FilePath: {ex.Message}", ex);
+                }
+            }
+            // SCENARIO 3: Fallback - Try using RecordId/Id pattern
+            else if (projectFile.RecordId != null || !string.IsNullOrEmpty(projectFile.FileName))
+            {
+                try
+                {
+                    var container = await _blobMethods.SetUpContainer();
+                    var recordId = projectFile.RecordId ?? projectFile.Id;
+                    var directory = "DocumentManagement/" + recordId + "/";
+                    var fileName = projectFile.FileName + (projectFile.FileExtension ?? "");
+
+                    Logger.Info($"Downloading using RecordId pattern - Directory: {directory}, FileName: {fileName}");
+
+                    originalDocBytes = await _blobMethods.DownloadToByteArray(container, directory, fileName);
+
+                    // If download with RecordId failed, try with document's own Id
+                    if ((originalDocBytes == null || originalDocBytes.Length == 0) && projectFile.RecordId != null)
+                    {
+                        Logger.Info($"Retrying with document's own Id: {projectFile.Id}");
+                        var fallbackDirectory = "DocumentManagement/" + projectFile.Id + "/";
+                        originalDocBytes = await _blobMethods.DownloadToByteArray(container, fallbackDirectory, fileName);
+                    }
+
+                    if (originalDocBytes != null && originalDocBytes.Length > 0)
+                    {
+                        Logger.Info($"Successfully downloaded using RecordId pattern - Size: {originalDocBytes.Length} bytes");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Logger.Error($"Error downloading using RecordId pattern: {ex.Message}", ex);
+                }
+            }
+
+            if (originalDocBytes == null || originalDocBytes.Length == 0)
+            {
+                Logger.Warn($"Could not get document bytes - Bytes: {projectFile.Bytes?.Length ?? 0}, FilePath: {projectFile.FilePath}, RecordId: {projectFile.RecordId}, FileName: {projectFile.FileName}");
+            }
+
+            // If we have the original document, convert to PDF if needed and merge
+            if (originalDocBytes != null && originalDocBytes.Length > 0)
+            {
+                byte[] originalPdfBytes = null;
+                var extension = projectFile.FileExtension?.ToLowerInvariant() ?? "";
+
+                Logger.Info($"Converting document to PDF - Extension: {extension}, Size: {originalDocBytes.Length} bytes");
+
+                try
+                {
+                    // Convert document to PDF based on extension
+                    originalPdfBytes = extension switch
+                    {
+                        ".pdf" => originalDocBytes, // Already PDF
+                        ".doc" => ConvertWordToPdf(originalDocBytes),
+                        ".docx" => ConvertWordToPdf(originalDocBytes),
+                        ".xls" => ConvertExcelToPdf(originalDocBytes),
+                        ".xlsx" => ConvertExcelToPdf(originalDocBytes),
+                        ".ppt" => ConvertPowerPointToPdf(originalDocBytes),
+                        ".pptx" => ConvertPowerPointToPdf(originalDocBytes),
+                        _ => null // Unsupported format
+                    };
+
+                    if (originalPdfBytes != null && originalPdfBytes.Length > 0)
+                    {
+                        Logger.Info($"Document converted successfully - PDF Size: {originalPdfBytes.Length} bytes");
+                        var mergedPdf = MergePdfs(originalPdfBytes, summaryPdfBytes);
+                        Logger.Info($"PDFs merged successfully - Final Size: {mergedPdf.Length} bytes");
+                        return mergedPdf;
+                    }
+                    else
+                    {
+                        Logger.Warn($"Document conversion returned empty result for extension: {extension}");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Logger.Error($"Error converting document to PDF - Extension: {extension}, Error: {ex.Message}", ex);
+                }
+            }
+            else
+            {
+                Logger.Warn($"No original document bytes to convert - originalDocBytes is null or empty");
+            }
+
+            // If conversion failed or format not supported, return summary only
+            return summaryPdfBytes;
+        }
+
+        /// <summary>
+        /// Convert Word document to PDF using Syncfusion
+        /// </summary>
+        private byte[] ConvertWordToPdf(byte[] wordBytes)
+        {
+            using (var inputStream = new MemoryStream(wordBytes))
+            using (var outputStream = new MemoryStream())
+            {
+                // Load the Word document
+                using (var wordDocument = new WordDocument(inputStream, Syncfusion.DocIO.FormatType.Automatic))
+                {
+                    // Create PDF renderer
+                    using (var renderer = new DocIORenderer())
+                    {
+                        // Convert to PDF
+                        using (var pdfDocument = renderer.ConvertToPDF(wordDocument))
+                        {
+                            pdfDocument.Save(outputStream);
+                        }
+                    }
+                }
+                return outputStream.ToArray();
+            }
+        }
+
+        /// <summary>
+        /// Convert Excel document to PDF using Syncfusion
+        /// </summary>
+        private byte[] ConvertExcelToPdf(byte[] excelBytes)
+        {
+            using (var inputStream = new MemoryStream(excelBytes))
+            using (var outputStream = new MemoryStream())
+            {
+                using (var excelEngine = new ExcelEngine())
+                {
+                    var application = excelEngine.Excel;
+                    application.DefaultVersion = ExcelVersion.Xlsx;
+
+                    // Load the Excel workbook
+                    var workbook = application.Workbooks.Open(inputStream);
+
+                    // Configure page setup for each worksheet to fit content to page width
+                    foreach (IWorksheet worksheet in workbook.Worksheets)
+                    {
+                        // Fit all columns on one page (width), let rows flow to multiple pages
+                        worksheet.PageSetup.FitToPagesTall = 0; // 0 = auto (as many pages as needed)
+                        worksheet.PageSetup.FitToPagesWide = 1; // Fit all columns to 1 page width
+
+                        // Enable fit to page scaling
+                        worksheet.PageSetup.IsFitToPage = true;
+
+                        // Set smaller margins for more content space
+                        worksheet.PageSetup.LeftMargin = 0.25;
+                        worksheet.PageSetup.RightMargin = 0.25;
+                        worksheet.PageSetup.TopMargin = 0.5;
+                        worksheet.PageSetup.BottomMargin = 0.5;
+                    }
+
+                    // Create PDF renderer with converter settings
+                    var renderer = new XlsIORenderer();
+                    var converterSettings = new XlsIORendererSettings();
+                    converterSettings.IsConvertBlankPage = false;
+
+                    // Convert to PDF
+                    using (var pdfDocument = renderer.ConvertToPDF(workbook, converterSettings))
+                    {
+                        pdfDocument.Save(outputStream);
+                    }
+                }
+                return outputStream.ToArray();
+            }
+        }
+
+        /// <summary>
+        /// Convert PowerPoint document to PDF using Syncfusion
+        /// </summary>
+        private byte[] ConvertPowerPointToPdf(byte[] pptBytes)
+        {
+            using (var inputStream = new MemoryStream(pptBytes))
+            using (var outputStream = new MemoryStream())
+            {
+                // Load the PowerPoint presentation
+                using (var presentation = Syncfusion.Presentation.Presentation.Open(inputStream))
+                {
+                    // Create PDF renderer
+                    using (var pdfDocument = PresentationToPdfConverter.Convert(presentation))
+                    {
+                        pdfDocument.Save(outputStream);
+                    }
+                }
+                return outputStream.ToArray();
+            }
+        }
+
+        /// <summary>
+        /// Merge two PDFs into one using Syncfusion
+        /// </summary>
+        private byte[] MergePdfs(byte[] pdf1, byte[] pdf2)
+        {
+            // Keep streams open until after save - Syncfusion requires streams to remain open
+            MemoryStream stream1 = null;
+            MemoryStream stream2 = null;
+            PdfLoadedDocument document1 = null;
+            PdfLoadedDocument document2 = null;
+
+            try
+            {
+                using (var outputStream = new MemoryStream())
+                {
+                    using (var finalDocument = new PdfDocument())
+                    {
+                        // Load first PDF (original document) - keep stream open
+                        stream1 = new MemoryStream(pdf1);
+                        document1 = new PdfLoadedDocument(stream1);
+
+                        // Import all pages from first PDF
+                        PdfDocumentBase.Merge(finalDocument, document1);
+
+                        // Load second PDF (workflow summary) - keep stream open
+                        stream2 = new MemoryStream(pdf2);
+                        document2 = new PdfLoadedDocument(stream2);
+
+                        // Import all pages from second PDF
+                        PdfDocumentBase.Merge(finalDocument, document2);
+
+                        // Save the merged document
+                        finalDocument.Save(outputStream);
+                    }
+
+                    return outputStream.ToArray();
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.Error($"Error merging PDFs: {ex.Message}", ex);
+                // If merge fails, return the summary PDF
+                return pdf2;
+            }
+            finally
+            {
+                // Clean up - dispose in reverse order
+                document2?.Close(true);
+                document1?.Close(true);
+                stream2?.Dispose();
+                stream1?.Dispose();
+            }
+        }
+
+        /// <summary>
+        /// Extract blob name from full Azure URL
+        /// </summary>
+        private string ExtractBlobNameFromUrl(string url)
+        {
+            if (string.IsNullOrEmpty(url)) return null;
+            try
+            {
+                var uri = new Uri(url);
+                // Remove the container name from path (first segment after host)
+                var segments = uri.AbsolutePath.Split('/').Where(s => !string.IsNullOrEmpty(s)).ToArray();
+                if (segments.Length > 1)
+                {
+                    return string.Join("/", segments.Skip(1));
+                }
+                return segments.FirstOrDefault();
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Generate HTML for workflow summary with RTL support for Arabic
+        /// </summary>
+        private string GenerateWorkflowSummaryHtml(WorkflowSummaryPdfDto data, string timezoneId)
+        {
+            // Create timezone info from database setting
+            TimeZoneInfo targetTimeZone = GetTimeZoneFromId(timezoneId);
+            var html = new StringBuilder();
+
+            // Detect if current language is Arabic (RTL)
+            var currentCulture = System.Threading.Thread.CurrentThread.CurrentUICulture;
+            var isRtl = currentCulture.Name.StartsWith("ar");
+            var direction = isRtl ? "rtl" : "ltr";
+            var fontFamily = isRtl ? "'Segoe UI', 'Arial', 'Tahoma', sans-serif" : "'Segoe UI', Arial, sans-serif";
+            var textAlign = isRtl ? "right" : "left";
+            var marginDir = isRtl ? "margin-left" : "margin-right";
+
+            // Localized labels
+            var lblCreatedBy = L("CreatedBy");
+            var lblCreationDate = L("CreationDate");
+            var lblDepartment = L("Department");
+            var lblCategory = L("Category");
+            var lblDocumentType = L("DocumentType");
+            var lblApprovalDate = L("ApprovalDate");
+            var lblApprovalWorkflow = L("ApprovalWorkflow");
+            var lblReviewWorkflow = L("ReviewWorkflow");
+            var lblUser = L("User");
+            var lblStatus = L("Status");
+            var lblDateTime = L("DateTime");
+            var lblComment = L("Comment");
+            var lblAttachment = L("Attachment");
+            var lblStage = L("Stage");
+            var lblPending = L("Pending");
+            var lblApproved = L("Approved");
+            var lblRejected = L("Rejected");
+            var lblConfirmed = L("Confirmed");
+            var lblDeclined = L("Declined");
+            var lblFileAttached = L("FileAttached");
+            var lblGeneratedOn = L("GeneratedOn");
+            var lblDocumentManagementSystem = L("DocumentManagementSystem");
+            var lblVersion = L("Version");
+            var lblDocumentNo = L("DocumentNo");
+
+            html.Append($@"
+<!DOCTYPE html>
+<html dir='{direction}' lang='{currentCulture.TwoLetterISOLanguageName}'>
+<head>
+    <meta charset='UTF-8'>
+    <style>
+        * {{ margin: 0; padding: 0; box-sizing: border-box; }}
+        body {{ font-family: {fontFamily}; padding: 30px; background: #fff; color: #333; direction: {direction}; text-align: {textAlign}; }}
+        .header {{ display: flex; align-items: center; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 3px solid #2196F3; flex-direction: {(isRtl ? "row-reverse" : "row")}; }}
+        .status-icon {{ width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; {marginDir}: 20px; }}
+        .status-approved {{ background: #4CAF50; }}
+        .status-rejected {{ background: #f44336; }}
+        .status-pending {{ background: #FF9800; }}
+        .status-icon svg {{ width: 30px; height: 30px; fill: white; }}
+        .doc-info h1 {{ font-size: 24px; color: #1a1a1a; margin-bottom: 5px; }}
+        .doc-info p {{ color: #666; font-size: 14px; }}
+        .doc-meta {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 30px; background: #f8f9fa; padding: 20px; border-radius: 8px; }}
+        .meta-item {{ }}
+        .meta-label {{ font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.5px; }}
+        .meta-value {{ font-size: 14px; color: #333; font-weight: 500; margin-top: 3px; }}
+        .section {{ margin-bottom: 25px; }}
+        .section-title {{ font-size: 16px; font-weight: 600; color: #1a1a1a; margin-bottom: 15px; padding-bottom: 8px; border-bottom: 2px solid #e0e0e0; display: flex; align-items: center; flex-direction: {(isRtl ? "row-reverse" : "row")}; }}
+        .section-title svg {{ width: 20px; height: 20px; {marginDir}: 10px; fill: #2196F3; }}
+        .workflow-table {{ width: 100%; border-collapse: collapse; }}
+        .workflow-table th {{ background: #f5f5f5; padding: 12px 15px; text-align: {textAlign}; font-size: 12px; font-weight: 600; color: #555; text-transform: uppercase; border-bottom: 2px solid #ddd; }}
+        .workflow-table td {{ padding: 12px 15px; border-bottom: 1px solid #eee; font-size: 13px; text-align: {textAlign}; }}
+        .workflow-table tr:hover {{ background: #fafafa; }}
+        .status-badge {{ display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 600; text-transform: uppercase; }}
+        .badge-approved {{ background: #e8f5e9; color: #2e7d32; }}
+        .badge-rejected {{ background: #ffebee; color: #c62828; }}
+        .badge-pending {{ background: #fff3e0; color: #ef6c00; }}
+        .badge-confirmed {{ background: #e3f2fd; color: #1565c0; }}
+        .comment-text {{ color: #666; font-style: italic; max-width: 200px; }}
+        .attachment-icon {{ color: #2196F3; font-size: 12px; }}
+        .footer {{ margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee; text-align: center; color: #888; font-size: 11px; }}
+        .stage-header {{ background: #e3f2fd !important; }}
+        .stage-header td {{ font-weight: 600; color: #1565c0; }}
+    </style>
+</head>
+<body>");
+
+            // Header with status icon
+            var statusClass = data.StatusCode == 2 ? "status-approved" : (data.StatusCode == 3 ? "status-rejected" : "status-pending");
+            var statusIcon = data.StatusCode == 2
+                ? "<svg viewBox='0 0 24 24'><path d='M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/></svg>"
+                : (data.StatusCode == 3
+                    ? "<svg viewBox='0 0 24 24'><path d='M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z'/></svg>"
+                    : "<svg viewBox='0 0 24 24'><path d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z'/></svg>");
+
+            // Localized status text
+            var localizedStatus = data.StatusCode == 2 ? lblApproved : (data.StatusCode == 3 ? lblRejected : lblPending);
+
+            html.Append($@"
+    <div class='header'>
+        <div class='status-icon {statusClass}'>{statusIcon}</div>
+        <div class='doc-info'>
+            <h1>{System.Web.HttpUtility.HtmlEncode(data.DocumentName)}</h1>
+            <p>{lblDocumentNo} #{System.Web.HttpUtility.HtmlEncode(data.DocumentNumber ?? "N/A")} | {lblVersion}: {System.Web.HttpUtility.HtmlEncode(data.Version ?? "1.0")} | {lblStatus}: <strong>{localizedStatus}</strong></p>
+        </div>
+    </div>");
+
+            // Document metadata
+            html.Append($@"
+    <div class='doc-meta'>
+        <div class='meta-item'>
+            <div class='meta-label'>{lblCreatedBy}</div>
+            <div class='meta-value'>{System.Web.HttpUtility.HtmlEncode(data.CreatedBy)}</div>
+        </div>
+        <div class='meta-item'>
+            <div class='meta-label'>{lblCreationDate}</div>
+            <div class='meta-value'>{FormatDateWithTimezone(data.CreationTime, targetTimeZone)}</div>
+        </div>
+        <div class='meta-item'>
+            <div class='meta-label'>{lblDepartment}</div>
+            <div class='meta-value'>{System.Web.HttpUtility.HtmlEncode(data.Department ?? "N/A")}</div>
+        </div>
+        <div class='meta-item'>
+            <div class='meta-label'>{lblCategory}</div>
+            <div class='meta-value'>{System.Web.HttpUtility.HtmlEncode(data.DocumentCategory ?? "N/A")}</div>
+        </div>
+        <div class='meta-item'>
+            <div class='meta-label'>{lblDocumentType}</div>
+            <div class='meta-value'>{System.Web.HttpUtility.HtmlEncode(data.DocumentType ?? "N/A")}</div>
+        </div>
+        <div class='meta-item'>
+            <div class='meta-label'>{lblApprovalDate}</div>
+            <div class='meta-value'>{(data.ApprovalDate.HasValue ? FormatDateWithTimezone(data.ApprovalDate.Value, targetTimeZone) : lblPending)}</div>
+        </div>
+    </div>");
+
+            // Approval Workflow Section
+            if (data.ApprovalWorkflow.Any())
+            {
+                html.Append($@"
+    <div class='section'>
+        <div class='section-title'>
+            <svg viewBox='0 0 24 24'><path d='M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z'/></svg>
+            {lblApprovalWorkflow.ToUpper()}
+        </div>
+        <table class='workflow-table'>
+            <thead>
+                <tr>
+                    <th>{lblUser}</th>
+                    <th>{lblStatus}</th>
+                    <th>{lblDateTime}</th>
+                    <th>{lblComment}</th>
+                    <th>{lblAttachment}</th>
+                </tr>
+            </thead>
+            <tbody>");
+
+                int? currentStage = null;
+                foreach (var p in data.ApprovalWorkflow)
+                {
+                    // Add stage header if stage changed
+                    if (p.StageNumber.HasValue && p.StageNumber != currentStage)
+                    {
+                        currentStage = p.StageNumber;
+                        html.Append($@"
+                <tr class='stage-header'>
+                    <td colspan='5'>{lblStage} {p.StageNumber}: {System.Web.HttpUtility.HtmlEncode(p.StageName ?? $"{lblStage} {p.StageNumber}")}</td>
+                </tr>");
+                    }
+
+                    var badgeClass = p.StatusCode == 1 ? "badge-approved" : (p.StatusCode == 2 ? "badge-rejected" : "badge-pending");
+                    var localizedParticipantStatus = p.StatusCode == 1 ? lblApproved : (p.StatusCode == 2 ? lblDeclined : lblPending);
+                    html.Append($@"
+                <tr>
+                    <td>
+                        <strong>{System.Web.HttpUtility.HtmlEncode(p.UserName)}</strong><br/>
+                        <small style='color:#888'>{System.Web.HttpUtility.HtmlEncode(p.Email)}</small>
+                    </td>
+                    <td><span class='status-badge {badgeClass}'>{localizedParticipantStatus}</span></td>
+                    <td>{(p.ActionDate.HasValue ? FormatDateWithTimezone(p.ActionDate.Value, targetTimeZone) : "-")}</td>
+                    <td class='comment-text'>{System.Web.HttpUtility.HtmlEncode(p.Comment ?? "-")}</td>
+                    <td>{(p.HasAttachment ? $"<span class='attachment-icon'>📎 {lblFileAttached}</span>" : "-")}</td>
+                </tr>");
+                }
+
+                html.Append(@"
+            </tbody>
+        </table>
+    </div>");
+            }
+
+            // Review Workflow Section
+            if (data.ReviewWorkflow.Any())
+            {
+                html.Append($@"
+    <div class='section'>
+        <div class='section-title'>
+            <svg viewBox='0 0 24 24'><path d='M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z'/></svg>
+            {lblReviewWorkflow.ToUpper()}
+        </div>
+        <table class='workflow-table'>
+            <thead>
+                <tr>
+                    <th>{lblUser}</th>
+                    <th>{lblStatus}</th>
+                    <th>{lblDateTime}</th>
+                    <th>{lblComment}</th>
+                    <th>{lblAttachment}</th>
+                </tr>
+            </thead>
+            <tbody>");
+
+                foreach (var p in data.ReviewWorkflow)
+                {
+                    var badgeClass = p.StatusCode == 1 ? "badge-confirmed" : (p.StatusCode == 2 ? "badge-rejected" : "badge-pending");
+                    var localizedReviewStatus = p.StatusCode == 1 ? lblConfirmed : (p.StatusCode == 2 ? lblDeclined : lblPending);
+                    html.Append($@"
+                <tr>
+                    <td>
+                        <strong>{System.Web.HttpUtility.HtmlEncode(p.UserName)}</strong><br/>
+                        <small style='color:#888'>{System.Web.HttpUtility.HtmlEncode(p.Email)}</small>
+                    </td>
+                    <td><span class='status-badge {badgeClass}'>{localizedReviewStatus}</span></td>
+                    <td>{(p.ActionDate.HasValue ? FormatDateWithTimezone(p.ActionDate.Value, targetTimeZone) : "-")}</td>
+                    <td class='comment-text'>{System.Web.HttpUtility.HtmlEncode(p.Comment ?? "-")}</td>
+                    <td>{(p.HasAttachment ? $"<span class='attachment-icon'>📎 {lblFileAttached}</span>" : "-")}</td>
+                </tr>");
+                }
+
+                html.Append(@"
+            </tbody>
+        </table>
+    </div>");
+            }
+
+            // Footer - convert current time to configured timezone
+            var footerDateTime = FormatDateWithTimezone(DateTime.UtcNow, targetTimeZone);
+            html.Append($@"
+    <div class='footer'>
+        <p>{lblGeneratedOn} {footerDateTime} | {lblDocumentManagementSystem}</p>
+    </div>
+</body>
+</html>");
+
+            return html.ToString();
+        }
+
+        /// <summary>
+        /// Convert HTML to PDF using Syncfusion HtmlConverter
+        /// </summary>
+        private async Task<byte[]> GeneratePdfFromHtml(string htmlContent)
+        {
+            return await Task.Run(() =>
+            {
+                try
+                {
+                    // Initialize the HTML to PDF converter with Blink rendering engine
+                    var htmlConverter = new HtmlToPdfConverter(HtmlRenderingEngine.Blink);
+
+                    // Set converter settings
+                    var blinkConverterSettings = new BlinkConverterSettings
+                    {
+                        // Set page margins
+                        Margin = new Syncfusion.Pdf.Graphics.PdfMargins
+                        {
+                            Top = 20,
+                            Bottom = 20,
+                            Left = 20,
+                            Right = 20
+                        },
+                        // Set page size
+                        PdfPageSize = Syncfusion.Pdf.PdfPageSize.A4,
+                        // Enable background
+                        EnableJavaScript = true,
+                        // Set viewport size for proper rendering
+                        ViewPortSize = new Syncfusion.Drawing.Size(1024, 0)
+                    };
+
+                    htmlConverter.ConverterSettings = blinkConverterSettings;
+
+                    // Convert HTML string to PDF
+                    using (var pdfDocument = htmlConverter.Convert(htmlContent, ""))
+                    {
+                        using (var outputStream = new MemoryStream())
+                        {
+                            pdfDocument.Save(outputStream);
+                            return outputStream.ToArray();
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Logger.Error($"Syncfusion HTML to PDF failed: {ex.Message}. Falling back to Puppeteer.");
+                    // Fallback to Puppeteer if Syncfusion fails
+                    return GeneratePdfFromHtmlWithPuppeteer(htmlContent).Result;
+                }
+            });
+        }
+
+        /// <summary>
+        /// Fallback: Convert HTML to PDF using PuppeteerSharp
+        /// </summary>
+        private async Task<byte[]> GeneratePdfFromHtmlWithPuppeteer(string htmlContent)
+        {
+            try
+            {
+                // Download Chromium browser if not already downloaded
+                var browserFetcher = new BrowserFetcher();
+                await browserFetcher.DownloadAsync();
+
+                // Launch headless browser
+                await using var browser = await Puppeteer.LaunchAsync(new LaunchOptions
+                {
+                    Headless = true,
+                    Args = new[] { "--no-sandbox", "--disable-setuid-sandbox" }
+                });
+
+                await using var page = await browser.NewPageAsync();
+
+                // Set content
+                await page.SetContentAsync(htmlContent);
+
+                // Wait for content to be fully loaded
+                await page.WaitForNetworkIdleAsync();
+
+                // Generate PDF
+                var pdfOptions = new PdfOptions
+                {
+                    Format = PaperFormat.A4,
+                    PrintBackground = true,
+                    Landscape = false,
+                    MarginOptions = new MarginOptions
+                    {
+                        Top = "20px",
+                        Bottom = "20px",
+                        Left = "20px",
+                        Right = "20px"
+                    }
+                };
+
+                return await page.PdfDataAsync(pdfOptions);
+            }
+            catch (Exception ex)
+            {
+                Logger.Error($"Puppeteer HTML to PDF also failed: {ex.Message}");
+                throw new UserFriendlyException(L("PdfGenerationFailed"));
+            }
+        }
+
+        /// <summary>
+        /// Get status text from status code
+        /// </summary>
+        private string GetStatusText(int? status)
+        {
+            return status switch
+            {
+                1 => "Pending",
+                2 => "Approved",
+                3 => "Rejected",
+                4 => "Draft",
+                5 => "Obsolete",
+                _ => "Unknown"
+            };
+        }
+
+        /// <summary>
+        /// Get participant status text based on status code and workflow type
+        /// </summary>
+        private string GetParticipantStatusText(int? status, int? workflowType)
+        {
+            if (!status.HasValue) return "PENDING";
+
+            // WorkflowStepType: 1=Approval, 2=Acknowledgement, 3=Review, 4=ESign
+            if (workflowType == 3) // Review
+            {
+                return status switch
+                {
+                    1 => "CONFIRMED",
+                    2 => "DECLINED",
+                    _ => "PENDING"
+                };
+            }
+
+            return status switch
+            {
+                1 => "APPROVED",
+                2 => "DECLINED",
+                _ => "PENDING"
+            };
+        }
+
+        /// <summary>
+        /// Get TimeZoneInfo from timezone ID (supports both Windows and Linux IDs)
+        /// </summary>
+        private TimeZoneInfo GetTimeZoneFromId(string timezoneId)
+        {
+            try
+            {
+                return TimeZoneInfo.FindSystemTimeZoneById(timezoneId);
+            }
+            catch
+            {
+                // Try common mappings
+                try
+                {
+                    // Windows to Linux mapping for common timezones
+                    var mapping = new Dictionary<string, string>
+                    {
+                        { "Arab Standard Time", "Asia/Riyadh" },
+                        { "Arabian Standard Time", "Asia/Dubai" },
+                        { "UTC", "Etc/UTC" }
+                    };
+
+                    if (mapping.ContainsKey(timezoneId))
+                    {
+                        return TimeZoneInfo.FindSystemTimeZoneById(mapping[timezoneId]);
+                    }
+                }
+                catch { }
+
+                // Default fallback to UTC+3 (Saudi Arabia)
+                return TimeZoneInfo.CreateCustomTimeZone("AST", TimeSpan.FromHours(3), "Arabian Standard Time", "Arabian Standard Time");
+            }
+        }
+
+        /// <summary>
+        /// Format date converting from UTC to local timezone from database settings
+        /// </summary>
+        private string FormatDateWithTimezone(DateTime utcDate, TimeZoneInfo targetTimeZone)
+        {
+            try
+            {
+                // If the date is already local (Kind = Local or Unspecified), assume it's UTC
+                DateTime utcDateTime = utcDate.Kind == DateTimeKind.Utc
+                    ? utcDate
+                    : DateTime.SpecifyKind(utcDate, DateTimeKind.Utc);
+
+                // Convert to local timezone
+                DateTime localDateTime = TimeZoneInfo.ConvertTimeFromUtc(utcDateTime, targetTimeZone);
+
+                // Format with invariant culture for consistent output: "22-Jan-2026 15:30"
+                return localDateTime.ToString("dd-MMM-yyyy HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+            }
+            catch
+            {
+                // Fallback: just format the date as-is with invariant culture
+                return utcDate.ToString("dd-MMM-yyyy HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+            }
         }
 
         #endregion

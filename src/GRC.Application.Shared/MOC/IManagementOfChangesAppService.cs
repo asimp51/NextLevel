@@ -41,5 +41,18 @@ namespace GRC.MOC
 
         Task<List<ManagementOfChangeOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown();
 
+        Task<List<ManagementOfChangeTypeOfChangeLookupTableDto>> GetAllVendorForTableDropdown();
+        Task<List<ManagementOfChangeTypeOfChangeLookupTableDto>> GetAllSoftwareForTableDropdown();
+
+        // Send for Approval Workflow
+        Task SendForApproval(SendMOCForApprovalInput input);
+        Task<WorkflowDefinitionDto> GetMOCWorkflowDefinition(int mocId);
+
+        // Analytics Methods
+        Task<IEnumerable<dynamic>> MOCCountByStatus();
+        Task<IEnumerable<dynamic>> MOCCountByDepartment();
+        Task<IEnumerable<dynamic>> MOCCountByPriority();
+        Task<IEnumerable<dynamic>> MOCCountByTypeOfChange();
+        Task<IEnumerable<dynamic>> MOCTrendByMonth();
     }
 }

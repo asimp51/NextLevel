@@ -65,11 +65,15 @@
 
 
 
+            @{
+                var defaultMessage = "This document is ready for your review. I need your input to finalize it—please give it a look and let me know if you approve or if some changes are required";
+                var resolutionValue = string.IsNullOrEmpty(Model.ProjectFile.Resolution) ? defaultMessage : Model.ProjectFile.Resolution;
+            }
             <div class="row">
                 <div class="col-md-12">
                     <div class="form-group">
-                        <label class="form-label" for="ProjectFile_Resolution">@L("Resolution")*</label>
-                        <textarea class="form-control panel-tag" required id="ProjectFile_Resolution" value="@Model.ProjectFile.Resolution" type="text" name="resolution">@Model.ProjectFile.Resolution</textarea>
+                        <label class="form-label" for="ProjectFile_Resolution">@L("MessageToApprovers")*</label>
+                        <textarea class="form-control panel-tag" required id="ProjectFile_Resolution" type="text" name="resolution">@resolutionValue</textarea>
                     </div>
                 </div>
                 <div class="col-md-8 mt-2">
@@ -353,7 +357,7 @@
             <div class="row">
                 <div class="col-md-12">
                     <div class="form-group">
-                        <label class="form-label" for="ProjectFile_Resolution">@L("Resolution")</label>
+                        <label class="form-label" for="ProjectFile_Resolution">@L("MessageToApprovers")</label>
                         <p class="text-muted">@Model.ProjectFile.Resolution</p>
                     </div>
                 </div>

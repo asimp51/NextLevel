@@ -1,1510 +1,924 @@
-﻿
 @using System.Globalization
 @using GRC.Web.Areas.App.Models.Common.Modals
 @using GRC.Web.Areas.App.Models.ManagementOfChanges
 @model CreateOrEditManagementOfChangeModalViewModel
 @using Abp.Extensions
+
 <style>
-
-
-
-
-
-    .modal-content2 .modal-body {
-        padding-bottom: 0;
+    :root {
+        --primary-color: #341F97;
+        --primary-light: #5D3FD3;
+        --primary-lighter: #EBE8F8;
+        --primary-dark: #1A0C5E;
+        --secondary-color: #6C757D;
+        --success-color: #198754;
+        --warning-color: #ffc107;
+        --danger-color: #dc3545;
+        --info-color: #0dcaf0;
+        --light-gray: #f8f9fa;
+        --border-color: #dee2e6;
     }
 
-    .modal-content2 {
-        border-radius: 20px;
-        box-shadow: 0px 0px 20px 0px rgba(0, 0, 0, 0.24);
-    }
-
-    .modal-backdrop {
-        background-color: #fff !important;
-    }
-
-        .modal-backdrop.show {
-            opacity: .85 !important;
-        }
-
-    .modal-header1 {
-      /*   background-color: #341F97;
-        border-top-left-radius: 20px;
-        border-top-right-radius: 20px;
-        text-align: center;
-        align-items: center;
-        padding-right: 1.25rem; */
-    }
-
-        .modal-header1 .modal-title {
-            margin-top:25px;
-            color: #341F97;
-            width: 100%;
-            text-align: center;
-            font-size: 25px;
-        }
-
-    
-      
-
-
-    .modal-body-wrp {
-        max-height: 446px;
-        overflow-y: auto;
-    }
-    
-    /* MOC Modal Scroll Styles */
-    .modal-dialog {
-        max-height: 90vh;
-        margin: 1.75rem auto;
-    }
-    
-    .modal-content {
-        max-height: 90vh;
+    .moc-container {
+        background: white;
+        border-radius: 12px;
         overflow: hidden;
+    }
+
+    .moc-header {
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+        color: white;
+        padding: 20px;
+        position: relative;
+    }
+
+    .moc-header h2 {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 600;
+    }
+
+    .moc-header p {
+        margin: 5px 0 0 0;
+        opacity: 0.9;
+        font-size: 14px;
+    }
+
+    .moc-id-badge {
+        background-color: rgba(255, 255, 255, 0.2);
+        color: white;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 13px;
+        display: inline-block;
+        margin-top: 10px;
+    }
+
+    .moc-status-badges {
         display: flex;
-        flex-direction: column;
+        gap: 10px;
+        margin-top: 10px;
+        flex-wrap: wrap;
     }
-    
-    .modal-body {
-        overflow-y: auto;
-        overflow-x: hidden;
-        max-height: calc(90vh - 120px); /* Account for header and footer */
-        padding-right: 15px;
+
+    .moc-status-badge {
+        padding: 4px 12px;
+        border-radius: 15px;
+        font-size: 12px;
+        font-weight: 600;
     }
-    
-    .modal-body::-webkit-scrollbar {
-        width: 8px;
+
+    .status-initiated { background-color: #3498db; color: white; }
+    .status-submitted { background-color: #f39c12; color: white; }
+    .status-approved { background-color: #2ecc71; color: white; }
+    .status-rejected { background-color: #e74c3c; color: white; }
+    .status-not-started { background-color: #95a5a6; color: white; }
+    .status-in-progress { background-color: #3498db; color: white; }
+    .status-completed { background-color: #2ecc71; color: white; }
+
+    .qrcode-container {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background: white;
+        padding: 5px;
+        border-radius: 5px;
     }
-    
-    .modal-body::-webkit-scrollbar-track {
-        background: #f1f1f1;
-        border-radius: 4px;
+
+    .nav-tabs {
+        border-bottom: 2px solid var(--border-color);
+        background-color: var(--light-gray);
+        padding: 0 15px;
     }
-    
-    .modal-body::-webkit-scrollbar-thumb {
-        background: #c1c1c1;
-        border-radius: 4px;
+
+    .nav-tabs .nav-link {
+        border: none;
+        color: var(--secondary-color);
+        padding: 12px 20px;
+        font-weight: 500;
+        border-radius: 0;
+        margin-bottom: -2px;
     }
-    
-    .modal-body::-webkit-scrollbar-thumb:hover {
-        background: #a8a8a8;
+
+    .nav-tabs .nav-link:hover {
+        color: var(--primary-color);
+        background-color: transparent;
     }
-    
-    /* Tab content scrollable */
+
+    .nav-tabs .nav-link.active {
+        background-color: white;
+        color: var(--primary-color);
+        border-bottom: 3px solid var(--primary-color);
+    }
+
+    .nav-tabs .nav-link i {
+        margin-right: 8px;
+    }
+
     .tab-content {
+        padding: 20px;
+        max-height: calc(80vh - 250px);
         overflow-y: auto;
-        max-height: calc(90vh - 200px); /* Account for header, footer, and tabs */
-    }
-    
-    .tab-pane {
-        padding-right: 10px;
     }
 
- 
+    .accordion-button {
+        font-weight: 600;
+        color: var(--primary-color);
+        background-color: transparent;
+        border: none;
+        text-align: left;
+        width: 100%;
+        padding: 15px;
+    }
+
+    .accordion-button:not(.collapsed) {
+        background-color: var(--primary-lighter);
+        color: var(--primary-color);
+    }
+
+    .accordion-button i {
+        margin-right: 10px;
+    }
+
+    .form-section {
+        margin-bottom: 20px;
+    }
+
+    .section-title {
+        color: var(--primary-color);
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .section-title i {
+        margin-right: 8px;
+    }
+
+    .initiator-info-panel {
+        background-color: var(--light-gray);
+        border-radius: 8px;
+        padding: 15px;
+        border-left: 4px solid var(--primary-color);
+    }
+
+    .initiator-info-panel h5 {
+        color: var(--primary-color);
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 15px;
+    }
+
+    /* Impact items */
+    .impact-item {
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        background-color: #f8f9fa;
+        padding: 4px 10px;
+        border-radius: 4px;
+        margin: 3px;
+        border: 1px solid #dee2e6;
+        font-size: 12px;
+    }
+
+    .impact-item-title {
+        margin-right: 10px;
+    }
+
+    .btn-remove-impact {
+        background: none;
+        border: none;
+        color: #dc3545;
+        padding: 0 4px;
+        font-size: 14px;
+        cursor: pointer;
+        line-height: 1;
+    }
+
+    #impact-items-container {
+        display: flex;
+        flex-wrap: wrap;
+        margin-top: 5px;
+    }
+
+    /* Cost and Training items */
+    .cost-item, .training-item {
+        background-color: #f9f9f9;
+        padding: 10px;
+        border-radius: 4px;
+        margin-bottom: 8px;
+        border-left: 3px solid var(--primary-light);
+    }
+
+    .cost-item .row, .training-item .row {
+        align-items: center;
+    }
+
+    /* Reduce accordion panel height */
+    #impactCollapse .card-body {
+        padding: 10px 15px;
+    }
+
+    .chart-container {
+        position: relative;
+        height: 250px;
+        margin-bottom: 20px;
+    }
+
+    .upload-area {
+        border: 2px dashed #d1d5db;
+        border-radius: 6px;
+        padding: 30px;
+        text-align: center;
+        background-color: #f8fafc;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .upload-area:hover {
+        border-color: var(--primary-color);
+        background-color: var(--primary-lighter);
+    }
+
+    .upload-area i {
+        font-size: 40px;
+        color: var(--primary-light);
+        margin-bottom: 10px;
+    }
+
+    /* Conditional field containers */
+    #vendor-container, #software-container {
+        display: none;
+    }
+
+    .card {
+        margin-bottom: 10px;
+        border: 1px solid var(--border-color);
+    }
+
+    .card-header {
+        background-color: white;
+        padding: 0;
+        border-bottom: none;
+    }
+
+    .card-body {
+        padding: 20px;
+    }
 </style>
- <style>
-        :root {
-            --primary-color: #341F97;
-            --primary-light: #5D3FD3;
-            --primary-dark: #1A0C5E;
-        }
-        
-      
-        .moc-container {
-            max-width: 1200px;
-            margin: 20px auto;
-            background: white;
-            border-radius: 8px;
-            box-shadow: 0 0 20px rgba(0,0,0,0.1);
-            overflow: hidden;
-        }
-        
-        .moc-header {
-            background-color: var(--primary-color);
-            color: white;
-            padding: 20px;
-            position: relative;
-        }
-        
-        .moc-status {
-            position: absolute;
-            top: 20px;
-            right: 120px;
-            background-color: white;
-            color: var(--primary-color);
-            padding: 5px 15px;
-            border-radius: 20px;
-            font-weight: bold;
-            font-size: 14px;
-        }
-        
-        .implementation-status {
-            position: absolute;
-            top: 20px;
-            right: 300px;
-            background-color: white;
-            color: var(--primary-color);
-            padding: 5px 15px;
-            border-radius: 20px;
-            font-weight: bold;
-            font-size: 14px;
-        }
-        
-        .moc-id {
-            background-color: var(--primary-light);
-            color: white;
-            padding: 8px 15px;
-            border-radius: 20px;
-            font-weight: bold;
-            display: inline-block;
-            margin-bottom: 15px;
-        }
-        
-        .qrcode-container {
-            position: absolute;
-            top: 20px;
-            right: 20px;
-            background: white;
-            padding: 5px;
-            border-radius: 5px;
-        }
-        
-       
-        
-      
-        
-        .nav-tabs .nav-link.active {
-            background-color: white;
-            color: var(--primary-color);
-            border-bottom: 3px solid var(--primary-color);
-        }
-    
-        
-        .form-section {
-            margin-bottom: 30px;
-            border-bottom: 1px solid #eee;
-            padding-bottom: 20px;
-        }
-        
-        .form-section h4 {
-            color: var(--primary-color);
-            margin-bottom: 20px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid #eee;
-        }
-        
-      
-        
-        .impact-item {
-            display:block;
-            background-color: #f9f9f9;
-            padding: 15px;
-            border-radius: 5px;
-            margin-bottom: 15px;
-            border-left: 4px solid var(--primary-light);
-        }
-        
-        .impact-item-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
-        }
-        
-        .impact-item-title {
-            font-weight: 600;
-            color: var(--primary-dark);
-        }
-        
-        .chart-container {
-            position: relative;
-            height: 250px;
-            margin-bottom: 20px;
-            overflow: hidden;
-        }
-        
-        .chart-container canvas {
-            max-height: 250px !important;
-            width: 100% !important;
-            height: 250px !important;
-            display: block;
-        }
-        
-        .cost-item {
-            background-color: #f9f9f9;
-            padding: 15px;
-            border-radius: 5px;
-            margin-bottom: 15px;
-            border-left: 4px solid var(--primary-light);
-        }
-        
-        .training-item {
-            background-color: #f9f9f9;
-            padding: 15px;
-            border-radius: 5px;
-            margin-bottom: 15px;
-            border-left: 4px solid var(--primary-light);
-        }
-        
-        .btn-primary {
-            background-color: var(--primary-color);
-            border-color: var(--primary-color);
-        }
-        
-        .btn-primary:hover {
-            background-color: var(--primary-dark);
-            border-color: var(--primary-dark);
-        }
-        
-        .btn-outline-primary {
-            color: var(--primary-color);
-            border-color: var(--primary-color);
-        }
-        
-        .btn-outline-primary:hover {
-            background-color: var(--primary-color);
-            border-color: var(--primary-color);
-        }
-        
-        .attachment-box {
-            border: 2px dashed #ddd;
-            padding: 20px;
-            text-align: center;
-            margin-bottom: 20px;
-            cursor: pointer;
-            border-radius: 5px;
-        }
-        
-        .attachment-box:hover {
-            border-color: var(--primary-color);
-            background-color: #f5f5ff;
-        }
-        
-        .initiator-info {
-            background-color: #f9f9f9;
-            padding: 15px;
-            border-radius: 5px;
-            margin-top: 20px;
-        }
-        
-        .status-badge {
-            padding: 3px 8px;
-            border-radius: 3px;
-            font-size: 12px;
-            font-weight: bold;
-        }
-        
-        .status-initiated {
-            background-color: #3498db;
-            color: white;
-        }
-        
-        .status-submitted {
-            background-color: #f39c12;
-            color: white;
-        }
-        
-        .status-review {
-            background-color: #9b59b6;
-            color: white;
-        }
-        
-        .status-approved {
-            background-color: #2ecc71;
-            color: white;
-        }
-        
-        .status-rejected {
-            background-color: #e74c3c;
-            color: white;
-        }
-        
-        .status-not-started {
-            background-color: #95a5a6;
-            color: white;
-        }
-        
-        .status-in-progress {
-            background-color: #3498db;
-            color: white;
-        }
-        
-        .status-completed {
-            background-color: #2ecc71;
-            color: white;
-        }
-        
-        .status-on-hold {
-            background-color: #f39c12;
-            color: white;
-        }
-        
-        .status-cancelled {
-            background-color: #e74c3c;
-            color: white;
-        }
-        
-        /* File Upload Styles */
-        .upload-area {
-            border: 2px dashed #d1d5db;
-            border-radius: 6px;
-            padding: 15px;
-            text-align: center;
-            margin-bottom: 15px;
-            background-color: #f8fafc;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        
-        .upload-area:hover {
-            border-color: #6366f1;
-            background-color: #f0f0ff;
-        }
-        
-        .upload-area.highlight {
-            border-color: #6366f1;
-            background-color: #f0f0ff;
-        }
-        
-        .file-list {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 15px;
-            list-style: none;
-            padding: 0;
-        }
 
-        .file-item {
-            position: relative;
-            background: #f9f9f9;
-            border-radius: 8px;
-            padding: 12px;
-            text-align: center;
-            box-shadow: 0 1px 4px rgba(0,0,0,0.1);
-            transition: box-shadow 0.2s ease;
-        }
-
-        .file-item:hover {
-            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
-        }
-
-        .file-preview {
-            height: 120px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: #eaeaea;
-            border-radius: 6px;
-        }
-
-        .file-preview i {
-            font-size: 40px;
-            color: #555;
-        }
-
-        .preview-img {
-            max-width: 100%;
-            max-height: 120px;
-            border-radius: 6px;
-        }
-
-        .file-name {
-            font-size: 14px;
-            margin-top: 10px;
-            font-weight: bold;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            max-width: 100%;
-            display: block;
-        }
-        
-        .file-item .dropdown {
-            position: absolute !important;
-            top: 8px !important;
-            right: 8px !important;
-            z-index: 1050 !important;
-            display: none;
-        }
-        
-        .file-item:hover .dropdown {
-            display: block !important;
-        }
-        
-        .file-item .dropdown-toggle {
-            background: #eeeeee !important;
-            color: #333 !important;
-            border: none !important;
-            border-radius: 50% !important;
-            width: 26px !important;
-            height: 26px !important;
-            font-size: 16px !important;
-            cursor: pointer !important;
-            line-height: 26px !important;
-            text-align: center !important;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
-            padding: 0 !important;
-            display: flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-        }
-        
-        .file-item .dropdown-menu {
-            position: absolute !important;
-            top: 100% !important;
-            right: 0 !important;
-            left: auto !important;
-            background: white !important;
-            border: 1px solid #ddd !important;
-            border-radius: 4px !important;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1) !important;
-            min-width: 120px !important;
-            z-index: 1060 !important;
-            margin-top: 5px !important;
-            padding: 0 !important;
-        }
-        
-        .file-item .dropdown-menu .dropdown-item {
-            display: block !important;
-            padding: 8px 12px !important;
-            color: #333 !important;
-            text-decoration: none !important;
-            font-size: 13px !important;
-            border: none !important;
-            background: none !important;
-            width: 100% !important;
-            text-align: left !important;
-            border-bottom: 1px solid #eee !important;
-        }
-        
-        .file-item .dropdown-menu .dropdown-item:hover {
-            background: #f5f5f5 !important;
-            color: #000 !important;
-        }
-        
-            .moc-status, .implementation-status {
-                position: static;
-                display: inline-block;
-                margin-top: 10px;
-                margin-right: 10px;
-            }
-            
-            .qrcode-container {
-                position: static;
-                display: inline-block;
-                margin-top: 10px;
-            }
-        
-    </style>
-<div class="modal-header modal-header1">
-    <div class="ribbon ribbon-clip ribbon-left">
-        @if(Model.IsEditMode)
-        {
-         if (Model.ManagementOfChange.IsApproved == 1)
-            {
-        <div class="ribbon-target">
-           
-                <span class="ribbon-inner bg-warning"></span>
-                    @L("Pending")
-            </div>
-        }
-        else if (Model.ManagementOfChange.IsApproved == 2)
-            {
-        <div class="ribbon-target">
-           
-                <span class="ribbon-inner bg-success"></span>
-                    @L("Approved")  
-            </div>
-        }
-        else if (Model.ManagementOfChange.IsApproved == 3)
-            {
-        <div class="ribbon-target">
-           
-                <span class="ribbon-inner bg-danger"></span>
-                    @L("Rejected") 
-            </div>
-        }
-        else if (Model.ManagementOfChange.IsApproved == 4)
-        {
-            <div class="ribbon-target">
-
-                <span class="ribbon-inner bg-info"></span>
-                    @L("Implemented")  
-            </div>
-        }
-        else
-        {
-            <div class="ribbon-target">
-
-                <span class="ribbon-inner bg-secondary"></span>
-                    @L("Cancelled")
+<div class="moc-container">
+    <!-- MOC Header -->
+    <div class="moc-header">
+        <div class="row">
+            <div class="col-md-9">
+                <h2><i class="la la-exchange"></i> @L("ManagementOfChange")</h2>
+                <p>@L("MOCFormDescription")</p>
+                <div class="moc-id-badge">
+                    <i class="la la-hashtag"></i> MOC-<span id="moc-number">@(Model.ManagementOfChange.AutoCode ?? "New")</span>
                 </div>
-            
-        }
-        }
-       
+                <div class="moc-status-badges">
+                    <span class="moc-status-badge @(Model.ManagementOfChange.IsApproved == 1 ? "status-approved" : Model.ManagementOfChange.IsApproved == 0 ? "status-rejected" : "status-initiated")" id="moc-status">
+                        <i class="la la-info-circle"></i> @(Model.ManagementOfChange.IsApproved == 1 ? L("Approved") : Model.ManagementOfChange.IsApproved == 0 ? L("Rejected") : L("Initiated"))
+                    </span>
+                    <span class="moc-status-badge @(Model.ManagementOfChange.ImplementationStatus == 3 ? "status-completed" : Model.ManagementOfChange.ImplementationStatus == 2 ? "status-in-progress" : "status-not-started")" id="implementation-status">
+                        <i class="la la-cog"></i> @(Model.ManagementOfChange.ImplementationStatus == 3 ? L("Completed") : Model.ManagementOfChange.ImplementationStatus == 2 ? L("InProgress") : L("NotStarted"))
+                    </span>
+                </div>
+            </div>
+            <div class="col-md-3 text-right">
+                <div class="qrcode-container" id="qrcode-container"></div>
+            </div>
+        </div>
     </div>
-    <h3 class="modal-title">
 
-        <span class="fas fa-repeat "><b class="ml-2">@Html.Raw(L("ManagementOfChanges"))</b></span>
-    </h3>
-    
-    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">x</button>
-    <div class="panel-toolbar mt-1">
-        <button id="toggle_fullscreen" class="btn btn-panel bg-transparent fs-xl w-auto h-auto rounded-0 waves-effect waves-themed" data-action="panel-fullscreen" data-toggle="tooltip" data-original-title="Fullscreen"><i class="fal fa-expand"></i></button>
-    </div>
-</div>
+    <!-- Navigation Tabs -->
+    <ul class="nav nav-tabs" id="mocTabs" role="tablist">
+        <li class="nav-item">
+            <a class="nav-link active" id="details-tab" data-toggle="tab" href="#details" role="tab">
+                <i class="la la-file-alt"></i> @L("MOCDetails")
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" id="approval-tab" data-toggle="tab" href="#approval" role="tab">
+                <i class="la la-check-circle"></i> @L("ReviewApproval")
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" id="implementation-tab" data-toggle="tab" href="#implementation" role="tab">
+                <i class="la la-tasks"></i> @L("Implementation")
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" id="tasks-tab" data-toggle="tab" href="#tasks" role="tab">
+                <i class="la la-list-check"></i> @L("MOCTasks")
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" id="documents-tab" data-toggle="tab" href="#documents" role="tab">
+                <i class="la la-archive"></i> @L("DocumentsVault")
+            </a>
+        </li>
+    </ul>
 
-<div class="modal-body">
-        <div id="ManagementOfChangeInformationsTab">
+    <form name="ManagementOfChangeInformationsForm" id="ManagementOfChangeInformationsForm" role="form" novalidate class="form-validation">
+        <input type="hidden" id="ManagementOfChange_Id" name="Id" value="@Model.ManagementOfChange.Id" />
+        <input type="hidden" id="ManagementOfChange_ProjectFileId" name="ProjectFileId" value="@Model.ManagementOfChange.ProjectFileId" />
+        <input type="hidden" id="ManagementOfChange_AutoCode" name="AutoCode" value="@Model.ManagementOfChange.AutoCode" />
 
-        <form name="ManagementOfChangeInformationsForm" id="ManagementOfChangeInformationsForm" role="form" novalidate class="form-validation" enctype="multipart/form-data" action="~/App/ManagementOfChanges/AddFile">
-
-                @if (Model.IsEditMode)
-                {
-                    <input type="hidden" name="id" value="@Model.ManagementOfChange.Id" />
-                }
-          
-                <input  id="ManagementOfChange_ModuleId" value="@Model.ManagementOfChange.ModuleId?.ToString(CultureInfo.InvariantCulture)" type="hidden" name="moduleId" />
-            <input id="ManagementOfChange_RecordId" value="@Model.ManagementOfChange.RecordId?.ToString(CultureInfo.InvariantCulture)" type="hidden" name="recordId" />
-				            
-					  <ul class="nav nav-tabs" id="mocTabs" role="tablist">
-            <li class="nav-item" role="presentation">
-                    <a class="nav-link active" id="details-tab" data-toggle="tab" href="#details" role="tab">@L("MOCDetails")</a>
-            </li>
-            <li class="nav-item" role="presentation">
-                    <a class="nav-link" id="approval-tab" data-toggle="tab" href="#approval" role="tab">@L("MOCReviewApproval")</a>
-            </li>
-            <li class="nav-item" role="presentation" @(!Model.IsEditMode ? "style=display:none;" : "")>
-                    <a class="nav-link" id="implementation-tab" data-toggle="tab" href="#implementation" role="tab">@L("MOCImplementation")  </a>
-            </li>
-            <li class="nav-item" role="presentation" @(!Model.IsEditMode ? "style=display:none;" : "")>
-                    <a class="nav-link" id="tasks-tab" data-toggle="tab" href="#tasks" role="tab">@L("MOCTasks")</a>
-            </li>
-            <li class="nav-item" role="presentation" @(!Model.IsEditMode ? "style=display:none;" : "")>
-                    <a class="nav-link" id="documents-tab" data-toggle="tab" href="#documents" role="tab">@L("DocumentsVault") <span class="badge1 badge-secondary ml-2" id="documents-count">0</span></a>
-            </li>
-        </ul>
-         <div class="tab-content" id="mocTabContent">
-            <!-- Section 1: MOC Details -->
+        <div class="tab-content" id="mocTabContent">
+            <!-- Tab 1: MOC Details -->
             <div class="tab-pane fade show active" id="details" role="tabpanel">
-                <div class="form-section mt-3">
-                    <h3>Basic Information</h3>
-                    
-                    <div class="row mb-3">
-                            <div class="col-md-4">
-                                <div class="form-group">
-                                    <label class="form-label" for="ManagementOfChange_MOCCode">@L("MOCCode")</label>
-                                    <input class="form-control" id="ManagementOfChange_MOCCode" readonly value="@Model.ManagementOfChange.AutoCode" type="text" name="MOCCode" />
-                                </div>
-                            </div>
-                        <div class="col-md-4">
-                                <label for="typeOfChangeId" class="form-label required">@L("TypeofChange")</label>
-                            @Html.DropDownList("typeOfChangeId", new SelectList(Model.ManagementOfChangeTypeOfChangeList, "Id", "DisplayName", Model.ManagementOfChange?.TypeOfChangeId), @L("SelectATypeOfChange"), new { @class = "form-control", @required = "required" })
+                <div class="accordion" id="detailsAccordion">
+                    <!-- Basic Information Accordion -->
+                    <div class="card">
+                        <div class="card-header" id="basicInfoHeading">
+                            <h2 class="mb-0">
+                                <button class="btn btn-link btn-block text-left accordion-button" type="button" data-toggle="collapse" data-target="#basicInfoCollapse" aria-expanded="true">
+                                    <i class="la la-info-circle"></i> @L("BasicInformation")
+                                </button>
+                            </h2>
                         </div>
-                        <div class="col-md-4">
-                                <label for="changePriority" class="form-label required">@L("ChangePriority")</label>
-                            @Html.DropDownList("changePriority", Model.ChangePriorityList, new { @class = "form-control", @required = "required" })
-                        </div>
-                    </div>
-                    
-                  
-                    
-                    <div class="row mb-3">
-                        <div class="col-md-6">
-                                <label for="changeDuration" class="form-label required">@L("ExpectedDurationofChange")</label>
-                            @Html.DropDownList("changeDuration", new SelectList(new List<object> {
-                                new { Value = "Permanent", Text = "Permanent" },
-                                new { Value = "Temporary", Text = "Temporary" }
-                            }, "Value", "Text", Model.ManagementOfChange?.ChangeDuration), "Select Duration", new { @class = "form-control", @required = "required" })
-                        </div>
-                        <div class="col-md-6" id="temporary-date-container" style="display: none;">
-                                <label for="temporary-end-date" class="form-label required">@L("TemporaryChangeEndDate")</label>
-                            <input type="date" class="form-control" id="temporary-end-date">
-                        </div>
-                    </div>
-                    
-                    <div class="row mb-3">
-                        <div class="col-md-4">
-                                <label for="organizationUnitId" class="form-label required">@L("Depart")</label>
-                            @Html.ListBox("organizationUnitId", new SelectList(Model.ManagementOfChangeOrganizationUnitList, "Id", "DisplayName"), new { @class = "form-control select2-employee", @multiple = "multiple", @id = "mocDepartments", @required = "required" })
-                        </div>
-                        <div class="col-md-4">
-                                <label for="processId" class="form-label">@L("Process(es)")</label>
-                            <select class="form-control select2-employee" multiple="multiple" id="mocProcesses" name="processId" disabled="disabled">
-                                <option value="">@L("SelectDepartmentsFirst")</option>
-                            </select>
-                        </div>
-                        <div class="col-md-4">
-                                <label for="document" class="form-label">@L("Document(s)")</label>
-                                @Html.DropDownList("documentManagementId", new SelectList(Model.ManagementOfChangeDocumentManagementList, "Id", "DisplayName", (Model.ManagementOfChange.DocumentManagementId != null ? Model.ManagementOfChange.DocumentManagementId.ToString() : "")), @L("SelectPlease"), new { @class = "form-control select2-multiple" })
-
-                        </div>
-                    </div>
-                    
-                    <div class="mb-3">
-                            <label for="ManagementOfChange_Description" class="form-label required">@L("DetailedDescriptionofProposedChange")</label>
-                        <textarea class="form-control" id="ManagementOfChange_Description" name="description" rows="4" required>@Model.ManagementOfChange.Description</textarea>
-                    </div>
-                    
-                    <div class="mb-3">
-                            <label for="ManagementOfChange_Reason" class="form-label required">@L("ReasonforChange")</label>
-                        <textarea class="form-control" id="ManagementOfChange_Reason" name="reason" rows="3" required>@Model.ManagementOfChange.Reason</textarea>
-                    </div>
-                    
-                    <div class="mb-3">
-                            <label for="ManagementOfChange_Benefit" class="form-label required">@L("ExpectedBenefitsofChange")</label>
-                        <textarea class="form-control" id="ManagementOfChange_Benefit" name="benefit" rows="3" required>@Model.ManagementOfChange.Benefit</textarea>
-                    </div>
-                </div>
-                
-                <div class="form-section mt-3">
-                        <h3>@L("ImpactAssessment")</h3>
-                    
-                    <div class="row mb-3">
-                        <div class="col-md-6">
-                            <label for="mocCategoryId" class="form-label"> @L("Category")</label>
-                            @Html.DropDownList("mocCategoryId", new SelectList(Model.ManagementOfChangeMOCCategoryList, "Id", "DisplayName", ""), "Select MOC Category", new { @class = "form-control", @id = "mocCategoryId" })
-                        </div>
-                        <div class="col-md-6">
-                                <label for="mocSubCategoryId" class="form-label">@L("SubCategory")</label>
-                            @Html.DropDownList("mocSubCategoryId", new SelectList(Model.ManagementOfChangeMOCSubCategoryList, "Id", "DisplayName", ""), "Select MOC Category first", new { @class = "form-control", @multiple = "multiple", @id = "mocSubCategoryId", @disabled = "disabled" })
-                        </div>
-                    </div>
-
-                        <a href="javascript:void(0);" id="add-impact" class="btn btn-outline-primary mb-4">@L("AddImpactItems")</a>
-                    
-                    <div id="impact-items-container">
-                        <!-- Impact items will be added here -->
-                        @if (Model.ManagementOfChange.ImpactItems != null && Model.ManagementOfChange.ImpactItems.Any())
-                        {
-                            @foreach (var item in Model.ManagementOfChange.ImpactItems)
-                            {
-                                var categoryText = Model.ManagementOfChangeMOCCategoryList?.FirstOrDefault(x => x.Id.ToString() == item.CategoryId)?.DisplayName ?? "Unknown Category";
-                                var subcategoryText = Model.ManagementOfChangeMOCSubCategoryList?.FirstOrDefault(x => x.Id.ToString() == item.SubCategoryId)?.DisplayName ?? "Unknown Sub-Category";
-                                
-                                <div class="impact-item" data-category="@item.CategoryId" data-subcategory="@item.SubCategoryId">
-                                    <div class="impact-item-header">
-                                        <div class="impact-item-title">@subcategoryText</div>
-                                            <button class="btn btn-sm btn-outline-danger remove-impact">@L("Remove")</button>
-                                    </div>
-                                    <div class="row">
-                                        <div class="col-md-6">
-                                                <label class="form-label">@L("Category")</label>
-                                            @Html.DropDownList("impact-category-" + item.CategoryId, new SelectList(Model.ManagementOfChangeMOCCategoryList, "Id", "DisplayName", item.CategoryId), "Select MOC Category", new { @class = "form-control impact-category", name = "impactItems[].categoryId", data_categoryid = item.CategoryId })
-                                        </div>
-                                        <div class="col-md-6">
-                                                <label class="form-label">@L("SubCategory")</label>
-                                            @Html.DropDownList("impact-subcategory-" + item.SubCategoryId, new SelectList(Model.ManagementOfChangeMOCSubCategoryList, "Id", "DisplayName", item.SubCategoryId), "Select MOC Sub-Category", new { @class = "form-control impact-subcategory", name = "impactItems[].subCategoryId", data_categoryid = item.CategoryId, data_selectedsubcat = item.SubCategoryId })
-                                        </div>
-                                    </div>
-                                    <div class="row mt-2">
-                                        <div class="col-md-6">
-                                                <label class="form-label">@L("ImpactLevel")</label>
-                                            <select class="form-control impact-level" name="impactItems[].impactLevel">
-                                                    <option value="none" selected="@(item.ImpactLevel == "none")">@L("NoImpact")</option>
-                                                    <option value="low" selected="@(item.ImpactLevel == "low")">@L("LowImpact")</option>
-                                                    <option value="medium" selected="@(item.ImpactLevel == "medium")">@L("MediumImpact")</option>
-                                                    <option value="high" selected="@(item.ImpactLevel == "high")">@L("HighImpact")</option>
-                                            </select>
-                                        </div>
-                                        <div class="col-md-6">
-                                                <label class="form-label">@L("Comments")</label>
-                                            <input type="text" class="form-control impact-comment" name="impactItems[].comments" value="@(item.Comments ?? "")" placeholder="Enter comments">
-                                        </div>
-                                    </div>
-                                </div>
-                            }
-                        }
-                    </div>
-                    
-                    <div class="chart-container">
-                        <canvas id="impactChart" style=""></canvas>
-                    </div>
-                    
-                    <div class="mb-3">
-                            <label for="ManagementOfChange_AffectedStakeholders" class="form-label">@L("AffectedStakeholders")</label>
-                        <textarea class="form-control" id="ManagementOfChange_AffectedStakeholders" name="affectedStakeholders" rows="3" placeholder="List all stakeholders who will be affected by this change">@Model.ManagementOfChange.AffectedStakeholders</textarea>
-                    </div>
-                    
-                    <div class="row mb-3">
-                        <div class="col-md-6">
-                                <label class="form-label required">@L("Isaformalstudyrequired")</label>
-                            <div class="form-check">
-                                <input class="form-check-input" type="radio" name="formal-study" id="study-yes" value="yes">
-                                    <label class="form-check-label" for="study-yes">@L("Yes")</label>
-                            </div>
-                            <div class="form-check">
-                                <input class="form-check-input" type="radio" name="formal-study" id="study-no" value="no" checked>
-                                <label class="form-check-label" for="study-no">@L("No")</label>
-                            </div>
-                        </div>
-                        <div class="col-md-6" id="study-details" style="display: none;">
-                                <label for="study-description" class="form-label">@L("StudyDetails")</label>
-                            <textarea class="form-control" id="study-description" rows="3" placeholder="Describe the required study including type (HAZOP, SIL Evaluation, FMEA, EIA Study, etc.)"></textarea>
-                        </div>
-                    </div>
-                    
-                    <div class="mb-3">
-                            <label for="ManagementOfChange_ImpactAssessment" class="form-label required">@L("RiskAssessmentSummary")</label>
-                        <textarea class="form-control" id="ManagementOfChange_ImpactAssessment" name="impactAssessment" rows="4" required>@Model.ManagementOfChange.ImpactAssessment</textarea>
-                    </div>
-                </div>
-                
-                <div class="form-section mt-3">
-                        <h3>@L("ImplementationPlan")</h3>
-                    
-                    <div class="mb-3">
-                            <label for="implementation-plan" class="form-label required">@L("ImplementationPlan")</label>
-                        <textarea class="form-control" id="implementation-plan" rows="5" required></textarea>
-                    </div>
-                    
-                    <div class="mb-3">
-                            <label for="resources-required" class="form-label required">@L("ResourcesRequired")</label>
-                        <textarea class="form-control" id="resources-required" rows="3" required></textarea>
-                    </div>
-                    
-                    <div class="mb-3">
-                            <label for="communication-plan" class="form-label required">@L("CommunicationPlan")</label>
-                        <textarea class="form-control" id="communication-plan" rows="3" required></textarea>
-                    </div>
-                    
-                    <div class="row mb-3">
-                        <div class="col-md-6">
-                                <label class="form-label required">@L("Isformaltrainingrequired")</label>
-                            <div class="form-check">
-                                <input class="form-check-input" type="radio" name="training-required" id="training-yes" value="yes">
-                                    <label class="form-check-label" for="training-yes">@L("Yes")</label>
-                            </div>
-                            <div class="form-check">
-                                <input class="form-check-input" type="radio" name="training-required" id="training-no" value="no" checked>
-                                    <label class="form-check-label" for="training-no">@L("No")</label>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div id="training-items-container" style="@(Model.ManagementOfChange.TrainingItems != null && Model.ManagementOfChange.TrainingItems.Any() ? "display: block;" : "display: none;")">
-                        @if (Model.ManagementOfChange.TrainingItems != null && Model.ManagementOfChange.TrainingItems.Any())
-                        {
-                            @for (int i = 0; i < Model.ManagementOfChange.TrainingItems.Count; i++)
-                            {
-                                var item = Model.ManagementOfChange.TrainingItems[i];
-                                <div class="training-item mb-3" data-index="@i">
-                                    <div class="row">
-                                        <div class="col-md-6">
-                                                <label class="form-label">@L("TrainingDescription")</label>
-                                            <input type="text" class="form-control training-description" name="trainingItems[@i].description" value="@(item.Description ?? "")" placeholder="Describe the training">
-                                        </div>
-                                        <div class="col-md-3">
-                                                <label class="form-label">@L("EstimatedDuration")</label>
-                                            <input type="text" class="form-control training-duration" name="trainingItems[@i].duration" value="@(item.Duration ?? "")" placeholder="e.g. 2 hours">
-                                              
-                                        </div>
-                                        <div class="col-md-3">
-                                                <label class="form-label">@L("TrainingType")</label>
-                                            <select class="form-control training-type" name="trainingItems[@i].type">
-                                                <option value="Inhouse" selected="@(item.Type == "Inhouse")">@L("Inhouse")</option>
-                                                    <option value="External" selected="@(item.Type == "External")">@L("External")</option>
-                                                    <option value="OJT" selected="@(item.Type == "OJT")">@L("OJT")</option>
-                                                    <option value="Online" selected="@(item.Type == "Online")">@L("Online")</option>
-                                                    <option value="Classroom" selected="@(item.Type == "Classroom")">@L("Classroom")</option>
-                                                    <option value="Workshop" selected="@(item.Type == "Workshop")">@L("Workshop")</option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                    <div class="row mt-2">
-                                        <div class="col-md-3">
-                                                <label class="form-label">@L("ApproxNumberofTrainees")</label>
-                                              
-                                            <input type="number" class="form-control training-trainees" name="trainingItems[@i].numberOfTrainees" value="@item.NumberOfTrainees" placeholder="e.g. 12" min="1">
-                                        </div>
-                                        <div class="col-md-9">
-                                                <label class="form-label">@L("AdditionalNotesMD")</label>
-                                            <input type="text" class="form-control training-notes" name="trainingItems[@i].notes" value="@(item.Notes ?? "")" placeholder="Any additional notes">
-                                        </div>
-                                    </div>
-                                        <a href="javascript:void(0);" class="btn btn-sm btn-outline-danger mt-2 remove-training">@L("RemoveTraining")</a>
-                                </div>
-                            }
-                            <script>
-                                // Set the radio button to "yes" if there are training items
-                                document.addEventListener('DOMContentLoaded', function() {
-                                    document.getElementById('training-yes').checked = true;
-                                });
-                            </script>
-                        }
-                            <a href="javascript:void(0);" id="add-training" class="btn btn-outline-primary mb-4">@L("AddAnotherTraining")</a>
-                    </div>
-                    
-                    <div class="mb-3">
-                            <label for="documentation-updates" class="form-label required">@L("DocumentationUpdatesRequired")</label>
-                        <textarea class="form-control" id="documentation-updates" rows="3" required></textarea>
-                    </div>
-                    
-                    <div class="mb-3">
-                            <label class="form-label">@L("EstimatedCostofChange")</label>
-                        <div class="row mb-2">
-                            <div class="col-md-3">
-                                    <label class="form-label">@L("Currency")</label>
-                                <select class="form-control" id="cost-currency">
-                                    <option>USD</option>
-                                    <option>EUR</option>
-                                    <option>GBP</option>
-                                    <option>JPY</option>
-                                    <option>CAD</option>
-                                    <option>AUD</option>
-                                    <option>Other</option>
-                                </select>
-                            </div>
-                        </div>
-                        
-                        <div id="cost-items-container">
-                            @if (Model.ManagementOfChange.CostItems != null && Model.ManagementOfChange.CostItems.Any())
-                            {
-                                @for (int i = 0; i < Model.ManagementOfChange.CostItems.Count; i++)
-                                {
-                                    var item = Model.ManagementOfChange.CostItems[i];
-                                    <div class="cost-item mb-3" data-index="@i">
+                        <div id="basicInfoCollapse" class="collapse show" aria-labelledby="basicInfoHeading" data-parent="#detailsAccordion">
+                            <div class="card-body">
+                                <div class="row">
+                                    <!-- Left Column - Form Fields -->
+                                    <div class="col-lg-8">
                                         <div class="row">
-                                            <div class="col-md-5">
-                                                 <label class="form-label">@L("ItemDescription")</label>
-                                                <input type="text" class="form-control cost-description" name="costItems[@i].description" value="@(item.Description ?? "")" placeholder="Describe the cost item">
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    <label for="ManagementOfChange_TypeOfChangeId">@L("TypeOfChange") <span class="text-danger">*</span></label>
+                                                    @Html.DropDownList("TypeOfChangeId",
+                                                        new SelectList(Model.ManagementOfChangeTypeOfChangeList, "Id", "DisplayName", Model.ManagementOfChange.TypeOfChangeId),
+                                                        L("SelectTypeOfChange"),
+                                                        new { @class = "form-control", id = "ManagementOfChange_TypeOfChangeId", required = "required" })
+                                                </div>
                                             </div>
-                                            <div class="col-md-3">
-                                                    <label class="form-label">@L("ApproxCost")</label>
-                                                <input type="number" class="form-control cost-amount" name="costItems[@i].amount" value="@item.Amount" placeholder="Amount" min="0" step="0.01">
-                                            </div>
-                                            <div class="col-md-4">
-                                                <label class="form-label">@L("Comments")</label>
-                                                <input type="text" class="form-control cost-comments" name="costItems[@i].comments" value="@(item.Comments ?? "")" placeholder="Any comments">
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    <label for="ManagementOfChange_ChangePriority">@L("ChangePriority") <span class="text-danger">*</span></label>
+                                                    @Html.DropDownList("ChangePriority",
+                                                        new SelectList(Model.ChangePriorityList, "Value", "Text", Model.ManagementOfChange.ChangePriority.ToString()),
+                                                        new { @class = "form-control", id = "ManagementOfChange_ChangePriority", required = "required" })
+                                                </div>
                                             </div>
                                         </div>
-                                            <a href="javascript:void(0);" class="btn btn-sm btn-outline-danger mt-2 remove-cost">@L("RemoveItem")</a>
+
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                @{
+                                                    var durationList = new List<SelectListItem>
+                                                    {
+                                                        new SelectListItem { Value = "1", Text = L("Permanent") },
+                                                        new SelectListItem { Value = "2", Text = L("Temporary") }
+                                                    };
+                                                }
+                                                <div class="form-group">
+                                                    <label for="ManagementOfChange_ChangeDuration">@L("ExpectedDuration") <span class="text-danger">*</span></label>
+                                                    @Html.DropDownList("ChangeDuration",
+                                                        new SelectList(durationList, "Value", "Text", Model.ManagementOfChange.ChangeDuration?.ToString()),
+                                                        L("SelectDuration"),
+                                                        new { @class = "form-control", id = "ManagementOfChange_ChangeDuration", required = "required" })
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6" id="temporary-date-container" style="display: @(Model.ManagementOfChange.ChangeDuration == 2 ? "block" : "none");">
+                                                <div class="form-group">
+                                                    <label for="ManagementOfChange_ImplementationDate">@L("TemporaryEndDate")</label>
+                                                    <input type="date" class="form-control" id="ManagementOfChange_ImplementationDate" name="ImplementationDate" value="@(Model.ManagementOfChange.ImplementationDate?.ToString("yyyy-MM-dd"))" />
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Department(s) -->
+                                        <div class="form-group" id="department-container">
+                                            <label for="ManagementOfChange_OrganizationUnitId">@L("Departments")</label>
+                                            @Html.DropDownList("OrganizationUnitId",
+                                                new SelectList(Model.ManagementOfChangeOrganizationUnitList, "Id", "DisplayName", Model.ManagementOfChange.OrganizationUnitId),
+                                                L("SelectDepartment"),
+                                                new { @class = "form-control", id = "ManagementOfChange_OrganizationUnitId" })
+                                        </div>
+
+                                        <!-- Process(es) -->
+                                        <div class="form-group" id="process-container">
+                                            <label for="ManagementOfChange_ProcessId">@L("Processes")</label>
+                                            @Html.DropDownList("ProcessId",
+                                                new SelectList(Model.ManagementOfChangeBIProcessList, "Id", "DisplayName", Model.ManagementOfChange.ProcessId),
+                                                L("SelectProcess"),
+                                                new { @class = "form-control", id = "ManagementOfChange_ProcessId" })
+                                        </div>
+
+                                        <!-- Document(s) -->
+                                        <div class="form-group" id="document-container">
+                                            <label for="ManagementOfChange_DocumentManagementId">@L("Documents")</label>
+                                            @Html.DropDownList("DocumentManagementId",
+                                                new SelectList(Model.ManagementOfChangeDocumentManagementList, "Id", "DisplayName", Model.ManagementOfChange.DocumentManagementId),
+                                                L("SelectDocument"),
+                                                new { @class = "form-control", id = "ManagementOfChange_DocumentManagementId" })
+                                        </div>
+
+                                        <!-- Vendor/Supplier (Conditional) -->
+                                        <div class="form-group" id="vendor-container">
+                                            <label for="ManagementOfChange_VendorId">@L("Suppliers")</label>
+                                            @Html.DropDownList("VendorId",
+                                                new SelectList(Model.ManagementOfChangeVendorList, "Id", "DisplayName", Model.ManagementOfChange.VendorId),
+                                                L("SelectSupplier"),
+                                                new { @class = "form-control", id = "ManagementOfChange_VendorId" })
+                                        </div>
+
+                                        <!-- Software Application (Conditional) -->
+                                        <div class="form-group" id="software-container">
+                                            <label for="ManagementOfChange_SoftwareId">@L("SoftwareApplications")</label>
+                                            @Html.DropDownList("SoftwareId",
+                                                new SelectList(Model.ManagementOfChangeSoftwareList, "Id", "DisplayName", Model.ManagementOfChange.SoftwareId),
+                                                L("SelectSoftware"),
+                                                new { @class = "form-control", id = "ManagementOfChange_SoftwareId" })
+                                        </div>
+
+                                        <!-- Description -->
+                                        <div class="form-group">
+                                            <label for="ManagementOfChange_Description">@L("Description") <span class="text-danger">*</span></label>
+                                            <textarea class="form-control" id="ManagementOfChange_Description" name="Description" rows="3" required>@Model.ManagementOfChange.Description</textarea>
+                                        </div>
+
+                                        <!-- Reason for Change -->
+                                        <div class="form-group">
+                                            <label for="ManagementOfChange_Reason">@L("ReasonForChange") <span class="text-danger">*</span></label>
+                                            <textarea class="form-control" id="ManagementOfChange_Reason" name="Reason" rows="3" required>@Model.ManagementOfChange.Reason</textarea>
+                                        </div>
+
+                                        <!-- Benefits -->
+                                        <div class="form-group">
+                                            <label for="ManagementOfChange_Benefit">@L("Benefits")</label>
+                                            <textarea class="form-control" id="ManagementOfChange_Benefit" name="Benefit" rows="2">@Model.ManagementOfChange.Benefit</textarea>
+                                        </div>
                                     </div>
-                                }
-                            }
-                            else
-                            {
-                                <div class="cost-item mb-3" data-index="0">
-                                    <div class="row">
-                                        <div class="col-md-5">
-                                                <label class="form-label">@L("ItemDescription")</label>
-                                            <input type="text" class="form-control cost-description" name="costItems[0].description" placeholder="Describe the cost item">
-                                        </div>
-                                        <div class="col-md-3">
-                                                <label class="form-label">@L("ApproxCost")</label>
-                                            <input type="number" class="form-control cost-amount" name="costItems[0].amount" placeholder="Amount" min="0" step="0.01">
-                                        </div>
-                                        <div class="col-md-4">
-                                                <label class="form-label">@L("Comments")</label>
-                                            <input type="text" class="form-control cost-comments" name="costItems[0].comments" placeholder="Any comments">
+
+                                    <!-- Right Column - Initiator Info -->
+                                    <div class="col-lg-4">
+                                        <div class="initiator-info-panel">
+                                            <h5><i class="la la-user"></i> @L("MOCInitiatorInformation")</h5>
+                                            <div class="form-group">
+                                                <label for="ManagementOfChange_InitiatorName">@L("InitiatorName")</label>
+                                                <input type="text" class="form-control" id="ManagementOfChange_InitiatorName" name="InitiatorName" value="@Model.ManagementOfChange.InitiatorName" readonly />
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="ManagementOfChange_InitiatorDepartment">@L("Department")</label>
+                                                <input type="text" class="form-control" id="ManagementOfChange_InitiatorDepartment" name="InitiatorDepartment" value="@Model.ManagementOfChange.InitiatorDepartment" readonly />
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="ManagementOfChange_InitiationDate">@L("InitiationDate")</label>
+                                                <input type="text" class="form-control" id="ManagementOfChange_InitiationDate_Display" value="@(Model.ManagementOfChange.InitiationDate?.ToString("dd/MM/yyyy HH:mm") ?? DateTime.Now.ToString("dd/MM/yyyy HH:mm"))" readonly />
+                                                <input type="hidden" id="ManagementOfChange_InitiationDate" name="InitiationDate" value="@(Model.ManagementOfChange.InitiationDate?.ToString("yyyy-MM-ddTHH:mm:ss") ?? DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss"))" />
+                                            </div>
                                         </div>
                                     </div>
-                                        <a href="javascript:void(0);" class="btn btn-sm btn-outline-danger mt-2 remove-cost">@L("RemoveItem")</a>
-                                </div>
-                            }
-                        </div>
-                            <a href="javascript:void(0);" id="add-cost" class="btn btn-outline-primary mb-4">@L("AddCostItem")</a>
-                        
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="chart-container">
-                                    <canvas id="costChart"></canvas>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="chart-container">
-                                    <canvas id="costPieChart"></canvas>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <div class="form-section mt-3">
-                        <h3>@L("Attachments")</h3>
-                            <div class="form-group">
-                                <label class="form-label">@L("Attachments")</label>
-                                <div class="upload-area" id="mocUploadArea">
-                                    <i class="fas fa-paperclip"></i>
-                                <p>@L("Dragdropfileshereorclicktobrowse")</p>
-                                    <input type="file" name="MOCFiles" id="MOCFiles" multiple style="display:none"
-                                        accept="application/msword, application/vnd.ms-excel, application/vnd.ms-powerpoint, application/pdf, image/*" />
+                    <!-- Impact Assessment Accordion -->
+                    <div class="card">
+                        <div class="card-header" id="impactHeading">
+                            <h2 class="mb-0">
+                                <button class="btn btn-link btn-block text-left accordion-button collapsed" type="button" data-toggle="collapse" data-target="#impactCollapse" aria-expanded="false">
+                                    <i class="la la-chart-bar"></i> @L("ImpactAssessment")
+                                </button>
+                            </h2>
+                        </div>
+                        <div id="impactCollapse" class="collapse" aria-labelledby="impactHeading" data-parent="#detailsAccordion">
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-5">
+                                        <div class="form-group">
+                                            <label for="ManagementOfChange_MOCCategoryId">@L("ImpactCategory")</label>
+                                            @Html.DropDownList("MOCCategoryId",
+                                                new SelectList(Model.ManagementOfChangeMOCCategoryList, "Id", "DisplayName", Model.ManagementOfChange.MOCCategoryId),
+                                                L("SelectCategory"),
+                                                new { @class = "form-control", id = "ManagementOfChange_MOCCategoryId" })
+                                        </div>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <div class="form-group">
+                                            <label for="ManagementOfChange_MOCSubCategoryId">@L("ImpactSubCategory")</label>
+                                            @Html.DropDownList("MOCSubCategoryId",
+                                                new SelectList(Model.ManagementOfChangeMOCSubCategoryList, "Id", "DisplayName", Model.ManagementOfChange.MOCSubCategoryId),
+                                                L("SelectSubCategory"),
+                                                new { @class = "form-control", id = "ManagementOfChange_MOCSubCategoryId" })
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <label>&nbsp;</label>
+                                        <button type="button" class="btn btn-primary btn-block" id="add-impact">
+                                            <i class="la la-plus"></i> @L("Add")
+                                        </button>
+                                    </div>
                                 </div>
-                                <div class="file-list" id="MOCFilesPreview"></div>
-                                @* Existing files in edit mode *@
-                                <div class="file-list mt-3 md-3" id="MOCFilesExisting">
-@*                                     @if (Model.IsEditMode && Model.MyFiles != null)
-                                    {
-                                        foreach(var file in Model.MyFiles)
-                                        {
-                                            var ext = System.IO.Path.GetExtension(file.AttachmentFileName ?? "").ToLowerInvariant();
-                                            var isImage = ext == ".jpg" || ext == ".jpeg" || ext == ".png" || ext == ".gif" || ext == ".bmp" || ext == ".webp";
-                                            string iconClass;
-                                            switch (ext)
-                                            {
-                                                case ".pdf":
-                                                    iconClass = "fas fa-file-pdf text-danger";
-                                                    break;
-                                                case ".doc":
-                                                case ".docx":
-                                                    iconClass = "fas fa-file-word text-primary";
-                                                    break;
-                                                case ".xls":
-                                                case ".xlsx":
-                                                    iconClass = "fas fa-file-excel text-success";
-                                                    break;
-                                                case ".ppt":
-                                                case ".pptx":
-                                                    iconClass = "fas fa-file-powerpoint text-warning";
-                                                    break;
-                                                case ".gif":
-                                                case ".bmp":
-                                                case ".webp":
-                                                case ".jpg":
-                                                case ".jpeg":
-                                                case ".png":
-                                                    iconClass = "fas fa-file-image text-info";
-                                                    break;
-                                                default:
-                                                    iconClass = "fas fa-file text-secondary";
-                                                    break;
-                                            }
-                                            
-                                            <div class="file-item" data-url="@file.AttachmentFilePath">
-                                                <div class="dropdown">
-                                                    <button class="btn dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                                        ⋮
-                                                    </button>
-                                                    <div class="dropdown-menu dropdown-menu-right">
-                                                        <a class="dropdown-item" href="@file.AttachmentFilePath" target="_blank" title="@file.AttachmentFileName">View</a>
-                                                        <a class="dropdown-item" href="#" onclick="copyURL('@file.AttachmentFilePath')">Copy URL</a>
-                                                        <a class="dropdown-item" href="@file.AttachmentFilePath" download>Download</a>
-                                                        <a class="dropdown-item" href="#" onclick="deleteMOCFile(this)" data-url="@file.AttachmentFilePath">Delete</a>
-                                                    </div>
+
+                                <div id="impact-items-container">
+                                    <!-- Impact items will be added dynamically -->
+                                </div>
+
+                                <input type="hidden" id="ManagementOfChange_ImpactItemsJson" name="ImpactItemsJson" value="@Model.ManagementOfChange.ImpactItemsJson" />
+
+                                <!-- Chart - Full Width -->
+                                <div class="row mt-3">
+                                    <div class="col-md-12">
+                                        <div class="chart-container" style="height: 200px;">
+                                            <canvas id="impactChart"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Form Fields - Stacked Vertically -->
+                                <div class="row mt-3">
+                                    <div class="col-md-12">
+                                        <div class="form-group">
+                                            <label for="ManagementOfChange_AffectedStakeholders">@L("AffectedStakeholders")</label>
+                                            <textarea class="form-control" id="ManagementOfChange_AffectedStakeholders" name="AffectedStakeholders" rows="2">@Model.ManagementOfChange.AffectedStakeholders</textarea>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12">
+                                        <div class="form-group">
+                                            <label>@L("FormalStudyRequired")</label>
+                                            <div>
+                                                <div class="form-check form-check-inline">
+                                                    <input class="form-check-input" type="radio" name="IsFormalStudy" id="formalStudyYes" value="1" @(Model.ManagementOfChange.IsFormalStudy == 1 ? "checked" : "")>
+                                                    <label class="form-check-label" for="formalStudyYes">@L("Yes")</label>
                                                 </div>
-                                                <div class="file-preview">
-                                                    @if (isImage)
-                                                    {
-                                                        <img src="@file.AttachmentFilePath" alt="@file.AttachmentFileName" />
-                                                    }
-                                                    else
-                                                    {
-                                                        <i class="@iconClass"></i>
-                                                    }
+                                                <div class="form-check form-check-inline">
+                                                    <input class="form-check-input" type="radio" name="IsFormalStudy" id="formalStudyNo" value="0" @(Model.ManagementOfChange.IsFormalStudy != 1 ? "checked" : "")>
+                                                    <label class="form-check-label" for="formalStudyNo">@L("No")</label>
                                                 </div>
-                                                <span class="file-name" data-fullname="@file.AttachmentFileName" title="@file.AttachmentFileName">
-                                                    @((file.AttachmentFileName?.Length > 20) ? file.AttachmentFileName.Substring(0, 17) + "..." : file.AttachmentFileName)
-                                                </span>
-                                                <input type="hidden" name="ExistingFiles" value="@file.AttachmentFilePath" />
                                             </div>
-                                        }
-                                    }
- *@                                </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12">
+                                        <div class="form-group" id="study-details" style="display: @(Model.ManagementOfChange.IsFormalStudy == 1 ? "block" : "none");">
+                                            <label for="ManagementOfChange_StudyDetails">@L("StudyDetails")</label>
+                                            <textarea class="form-control" id="ManagementOfChange_StudyDetails" name="StudyDetails" rows="2">@Model.ManagementOfChange.StudyDetails</textarea>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12">
+                                        <div class="form-group">
+                                            <label for="ManagementOfChange_RiskAssessment">@L("RiskAssessment")</label>
+                                            <textarea class="form-control" id="ManagementOfChange_RiskAssessment" name="RiskAssessment" rows="2">@Model.ManagementOfChange.RiskAssessment</textarea>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
+                        </div>
+                    </div>
+
+                    <!-- Implementation Plan Accordion -->
+                    <div class="card">
+                        <div class="card-header" id="implementationPlanHeading">
+                            <h2 class="mb-0">
+                                <button class="btn btn-link btn-block text-left accordion-button collapsed" type="button" data-toggle="collapse" data-target="#implementationPlanCollapse" aria-expanded="false">
+                                    <i class="la la-clipboard-list"></i> @L("ImplementationPlan")
+                                </button>
+                            </h2>
+                        </div>
+                        <div id="implementationPlanCollapse" class="collapse" aria-labelledby="implementationPlanHeading" data-parent="#detailsAccordion">
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label for="ManagementOfChange_ImplementationPlan">@L("ImplementationPlan")</label>
+                                    <textarea class="form-control" id="ManagementOfChange_ImplementationPlan" name="ImplementationPlan" rows="3">@Model.ManagementOfChange.ImplementationPlan</textarea>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="ManagementOfChange_ResourceRequired">@L("ResourcesRequired")</label>
+                                    <textarea class="form-control" id="ManagementOfChange_ResourceRequired" name="ResourceRequired" rows="2">@Model.ManagementOfChange.ResourceRequired</textarea>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="ManagementOfChange_CommunicationPlan">@L("CommunicationPlan")</label>
+                                    <textarea class="form-control" id="ManagementOfChange_CommunicationPlan" name="CommunicationPlan" rows="2">@Model.ManagementOfChange.CommunicationPlan</textarea>
+                                </div>
+
+                                <!-- Training Required -->
+                                <div class="form-group">
+                                    <label>@L("TrainingRequired")</label>
+                                    <div>
+                                        <div class="form-check form-check-inline">
+                                            <input class="form-check-input" type="radio" name="IsFormalTraining" id="trainingYes" value="1" @(Model.ManagementOfChange.IsFormalTraining == 1 ? "checked" : "")>
+                                            <label class="form-check-label" for="trainingYes">@L("Yes")</label>
+                                        </div>
+                                        <div class="form-check form-check-inline">
+                                            <input class="form-check-input" type="radio" name="IsFormalTraining" id="trainingNo" value="0" @(Model.ManagementOfChange.IsFormalTraining != 1 ? "checked" : "")>
+                                            <label class="form-check-label" for="trainingNo">@L("No")</label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div id="training-items-container" style="display: @(Model.ManagementOfChange.IsFormalTraining == 1 ? "block" : "none");">
+                                    <button type="button" class="btn btn-outline-primary btn-sm mb-3" id="add-training">
+                                        <i class="la la-plus"></i> @L("AddTraining")
+                                    </button>
+                                    <!-- Training items will be added dynamically -->
+                                </div>
+
+                                <input type="hidden" id="ManagementOfChange_TrainingItemsJson" name="TrainingItemsJson" value="@Model.ManagementOfChange.TrainingItemsJson" />
+
+                                <div class="form-group">
+                                    <label for="ManagementOfChange_DocumentationUpdates">@L("DocumentationUpdates")</label>
+                                    <textarea class="form-control" id="ManagementOfChange_DocumentationUpdates" name="DocumentationUpdates" rows="2">@Model.ManagementOfChange.DocumentationUpdates</textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cost Estimation Accordion -->
+                    <div class="card">
+                        <div class="card-header" id="costHeading">
+                            <h2 class="mb-0">
+                                <button class="btn btn-link btn-block text-left accordion-button collapsed" type="button" data-toggle="collapse" data-target="#costCollapse" aria-expanded="false">
+                                    <i class="la la-dollar-sign"></i> @L("CostEstimation")
+                                </button>
+                            </h2>
+                        </div>
+                        <div id="costCollapse" class="collapse" aria-labelledby="costHeading" data-parent="#detailsAccordion">
+                            <div class="card-body">
+                                <button type="button" class="btn btn-outline-primary btn-sm mb-3" id="add-cost">
+                                    <i class="la la-plus"></i> @L("AddCostItem")
+                                </button>
+
+                                <div id="cost-items-container">
+                                    <!-- Cost items will be added dynamically -->
+                                </div>
+
+                                <input type="hidden" id="ManagementOfChange_CostItemsJson" name="CostItemsJson" value="@Model.ManagementOfChange.CostItemsJson" />
+
+                                <div class="row mt-3">
+                                    <div class="col-md-6">
+                                        <div class="chart-container">
+                                            <canvas id="costChart"></canvas>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="chart-container">
+                                            <canvas id="costPieChart"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Attached Documents Accordion -->
+                    <div class="card">
+                        <div class="card-header" id="attachmentsHeading">
+                            <h2 class="mb-0">
+                                <button class="btn btn-link btn-block text-left accordion-button collapsed" type="button" data-toggle="collapse" data-target="#attachmentsCollapse" aria-expanded="false">
+                                    <i class="la la-paperclip"></i> @L("AttachedDocuments")
+                                </button>
+                            </h2>
+                        </div>
+                        <div id="attachmentsCollapse" class="collapse" aria-labelledby="attachmentsHeading" data-parent="#detailsAccordion">
+                            <div class="card-body">
+                                <div class="upload-area" id="attachment-box">
+                                    <i class="la la-cloud-upload-alt"></i>
+                                    <p>@L("DragDropOrClickToUpload")</p>
+                                    <small class="text-muted">@L("SupportedFormats"): PDF, DOC, DOCX, XLS, XLSX, JPG, PNG</small>
+                                    <input type="file" id="attachments" name="attachments" multiple style="display: none;" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" />
+                                </div>
+                                <div id="attachment-list"></div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                
-                <div class="initiator-info">
-                        <h5>@L("MOCInitiatorInformation")</h5>
+            </div>
+
+            <!-- Tab 2: Review & Approval -->
+            <div class="tab-pane fade" id="approval" role="tabpanel">
+                <div class="form-section">
+                    <h4 class="section-title"><i class="la la-check-circle"></i> @L("ReviewApproval")</h4>
+
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <button type="button" class="btn btn-primary" id="btnSendForApproval">
+                                <i class="la la-paper-plane"></i> @L("SendForApproval")
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="ManagementOfChange_ApprovalNotes">@L("ApprovalNotes")</label>
+                        <textarea class="form-control" id="ManagementOfChange_ApprovalNotes" name="ApprovalNotes" rows="3">@Model.ManagementOfChange.ApprovalNotes</textarea>
+                    </div>
+
+                    <!-- Approval Status Table -->
+                    <div class="table-responsive mt-4">
+                        <table class="table table-bordered" id="approval-table">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th>@L("Role")</th>
+                                    <th>@L("Name")</th>
+                                    <th>@L("Department")</th>
+                                    <th>@L("Status")</th>
+                                    <th>@L("Date")</th>
+                                    <th>@L("Comments")</th>
+                                </tr>
+                            </thead>
+                            <tbody id="approval-table-body">
+                                @if (Model.SelectedApproversId != null && Model.SelectedApproversId.Any())
+                                {
+                                    foreach (var approver in Model.SelectedApproversId)
+                                    {
+                                        <tr>
+                                            <td>@L("Approver")</td>
+                                            <td>@approver.UserFk?.FullName</td>
+                                            <td>@approver.UserFk?.OrganizationUnitFk?.DisplayName</td>
+                                            <td>
+                                                <span class="moc-status-badge @(approver.Status == 1 ? "status-approved" : approver.Status == 2 ? "status-rejected" : "status-in-progress")">
+                                                    @(approver.Status == 1 ? L("Approved") : approver.Status == 2 ? L("Rejected") : L("Pending"))
+                                                </span>
+                                            </td>
+                                            <td>@approver.LastModificationTime?.ToString("dd/MM/yyyy")</td>
+                                            <td>@approver.Comment</td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="6" class="text-center text-muted">@L("NoApproversAssignedYet")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 3: Implementation -->
+            <div class="tab-pane fade" id="implementation" role="tabpanel">
+                <div class="form-section">
+                    <h4 class="section-title"><i class="la la-tasks"></i> @L("ImplementationDetails")</h4>
+
                     <div class="row">
                         <div class="col-md-4">
-                                <label class="form-label">@L("Name")</label>
-                            <input type="text" class="form-control" id="initiator-name">
-                        </div>
-                        <div class="col-md-4">
-                                <label class="form-label">@L("DepartmentId")</label>
-                            <input type="text" class="form-control" id="initiator-dept">
-                        </div>
-                        <div class="col-md-4">
-                                <label class="form-label">@L("DateTime")</label>
-                            <input type="text" class="form-control" id="initiation-date" readonly>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Section 2: MOC Review & Approval -->
-            <div class="tab-pane fade" id="approval" role="tabpanel">
-                    <div class="form-section mt-3">
-                        <h3>L("REVIEWAPPROVALWORKFLOW")</h3>
-
-                        <div class="row mt-4">
-                            <div class="col-md-8 mt-2">
-                                <label class="form-label" for="ProjectFile_Resolution">@L("ApprovalWorkflow")</label>
-
-                                <div class="frame-wrap">
-                                    <div class="form-check-inline ml-auto">
-                                        <div class="custom-control custom-radio">
-                                            <input type="radio" id="customRadio30" value="1" name="flowType" class="custom-control-input" @Html.Raw((Model.ManagementOfChange.FlowType == 1 || Model.ManagementOfChange.FlowType == null) ? "checked=\"checked\"" : "") @Html.Raw((Model.ManagementOfChange.FlowType == 1 || Model.ManagementOfChange.FlowType == 2) ? "disabled=\"disabled\"" : "")>
-                                            <label class="custom-control-label" for="customRadio30">@L("Parallel")</label>
-                                        </div>
-                                    </div>
-                                    <div class="form-check-inline">
-                                        <div class="custom-control custom-radio">
-                                            <input type="radio" id="customRadio40" value="2" name="flowType" class="custom-control-input" @Html.Raw(Model.ManagementOfChange.FlowType == 2 ? "checked=\"checked\"" : "") @Html.Raw((Model.ManagementOfChange.FlowType == 1 || Model.ManagementOfChange.FlowType == 2) ? "disabled=\"disabled\"" : "")>
-                                            <label class="custom-control-label" for="customRadio40">@L("Serial")</label>
-
-                                        </div>
-                                    </div>
-                                </div>
-
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-12 mt-3">
-
-
-                                @if (Model.SelectedApproversId.Count > 0)
-
+                            @{
+                                var implementationStatusList = new List<SelectListItem>
                                 {
-                                    int h = 0;
-                                    @foreach (var itm in Model.SelectedApproversId)
-                                    {
-                                        <div data-repeater-item="" class="row mb-2">
-                                            <input type="hidden" name="id" value="" />
-                                            <div class="col-md-11">
-
-                                                <ul class="resolution-invitees" style="padding:0">
-
-
-                                                    <li class="mt-2">
-
-                                                        @if (itm.Status == null && itm.ActivateFlow == true)
-                                                        {
-                                                            <div class="resolution-status-small"><span class="status-ball yellow" title="Pending"></span></div>
-                                                            <div class="resolution-invitee">
-                                                                <div class="resolution-invitee-name">
-                                                                    <a href="#" class="btn-m-s selectedUser" title="@itm.UserFk.FullName">
-                                                                        <img src="/Profile/GetProfilePictureByUser?userId=@itm.UserFk.Id" title="@itm.UserFk.FullName" class="profile-image-sm rounded-circle" alt="@itm.UserFk.FullName">
-                                                                    </a>
-                                                                    @itm.UserFk.EmailAddress     (@itm.UserFk.FullName)
-                                                                </div>
-                                                            </div>
-                                                        }
-                                                        else if (itm.Status == null && itm.ActivateFlow == false)
-                                                        {
-                                                            <div class="resolution-status-small"><span class="status-ball yellow-border" title="Pending"></span></div>
-                                                            <div class="resolution-invitee">
-                                                                <div class="resolution-invitee-name">
-                                                                    <a href="#" class="btn-m-s selectedUser" title="@itm.UserFk.FullName">
-                                                                        <img src="/Profile/GetProfilePictureByUser?userId=@itm.UserFk.Id" title="@itm.UserFk.FullName" class="profile-image-sm rounded-circle" alt="@itm.UserFk.FullName">
-                                                                    </a>
-                                                                    @itm.UserFk.EmailAddress     (@itm.UserFk.FullName)
-                                                                </div>
-                                                            </div>
-                                                        }
-                                                        else if (itm.Status == 1)
-                                                        {
-                                                            <div class="resolution-status-small"><span class="status-ball green" title="Approved"></span></div>
-                                                            <div class="resolution-invitee">
-                                                                <div class="resolution-invitee-name">
-                                                                    <a href="#" class="btn-m-s selectedUser" title="@itm.UserFk.FullName">
-                                                                        <img src="/Profile/GetProfilePictureByUser?userId=@itm.UserFk.Id" title="@itm.UserFk.FullName" class="profile-image-sm rounded-circle" alt="@itm.UserFk.FullName">
-                                                                    </a>
-                                                                    @itm.UserFk.EmailAddress     (@itm.UserFk.FullName)
-                                                                </div>
-                                                                @if (itm.LastModificationTime != null)
-                                                                {
-                                                                    <div class="resolution-response mt-2">
-                                                                        <div><img src="~/Images/resolution-invite-time.svg" alt="Resolution Time" class="logo"></div>
-                                                                        <div class="ml-2">
-                                                                            @itm.LastModificationTime.Value.ToLocalTime().ToString("f")
-
-                                                                        </div>
-                                                                    </div>
-                                                                }
-                                                                @if (itm.Comment != null)
-                                                                {
-                                                                    <div class="resolution-response mt-2">
-                                                                        <div><img src="~/Images/resolution-invite-comment.svg" alt="Resolution Time" class="logo"></div>
-                                                                        <div class="ml-2">@itm.Comment</div>
-                                                                    </div>
-                                                                }
-                                                                @if (itm.FileName != null)
-                                                                {
-                                                                    <div class="resolution-response mt-2">
-                                                                        <div><img src="~/Images/resolution-invite-attachment.svg" alt="Resolution Time" class="logo"></div>
-                                                                        <div class="ml-2"><a href="#">@itm.FileName</a></div>
-                                                                    </div>
-                                                                }
-                                                            </div>
-
-                                                        }
-                                                        else
-                                                        {
-                                                            <div class="resolution-status-small"><span class="status-ball red" title="Rejected"></span></div>
-                                                            <div class="resolution-invitee">
-                                                                <div class="resolution-invitee-name">
-                                                                    <a href="#" class="btn-m-s selectedUser" title="@itm.UserFk.FullName">
-                                                                        <img src="/Profile/GetProfilePictureByUser?userId=@itm.UserFk.Id" title="@itm.UserFk.FullName" class="profile-image-sm rounded-circle" alt="@itm.UserFk.FullName">
-                                                                    </a>
-                                                                    @itm.UserFk.EmailAddress     (@itm.UserFk.FullName)
-                                                                </div>
-                                                                @if (itm.LastModificationTime != null)
-                                                                {
-                                                                    <div class="resolution-response mt-2">
-                                                                        <div><img src="~/Images/resolution-invite-time.svg" alt="Resolution Time" class="logo"></div>
-                                                                        <div class="ml-2">
-                                                                            @itm.LastModificationTime.Value.ToLocalTime().ToString("f")
-
-                                                                        </div>
-                                                                    </div>
-                                                                }
-                                                                @if (itm.Comment != null)
-                                                                {
-                                                                    <div class="resolution-response mt-2">
-                                                                        <div><img src="~/Images/resolution-invite-comment.svg" alt="Resolution Time" class="logo"></div>
-                                                                        <div class="ml-2">@itm.Comment</div>
-                                                                    </div>
-                                                                }
-                                                                @if (itm.FileName != null)
-                                                                {
-                                                                    <div class="resolution-response mt-2">
-                                                                        <div><img src="~/Images/resolution-invite-attachment.svg" alt="Resolution Time" class="logo"></div>
-                                                                        <div class="ml-4"><a href="#">@itm.FileName</a></div>
-                                                                    </div>
-                                                                }
-                                                                <div class="resolution-response mt-2">
-                                                                    <div class="ml-2"><button type="button" id="@itm.Id" class="btn btn-sm btn-secondary Review-button">@L("AskforReview")</button></div>
-                                                                </div>
-                                                            </div>
-                                                        }
-                                                    </li>
-
-
-
-                                                </ul>
-
-
-                                            </div>
-                                            @if (itm.Status == null)
-                                            {
-                                                <div class="col-md-1">
-                                                    <a href="javascript:void(0);" id="@itm.Id" data-repeater-delete="" class="btn btn-md btn-icon waves-effect waves-themed appId" style="color: #F64E60 ">
-                                                        <i class="fas fa-trash-alt"></i>
-                                                    </a>
-
-                                                </div>
-                                            }
-                                        </div>
-                                        h = h + 1;
-                                    }
-                                }
-                
-                                <div id="kt_repeater_1">
-
-                                    <div class="sortable" data-repeater-list="Repeated">
-
-                                        <div data-repeater-item="" class="row mb-2 item">
-                                            <input type="hidden" name="id" value="" />
-                                            <div class="col-md-11">
-                                                <div class="form-group">
-
-                                                    <input name="Approvees" class="aprrover" type="text" id='ApproverId' />
-
-
-                                                </div>
-                                            </div>
-                                            <div class="col-md-1">
-                                                <a href="javascript:void(0);" data-repeater-delete="" class="btn btn-md btn-icon waves-effect waves-themed appwId" style="color: #F64E60 ">
-                                                    <i class="fas fa-trash-alt"></i>
-                                                </a>
-
-                                            </div>
-
-                                        </div>
-
-
-                                    </div>
-                                    <div class="form-group row">
-                                        <div class="col-md-4">
-
-                                            <a data-repeater-create="" href="javascript:void(0);" class="btn btn-outline-primary btn-xs btn-icon rounded-circle waves-effect waves-themed">
-                                                <i class="fas fa-plus"></i>
-                                            </a>
-                                        </div>
-                                    </div>
-                                </div>
-
-
-
-
-
+                                    new SelectListItem { Value = "1", Text = L("NotStarted") },
+                                    new SelectListItem { Value = "2", Text = L("InProgress") },
+                                    new SelectListItem { Value = "3", Text = L("Completed") },
+                                    new SelectListItem { Value = "4", Text = L("OnHold") },
+                                    new SelectListItem { Value = "5", Text = L("Cancelled") }
+                                };
+                            }
+                            <div class="form-group">
+                                <label for="ManagementOfChange_ImplementationStatus">@L("ImplementationStatus")</label>
+                                @Html.DropDownList("ImplementationStatus",
+                                    new SelectList(implementationStatusList, "Value", "Text", Model.ManagementOfChange.ImplementationStatus?.ToString()),
+                                    new { @class = "form-control", id = "ManagementOfChange_ImplementationStatus" })
                             </div>
                         </div>
-                    
-                    <div class="mb-3">
-                            <label for="approval-notes" class="form-label">@L("NotesforReviewersApprovers")</label>
-                        <textarea class="form-control" id="approval-notes" rows="3"></textarea>
-                    </div>
-                    
-                    @if (Model.IsEditMode)
-                    {
-                        <div class="table-responsive">
-                            <table class="table table-bordered">
-                                <thead class="table-light">
-                                    <tr>
-                                            <th>@L("Role")</th>
-                                            <th>@L("Name")</th>
-                                            <th>@L("Department")</th>
-                                            <th>@L("Status")</th>
-                                            <th>@L("Date")</th>
-                                            <th>@L("Comments")</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="approval-table-body">
-                                    <!-- Approval status will be populated here -->
-                                </tbody>
-                            </table>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="ManagementOfChange_ActualImplementationStartDate">@L("ActualStartDate")</label>
+                                <input type="date" class="form-control" id="ManagementOfChange_ActualImplementationStartDate" name="ActualImplementationStartDate" value="@Model.ManagementOfChange.ActualImplementationStartDate?.ToString("yyyy-MM-dd")" />
+                            </div>
                         </div>
-                    }
-                    
-                </div>
-            </div>
-            
-            <!-- Section 3: MOC Implementation -->
-            <div class="tab-pane fade" id="implementation" role="tabpanel">
-                    <div class="form-section mt-3">
-                    <h3>@L("ImplementationDetails")</h3>
-                    
-                    <div class="row mb-3">
-                        <div class="col-md-6">
-                                <label for="actual-start-date" class="form-label">@L("ActualImplementationStartDate")</label>
-                            <input type="date" class="form-control" id="actual-start-date">
-                        </div>
-                        <div class="col-md-6">
-                                <label for="implementation-status-select" class="form-label">@L("CurrentImplementationStatus")</label>
-                            <select class="form-control" id="implementation-status-select">
-                                    <option value="not-started">@L("NotStarted")</option>
-                                    <option value="in-progress">@L("InProgress")</option>
-                                    <option value="completed">@L("Completed")</option>
-                                    <option value="on-hold">@L("OnHold")</option>
-                                    <option value="cancelled">@L("Cancelled")</option>
-                            </select>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="ManagementOfChange_ActualClosingDate">@L("ActualClosingDate")</label>
+                                <input type="date" class="form-control" id="ManagementOfChange_ActualClosingDate" name="ActualClosingDate" value="@Model.ManagementOfChange.ActualClosingDate?.ToString("yyyy-MM-dd")" />
+                            </div>
                         </div>
                     </div>
-                    
-                    <div class="mb-3">
-                            <label for="implementation-notes" class="form-label">@L("ImplementationNotes")</label>
-                        <textarea class="form-control" id="implementation-notes" rows="3"></textarea>
+
+                    <div class="form-group">
+                        <label for="ManagementOfChange_ImplementationNotes">@L("ImplementationNotes")</label>
+                        <textarea class="form-control" id="ManagementOfChange_ImplementationNotes" name="ImplementationNotes" rows="3">@Model.ManagementOfChange.ImplementationNotes</textarea>
                     </div>
-                    
-                    <div class="mb-3">
-                            <label for="post-evaluation-methods" class="form-label">@L("PostEvaluationVerificationMethods")</label>
-                        <textarea class="form-control" id="post-evaluation-methods" rows="3"></textarea>
-                    </div>
-                    
-                    <div class="mb-3">
-                            <label for="post-evaluation-results" class="form-label">@L("PostEvaluationVerificationResults")</label>
-                        <textarea class="form-control" id="post-evaluation-results" rows="3"></textarea>
-                    </div>
-                    
-                    <div class="row mb-3">
-                        <div class="col-md-6">
-                             <label for="verified-by" class="form-label">@L("VerifiedBy")</label>
-                             <div id="dropdownTree"></div>
-                                                        <ejs-dropdowntree showCheckBox="true"  id="assigned" name="assigned[]" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="Select an employee" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
-                                                        itemTemplate="${conditionalTemplate(data)}"
-                                                        valueTemplate="${valueTemplate(data)}">
-                                                            <e-dropdowntree-treeSettings autoCheck="true"></e-dropdowntree-treeSettings>
-                                    <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.ManagementOfChangeUserList" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selected="selected" selectable="selectable"></e-dropdowntree-fields>
-                                                        </ejs-dropdowntree>
+
+                    <!-- Post Implementation Verification -->
+                    <div class="card mt-4">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0"><i class="la la-check-circle"></i> @L("PostImplementationVerification")</h5>
                         </div>
-                        <div class="col-md-6">
-                                <label for="actual-closing-date" class="form-label">@L("ActualClosingDate")</label>
-                            <input type="date" class="form-control" id="actual-closing-date">
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label for="ManagementOfChange_PostEvaluationMethod">@L("PostEvaluationMethods")</label>
+                                <textarea class="form-control" id="ManagementOfChange_PostEvaluationMethod" name="PostEvaluationMethod" rows="2">@Model.ManagementOfChange.PostEvaluationMethod</textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="ManagementOfChange_PostEvaluationResult">@L("PostEvaluationResults")</label>
+                                <textarea class="form-control" id="ManagementOfChange_PostEvaluationResult" name="PostEvaluationResult" rows="2">@Model.ManagementOfChange.PostEvaluationResult</textarea>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="ManagementOfChange_VerifiedById">@L("VerifiedBy")</label>
+                                        @Html.DropDownList("VerifiedById",
+                                            new SelectList(Model.ManagementOfChangeUserList, "Id", "DisplayName", Model.ManagementOfChange.VerifiedById),
+                                            L("SelectUser"),
+                                            new { @class = "form-control", id = "ManagementOfChange_VerifiedById" })
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="ManagementOfChange_ImplementationClosingDate">@L("VerificationDate")</label>
+                                        <input type="date" class="form-control" id="ManagementOfChange_ImplementationClosingDate" name="ImplementationClosingDate" value="@Model.ManagementOfChange.ImplementationClosingDate?.ToString("yyyy-MM-dd")" />
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
-            
-            <!-- Section 4: MOC Tasks -->
+
+            <!-- Tab 4: MOC Tasks -->
             <div class="tab-pane fade" id="tasks" role="tabpanel">
-                <div class="form-section mt-3">
-                        <h3>@L("MOCTaskManagement")</h3>
-                    @if (Model.IsEditMode)
-                    {
-                        <a href="#" id="@Model.ManagementOfChange.Id" class="btn btn-light btn-sm addMOCTask mb-3" data-module-id="13" data-master-id="@Model.ManagementOfChange.Id">
-                            <i class="fa fa-plus mr-1"></i> @L("AssignTask")
-                        </a>
-                    }
-                            <div id="mocTasksContainer">
-                                <div class="table-responsive">
-                                <table class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 dt-responsive nowrap" id="mocTasksTable">
-                                        <thead class="table-light">
-                                            <tr>
-                                                <th width="25%">@L("Title")</th>
-                                                <th width="20%">@L("AssignedTo")</th>
-                                                <th width="15%">@L("DueDate")</th>
-                                                <th width="15%">@L("Status")</th>
-                                                <th width="10%">@L("Priority")</th>
-                                                <th width="15%">@L("Actions")</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="mocTasksTableBody">
-                                            <!-- Tasks will be loaded here via AJAX -->
-                                        </tbody>
-                                    </table>
-                                </div>
-                                <div id="noTasksMessage" class="text-center py-4" style="display: none;">
-                                    <div class="empty-state">
-                                        <i class="fas fa-tasks fa-3x text-muted mb-3"></i>
-                                    <h5 class="text-muted">@L("Notasksassignedyet")</h5>
-                                    <p class="text-muted">@L("ClickAssignTasktocreatethefirsttaskforthisMOC")</p>
-                                    </div>
-                                </div>
-                            </div>
+                <div class="form-section">
+                    <h4 class="section-title"><i class="la la-list-check"></i> @L("MOCTasks")</h4>
+                    <p>@L("AllTasksRelatedToMOCWillBeListedHere")</p>
+                    <div class="table-responsive">
+                        <table class="table table-bordered" id="moc-tasks-table">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th>@L("Task")</th>
+                                    <th>@L("AssignedTo")</th>
+                                    <th>@L("DueDate")</th>
+                                    <th>@L("Status")</th>
+                                    <th>@L("CompletionDate")</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tasks-table-body">
+                                <!-- Tasks will be loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
-            
-            <!-- Section 5: Documents Vault -->
+
+            <!-- Tab 5: Documents Vault -->
             <div class="tab-pane fade" id="documents" role="tabpanel">
-                <div class="form-section mt-3">
-                    <h3>Document Vault</h3>
-                        <a id="file-upload" href="#" class="btn btn-xs btn-primary mb-3">
-                            <em class="icon mi ni-upload-cloud"></em>
-                            <span>@L("Upload")</span>
-                        </a>
-                       @*  @if (Model.IsEditMode)
-                        {
-                            @Html.Partial("_FileExplorer", Model.MyFiles)
-                        } *@
+                <div class="form-section">
+                    <h4 class="section-title"><i class="la la-archive"></i> @L("DocumentsVault")</h4>
+                    <p>@L("AllDocumentsUploadedForMOCWillBeAvailableHere")</p>
+                    <div class="table-responsive">
+                        <table class="table table-bordered" id="documents-table">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th>@L("DocumentName")</th>
+                                    <th>@L("Type")</th>
+                                    <th>@L("UploadedBy")</th>
+                                    <th>@L("Date")</th>
+                                    <th>@L("Actions")</th>
+                                </tr>
+                            </thead>
+                            <tbody id="documents-table-body">
+                                <!-- Documents will be loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
-                       
         </div>
-        </form>
-                   
-    </div>
-                   
+
+    </form>
 </div>
-          
-     @if(Model.IsEditMode)
-    {
-        <div class="panel-content py-2 rounded-bottom border-faded border-left-0 border-right-0 border-bottom-0 text-muted d-flex">
-            <span class="mr-2">
-                @L("LastModifiedBy") :
-
-            </span>
-            @if (Model.ManagementOfChange.LastModifierUserId != null)
-            {
-                var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + Model.ManagementOfChange.LastModifierUserId;
-
-                <img src="@profilePicture" alt="me" class="profile-image-sm rounded-circle" />
-
-            }
-
-            <span class=" ml-auto mr-2">
-                @L("LastModificationTime") :
-            </span>
-            @if (Model.ManagementOfChange.LastModificationTime != null)
-            {
-                <span>@Model.ManagementOfChange.LastModificationTime.Value.ToLocalTime()</span>
-
-            }
-
-        </div>
-    }
-        
 
 <div class="modal-footer">
     <button type="button" class="btn btn-sm btn-secondary close-button" data-dismiss="modal">@L("Cancel")</button>
-    @if(Model.ManagementOfChange.IsApproved == 1 || Model.ManagementOfChange.IsApproved == null)
-    {
-        <button type="button" class="btn btn-sm btn-success save-button"><i class="fa fa-save"></i> <span>@L("Save")</span></button>
-    }
+    <button type="button" class="btn btn-sm btn-success save-button"><i class="fa fa-save"></i> @L("Save")</button>
 </div>
 
+<!-- QR Code Library -->
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 
-@*@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
-*@
+<script>
+    // Store data for JavaScript
+    var mocUserData = @Html.Raw(Json.Serialize(Model.ProjectFileUserList));
+    var mocCategoryData = @Html.Raw(Json.Serialize(Model.ManagementOfChangeMOCCategoryList));
+    var mocSubCategoryData = @Html.Raw(Json.Serialize(Model.ManagementOfChangeMOCSubCategoryList));
+    var mocId = @(Model.ManagementOfChange.Id ?? 0);
+    var projectFileUserList = @Html.Raw(Json.Serialize(Model.ProjectFileUserList));
 
-
-
-<script type="text/javascript">
-    debugger;
-
-
-    var data = @Html.Raw(Json.Serialize(Model.ProjectFileUserList));
-     function conditionalTemplate1(data) {
-
+    // Template functions for DropDownTree
+    function conditionalTemplate(data) {
         if (data.userId != null) {
-            return `
-                                        <div>
-                                                    <img class='profile-image-sm profile-image-sm eimage ' src='/Profile/GetProfilePictureByUser?userId=${data.userId}' alt='${data.fullname}'/>
-                                            <div>
-                                                        <div class='ename'>${data.fullname} <span class='ejob'>(${data.designationTitle})</span></div>
-
-                                            </div>
-                                        </div>
-                                    `;
+            return '<div><img class="profile-image-sm rounded-circle" src="/Profile/GetProfilePictureByUser?userId=' + data.userId + '" alt="' + data.fullname + '"/><span class="ml-2">' + data.fullname + ' <small class="text-muted">(' + (data.designationTitle || '') + ')</small></span></div>';
         }
         else if (data.parentId != null) {
-            return `
-                                                <div>
-                                                                    <img class='profile-image-sm eimage ' src='https://cdn-icons-png.flaticon.com/512/5838/5838911.png' alt='${data.fullname}'/>
-                                                        <div>
-                                                        <div class='ename'>${data.fullname}</div>
-                                                    </div>
-                                                </div>
-                                            `;
+            return '<div><i class="la la-building text-primary"></i><span class="ml-2">' + data.fullname + '</span></div>';
         }
         else {
-            return `
-                                            <div>
-                                                                <img class='profile-image-sm eimage ' src='https://cdn-icons-png.flaticon.com/512/1570/1570970.png' alt='${data.fullname}'/>
-                                                    <div>
-                                                    <div class='ename'>${data.fullname}</div>
-                                                </div>
-                                            </div>
-                                        `;
+            return '<div><i class="la la-sitemap text-success"></i><span class="ml-2">' + data.fullname + '</span></div>';
         }
-
-
     }
 
-    function valueTemplate1(data) {
+    function valueTemplate(data) {
         if (data.userId != null) {
-            return `<span class='ml-2'><img src='/Profile/GetProfilePictureByUser?userId=${data.userId}' class="profile-image-sm rounded-circle mr-1" alt='${data.fullname}'/>${data.fullname}</span>
-
-                                            `;
+            return '<span class="ml-2"><img src="/Profile/GetProfilePictureByUser?userId=' + data.userId + '" class="profile-image-sm rounded-circle mr-1" alt="' + data.fullname + '"/>' + data.fullname + '</span>';
         }
-
-
-
+        return '';
     }
-
-           //     var dataSource = @Html.Raw(Json.Serialize(Model.ManagementOfChange.Communicated));
-
- //  dropDownTreeInstance.dataBind();
-
-
-          $(document).ready(function () {
-        //Toggle fullscreen
-        $("#toggle_fullscreen").click(function (e) {
-            debugger;
-            e.preventDefault();
-            debugger;
-            var $this = $(this);
-            var parentElement = $this.closest('.modal-dialog');
-             if (parentElement.hasClass('modal-xl')) {
-                    // Remove the class 'existing-class' from the parent element
-                    parentElement.removeClass('modal-xl1');
-                    parentElement.addClass('modal-fullscreen');
-                }
-                else if (parentElement.hasClass('modal-fullscreen'))
-                {
-
-                     parentElement.removeClass('modal-fullscreen');
-                    parentElement.addClass('modal-xl');
-                }
-
-        });
-    });
-
-   
-
-
 </script>
-<ejs-scripts></ejs-scripts>

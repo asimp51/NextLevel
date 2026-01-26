@@ -6,9 +6,15 @@
     <h3 class="text-dark mb-0 fw-700  mt-3">
         @L("Usersinthisapprovalworkflow")
     </h3>
-   
+
+    @if (Model.ProjectFile.ProjectFileWorkflows == null || Model.ProjectFile.ProjectFileWorkflows.Count == 0)
+    {
+        <p class="text-muted mt-3">@L("NoWorkflowUsersFound")</p>
+    }
+    else
+    {
         <ul class="resolution-invitees" style="padding:0">
-           
+
                 @foreach (var itm in Model.ProjectFile.ProjectFileWorkflows)
                 {
             <li class="mt-2">
@@ -67,7 +73,7 @@
                         {
                             <div class="resolution-response mt-2">
                                 <div><img src="~/Images/resolution-invite-attachment.svg" alt="Resolution Time" class="logo download"></div>
-                                <div class="ml-2"><a href="#">@itm.FileName</a></div>
+                                <div class="ml-2"><a href="/App/ProjectFiles/DownloadWorkflowAttachment?id=@itm.Id" target="_blank">@itm.FileName</a></div>
                             </div>
                         }
                     </div>
@@ -104,27 +110,29 @@
                         {
                             <div class="resolution-response mt-2">
                                 <div><img src="~/Images/resolution-invite-attachment.svg" alt="Resolution Time" class="logo"></div>
-                                <div class="ml-2"><a href="#">@itm.FileName</a></div>
+                                <div class="ml-2"><a href="/App/ProjectFiles/DownloadWorkflowAttachment?id=@itm.Id" target="_blank">@itm.FileName</a></div>
                             </div>
                         }
                     </div>
                 }
             </li>
                 }
-            
 
         </ul>
-    
-         @if (Model.ProjectFile.ResolutionStatus!=2)
+    }
+    @{
+        var currentUserWorkflow = Model.ProjectFile.ProjectFileWorkflows?.FirstOrDefault(c => c.UserId == AbpSession.UserId);
+    }
+    @if (Model.ProjectFile.ResolutionStatus != 2 && currentUserWorkflow != null)
     {
-    <div id="formDiv" @(Model.ProjectFile.ProjectFileWorkflows.Where(c => c.UserId == AbpSession.UserId).FirstOrDefault().Status != null ? "style=display:none" : "")>
+    <div id="formDiv" @(currentUserWorkflow.Status != null ? "style=display:none" : "")>
         <form name="ProjectFileWorkflowInformationsForm" role="form" novalidate class="form-validation" enctype="multipart/form-data">
 
 
-            <input type="hidden" name="id" value="@Model.ProjectFile.ProjectFileWorkflows.Where(c => c.UserId == AbpSession.UserId).FirstOrDefault().Id" />
+            <input type="hidden" name="id" value="@currentUserWorkflow.Id" />
             <input type="hidden" name="projectFileId" value="@Model.ProjectFile.Id" />
             <input type="hidden" name="userId" value="@AbpSession.UserId" />
-            <input type="hidden" name="activateFlow" value="@(Model.ProjectFile.ProjectFileWorkflows.Where(c => c.UserId == AbpSession.UserId).FirstOrDefault().ActivateFlow ? "true" :"false")" />
+            <input type="hidden" name="activateFlow" value="@(currentUserWorkflow.ActivateFlow ? "true" : "false")" />
             <input type="hidden" name="flow" value="@Model.ProjectFile.FlowType" />
 
             <div class="form-group">

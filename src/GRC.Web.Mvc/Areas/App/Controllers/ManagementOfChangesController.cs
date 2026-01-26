@@ -164,6 +164,8 @@ namespace GRC.Web.Areas.App.Controllers
                 ManagementOfChangeMOCCategoryList = await _managementOfChangesAppService.GetAllMOCCategoryForTableDropdown(),
                 ManagementOfChangeMOCSubCategoryList = await _managementOfChangesAppService.GetAllMOCSubCategoryForTableDropdown(),
                 ManagementOfChangeBIProcessList = await _managementOfChangesAppService.GetAllBIProcessForTableDropdown(),
+                ManagementOfChangeVendorList = await _managementOfChangesAppService.GetAllVendorForTableDropdown(),
+                ManagementOfChangeSoftwareList = await _managementOfChangesAppService.GetAllSoftwareForTableDropdown(),
                 ManagementOfChangeOrganizationUnitList = await _managementOfChangesAppService.GetAllOrganizationUnitForTableDropdown(),
                 RiskIdentification= id.HasValue ? await _managementOfChangesAppService.GetAllRiskIdentification((int)id) : new List<RiskIdentificationDto>() ,
                 ProjectFileUserList = await _managementOfChangesAppService.UserListWithDepartment(),
@@ -300,6 +302,8 @@ namespace GRC.Web.Areas.App.Controllers
                 ManagementOfChangeMOCCategoryList = await _managementOfChangesAppService.GetAllMOCCategoryForTableDropdown(),
                 ManagementOfChangeMOCSubCategoryList = await _managementOfChangesAppService.GetAllMOCSubCategoryForTableDropdown(),
                 ManagementOfChangeBIProcessList = await _managementOfChangesAppService.GetAllBIProcessForTableDropdown(),
+                ManagementOfChangeVendorList = await _managementOfChangesAppService.GetAllVendorForTableDropdown(),
+                ManagementOfChangeSoftwareList = await _managementOfChangesAppService.GetAllSoftwareForTableDropdown(),
                 ManagementOfChangeOrganizationUnitList = await _managementOfChangesAppService.GetAllOrganizationUnitForTableDropdown(),
                 RiskIdentification = id.HasValue ? await _managementOfChangesAppService.GetAllRiskIdentification((int)id) : new List<RiskIdentificationDto>(),
                 ProjectFileUserList = await _managementOfChangesAppService.UserListWithDepartment(),
@@ -341,6 +345,29 @@ namespace GRC.Web.Areas.App.Controllers
         public class GetProcessesByDepartmentsRequest
         {
             public long[] DepartmentIds { get; set; }
+        }
+
+        [AbpMvcAuthorize(AppPermissions.Pages_ManagementOfChanges)]
+        public async Task<PartialViewResult> SendForApprovalModal(int id)
+        {
+            var moc = await _managementOfChangesAppService.GetManagementOfChangeForView(id);
+            var userList = await _managementOfChangesAppService.UserListWithDepartment();
+
+            var viewModel = new SendMOCForApprovalViewModel
+            {
+                ManagementOfChangeId = id,
+                MOCCode = moc.ManagementOfChange.AutoCode,
+                UserList = userList
+            };
+
+            return PartialView("_SendForApprovalModal", viewModel);
+        }
+
+        [HttpPost]
+        public async Task<JsonResult> SendForApproval([FromBody] SendMOCForApprovalInput input)
+        {
+            await _managementOfChangesAppService.SendForApproval(input);
+            return Json(new { success = true });
         }
 
     }

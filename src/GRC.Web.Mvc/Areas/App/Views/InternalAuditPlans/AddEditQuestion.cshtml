@@ -701,5 +701,23 @@
             // Check the radio input
             $this.find('input[type="radio"]').prop('checked', true);
         });
+
+        // Initialize Communication Panel when the tab is clicked or on page load
+        var questionGuid = $('#QuestionGuid').val() || $('#currentQuestionGuid').val();
+        var checklistId = $('#currentInternalAuditPlanChecklistId').val();
+
+        if (questionGuid && checklistId) {
+            // Initialize Communication Panel
+            CommunicationPanel.init(questionGuid, parseInt(checklistId));
+        }
+
+        // Also initialize when clicking the Communication tab
+        $('a[href="#tabCommunicationTimeline"]').on('shown.bs.tab', function() {
+            var qGuid = $('#QuestionGuid').val() || $('#currentQuestionGuid').val();
+            var cId = $('#currentInternalAuditPlanChecklistId').val();
+            if (qGuid && cId) {
+                CommunicationPanel.init(qGuid, parseInt(cId));
+            }
+        });
     });
 </script>

@@ -56,5 +56,19 @@ namespace GRC.WorkManagement
 		// Activity History
 		Task<List<ActivityHistoryDto>> GetProjectFileActivityHistory(int projectFileId);
 
+		// Workflow Summary PDF
+		/// <summary>
+		/// Generate workflow summary PDF
+		/// PdfType: 1 = Summary Only, 2 = Document with Summary
+		/// </summary>
+		Task<WorkflowSummaryPdfOutput> GenerateWorkflowSummaryPdf(GenerateWorkflowPdfInput input);
+
+		// Resubmit Rejected Document
+		/// <summary>
+		/// Get rejected document data for resubmission
+		/// Returns pre-populated data for creating a new version
+		/// </summary>
+		Task<GetProjectFileForEditOutput> GetRejectedDocumentForResubmit(int rejectedDocumentId);
+
     }
 }

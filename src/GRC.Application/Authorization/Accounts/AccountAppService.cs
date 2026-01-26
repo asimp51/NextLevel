@@ -19,6 +19,9 @@ using GRC.Security.Recaptcha;
 using GRC.Url;
 using GRC.Authorization.Delegation;
 using Abp.Domain.Repositories;
+using Abp.BackgroundJobs;
+using GRC.Authorization.Users.Dto;
+using GRC.Authorization.Users.UserNotification;
 
 
 namespace GRC.Authorization.Accounts
@@ -36,6 +39,7 @@ namespace GRC.Authorization.Accounts
         private readonly IPasswordHasher<User> _passwordHasher;
         private readonly IWebUrlService _webUrlService;
         private readonly IUserDelegationManager _userDelegationManager;
+        private readonly IBackgroundJobManager _backgroundJobManager;
 
         public AccountAppService(
             IUserEmailer userEmailer,
@@ -43,8 +47,9 @@ namespace GRC.Authorization.Accounts
             IImpersonationManager impersonationManager,
             IUserLinkManager userLinkManager,
             IPasswordHasher<User> passwordHasher,
-            IWebUrlService webUrlService, 
-            IUserDelegationManager userDelegationManager)
+            IWebUrlService webUrlService,
+            IUserDelegationManager userDelegationManager,
+            IBackgroundJobManager backgroundJobManager)
         {
             _userEmailer = userEmailer;
             _userRegistrationManager = userRegistrationManager;
@@ -52,6 +57,7 @@ namespace GRC.Authorization.Accounts
             _userLinkManager = userLinkManager;
             _passwordHasher = passwordHasher;
             _webUrlService = webUrlService;
+            _backgroundJobManager = backgroundJobManager;
 
             AppUrlService = NullAppUrlService.Instance;
             RecaptchaValidator = NullRecaptchaValidator.Instance;
@@ -122,10 +128,17 @@ namespace GRC.Authorization.Accounts
         {
             var user = await GetUserByChecking(input.EmailAddress);
             user.SetNewPasswordResetCode();
-            await _userEmailer.SendPasswordResetLinkAsync(
-                user,
-                AppUrlService.CreatePasswordResetUrlFormat(AbpSession.TenantId)
-                );
+            await CurrentUnitOfWork.SaveChangesAsync();
+
+            // Send email via background job
+            await _backgroundJobManager.EnqueueAsync<UserNotificationJob, UserNotificationJobArgs>(
+                new UserNotificationJobArgs
+                {
+                    TenantId = AbpSession.TenantId,
+                    UserId = user.Id,
+                    NotificationType = UserNotificationJobArgs.PasswordReset,
+                    Link = AppUrlService.CreatePasswordResetUrlFormat(AbpSession.TenantId)
+                });
         }
 
         public async Task<ResetPasswordOutput> ResetPassword(ResetPasswordInput input)
@@ -155,10 +168,17 @@ namespace GRC.Authorization.Accounts
         {
             var user = await GetUserByChecking(input.EmailAddress);
             user.SetNewEmailConfirmationCode();
-            await _userEmailer.SendEmailActivationLinkAsync(
-                user,
-                AppUrlService.CreateEmailActivationUrlFormat(AbpSession.TenantId)
-            );
+            await CurrentUnitOfWork.SaveChangesAsync();
+
+            // Send email via background job
+            await _backgroundJobManager.EnqueueAsync<UserNotificationJob, UserNotificationJobArgs>(
+                new UserNotificationJobArgs
+                {
+                    TenantId = AbpSession.TenantId,
+                    UserId = user.Id,
+                    NotificationType = UserNotificationJobArgs.EmailActivation,
+                    Link = AppUrlService.CreateEmailActivationUrlFormat(AbpSession.TenantId)
+                });
         }
 
         public async Task ActivateEmail(ActivateEmailInput input)

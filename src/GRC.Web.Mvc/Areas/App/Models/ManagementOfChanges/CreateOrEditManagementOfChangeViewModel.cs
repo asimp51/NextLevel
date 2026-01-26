@@ -34,6 +34,10 @@ namespace GRC.Web.Areas.App.Models.ManagementOfChanges
         public List<ManagementOfChangeTypeOfChangeLookupTableDto> ManagementOfChangeMOCSubCategoryList { get; set; }
         public List<ManagementOfChangeTypeOfChangeLookupTableDto> ManagementOfChangeBIProcessList { get; set; }
 
+        public List<ManagementOfChangeTypeOfChangeLookupTableDto> ManagementOfChangeVendorList { get; set; }
+
+        public List<ManagementOfChangeTypeOfChangeLookupTableDto> ManagementOfChangeSoftwareList { get; set; }
+
         public List<ManagementOfChangeOrganizationUnitLookupTableDto> ManagementOfChangeOrganizationUnitList { get; set; }
         public List<RiskIdentificationDto> RiskIdentification { get; set; }
 

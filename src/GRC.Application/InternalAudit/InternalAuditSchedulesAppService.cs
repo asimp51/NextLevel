@@ -479,60 +479,78 @@ namespace GRC.InternalAudit
         {
             var model = new AuditReportTypeDataViewModel();
 
-            // Fetch audit findings data - simplified query
-            var findingsData = await (from o in _auditFindingRepository.GetAll()
-                                      where o.InternalAuditPlanId == auditPlanId
-                                      join o1 in _lookup_checklistQuestionRepository.GetAll()
-                                          on o.ChecklistQuestionId equals o1.Id into j1
-                                      from s1 in j1.DefaultIfEmpty()
-                                      join o2 in _lookup_organizationProcessRepository.GetAll()
-                                          on o.OrganizationProcessId equals o2.Id into j2
-                                      from s2 in j2.DefaultIfEmpty()
-                                      join o3 in _organizationUnitRepository.GetAll()
-                                          on o.OrganizationUnitId equals o3.Id into j3
-                                      from s3 in j3.DefaultIfEmpty()
-                                      join o4 in _ltAuditCriteriaRepository.GetAll()
-                                          on o.Standard equals o4.Id into j4
-                                      from s4 in j4.DefaultIfEmpty()
-                                      select new
-                                      {
-                                          o,
-                                          s1,
-                                          s2,
-                                          s3,
-                                          s4
-                                      }).ToListAsync();
+            // Check if this is a JSON-based checklist first
+            var planChecklist = await _internalAuditPlanChecklistRepository.GetAll()
+                .FirstOrDefaultAsync(x => x.InternalAuditPlanId == auditPlanId);
+            bool isJsonBased = planChecklist != null && !string.IsNullOrWhiteSpace(planChecklist.JsonData);
 
-            var totalFindingCount = await _auditFindingRepository.GetAll().CountAsync();
-            var findingCount = findingsData.Count;
             var findingsTasks = new List<GetAuditFindingForViewDto>();
+            int totalFindingCount = 0;
+            int findingCount = 0;
 
-            // Process findings data
-            foreach (var data in findingsData)
+            if (isJsonBased)
             {
-                var auditFinding = new GetAuditFindingForViewDto
+                // JSON-based: Load findings from JSON
+                findingsTasks = await BuildFindingsFromJson(planChecklist, type, auditPlanId);
+                findingCount = findingsTasks.Count;
+                totalFindingCount = findingCount;
+            }
+            else
+            {
+                // Database-based: Fetch audit findings data - simplified query
+                var findingsData = await (from o in _auditFindingRepository.GetAll()
+                                          where o.InternalAuditPlanId == auditPlanId
+                                          join o1 in _lookup_checklistQuestionRepository.GetAll()
+                                              on o.ChecklistQuestionId equals o1.Id into j1
+                                          from s1 in j1.DefaultIfEmpty()
+                                          join o2 in _lookup_organizationProcessRepository.GetAll()
+                                              on o.OrganizationProcessId equals o2.Id into j2
+                                          from s2 in j2.DefaultIfEmpty()
+                                          join o3 in _organizationUnitRepository.GetAll()
+                                              on o.OrganizationUnitId equals o3.Id into j3
+                                          from s3 in j3.DefaultIfEmpty()
+                                          join o4 in _ltAuditCriteriaRepository.GetAll()
+                                              on o.Standard equals o4.Id into j4
+                                          from s4 in j4.DefaultIfEmpty()
+                                          select new
+                                          {
+                                              o,
+                                              s1,
+                                              s2,
+                                              s3,
+                                              s4
+                                          }).ToListAsync();
+
+                totalFindingCount = await _auditFindingRepository.GetAll().CountAsync();
+                findingCount = findingsData.Count;
+
+                // Process findings data
+                foreach (var data in findingsData)
                 {
-                    AuditFinding = new AuditFindingDto
+                    var auditFinding = new GetAuditFindingForViewDto
                     {
-                        Standard = data.o.Standard,
-                        Requirement = data.o.Requirement,
-                        NCStatement = data.o.NCStatement,
-                        Finding = data.o.Finding,
-                        Evidence = data.o.Evidence,
-                        FilePath = data.o.FilePath,
-                        Classification = data.o.Classification,
-                        InternalAuditPlanId = data.o.InternalAuditPlanId,
-                        Id = data.o.Id
-                    },
-                    ChecklistQuestionQuestion = data.s1?.Question ?? "",
-                    OrganizationProcessOrganizationProcessName = data.s2?.OrganizationProcessName ?? "",
-                    OrganizationUnitDisplayName = data.s3?.DisplayName ?? "",
-                    AuditCriteriaName = data.s4?.AuditCriteriaName ?? "",
-                    MyFiles = await GetFilesInSubfolder("AuditPlan/" + data.o.InternalAuditPlanId + "/" + data.o.ChecklistQuestionId),
-                    NonConfirmatyFindingCount = findingCount,
-                    TotalFindingCount = totalFindingCount
-                };
-                findingsTasks.Add(auditFinding);
+                        AuditFinding = new AuditFindingDto
+                        {
+                            Standard = data.o.Standard,
+                            Requirement = data.o.Requirement,
+                            NCStatement = data.o.NCStatement,
+                            Finding = data.o.Finding,
+                            Evidence = data.o.Evidence,
+                            FilePath = data.o.FilePath,
+                            Classification = data.o.Classification,
+                            InternalAuditPlanId = data.o.InternalAuditPlanId,
+                            Id = data.o.Id
+                        },
+                        ChecklistQuestionQuestion = data.s1?.Question ?? "",
+                        OrganizationProcessOrganizationProcessName = data.s2?.OrganizationProcessName ?? "",
+                        OrganizationUnitDisplayName = data.s3?.DisplayName ?? "",
+                        AuditCriteriaName = data.s4?.AuditCriteriaName ?? "",
+                        MyFiles = await GetFilesInSubfolder("AuditPlan/" + data.o.InternalAuditPlanId + "/" + data.o.ChecklistQuestionId),
+                        NonConfirmatyFindingCount = findingCount,
+                        TotalFindingCount = totalFindingCount
+                    };
+                    findingsTasks.Add(auditFinding);
+                }
             }
 
             // Get current language for audit type translation
@@ -649,17 +667,13 @@ namespace GRC.InternalAudit
             List<dynamic> data2 = new List<dynamic>();
             bool useJsonData = false;
 
-            // Check if JSON-based checklist exists
-            var planChecklist = await _internalAuditPlanChecklistRepository.GetAll()
-                .FirstOrDefaultAsync(x => x.InternalAuditPlanId == auditPlanId);
-
-            if (planChecklist != null && !string.IsNullOrWhiteSpace(planChecklist.JsonData))
+            // Use already-checked planChecklist and isJsonBased from above
+            if (isJsonBased)
             {
                 try
                 {
-                    // JSON-based approach: Parse checklist data and build report data
-                    dynamic checklistData = Newtonsoft.Json.JsonConvert.DeserializeObject(planChecklist.JsonData);
-                    data2 = await BuildAuditReportDataFromJson(checklistData, auditPlanId, type);
+                    // JSON-based approach: Build report data from JSON using strongly-typed DTOs
+                    data2 = await BuildAuditReportDataFromJson(planChecklist.JsonData, auditPlanId, type);
                     useJsonData = true;
                 }
                 catch
@@ -750,15 +764,38 @@ namespace GRC.InternalAudit
 
                     foreach (var itm1 in itm)
                     {
-                        var q1 = new PercentageDto
+                        PercentageDto q1;
+
+                        if (useJsonData)
                         {
-                            Question = itm1.Question,
-                            Description = itm1.Description,
-                            QuestionId = itm1.QuestionId,
-                            CreatorUserId = itm1.QCreator,
-                            AuditfindingId = itm1.auditfindingId,
-                            Compliant = itm1.finding ?? 0
-                        };
+                            // JSON-based: QuestionId is int, QuestionGuid is string, Files from JSON
+                            q1 = new PercentageDto
+                            {
+                                Question = itm1.Question,
+                                Description = itm1.Description,
+                                QuestionId = (int?)itm1.QuestionId,
+                                QuestionGuid = (string)itm1.QuestionGuid,
+                                CreatorUserId = itm1.QCreator,
+                                AuditfindingId = itm1.auditfindingId ?? 0,
+                                Compliant = itm1.finding ?? 0,
+                                Files = itm1.Files as List<QuestionFileReportDto> ?? new List<QuestionFileReportDto>()
+                            };
+                        }
+                        else
+                        {
+                            // Database-based: QuestionId comes from stored procedure, no QuestionGuid, no Files
+                            q1 = new PercentageDto
+                            {
+                                Question = itm1.Question,
+                                Description = itm1.Description,
+                                QuestionId = (int?)itm1.QuestionId,
+                                QuestionGuid = null,
+                                CreatorUserId = itm1.QCreator,
+                                AuditfindingId = itm1.auditfindingId ?? 0,
+                                Compliant = itm1.finding ?? 0,
+                                Files = new List<QuestionFileReportDto>()
+                            };
+                        }
 
                         if (itm1.finding == 1 || itm1.finding == 2)
                         {
@@ -1874,55 +1911,99 @@ namespace GRC.InternalAudit
         }
 
         /// <summary>
-        /// Build audit report data from JSON checklist (same structure as stored procedures return)
+        /// Build audit report data from JSON checklist using strongly-typed DTOs
         /// </summary>
-        private async Task<List<dynamic>> BuildAuditReportDataFromJson(dynamic checklistData, int auditPlanId, int type)
+        private async Task<List<dynamic>> BuildAuditReportDataFromJson(string jsonData, int auditPlanId, int type)
         {
             var reportData = new List<dynamic>();
 
             try
             {
-                // Type 1 = Clause-based, Type 2 = Process-based
                 if (type == 1) // Clause-based
                 {
-                    // Parse main clauses and sub-clauses
-                    var mainClauses = checklistData.mainClauses ?? checklistData.clauses;
-                    if (mainClauses == null) return reportData;
+                    var masters = Newtonsoft.Json.JsonConvert.DeserializeObject<List<MastersDto>>(jsonData);
+                    if (masters == null) return reportData;
 
-                    foreach (var mainClause in mainClauses)
+                    foreach (var master in masters)
                     {
-                        string mainClauseName = mainClause.mainClause?.ToString() ?? mainClause.clause?.ToString() ?? "";
-                        int mainClauseId = Convert.ToInt32(mainClause.id ?? mainClause.mainClauseId ?? 0);
-
-                        foreach (var subClause in mainClause.subClauses)
+                        foreach (var clause in master.Clauses ?? new List<ClausesDto>())
                         {
-                            string subClauseName = subClause.subClause?.ToString() ?? subClause.subClauseName?.ToString() ?? "";
-                            int subClauseId = Convert.ToInt32(subClause.id ?? subClause.subClauseId ?? 0);
-
-                            foreach (var question in subClause.questions)
+                            foreach (var question in clause.Questions ?? new List<QuesDto>())
                             {
-                                // Only include selected questions
-                                if (question.isClauseSelected == true)
+                                // Include question if it has been answered (findingId exists)
+                                if (question.FindingId != null)
                                 {
-                                    string questionText = question.question?.ToString() ?? "";
-                                    string questionGuid = question.guid?.ToString() ?? question.id?.ToString() ?? "";
-                                    int? findingId = question.findingId != null ? Convert.ToInt32(question.findingId) : (int?)null;
-                                    int creatorUserId = question.creatorUserId != null ? Convert.ToInt32(question.creatorUserId) : 0;
-                                    int? auditFindingIdValue = question.auditFindingId != null ? Convert.ToInt32(question.auditFindingId) : (int?)null;
+                                    // Collect all files for this question
+                                    var allFiles = new List<QuestionFileReportDto>();
+
+                                    // 1. Direct question files
+                                    if (question.Files != null)
+                                    {
+                                        allFiles.AddRange(question.Files.Select(f => new QuestionFileReportDto
+                                        {
+                                            FileGuid = f.FileGuid ?? f.Id,
+                                            FilePath = f.FilePath,
+                                            FileName = f.FileName,
+                                            FileExtension = f.FileExtension,
+                                            ContentType = f.ContentType,
+                                            IsImage = IsImageFile(f.FileExtension ?? f.ContentType)
+                                        }));
+                                    }
+
+                                    // 2. Approved files from communications
+                                    if (question.Communications != null)
+                                    {
+                                        foreach (var comm in question.Communications)
+                                        {
+                                            // Check Files property
+                                            if (comm.Files != null)
+                                            {
+                                                allFiles.AddRange(comm.Files
+                                                    .Where(f => string.Equals(f.ApprovalStatus, "Approved", StringComparison.OrdinalIgnoreCase))
+                                                    .Select(f => new QuestionFileReportDto
+                                                    {
+                                                        FileGuid = f.FileGuid ?? f.Id,
+                                                        FilePath = f.FilePath,
+                                                        FileName = f.FileName,
+                                                        FileExtension = f.FileExtension,
+                                                        ContentType = f.ContentType,
+                                                        IsImage = IsImageFile(f.FileExtension ?? f.ContentType)
+                                                    }));
+                                            }
+
+                                            // Check Attachments property (alternative storage)
+                                            if (comm.Attachments != null)
+                                            {
+                                                allFiles.AddRange(comm.Attachments
+                                                    .Where(f => string.Equals(f.ApprovalStatus, "Approved", StringComparison.OrdinalIgnoreCase))
+                                                    .Select(f => new QuestionFileReportDto
+                                                    {
+                                                        FileGuid = f.FileGuid ?? f.Id,
+                                                        FilePath = f.FilePath,
+                                                        FileName = f.FileName,
+                                                        FileExtension = f.FileExtension,
+                                                        ContentType = f.ContentType,
+                                                        IsImage = IsImageFile(f.FileExtension ?? f.ContentType)
+                                                    }));
+                                            }
+                                        }
+                                    }
 
                                     reportData.Add(new
                                     {
-                                        Name = mainClauseName,
-                                        Id = mainClauseId,
-                                        SubName = subClauseName,
-                                        SubId = subClauseId,
-                                        Question = questionText,
-                                        Description = questionText,
-                                        QuestionId = questionGuid,
-                                        QCreator = creatorUserId,
-                                        auditfindingId = auditFindingIdValue,
-                                        finding = findingId,
-                                        Count = 1
+                                        Name = master.MasterName ?? "",
+                                        Id = master.MasterId,
+                                        SubName = clause.ClauseName ?? "",
+                                        SubId = clause.ClauseId,
+                                        Question = question.Question ?? "",
+                                        Description = question.Description ?? question.Question ?? "",
+                                        QuestionId = question.QId,
+                                        QuestionGuid = question.QuestionGuid,
+                                        QCreator = question.CreatedBy ?? 0,
+                                        auditfindingId = (int?)null,
+                                        finding = question.FindingId,
+                                        Count = 1,
+                                        Files = allFiles
                                     });
                                 }
                             }
@@ -1931,53 +2012,404 @@ namespace GRC.InternalAudit
                 }
                 else // Type 2 = Process-based
                 {
-                    var departments = checklistData.departments ?? checklistData.processes;
+                    var departments = Newtonsoft.Json.JsonConvert.DeserializeObject<List<DepartmentDto>>(jsonData);
                     if (departments == null) return reportData;
 
-                    foreach (var dept in departments)
+                    foreach (var department in departments)
                     {
-                        string deptName = dept.departmentName?.ToString() ?? dept.name?.ToString() ?? "";
-                        int deptId = Convert.ToInt32(dept.departmentId ?? dept.id ?? 0);
-
-                        foreach (var process in dept.processes)
+                        foreach (var process in department.Processes ?? new List<ProcessDto>())
                         {
-                            string processName = process.processName?.ToString() ?? process.name?.ToString() ?? "";
-                            int processId = Convert.ToInt32(process.processId ?? process.id ?? 0);
-
-                            foreach (var question in process.questions)
+                            foreach (var question in process.Questions ?? new List<QuesDto>())
                             {
-                                string questionText = question.question?.ToString() ?? "";
-                                string questionGuid = question.guid?.ToString() ?? question.id?.ToString() ?? "";
-                                int? findingId = question.findingId != null ? Convert.ToInt32(question.findingId) : (int?)null;
-                                int creatorUserId = question.creatorUserId != null ? Convert.ToInt32(question.creatorUserId) : 0;
-                                int? auditFindingIdValue = question.auditFindingId != null ? Convert.ToInt32(question.auditFindingId) : (int?)null;
-
-                                reportData.Add(new
+                                // Include question if it has been answered (findingId exists)
+                                if (question.FindingId != null)
                                 {
-                                    Name = deptName,
-                                    Id = deptId,
-                                    SubName = processName,
-                                    SubId = processId,
-                                    Question = questionText,
-                                    Description = questionText,
-                                    QuestionId = questionGuid,
-                                    QCreator = creatorUserId,
-                                    auditfindingId = auditFindingIdValue,
-                                    finding = findingId,
-                                    Count = 1
-                                });
+                                    // Collect all files for this question
+                                    var allFiles = new List<QuestionFileReportDto>();
+
+                                    // 1. Direct question files
+                                    if (question.Files != null)
+                                    {
+                                        allFiles.AddRange(question.Files.Select(f => new QuestionFileReportDto
+                                        {
+                                            FileGuid = f.FileGuid ?? f.Id,
+                                            FilePath = f.FilePath,
+                                            FileName = f.FileName,
+                                            FileExtension = f.FileExtension,
+                                            ContentType = f.ContentType,
+                                            IsImage = IsImageFile(f.FileExtension ?? f.ContentType)
+                                        }));
+                                    }
+
+                                    // 2. Approved files from communications
+                                    if (question.Communications != null)
+                                    {
+                                        foreach (var comm in question.Communications)
+                                        {
+                                            // Check Files property
+                                            if (comm.Files != null)
+                                            {
+                                                allFiles.AddRange(comm.Files
+                                                    .Where(f => string.Equals(f.ApprovalStatus, "Approved", StringComparison.OrdinalIgnoreCase))
+                                                    .Select(f => new QuestionFileReportDto
+                                                    {
+                                                        FileGuid = f.FileGuid ?? f.Id,
+                                                        FilePath = f.FilePath,
+                                                        FileName = f.FileName,
+                                                        FileExtension = f.FileExtension,
+                                                        ContentType = f.ContentType,
+                                                        IsImage = IsImageFile(f.FileExtension ?? f.ContentType)
+                                                    }));
+                                            }
+
+                                            // Check Attachments property (alternative storage)
+                                            if (comm.Attachments != null)
+                                            {
+                                                allFiles.AddRange(comm.Attachments
+                                                    .Where(f => string.Equals(f.ApprovalStatus, "Approved", StringComparison.OrdinalIgnoreCase))
+                                                    .Select(f => new QuestionFileReportDto
+                                                    {
+                                                        FileGuid = f.FileGuid ?? f.Id,
+                                                        FilePath = f.FilePath,
+                                                        FileName = f.FileName,
+                                                        FileExtension = f.FileExtension,
+                                                        ContentType = f.ContentType,
+                                                        IsImage = IsImageFile(f.FileExtension ?? f.ContentType)
+                                                    }));
+                                            }
+                                        }
+                                    }
+
+                                    reportData.Add(new
+                                    {
+                                        Name = department.DepartmentName ?? "",
+                                        Id = department.DepartmentId,
+                                        SubName = process.ProcessName ?? "",
+                                        SubId = process.ProcessId,
+                                        Question = question.Question ?? "",
+                                        Description = question.Description ?? question.Question ?? "",
+                                        QuestionId = question.QId,
+                                        QuestionGuid = question.QuestionGuid,
+                                        QCreator = question.CreatedBy ?? 0,
+                                        auditfindingId = (int?)null,
+                                        finding = question.FindingId,
+                                        Count = 1,
+                                        Files = allFiles
+                                    });
+                                }
                             }
                         }
                     }
                 }
             }
-            catch
+            catch (Exception ex)
             {
-                // Return empty list if JSON parsing fails
+                Logger.Error("Failed to build audit report data from JSON", ex);
                 return new List<dynamic>();
             }
 
             return reportData;
+        }
+
+        /// <summary>
+        /// Build findings list from JSON checklist data for DevExpress report
+        /// </summary>
+        private async Task<List<GetAuditFindingForViewDto>> BuildFindingsFromJson(InternalAuditPlanChecklist checklist, int type, int auditPlanId)
+        {
+            var findingsList = new List<GetAuditFindingForViewDto>();
+
+            try
+            {
+                // Get lookup data for mapping
+                var allAuditCriteria = await _ltAuditCriteriaRepository.GetAllListAsync();
+                var auditCriteriaDict = allAuditCriteria.ToDictionary(x => x.Id);
+
+                // Get OrganizationUnit lookup for display names
+                var allOrgUnits = await _organizationUnitRepository.GetAllListAsync();
+                var orgUnitDict = allOrgUnits.ToDictionary(x => x.Id);
+
+                // Get OrganizationProcess lookup for process names
+                var allOrgProcesses = await _lookup_organizationProcessRepository.GetAllListAsync();
+                var orgProcessDict = allOrgProcesses.ToDictionary(x => x.Id);
+
+                if (type == 1) // Clause-based
+                {
+                    var masters = Newtonsoft.Json.JsonConvert.DeserializeObject<List<MastersDto>>(checklist.JsonData);
+                    if (masters == null) return findingsList;
+
+                    foreach (var master in masters)
+                    {
+                        foreach (var clause in master.Clauses ?? new List<ClausesDto>())
+                        {
+                            foreach (var question in clause.Questions ?? new List<QuesDto>())
+                            {
+                                // Only include questions with ReportFinding = true and finding data
+                                if (question.ReportFinding && question.FindingId == 2) // Non-Compliant with ReportFinding
+                                {
+                                    // Use Findings list if available, otherwise use Finding object (backward compatibility)
+                                    var findingsToProcess = question.Findings != null && question.Findings.Any()
+                                        ? question.Findings
+                                        : (question.Finding != null ? new List<AuditFindingDataDto> { question.Finding } : new List<AuditFindingDataDto>());
+
+                                    // If no finding data exists yet but ReportFinding is true, create a placeholder entry
+                                    if (!findingsToProcess.Any())
+                                    {
+                                        findingsToProcess.Add(new AuditFindingDataDto
+                                        {
+                                            Standard = null,
+                                            Requirement = null,
+                                            NCStatement = null,
+                                            Finding = question.Description ?? "",
+                                            Evidence = null,
+                                            Classification = 2,
+                                            OrganizationUnitId = null,
+                                            FilePath = question.FilePath ?? ""
+                                        });
+                                    }
+
+                                    foreach (var findingData in findingsToProcess)
+                                    {
+                                        // Collect files from JSON
+                                        var myFiles = new List<Inspection.Dtos.IncidentFileDto>();
+
+                                        // Files from finding data
+                                        if (findingData.Files != null)
+                                        {
+                                            myFiles.AddRange(findingData.Files.Select(f => new Inspection.Dtos.IncidentFileDto
+                                            {
+                                                FileName = f.FileName,
+                                                FilePath = f.FilePath,
+                                                FileExtension = f.FileExtension,
+                                                ContentType = f.ContentType,
+                                                FileSize = f.FileSize ?? 0,
+                                                URL = f.FilePath
+                                            }));
+                                        }
+
+                                        // Files from question level
+                                        if (question.Files != null)
+                                        {
+                                            myFiles.AddRange(question.Files.Select(f => new Inspection.Dtos.IncidentFileDto
+                                            {
+                                                FileName = f.FileName,
+                                                FilePath = f.FilePath,
+                                                FileExtension = f.FileExtension,
+                                                ContentType = f.ContentType,
+                                                FileSize = f.FileSize ?? 0,
+                                                URL = f.FilePath
+                                            }));
+                                        }
+
+                                        // Lookup OrganizationUnit display name
+                                        string orgUnitDisplayName = "";
+                                        if (findingData.OrganizationUnitId.HasValue && orgUnitDict.ContainsKey(findingData.OrganizationUnitId.Value))
+                                        {
+                                            orgUnitDisplayName = orgUnitDict[findingData.OrganizationUnitId.Value].DisplayName ?? "";
+                                        }
+
+                                        // Lookup OrganizationProcess name
+                                        string orgProcessName = "";
+                                        if (findingData.OrganizationProcessId.HasValue && orgProcessDict.ContainsKey(findingData.OrganizationProcessId.Value))
+                                        {
+                                            orgProcessName = orgProcessDict[findingData.OrganizationProcessId.Value].OrganizationProcessName ?? "";
+                                        }
+
+                                        findingsList.Add(new GetAuditFindingForViewDto
+                                        {
+                                            AuditFinding = new AuditFindingDto
+                                            {
+                                                Standard = findingData.Standard,
+                                                Requirement = findingData.Requirement ?? "",
+                                                NCStatement = findingData.NCStatement ?? "",
+                                                Finding = findingData.Finding ?? question.Description ?? "",
+                                                Evidence = findingData.Evidence ?? "",
+                                                FilePath = findingData.FilePath ?? question.FilePath ?? "",
+                                                Classification = findingData.Classification ?? 2,
+                                                InternalAuditPlanId = auditPlanId,
+                                                ChecklistQuestionId = question.QId,
+                                                OrganizationUnitId = findingData.OrganizationUnitId ?? 0,
+                                                OrganizationProcessId = findingData.OrganizationProcessId ?? 0,
+                                                Id = 0 // JSON-based doesn't use database ID
+                                            },
+                                            ChecklistQuestionQuestion = question.Question,
+                                            OrganizationUnitDisplayName = orgUnitDisplayName,
+                                            OrganizationProcessOrganizationProcessName = orgProcessName,
+                                            AuditCriteriaName = findingData.Standard.HasValue && auditCriteriaDict.ContainsKey(findingData.Standard.Value)
+                                                ? auditCriteriaDict[findingData.Standard.Value].AuditCriteriaName
+                                                : "",
+                                            MyFiles = myFiles,
+                                            NonConfirmatyFindingCount = 0,
+                                            TotalFindingCount = 0
+                                        });
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                else // Type 2 = Process-based
+                {
+                    var departments = Newtonsoft.Json.JsonConvert.DeserializeObject<List<DepartmentDto>>(checklist.JsonData);
+                    if (departments == null) return findingsList;
+
+                    foreach (var department in departments)
+                    {
+                        foreach (var process in department.Processes ?? new List<ProcessDto>())
+                        {
+                            foreach (var question in process.Questions ?? new List<QuesDto>())
+                            {
+                                // Only include questions with ReportFinding = true and finding data
+                                if (question.ReportFinding && question.FindingId == 2) // Non-Compliant with ReportFinding
+                                {
+                                    // Use Findings list if available, otherwise use Finding object (backward compatibility)
+                                    var findingsToProcess = question.Findings != null && question.Findings.Any()
+                                        ? question.Findings
+                                        : (question.Finding != null ? new List<AuditFindingDataDto> { question.Finding } : new List<AuditFindingDataDto>());
+
+                                    // If no finding data exists yet but ReportFinding is true, create a placeholder entry
+                                    if (!findingsToProcess.Any())
+                                    {
+                                        findingsToProcess.Add(new AuditFindingDataDto
+                                        {
+                                            Standard = null,
+                                            Requirement = null,
+                                            NCStatement = null,
+                                            Finding = question.Description ?? "",
+                                            Evidence = null,
+                                            Classification = 2,
+                                            OrganizationUnitId = null,
+                                            FilePath = null
+                                        });
+                                    }
+
+                                    foreach (var findingData in findingsToProcess)
+                                    {
+                                        // Collect files from JSON
+                                        var myFiles = new List<Inspection.Dtos.IncidentFileDto>();
+
+                                        // Files from finding data
+                                        if (findingData.Files != null)
+                                        {
+                                            myFiles.AddRange(findingData.Files.Select(f => new Inspection.Dtos.IncidentFileDto
+                                            {
+                                                FileName = f.FileName,
+                                                FilePath = f.FilePath,
+                                                FileExtension = f.FileExtension,
+                                                ContentType = f.ContentType,
+                                                FileSize = f.FileSize ?? 0,
+                                                URL = f.FilePath
+                                            }));
+                                        }
+
+                                        // Files from question level
+                                        if (question.Files != null)
+                                        {
+                                            myFiles.AddRange(question.Files.Select(f => new Inspection.Dtos.IncidentFileDto
+                                            {
+                                                FileName = f.FileName,
+                                                FilePath = f.FilePath,
+                                                FileExtension = f.FileExtension,
+                                                ContentType = f.ContentType,
+                                                FileSize = f.FileSize ?? 0,
+                                                URL = f.FilePath
+                                            }));
+                                        }
+
+                                        // Lookup OrganizationUnit display name - use finding data if available, otherwise use department
+                                        string orgUnitDisplayName = department.DepartmentName ?? "";
+                                        long orgUnitId = department.DepartmentId;
+                                        if (findingData.OrganizationUnitId.HasValue)
+                                        {
+                                            orgUnitId = findingData.OrganizationUnitId.Value;
+                                            if (orgUnitDict.ContainsKey(findingData.OrganizationUnitId.Value))
+                                            {
+                                                orgUnitDisplayName = orgUnitDict[findingData.OrganizationUnitId.Value].DisplayName ?? "";
+                                            }
+                                        }
+
+                                        // Lookup OrganizationProcess name - use finding data if available, otherwise use process
+                                        string orgProcessName = process.ProcessName ?? "";
+                                        int orgProcessId = process.ProcessId;
+                                        if (findingData.OrganizationProcessId.HasValue)
+                                        {
+                                            orgProcessId = findingData.OrganizationProcessId.Value;
+                                            if (orgProcessDict.ContainsKey(findingData.OrganizationProcessId.Value))
+                                            {
+                                                orgProcessName = orgProcessDict[findingData.OrganizationProcessId.Value].OrganizationProcessName ?? "";
+                                            }
+                                        }
+
+                                        findingsList.Add(new GetAuditFindingForViewDto
+                                        {
+                                            AuditFinding = new AuditFindingDto
+                                            {
+                                                Standard = findingData.Standard,
+                                                Requirement = findingData.Requirement ?? "",
+                                                NCStatement = findingData.NCStatement ?? "",
+                                                Finding = findingData.Finding ?? question.Description ?? "",
+                                                Evidence = findingData.Evidence ?? "",
+                                                FilePath = findingData.FilePath ?? "",
+                                                Classification = findingData.Classification ?? 2,
+                                                InternalAuditPlanId = auditPlanId,
+                                                ChecklistQuestionId = question.QId,
+                                                OrganizationProcessId = orgProcessId,
+                                                OrganizationUnitId = orgUnitId,
+                                                Id = 0
+                                            },
+                                            ChecklistQuestionQuestion = question.Question,
+                                            OrganizationProcessOrganizationProcessName = orgProcessName,
+                                            OrganizationUnitDisplayName = orgUnitDisplayName,
+                                            AuditCriteriaName = findingData.Standard.HasValue && auditCriteriaDict.ContainsKey(findingData.Standard.Value)
+                                                ? auditCriteriaDict[findingData.Standard.Value].AuditCriteriaName
+                                                : "",
+                                            MyFiles = myFiles,
+                                            NonConfirmatyFindingCount = 0,
+                                            TotalFindingCount = 0
+                                        });
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Update counts
+                int totalCount = findingsList.Count;
+                foreach (var finding in findingsList)
+                {
+                    finding.NonConfirmatyFindingCount = totalCount;
+                    finding.TotalFindingCount = totalCount;
+                }
+            }
+            catch (Exception ex)
+            {
+                Logger.Error("Failed to build findings from JSON", ex);
+                return new List<GetAuditFindingForViewDto>();
+            }
+
+            return findingsList;
+        }
+
+        /// <summary>
+        /// Helper method to determine if a file is an image based on extension or content type
+        /// </summary>
+        private bool IsImageFile(string extensionOrContentType)
+        {
+            if (string.IsNullOrWhiteSpace(extensionOrContentType))
+                return false;
+
+            var value = extensionOrContentType.ToLowerInvariant();
+
+            // Check common image extensions
+            var imageExtensions = new[] { ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp", ".svg", "jpg", "jpeg", "png", "gif", "bmp", "webp", "svg" };
+            if (imageExtensions.Any(ext => value.Contains(ext)))
+                return true;
+
+            // Check content types
+            if (value.StartsWith("image/"))
+                return true;
+
+            return false;
         }
 
         #endregion
@@ -2499,12 +2931,12 @@ namespace GRC.InternalAudit
                             CreatorUserId = pf.CreatorUserId,
                             CreatorUserName = user != null ? user.Name + " " + user.Surname : "",
                             ResolutionStatus = pf.ResolutionStatus,
-                            ResolutionStatusName = GetResolutionStatusName(pf.ResolutionStatus),
+                            // ResolutionStatusName will be mapped after query execution
                             ApprovalDate = pf.ApprovalDate,
                             ApprovalNote = pf.Resolution
                         };
 
-            // Apply filter
+            // Apply filter on database-level properties only
             if (!string.IsNullOrWhiteSpace(input.Filter))
             {
                 query = query.Where(x => x.FileName.Contains(input.Filter) || x.CreatorUserName.Contains(input.Filter));
@@ -2522,8 +2954,14 @@ namespace GRC.InternalAudit
                 query = query.OrderByDescending(x => x.CreationTime);
             }
 
-            // Apply paging
+            // Apply paging and execute query
             var items = await query.Skip(input.SkipCount).Take(input.MaxResultCount).ToListAsync();
+
+            // Map ResolutionStatusName in memory (after query execution)
+            foreach (var item in items)
+            {
+                item.ResolutionStatusName = GetResolutionStatusName(item.ResolutionStatus);
+            }
 
             return new PagedResultDto<AuditScheduleApprovalHistoryDto>(totalCount, items);
         }
