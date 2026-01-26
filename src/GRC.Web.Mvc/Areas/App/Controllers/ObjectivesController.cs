@@ -58,6 +58,7 @@ using OpenAI.Chat;
 using System;
 using System.ClientModel;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Drawing.Printing;
 using System.Globalization;
 using System.IO;
@@ -65,6 +66,7 @@ using System.Linq;
 using System.Linq.Dynamic.Core;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows.Forms;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -89,6 +91,7 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IAbpSession _abpSession;
         private readonly IUnitOfWorkManager _unitOfWorkManager;
         private readonly ICurrentUnitOfWorkProvider _currentUnitOfWork;
+        private const string LeftBorderTag = "FakeLeftBorder";
         public ObjectivesController(IAbpSession abpSession,IHttpContextAccessor httpContextAccessor,TenantManager tenantManager, IAppConfigurationAccessor configurationAccessor, IRepository<LinkedObjective> linkedObjectiveRepository, IRepository<KeyResult> keyResultRepository, IRepository<LinkedCorporateObjective> linkedCorporateObjectiveRepository, IRepository<CorporateObjective> corporateObjectiveRepository, ITodolistsAppService todolistsAppService, IApplicationCommentsesAppService applicationCommentsesAppService, IHostEnvironment env, IRepository<User, long> lookup_userRepository, IRepository<ApplicationComments> applicationCommentsRepository, IRepository<AgendaTask> agendaTaskRepository, IObjectivesAppService objectivesAppService, IUnitOfWorkManager unitOfWorkManager,
         ICurrentUnitOfWorkProvider currentUnitOfWork)
         {
@@ -1494,24 +1497,27 @@ namespace GRC.Web.Areas.App.Controllers
                 }
                 return View(report);
             }
-            //var toc11 = report.Bands.SelectMany(b => b.Controls.OfType<XRShape>()).FirstOrDefault();
-            //if (toc11 != null)
+         
+            // var panel = report.Bands.SelectMany(b => b.Controls.OfType<DevExpress.XtraReports.UI.XRPanel>())
+            //    .FirstOrDefault(x => x.Name == "xrPanel3");
+            //if (panel != null)
             //{
-            //    // Make it a perfect circle (equal width/height)
-            //    toc11.WidthF = 100;   // Adjust size as needed
-            //    toc11.HeightF = 100;
-
-            //    // Set shape to circle (Ellipse)
-            //    toc11.Shape = new DevExpress.XtraPrinting.Shape.ShapeEllipse();
-
-            //    // Fill with color
-            //    toc11.FillColor = System.Drawing.Color.LightBlue;  // Or any Color, e.g., Color.Red
-
-            //    // Optional: Border styling
-            //    toc11.ForeColor = System.Drawing.Color.DarkBlue;
-            //    toc11.LineWidth = (int)2f;
-            //    toc11.Stretch = false;  // Maintain circle aspect ratio
+            //    // Set basic XRPanel properties (uniform width applies to all borders)
+            //    panel.Borders = DevExpress.XtraPrinting.BorderSide.Top;
+            //    panel.BorderColor = Color.Black;  
+            //    panel.BorderWidth = 1f;
+            //    panel.Borders = DevExpress.XtraPrinting.BorderSide.Bottom;
+            //    panel.BorderColor = Color.Black;
+            //    panel.BorderWidth = 1f;
+            //    panel.Borders = DevExpress.XtraPrinting.BorderSide.Right;
+            //    panel.BorderColor = Color.Black;
+            //    panel.BorderWidth = 1f;
+            //    panel.Borders = DevExpress.XtraPrinting.BorderSide.Left; // Example left position
+            //    panel.BorderColor = Color.DarkBlue;  
+            //    panel.BorderWidth = 3f;
+            //    panel.BorderDashStyle = DevExpress.XtraPrinting.BorderDashStyle.Solid;
             //}
+
             return View(report);
         }
 
@@ -1564,7 +1570,9 @@ namespace GRC.Web.Areas.App.Controllers
                     }
 
                     // Set main report data
-                    report.DataSource = objectives;                  
+                    report.DataSource = objectives;
+                    ApplyCustomPanelBorder(report);
+
                 }
             }
             catch (Exception ex)
@@ -1572,51 +1580,46 @@ namespace GRC.Web.Areas.App.Controllers
                 //Logger.LogError(ex, "Error loading report data");
             }
         }
+        private void ApplyCustomPanelBorder(XtraReport report)
+        {
+            
 
-        //private void ApplyRtlSupport(XtraReport report)
-        //{
-        //    var requestCulture = HttpContext.Features.Get<Microsoft.AspNetCore.Localization.IRequestCultureFeature>();
-        //    var culture = requestCulture?.RequestCulture.Culture.Name;         // e.g. "ar"
-        //    var uiCulture = requestCulture?.RequestCulture.UICulture.Name;
+        var panel = report.Bands
+                .SelectMany(b => b.Controls.OfType<XRPanel>())
+                .FirstOrDefault(x => x.Name == "xrPanel3");
+            bool leftExists = panel.Controls.OfType<XRPanel>().Any(p => p.Tag?.ToString() == LeftBorderTag);
 
-        //    if (uiCulture == "ar")
-        //    {
-        //        report.RightToLeft = RightToLeft.Yes;
-        //        report.RightToLeftLayout = RightToLeftLayout.Yes;
+            if (panel == null) return;
 
-        //        var arCulture = new CultureInfo("ar-SA");
-        //        Thread.CurrentThread.CurrentUICulture = arCulture;
-        //        Thread.CurrentThread.CurrentCulture = arCulture;
-        //        report.ApplyLocalization(arCulture);
+            // ---- MAIN PANEL (LEFT, TOP, RIGHT = 1) ----
+            //panel.Controls.Clear();
 
-        //        // Table of Contents
-        //        var toc = report.Bands.SelectMany(b => b.Controls.OfType<XRTableOfContents>()).FirstOrDefault();
-        //        if (toc != null)
-        //        {
-        //            toc.LevelTitle.Text = "فهرس المحتويات";
-        //            toc.RightToLeft = RightToLeft.Yes;
-        //        }
+            panel.Borders = BorderSide.Top | BorderSide.Right | BorderSide.Bottom;
+            panel.BorderWidth = 1f;
+            panel.BorderColor = Color.Gainsboro;
+            panel.BorderDashStyle = BorderDashStyle.Solid;
+            if (!leftExists)
+            {
+                var leftBorder = new XRPanel
+                {
+                    WidthF = 3f,
+                    HeightF = panel.HeightF, // <-- Ensure it matches the parent's height
+                    LocationF = new PointF(0, 0), // Align top-left
+                   // Dock = (XRDockStyle)DockStyle.Left,
+                    Borders = BorderSide.Right,     // Right side of fake panel becomes the left border visually
+                    BorderWidth = 3f,
+                    BorderColor = Color.DarkBlue,
+                    BorderDashStyle = BorderDashStyle.Solid,
+                    Tag = LeftBorderTag
+                };
 
-        //        // Page Info - Arabic digits
-        //        var pageInfo = report.Bands.SelectMany(b => b.Controls.OfType<XRPageInfo>()).FirstOrDefault();
-        //        if (pageInfo != null)
-        //        {
-        //            pageInfo.RightToLeft = RightToLeft.Yes;
-        //            pageInfo.BeforePrint += PageInfo_BeforePrint;
-        //        }
+                panel.Controls.Add(leftBorder);
 
-        //        // RTL for all tables and cells
-        //        foreach (var table in report.Bands.SelectMany(b => b.Controls.OfType<XRTable>()))
-        //        {
-        //            table.RightToLeft = RightToLeft.Yes;
-        //        }
+                // Make sure all child controls (data) are above this fake border
+                leftBorder.SendToBack();
+            }
+        }
 
-        //        foreach (var cell in report.Bands.SelectMany(b => b.Controls.OfType<XRTableCell>()))
-        //        {
-        //            cell.TextAlignment = TextAlignment.MiddleRight;
-        //        }
-        //    }
-        //}
 
         private void PageInfo_BeforePrint(object sender, PrintEventArgs e)
         {
