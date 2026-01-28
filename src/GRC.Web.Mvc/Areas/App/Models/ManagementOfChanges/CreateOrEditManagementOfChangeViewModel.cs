@@ -55,6 +55,21 @@ namespace GRC.Web.Areas.App.Models.ManagementOfChanges
             new SelectListItem { Value = "4", Text = "Critical (Immediate action required)" }
         };
 
+        public List<SelectListItem> CurrencyList { get; private set; } = new List<SelectListItem>
+        {
+            new SelectListItem { Value = "USD", Text = "USD ($)" },
+            new SelectListItem { Value = "EUR", Text = "EUR (€)" },
+            new SelectListItem { Value = "GBP", Text = "GBP (£)" },
+            new SelectListItem { Value = "SAR", Text = "SAR (﷼)" },
+            new SelectListItem { Value = "AED", Text = "AED (د.إ)" },
+            new SelectListItem { Value = "INR", Text = "INR (₹)" },
+            new SelectListItem { Value = "PKR", Text = "PKR (₨)" },
+            new SelectListItem { Value = "JPY", Text = "JPY (¥)" },
+            new SelectListItem { Value = "CNY", Text = "CNY (¥)" },
+            new SelectListItem { Value = "AUD", Text = "AUD ($)" },
+            new SelectListItem { Value = "CAD", Text = "CAD ($)" }
+        };
+
         public bool IsEditMode => ManagementOfChange.Id.HasValue;
     }
 }

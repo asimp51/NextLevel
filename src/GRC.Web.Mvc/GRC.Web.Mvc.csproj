@@ -1172,6 +1172,7 @@
     <Content Include="Areas\App\Views\IncidendSubCosts\HSECategories\Index.cshtml" />
     <Content Include="Areas\App\Views\IncidendSubCosts\HSECategories\_CreateOrEditModal.cshtml" />
     <Content Include="Areas\App\Views\IncidendSubCosts\HSECategories\_ViewHSECategoryModal.cshtml" />
+    <None Include="Areas\App\Views\CorrectiveActions\_SendTask.cshtml" />
     <None Include="Areas\App\Views\HSEMains\Components\HSEReport\Default.cshtml" />
     <None Include="Areas\App\Views\HSEMains\Components\HSEStats\Default.cshtml" />
     <None Include="Areas\App\Views\HSEMains\CreateOrEdit.cshtml" />
@@ -1334,9 +1335,15 @@
     <Content Include="Areas\App\Views\InpectionTypes\_CreateOrEditModal.cshtml" />
     <Content Include="Areas\App\Views\InspectionLocations\Index.cshtml" />
     <Content Include="Areas\App\Views\InspectionLocations\_CreateOrEditModal.cshtml" />
+    <Content Include="Areas\App\Views\Inspections\ChecklistCreateOrEdit.cshtml" />
+    <Content Include="Areas\App\Views\Inspections\ExecuteChecklist.cshtml" />
     <Content Include="Areas\App\Views\Inspections\Index.cshtml" />
+    <Content Include="Areas\App\Views\Inspections\NcDetails.cshtml" />
     <Content Include="Areas\App\Views\Inspections\Setup.cshtml" />
     <Content Include="Areas\App\Views\Inspections\_CreateOrEditModal.cshtml" />
+    <Content Include="Areas\App\Views\Inspections\_GetInspectionChecklistModal.cshtml" />
+    <Content Include="Areas\App\Views\Inspections\_SendToExternalModal.cshtml" />
+    <Content Include="Areas\App\Views\Inspections\_SendToInternalModal.cshtml" />
     <None Include="Areas\App\Views\InternalAuditActivities\Index.cshtml" />
     <Content Include="Areas\App\Views\InternalAuditActivities\ViewInternalAuditActivity.cshtml" />
     <Content Include="Areas\App\Views\InternalAuditActivities\_GetAuditPlanActivityModel.cshtml" />
@@ -1510,9 +1517,12 @@
     <Content Include="Areas\App\Views\ManagementOfChanges\CreateOrEdit.cshtml" />
     <Content Include="Areas\App\Views\ManagementOfChanges\Index.cshtml" />
     <Content Include="Areas\App\Views\ManagementOfChanges\Setup.cshtml" />
+    <Content Include="Areas\App\Views\ManagementOfChanges\ViewFile.cshtml" />
     <Content Include="Areas\App\Views\ManagementOfChanges\ViewManagementOfChange.cshtml" />
     <Content Include="Areas\App\Views\ManagementOfChanges\_CreateOrEditModal.cshtml" />
+    <Content Include="Areas\App\Views\ManagementOfChanges\_MOCFileExplorer.cshtml" />
     <Content Include="Areas\App\Views\ManagementOfChanges\_ManagementOfChangeOrganizationUnitLookupTableModal.cshtml" />
+    <Content Include="Areas\App\Views\ManagementOfChanges\_SendForApprovalModal.cshtml" />
     <Content Include="Areas\App\Views\ManagementOfChanges\_ViewManagementOfChangeModal.cshtml" />
     <Content Include="Areas\App\Views\ManagementReviewAgendas\CreateOrEdit.cshtml" />
     <Content Include="Areas\App\Views\ManagementReviewAgendas\Index.cshtml" />
@@ -1592,6 +1602,7 @@
     <Content Include="Areas\App\Views\Objectives\Components\ObjectiveStats\zt0aubn0.5ws~" />
     <Content Include="Areas\App\Views\Objectives\Components\ObjectiveTeamListing\Default.cshtml" />
     <Content Include="Areas\App\Views\Objectives\CreateOrEdit.cshtml" />
+    <Content Include="Areas\App\Views\Objectives\ComprehensiveReport.cshtml" />
     <Content Include="Areas\App\Views\Objectives\CreateOrEditModal.cshtml" />
     <Content Include="Areas\App\Views\Objectives\Dashboard.cshtml" />
     <Content Include="Areas\App\Views\Objectives\Index.cshtml" />

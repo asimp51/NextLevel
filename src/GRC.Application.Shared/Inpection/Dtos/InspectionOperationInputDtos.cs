@@ -1,0 +1,320 @@
+using System;
+using System.Collections.Generic;
+
+namespace GRC.Inpection.Dtos
+{
+    /// <summary>
+    /// DTO for vendor lookup in dropdowns
+    /// </summary>
+    public class VendorLookupDto
+    {
+        public int Id { get; set; }
+        public string SupplierName { get; set; }
+        public string PrimaryEmail { get; set; }
+        public string PrimaryContactPerson { get; set; }
+        public string PrimaryPhone { get; set; }
+        public string Location { get; set; }
+        public string Services { get; set; }
+    }
+
+    /// <summary>
+    /// Input for updating question finding (creates NC if Non-Compliant)
+    /// </summary>
+    public class UpdateQuestionFindingInput
+    {
+        public int InspectionId { get; set; }
+        public string QuestionId { get; set; }
+        public int FindingId { get; set; } // 1=Compliant, 2=NC, 3=N/A, 4=Not Audited
+        public string Description { get; set; }
+
+        // NC details (required when FindingId = 2)
+        public string NcTitle { get; set; }
+        public string NcDescription { get; set; }
+        public string Location { get; set; }
+    }
+
+    /// <summary>
+    /// Input for sending NC to external vendor
+    /// </summary>
+    public class SendToExternalInput
+    {
+        public int InspectionId { get; set; }
+        public string NcId { get; set; }
+        public int? VendorId { get; set; }
+        public string VendorName { get; set; }
+        public string VendorEmail { get; set; }
+        public List<string> AdditionalEmails { get; set; } = new List<string>();
+        public string Message { get; set; } // Optional message to include
+        public DateTime? DueDate { get; set; } // Due date for vendor response
+        public int ExpiryDays { get; set; } = 7; // Default 7 days for token expiry
+        public bool RequiresRootCause { get; set; } = true;
+    }
+
+    /// <summary>
+    /// Input for adding communication message
+    /// </summary>
+    public class AddCommunicationInput
+    {
+        public int InspectionId { get; set; }
+        public string NcId { get; set; }
+        public string Message { get; set; }
+        public string ParentId { get; set; } // For threaded replies
+        public List<string> AttachmentIds { get; set; } = new List<string>();
+
+        // For external users (token-based access)
+        public bool IsExternal { get; set; }
+        public string AccessToken { get; set; }
+        public string ExternalUserName { get; set; }
+        public string ExternalUserEmail { get; set; }
+    }
+
+    /// <summary>
+    /// Input for deleting a communication message (soft delete)
+    /// </summary>
+    public class DeleteCommunicationInput
+    {
+        public int InspectionId { get; set; }
+        public string NcId { get; set; }
+        public string CommunicationId { get; set; }
+
+        // For external users (token-based access)
+        public bool IsExternal { get; set; }
+        public string AccessToken { get; set; }
+    }
+
+    /// <summary>
+    /// Input for uploading evidence file
+    /// </summary>
+    public class UploadEvidenceInput
+    {
+        public int InspectionId { get; set; }
+        public string NcId { get; set; }
+        public string FileName { get; set; }
+        public string FileType { get; set; }
+        public string ContentType { get; set; }
+        public long FileSize { get; set; }
+        public byte[] FileContent { get; set; } // File bytes for Azure upload
+        public string Base64Content { get; set; } // Alternative: Base64 encoded
+
+        // For external users
+        public bool UploadedByExternal { get; set; }
+        public string AccessToken { get; set; }
+        public string ExternalUserName { get; set; }
+        public string ExternalUserEmail { get; set; }
+    }
+
+    /// <summary>
+    /// Input for accepting or rejecting evidence
+    /// </summary>
+    public class ReviewEvidenceInput
+    {
+        public int InspectionId { get; set; }
+        public string NcId { get; set; }
+        public string FileId { get; set; }
+        public bool Accept { get; set; } // true = Accept, false = Reject
+        public string Comment { get; set; } // Required for rejection
+    }
+
+    /// <summary>
+    /// Input for submitting root cause analysis
+    /// </summary>
+    public class SubmitRootCauseInput
+    {
+        public int InspectionId { get; set; }
+        public string NcId { get; set; }
+
+        // 4 Text Areas
+        public string ImmediateCause { get; set; }
+        public string UnderlyingCause { get; set; }
+        public string CorrectiveAction { get; set; }
+        public string PreventiveAction { get; set; }
+
+        // For external users
+        public bool IsExternalSubmission { get; set; }
+        public string AccessToken { get; set; }
+        public string ExternalUserName { get; set; }
+        public string ExternalUserEmail { get; set; }
+    }
+
+    /// <summary>
+    /// Input for approving or rejecting root cause
+    /// </summary>
+    public class ReviewRootCauseInput
+    {
+        public int InspectionId { get; set; }
+        public string NcId { get; set; }
+        public bool Approve { get; set; } // true = Approve, false = Reject
+        public string Comment { get; set; } // Required for rejection
+    }
+
+    /// <summary>
+    /// Input for changing NC status
+    /// </summary>
+    public class ChangeNcStatusInput
+    {
+        public int InspectionId { get; set; }
+        public string NcId { get; set; }
+        public int NewStatus { get; set; } // 1=Open, 2=InProgress, 3=Closed
+        public string Comment { get; set; }
+    }
+
+    /// <summary>
+    /// Input for closing NC
+    /// </summary>
+    public class CloseNcInput
+    {
+        public int InspectionId { get; set; }
+        public string NcId { get; set; }
+        public string ClosureComment { get; set; }
+    }
+
+    /// <summary>
+    /// Input for sending NC to internal user
+    /// </summary>
+    public class SendToInternalInput
+    {
+        public int InspectionId { get; set; }
+        public string NcId { get; set; }
+        public List<string> AssignedUserIds { get; set; } = new List<string>(); // UserId from Employee
+        public List<string> AssignedUserNames { get; set; } = new List<string>(); // FullName
+        public string Message { get; set; }
+        public DateTime? DueDate { get; set; }
+        public bool RequiresRootCause { get; set; } = true;
+    }
+
+    /// <summary>
+    /// Input for external user accessing via token
+    /// </summary>
+    public class ExternalAccessInput
+    {
+        public string AccessToken { get; set; }
+    }
+
+    /// <summary>
+    /// Output for external access validation
+    /// </summary>
+    public class ExternalAccessOutput
+    {
+        public bool IsValid { get; set; }
+        public bool IsExpired { get; set; }
+        public string ErrorMessage { get; set; }
+
+        public int InspectionId { get; set; }
+        public string InspectionTitle { get; set; }
+        public string NcId { get; set; }
+        public NonConformityDto NonConformity { get; set; }
+        public bool RequiresRootCause { get; set; }
+
+        public string VendorName { get; set; }
+        public DateTime? ExpiresAt { get; set; }
+    }
+
+    /// <summary>
+    /// Output for inspection dashboard in expanded row
+    /// </summary>
+    public class InspectionDashboardDto
+    {
+        public int InspectionId { get; set; }
+        public string InspectionTitle { get; set; }
+        public DateTime InspectionDate { get; set; }
+        public string InspectorName { get; set; }
+
+        // Statistics
+        public int TotalQuestions { get; set; }
+        public int CompliantCount { get; set; }
+        public int NonCompliantCount { get; set; }
+        public int NotApplicableCount { get; set; }
+        public int NotAuditedCount { get; set; }
+        public int AnsweredCount { get; set; }
+
+        public decimal ComplianceRate { get; set; } // Percentage
+        public decimal ProgressRate { get; set; } // Percentage
+
+        // Non-Conformities summary
+        public int OpenNcCount { get; set; }
+        public int InProgressNcCount { get; set; }
+        public int ClosedNcCount { get; set; }
+
+        // External actions
+        public int PendingExternalCount { get; set; }
+        public int PendingEvidenceReviewCount { get; set; }
+    }
+
+    /// <summary>
+    /// Output for NC list with card display
+    /// </summary>
+    public class NonConformityListItemDto
+    {
+        public string NcId { get; set; }
+        public string QuestionId { get; set; }
+        public string Title { get; set; }
+        public string Description { get; set; }
+        public string Location { get; set; }
+        public DateTime ReportedAt { get; set; }
+        public string ReportedBy { get; set; }
+        public int Status { get; set; }
+        public string StatusText { get; set; }
+
+        // External info
+        public bool HasExternalAccess { get; set; }
+        public string VendorName { get; set; }
+        public string ExternalMessage { get; set; }
+        public DateTime? ExternalDueDate { get; set; }
+        public int UnreadCommunicationCount { get; set; }
+        public int PendingEvidenceCount { get; set; }
+
+        // Latest external feedback (for card display)
+        public string LatestExternalFeedback { get; set; }
+        public DateTime? LatestExternalFeedbackAt { get; set; }
+
+        // Internal info
+        public bool HasInternalAccess { get; set; }
+        public List<string> AssignedUserIds { get; set; } = new List<string>();
+        public List<string> AssignedUserNames { get; set; } = new List<string>();
+        public string InternalMessage { get; set; }
+        public DateTime? InternalDueDate { get; set; }
+
+        // Root Cause info
+        public bool RequiresRootCause { get; set; }
+        public int RootCauseStatus { get; set; } // 0=NotStarted, 1=Pending, 2=Approved, 3=Rejected
+        public string RootCauseStatusText { get; set; }
+    }
+
+    /// <summary>
+    /// Output for communication list
+    /// </summary>
+    public class CommunicationListDto
+    {
+        public string NcId { get; set; }
+        public string NcTitle { get; set; }
+        public List<CommunicationDto> Communications { get; set; } = new List<CommunicationDto>();
+    }
+
+    /// <summary>
+    /// Output for files list with accept/reject status
+    /// </summary>
+    public class FileEvidenceListDto
+    {
+        public int InspectionId { get; set; }
+        public List<FileEvidenceWithNcDto> Files { get; set; } = new List<FileEvidenceWithNcDto>();
+    }
+
+    /// <summary>
+    /// File evidence with NC reference
+    /// </summary>
+    public class FileEvidenceWithNcDto : FileEvidenceDto
+    {
+        public string NcId { get; set; }
+        public string NcTitle { get; set; }
+    }
+
+    /// <summary>
+    /// Output for audit trail
+    /// </summary>
+    public class AuditTrailListDto
+    {
+        public int InspectionId { get; set; }
+        public string NcId { get; set; } // Optional filter
+        public List<AuditTrailEntryDto> Entries { get; set; } = new List<AuditTrailEntryDto>();
+    }
+}

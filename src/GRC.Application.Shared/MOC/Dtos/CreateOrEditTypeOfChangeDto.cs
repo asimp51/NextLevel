@@ -12,5 +12,6 @@ namespace GRC.MOC.Dtos
 
         public string Description { get; set; }
 
+        public bool IsStatic { get; set; }
     }
 }

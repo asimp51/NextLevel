@@ -1,0 +1,104 @@
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.Inspections
+@using GRC.Web.Areas.App.Startup
+@model CreateOrEditInspectionChecklistViewModel
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.InspectionsSetup;
+}
+
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/Inspections/ChecklistCreateOrEdit.js" asp-append-version="true"></script>
+}
+
+@section Styles
+{
+    <style>
+        #checklistTable td[contenteditable="true"] {
+            background-color: #fff;
+            cursor: text;
+            min-height: 30px;
+        }
+
+        #checklistTable td[contenteditable="true"]:focus {
+            background-color: #fffacd;
+            outline: 2px solid #007bff;
+        }
+
+        .cell-selected {
+            background-color: #cce5ff !important;
+            outline: 2px solid #007bff;
+        }
+
+        .title-cell, .subtitle-cell, .question-cell {
+            cursor: cell;
+        }
+    </style>
+}
+
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fal fa-clipboard-check"></i>@L("InspectionChecklist")
+        <small>
+            @(Model.IsEditMode ? L("EditChecklist") : L("CreateChecklist"))
+        </small>
+    </h1>
+    <a href="/App/Inspections/Setup" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed">
+        <i class="fal fa-arrow-left"></i> @L("Back")
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-12 anidiv">
+        <form name="InspectionChecklistForm" id="InspectionChecklistForm" role="form" novalidate class="form-validation">
+            @if (Model.IsEditMode)
+            {
+                <input type="hidden" name="id" value="@Model.InspectionChecklist.Id" />
+            }
+            <input type="hidden" id="ExistingJsonData" value="@(Model.InspectionChecklist.JsonData ?? "")" />
+
+            <!-- Checklist Name and Description -->
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="ChecklistName">@L("ChecklistName") <span class="text-danger">*</span></label>
+                    <input type="text" name="ChecklistName" id="ChecklistName" class="form-control" value="@(Model.InspectionChecklist.ChecklistName ?? "")" required maxlength="256" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="Description">@L("Description")</label>
+                    <input type="text" name="Description" id="Description" class="form-control" value="@(Model.InspectionChecklist.Description ?? "")" maxlength="500" />
+                </div>
+            </div>
+
+            <!-- Toolbar -->
+            <div class="toolbar mt-3" id="tableToolbar">
+                <button type="button" id="addRowBtn" class="btn btn-sm btn-primary">
+                    <i class="fa fa-plus"></i> @L("AddRow")
+                </button>
+            </div>
+
+            <!-- Checklist Table -->
+            <div class="table-responsive mt-3" id="checklistTableContainer">
+                <table id="checklistTable" class="table table-bordered">
+                    <thead>
+                        <tr id="tableHeaderRow">
+                            <th style="width: 60px;">@L("Actions")</th>
+                            <th class="title-header" style="width: 200px;">@L("Title")</th>
+                            <th class="subtitle-header" style="width: 200px;">@L("Subtitle")</th>
+                            <th>@L("Questions")</th>
+                        </tr>
+                    </thead>
+                    <tbody id="checklistTableBody">
+                        <!-- Rows will be added dynamically -->
+                    </tbody>
+                </table>
+            </div>
+
+            <footer class="mt-3">
+                <button type="button" id="saveBtn" class="btn btn-primary">
+                    <i class="fa fa-save"></i> @L("Save")
+                </button>
+            </footer>
+        </form>
+    </div>
+</div>

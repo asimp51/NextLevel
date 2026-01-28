@@ -15,6 +15,8 @@ namespace GRC.Inpection.Dtos
 
         public int? ChecklistId { get; set; }
 
+        public string JsonData { get; set; }
+
         public string Shift { get; set; }
 
         public string ExternalUser { get; set; }

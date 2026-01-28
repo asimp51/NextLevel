@@ -9,6 +9,7 @@ using Abp.Linq;
 using Abp.Linq.Extensions;
 using Abp.Organizations;
 using Abp.Timing;
+using Abp.UI;
 using DocumentFormat.OpenXml.Office2010.ExcelAc;
 using DocumentFormat.OpenXml.Spreadsheet;
 using GRC.Authorization;
@@ -1214,23 +1215,53 @@ namespace GRC.ObjectiveManagement
         [AbpAuthorize(AppPermissions.Pages_Objectives_Delete)]
         public async Task<object> Delete(EntityDto input)
         {
-            var keyResult = await _objectiveRepository.FirstOrDefaultAsync((int)input.Id);
-            var Id = keyResult.ParentId;
+            var objective = await _objectiveRepository.FirstOrDefaultAsync((int)input.Id);
+
+            if (objective == null)
+            {
+                throw new UserFriendlyException(L("ObjectiveNotFound"));
+            }
+
+            var parentId = objective.ParentId;
+
             using (var unitOfWork = _unitOfWorkManager.Begin())
             {
-                if (keyResult.ParentId == null)
-                    await _objectiveRepository.DeleteAsync(c => c.ParentId == input.Id);
-                else
-                    await _objectiveRepository.DeleteAsync(c => c.ParentId == input.Id);
+                // Recursively delete all children (nested hierarchy)
+                await DeleteObjectiveWithChildrenAsync(input.Id);
 
-                await _objectiveRepository.DeleteAsync(input.Id);
                 await _unitOfWorkManager.Current.SaveChangesAsync();
-
                 unitOfWork.Complete();
             }
 
-            var Objective = await _objectiveRepository.FirstOrDefaultAsync((int)Id);
-            return Objective.Progress;
+            // Return parent's progress if parent exists, otherwise return 0
+            if (parentId.HasValue)
+            {
+                var parentObjective = await _objectiveRepository.FirstOrDefaultAsync((int)parentId.Value);
+                return parentObjective?.Progress ?? 0;
+            }
+
+            return 0;
+        }
+
+        /// <summary>
+        /// Recursively deletes an objective and all its children (nested hierarchy)
+        /// </summary>
+        private async Task DeleteObjectiveWithChildrenAsync(int objectiveId)
+        {
+            // Get all immediate children
+            var children = await _objectiveRepository.GetAll()
+                .Where(o => o.ParentId == objectiveId)
+                .Select(o => o.Id)
+                .ToListAsync();
+
+            // Recursively delete each child and its descendants
+            foreach (var childId in children)
+            {
+                await DeleteObjectiveWithChildrenAsync(childId);
+            }
+
+            // Delete the objective itself
+            await _objectiveRepository.DeleteAsync(objectiveId);
         }
 
         public async Task<FileDto> GetObjectivesToExcel(GetAllObjectivesForExcelInput input)

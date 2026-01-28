@@ -187,6 +187,28 @@ namespace GRC.Web.Chat.SignalR
             }
         }
 
+        public async Task SendNcCommunication(IReadOnlyList<IOnlineClient> clients, NcCommunicationMessageDto message)
+        {
+            foreach (var client in clients)
+            {
+                var signalRClient = GetSignalRClientOrNull(client);
+                if (signalRClient == null)
+                {
+                    continue;
+                }
+
+                try
+                {
+                    await signalRClient.SendAsync("getNcCommunication", message);
+                }
+                catch (Exception ex)
+                {
+                    Logger.Warn("Could not send NC communication to client: " + client.ConnectionId);
+                    Logger.Warn(ex.ToString(), ex);
+                }
+            }
+        }
+
         private IClientProxy GetSignalRClientOrNull(IOnlineClient client)
         {
             var signalRClient = _chatHub.Clients.Client(client.ConnectionId);

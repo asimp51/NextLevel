@@ -152,6 +152,16 @@ namespace GRC.InternalAudit.Dtos
         public string ChatGuid { get; set; }
     }
 
+    /// <summary>
+    /// Input for soft deleting a communication (only sender can delete their own message)
+    /// </summary>
+    public class SoftDeleteCommunicationInput
+    {
+        public int InternalAuditPlanChecklistId { get; set; }
+        public string QuestionGuid { get; set; }
+        public string ChatGuid { get; set; }
+    }
+
     // ============================================
     // Finding Input DTOs
     // ============================================

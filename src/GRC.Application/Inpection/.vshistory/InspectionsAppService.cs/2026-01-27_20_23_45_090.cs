@@ -1,0 +1,1862 @@
+﻿using Abp.Organizations;
+
+using System;
+using System.Linq;
+using System.Linq.Dynamic.Core;
+using Abp.Linq.Extensions;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Abp.Domain.Repositories;
+using GRC.Inpection.Dtos;
+using GRC.Dto;
+using Abp.Application.Services.Dto;
+using GRC.Authorization;
+using GRC.Authorization.Users;
+using Abp.Extensions;
+using Abp.Authorization;
+using Microsoft.EntityFrameworkCore;
+using Abp.UI;
+using GRC.Storage;
+using GRC.Inspection;
+using GRC.Inspection.Dtos;
+using GRC.MRM.Dtos;
+using GRC.StoreProcedure;
+using GRC.QMS.App.InternalAudit;
+using Microsoft.Data.SqlClient;
+using Newtonsoft.Json;
+using GRC.FileStorage;
+using GRC.BCM;
+using Abp.BackgroundJobs;
+using GRC.Chat;
+using Abp.RealTime;
+
+namespace GRC.Inpection
+{
+    [AbpAuthorize(AppPermissions.Pages_Inspections)]
+    public class InspectionsAppService : GRCAppServiceBase, IInspectionsAppService
+    {
+        private readonly IRepository<GRC.Inpection.Inspection> _inspectionRepository;
+        private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
+        private readonly IRepository<InpectionType> _lookup_inspectionTypeRepository;
+        private readonly IRepository<InspectionLocation> _lookup_inspectionLocationRepository;
+        private readonly IRepository<User, long> _lookup_userRepository;
+        private readonly IStoreProcedureRepository _storeProcedureRepository;
+        private readonly IRepository<ChecklistDetail> _checklistDetailRepository;
+        private readonly IBlobMethods _blobMethods;
+        private readonly IRepository<Vendor> _vendorRepository;
+        private readonly IBackgroundJobManager _backgroundJobManager;
+        private readonly IChatCommunicator _chatCommunicator;
+        private readonly IOnlineClientManager _onlineClientManager;
+
+        public InspectionsAppService(
+            IRepository<GRC.Inpection.Inspection> inspectionRepository,
+            IRepository<OrganizationUnit, long> lookup_organizationUnitRepository,
+            IRepository<InpectionType> lookup_inspectionTypeRepository,
+            IRepository<InspectionLocation> lookup_inspectionLocationRepository,
+            IRepository<User, long> lookup_userRepository,
+            IStoreProcedureRepository storeProcedureRepository,
+            IRepository<ChecklistDetail> checklistDetailRepository,
+            IBlobMethods blobMethods,
+            IRepository<Vendor> vendorRepository,
+            IBackgroundJobManager backgroundJobManager,
+            IChatCommunicator chatCommunicator,
+            IOnlineClientManager onlineClientManager)
+        {
+            _inspectionRepository = inspectionRepository;
+            _lookup_organizationUnitRepository = lookup_organizationUnitRepository;
+            _lookup_inspectionTypeRepository = lookup_inspectionTypeRepository;
+            _lookup_inspectionLocationRepository = lookup_inspectionLocationRepository;
+            _lookup_userRepository = lookup_userRepository;
+            _storeProcedureRepository = storeProcedureRepository;
+            _checklistDetailRepository = checklistDetailRepository;
+            _blobMethods = blobMethods;
+            _vendorRepository = vendorRepository;
+            _backgroundJobManager = backgroundJobManager;
+            _chatCommunicator = chatCommunicator;
+            _onlineClientManager = onlineClientManager;
+        }
+
+        public async Task<PagedResultDto<GetInspectionForViewDto>> GetAll(GetAllInspectionsInput input)
+        {
+
+            var filteredInspections = _inspectionRepository.GetAll()
+                        .Include(e => e.OrganizationUnitFk)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Title.Contains(input.Filter) || e.Purpose.Contains(input.Filter) || e.Shift.Contains(input.Filter) || e.ExternalUser.Contains(input.Filter) || e.FilePath.Contains(input.Filter) || e.FileExtension.Contains(input.Filter) || e.InternalUser.Contains(input.Filter) || e.FileName.Contains(input.Filter))
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.TitleFilter), e => e.Title == input.TitleFilter)
+                        .WhereIf(input.MinDateFilter != null, e => e.Date >= input.MinDateFilter)
+                        .WhereIf(input.MaxDateFilter != null, e => e.Date <= input.MaxDateFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.PurposeFilter), e => e.Purpose == input.PurposeFilter)
+                        .WhereIf(input.MinStatusFilter != null, e => e.Status >= input.MinStatusFilter)
+                        .WhereIf(input.MaxStatusFilter != null, e => e.Status <= input.MaxStatusFilter)
+                        .WhereIf(input.MinChecklistIdFilter != null, e => e.ChecklistId >= input.MinChecklistIdFilter)
+                        .WhereIf(input.MaxChecklistIdFilter != null, e => e.ChecklistId <= input.MaxChecklistIdFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.ShiftFilter), e => e.Shift == input.ShiftFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.ExternalUserFilter), e => e.ExternalUser == input.ExternalUserFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.FilePathFilter), e => e.FilePath == input.FilePathFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.FileExtensionFilter), e => e.FileExtension == input.FileExtensionFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.InternalUserFilter), e => e.InternalUser == input.InternalUserFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.FileNameFilter), e => e.FileName == input.FileNameFilter)
+                        .WhereIf(input.MinFileSizeFilter != null, e => e.FileSize >= input.MinFileSizeFilter)
+                        .WhereIf(input.MaxFileSizeFilter != null, e => e.FileSize <= input.MaxFileSizeFilter)
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter);
+
+            var pagedAndFilteredInspections = filteredInspections
+                .OrderBy(input.Sorting ?? "id asc")
+                .PageBy(input);
+
+            var inspections = from o in pagedAndFilteredInspections
+                              join o1 in _lookup_organizationUnitRepository.GetAll() on o.OrganizationUnitId equals o1.Id into j1
+                              from s1 in j1.DefaultIfEmpty()
+
+                              join o2 in _lookup_inspectionTypeRepository.GetAll() on o.InspectionTypeId equals o2.Id into j2
+                              from s2 in j2.DefaultIfEmpty()
+
+                              join o3 in _lookup_inspectionLocationRepository.GetAll() on o.InspectionLocationId equals o3.Id into j3
+                              from s3 in j3.DefaultIfEmpty()
+
+                              join o4 in _checklistDetailRepository.GetAll() on o.ChecklistId equals o4.Id into j4
+                              from s4 in j4.DefaultIfEmpty()
+
+                              select new
+                              {
+
+                                  o.Title,
+                                  o.Date,
+                                  o.Purpose,
+                                  o.Status,
+                                  o.ChecklistId,
+                                  o.Shift,
+                                  o.ExternalUser,
+                                  o.FilePath,
+                                  o.FileExtension,
+                                  o.InternalUser,
+                                  o.FileName,
+                                  o.FileSize,
+                                  o.InspectionTypeId,
+                                  o.InspectionLocationId,
+                                  Id = o.Id,
+                                  OrganizationUnitDisplayName = s1 == null || s1.DisplayName == null ? "" : s1.DisplayName.ToString(),
+                                  InspectionTypeTitle = s2 == null || s2.Title == null ? "" : s2.Title.ToString(),
+                                  InspectionLocationTitle = s3 == null || s3.Title == null ? "" : s3.Title.ToString(),
+                                  ChecklistName = s4 == null || s4.ChecklistName == null ? "" : s4.ChecklistName.ToString()
+                              };
+
+            var totalCount = await filteredInspections.CountAsync();
+
+            var dbList = await inspections.ToListAsync();
+            var results = new List<GetInspectionForViewDto>();
+
+            foreach (var o in dbList)
+            {
+                var res = new GetInspectionForViewDto()
+                {
+                    Inspection = new InspectionDto
+                    {
+
+                        Title = o.Title,
+                        Date = o.Date,
+                        Purpose = o.Purpose,
+                        Status = o.Status,
+                        ChecklistId = o.ChecklistId,
+                        Shift = o.Shift,
+                        ExternalUser = o.ExternalUser,
+                        FilePath = o.FilePath,
+                        FileExtension = o.FileExtension,
+                        InternalUser = o.InternalUser,
+                        FileName = o.FileName,
+                        FileSize = o.FileSize,
+                        InspectionTypeId = o.InspectionTypeId,
+                        InspectionLocationId = o.InspectionLocationId,
+                        Id = o.Id,
+                    },
+                    OrganizationUnitDisplayName = o.OrganizationUnitDisplayName,
+                    InspectionTypeTitle = o.InspectionTypeTitle,
+                    InspectionLocationTitle = o.InspectionLocationTitle,
+                    ChecklistName = o.ChecklistName
+                };
+
+                results.Add(res);
+            }
+
+            return new PagedResultDto<GetInspectionForViewDto>(
+                totalCount,
+                results
+            );
+
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_Inspections_Edit)]
+        public async Task<GetInspectionForEditOutput> GetInspectionForEdit(EntityDto input)
+        {
+            var inspection = await _inspectionRepository.FirstOrDefaultAsync(input.Id);
+
+            var output = new GetInspectionForEditOutput { Inspection = ObjectMapper.Map<CreateOrEditInspectionDto>(inspection) };
+
+            if (output.Inspection.OrganizationUnitId != null)
+            {
+                var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.Inspection.OrganizationUnitId);
+                output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
+            }
+
+            if (output.Inspection.InspectionTypeId != null)
+            {
+                var _lookupInspectionType = await _lookup_inspectionTypeRepository.FirstOrDefaultAsync((int)output.Inspection.InspectionTypeId);
+                output.InspectionTypeTitle = _lookupInspectionType?.Title?.ToString();
+            }
+
+            if (output.Inspection.InspectionLocationId != null)
+            {
+                var _lookupInspectionLocation = await _lookup_inspectionLocationRepository.FirstOrDefaultAsync((int)output.Inspection.InspectionLocationId);
+                output.InspectionLocationTitle = _lookupInspectionLocation?.Title?.ToString();
+            }
+
+            return output;
+        }
+
+        public async Task CreateOrEdit(CreateOrEditInspectionDto input)
+        {
+            if (input.Id == null)
+            {
+                await Create(input);
+            }
+            else
+            {
+                await Update(input);
+            }
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_Inspections_Create)]
+        protected virtual async Task Create(CreateOrEditInspectionDto input)
+        {
+            var inspection = ObjectMapper.Map<GRC.Inpection.Inspection>(input);
+
+            if (AbpSession.TenantId != null)
+            {
+                inspection.TenantId = (int?)AbpSession.TenantId;
+            }
+
+            // Set default status to Scheduled (1) on create
+            inspection.Status = (int)GRC.Status.ModuleStatusNames.Inspection.Scheduled;
+
+            await _inspectionRepository.InsertAsync(inspection);
+
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_Inspections_Edit)]
+        protected virtual async Task Update(CreateOrEditInspectionDto input)
+        {
+            var inspection = await _inspectionRepository.FirstOrDefaultAsync((int)input.Id);
+            ObjectMapper.Map(input, inspection);
+
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_Inspections_Delete)]
+        public async Task Delete(EntityDto input)
+        {
+            await _inspectionRepository.DeleteAsync(input.Id);
+        }
+        [AbpAuthorize(AppPermissions.Pages_Inspections)]
+        public async Task<List<InspectionOrganizationUnitLookupTableDto>> GetAllOrganizationUnitForTableDropdown()
+        {
+            return await _lookup_organizationUnitRepository.GetAll()
+                .Select(organizationUnit => new InspectionOrganizationUnitLookupTableDto
+                {
+                    Id = organizationUnit.Id,
+                    DisplayName = organizationUnit == null || organizationUnit.DisplayName == null ? "" : organizationUnit.DisplayName.ToString()
+                }).ToListAsync();
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_Inspections)]
+        public async Task<List<InspectionTypeLookupTableDto>> GetAllInspectionTypeForTableDropdown()
+        {
+            return await _lookup_inspectionTypeRepository.GetAll()
+                .Select(inspectionType => new InspectionTypeLookupTableDto
+                {
+                    Id = inspectionType.Id,
+                    DisplayName = inspectionType == null || inspectionType.Title == null ? "" : inspectionType.Title.ToString()
+                }).ToListAsync();
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_Inspections)]
+        public async Task<List<InspectionLocationLookupTableDto>> GetAllInspectionLocationForTableDropdown()
+        {
+            return await _lookup_inspectionLocationRepository.GetAll()
+                .Select(inspectionLocation => new InspectionLocationLookupTableDto
+                {
+                    Id = inspectionLocation.Id,
+                    DisplayName = inspectionLocation == null || inspectionLocation.Title == null ? "" : inspectionLocation.Title.ToString()
+                }).ToListAsync();
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_Inspections)]
+        public async Task<IEnumerable<Employee>> UserListWithDepartment()
+        {
+            var parameters = new SqlParameter[] {
+                new SqlParameter("@TenantId", AbpSession.TenantId ?? 0)
+            };
+            var data = ObjectMapper.Map<List<Employee>>(await _storeProcedureRepository.GetStoreProcedureService("GetAllUserWithDepartment", parameters));
+            var groupedData = data.GroupBy(c => new { c.DisplayName, c.Id, c.ParentId }).ToList();
+            List<Employee> result = new List<Employee>();
+
+            foreach (var group in groupedData)
+            {
+                var parentNode = new Employee
+                {
+                    Id = group.Key.Id,
+                    ParentId = group.Key.ParentId,
+                    Fullname = group.Key.DisplayName,
+                    Icon = "home",
+                    Expanded = false,
+                    HasTeam = true,
+                    selectable = false,
+                };
+                result.Add(parentNode);
+                if (group.Key.ParentId != null)
+                {
+                    foreach (var itm in group)
+                    {
+                        var childNode = new Employee
+                        {
+                            Id = (itm.Id + "-" + itm.UserId),
+                            ParentId = group.Key.Id,
+                            UserId = itm.UserId,
+                            Fullname = itm.Fullname,
+                            DesignationTitle = itm.DesignationTitle,
+                            Expanded = false,
+                            HasTeam = true,
+                            selectable = true,
+                        };
+                        result.Add(childNode);
+                    }
+                }
+            }
+            return result;
+        }
+
+        public async Task<List<IncidentUserLookupTableDto1>> GetAllUserForTableDropdown()
+        {
+            return await (from u in _lookup_userRepository.GetAll()
+                          select new IncidentUserLookupTableDto1
+                          {
+                              Id = u.FullName,
+                              Text = u.FullName
+                          }).ToListAsync();
+        }
+
+        /// <summary>
+        /// Gets all vendors for dropdown selection
+        /// </summary>
+        [AbpAuthorize(AppPermissions.Pages_Inspections)]
+        public async Task<List<VendorLookupDto>> GetAllVendorsForDropdown()
+        {
+            return await _vendorRepository.GetAll()
+                .Select(v => new VendorLookupDto
+                {
+                    Id = v.Id,
+                    SupplierName = v.SupplierName,
+                    PrimaryEmail = v.PrimaryEmail,
+                    PrimaryContactPerson = v.PrimaryContactPerson,
+                    PrimaryPhone = v.PrimaryPhone,
+                    Location = v.Location,
+                    Services = v.Services
+                })
+                .OrderBy(v => v.SupplierName)
+                .ToListAsync();
+        }
+
+        /// <summary>
+        /// Gets vendor details by ID
+        /// </summary>
+        [AbpAuthorize(AppPermissions.Pages_Inspections)]
+        public async Task<VendorLookupDto> GetVendorById(int vendorId)
+        {
+            var vendor = await _vendorRepository.FirstOrDefaultAsync(vendorId);
+            if (vendor == null) return null;
+
+            return new VendorLookupDto
+            {
+                Id = vendor.Id,
+                SupplierName = vendor.SupplierName,
+                PrimaryEmail = vendor.PrimaryEmail,
+                PrimaryContactPerson = vendor.PrimaryContactPerson,
+                PrimaryPhone = vendor.PrimaryPhone,
+                Location = vendor.Location,
+                Services = vendor.Services
+            };
+        }
+
+        /// <summary>
+        /// Attaches a checklist to an inspection by copying the checklist's JsonData to the inspection.
+        /// </summary>
+        [AbpAuthorize(AppPermissions.Pages_Inspections_Edit)]
+        public async Task AttachChecklist(int inspectionId, int checklistId)
+        {
+            var inspection = await _inspectionRepository.FirstOrDefaultAsync(inspectionId);
+            if (inspection == null)
+            {
+                throw new UserFriendlyException(L("InspectionNotFound"));
+            }
+
+            var checklist = await _checklistDetailRepository.FirstOrDefaultAsync(checklistId);
+            if (checklist == null)
+            {
+                throw new UserFriendlyException(L("ChecklistNotFound"));
+            }
+
+            // Copy the checklist JsonData to inspection
+            inspection.ChecklistId = checklistId;
+            inspection.JsonData = checklist.JsonData;
+
+            await _inspectionRepository.UpdateAsync(inspection);
+        }
+
+        /// <summary>
+        /// Gets an inspection with its checklist data for execution.
+        /// </summary>
+        [AbpAuthorize(AppPermissions.Pages_Inspections)]
+        public async Task<GetInspectionForViewDto> GetInspectionWithChecklist(int inspectionId)
+        {
+            var inspection = await _inspectionRepository.GetAll()
+                .Include(e => e.OrganizationUnitFk)
+                .Include(e => e.InspectionTypeFk)
+                .Include(e => e.InspectionLocationFk)
+                .FirstOrDefaultAsync(e => e.Id == inspectionId);
+
+            if (inspection == null)
+            {
+                throw new UserFriendlyException(L("InspectionNotFound"));
+            }
+
+            string checklistName = null;
+            if (inspection.ChecklistId.HasValue)
+            {
+                var checklist = await _checklistDetailRepository.FirstOrDefaultAsync(inspection.ChecklistId.Value);
+                checklistName = checklist?.ChecklistName;
+            }
+
+            return new GetInspectionForViewDto
+            {
+                Inspection = new InspectionDto
+                {
+                    Id = inspection.Id,
+                    Title = inspection.Title,
+                    Date = inspection.Date,
+                    Purpose = inspection.Purpose,
+                    Status = inspection.Status,
+                    ChecklistId = inspection.ChecklistId,
+                    JsonData = inspection.JsonData,
+                    Shift = inspection.Shift,
+                    ExternalUser = inspection.ExternalUser,
+                    InternalUser = inspection.InternalUser,
+                    FilePath = inspection.FilePath,
+                    FileExtension = inspection.FileExtension,
+                    FileName = inspection.FileName,
+                    FileSize = inspection.FileSize,
+                    OrganizationUnitId = inspection.OrganizationUnitId,
+                    InspectionTypeId = inspection.InspectionTypeId,
+                    InspectionLocationId = inspection.InspectionLocationId
+                },
+                OrganizationUnitDisplayName = inspection.OrganizationUnitFk?.DisplayName,
+                InspectionTypeTitle = inspection.InspectionTypeFk?.Title,
+                InspectionLocationTitle = inspection.InspectionLocationFk?.Title,
+                ChecklistName = checklistName
+            };
+        }
+
+        /// <summary>
+        /// Updates the inspection's JsonData with answers from the checklist execution.
+        /// </summary>
+        [AbpAuthorize(AppPermissions.Pages_Inspections_Edit)]
+        public async Task UpdateInspectionJsonData(int inspectionId, string jsonData)
+        {
+            var inspection = await _inspectionRepository.FirstOrDefaultAsync(inspectionId);
+            if (inspection == null)
+            {
+                throw new UserFriendlyException(L("InspectionNotFound"));
+            }
+
+            inspection.JsonData = jsonData;
+            await _inspectionRepository.UpdateAsync(inspection);
+        }
+
+        #region Helper Methods
+
+        /// <summary>
+        /// Parses the JsonData to the structured DTO
+        /// </summary>
+        private InspectionChecklistJsonDto ParseJsonData(string jsonData)
+        {
+            if (string.IsNullOrWhiteSpace(jsonData))
+            {
+                return new InspectionChecklistJsonDto();
+            }
+
+            try
+            {
+                return JsonConvert.DeserializeObject<InspectionChecklistJsonDto>(jsonData) ?? new InspectionChecklistJsonDto();
+            }
+            catch
+            {
+                return new InspectionChecklistJsonDto();
+            }
+        }
+
+        /// <summary>
+        /// Serializes the structured DTO to JSON string
+        /// </summary>
+        private string SerializeJsonData(InspectionChecklistJsonDto data)
+        {
+            return JsonConvert.SerializeObject(data, Formatting.None, new JsonSerializerSettings
+            {
+                NullValueHandling = NullValueHandling.Ignore
+            });
+        }
+
+        /// <summary>
+        /// Finds a question in the JSON structure by ID
+        /// </summary>
+        private InspectionQuestionDto FindQuestion(InspectionChecklistJsonDto data, string questionId)
+        {
+            foreach (var title in data.Titles)
+            {
+                foreach (var subtitle in title.Subtitles)
+                {
+                    var question = subtitle.Questions.FirstOrDefault(q => q.Id == questionId);
+                    if (question != null) return question;
+                }
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// Finds a Non-Conformity by NC ID
+        /// </summary>
+        private (InspectionQuestionDto Question, NonConformityDto Nc) FindNonConformity(InspectionChecklistJsonDto data, string ncId)
+        {
+            foreach (var title in data.Titles)
+            {
+                foreach (var subtitle in title.Subtitles)
+                {
+                    foreach (var question in subtitle.Questions)
+                    {
+                        if (question.NonConformity?.NcId == ncId)
+                        {
+                            return (question, question.NonConformity);
+                        }
+                    }
+                }
+            }
+            return (null, null);
+        }
+
+        /// <summary>
+        /// Adds an audit trail entry
+        /// </summary>
+        private void AddAuditTrailEntry(InspectionChecklistJsonDto data, string action, string ncId, string questionId, string fileId, string details, string oldValue = null, string newValue = null, bool isExternal = false, string externalUserName = null, Dictionary<string, object> metadata = null)
+        {
+            var entry = new AuditTrailEntryDto
+            {
+                Id = Guid.NewGuid().ToString(),
+                Action = action,
+                NcId = ncId,
+                QuestionId = questionId,
+                FileId = fileId,
+                Timestamp = DateTime.UtcNow,
+                UserId = isExternal ? null : AbpSession.UserId,
+                UserName = isExternal ? externalUserName : GetCurrentUserName(),
+                IsExternal = isExternal,
+                Details = details,
+                OldValue = oldValue,
+                NewValue = newValue,
+                Metadata = metadata ?? new Dictionary<string, object>()
+            };
+
+            data.AuditTrail.Add(entry);
+        }
+
+        /// <summary>
+        /// Gets the current user's name
+        /// </summary>
+        private string GetCurrentUserName()
+        {
+            if (AbpSession.UserId.HasValue)
+            {
+                var user = _lookup_userRepository.FirstOrDefault(AbpSession.UserId.Value);
+                return user?.FullName ?? "Unknown";
+            }
+            return "System";
+        }
+
+        /// <summary>
+        /// Generates a unique NC ID
+        /// </summary>
+        private string GenerateNcId()
+        {
+            return $"NC-{DateTime.UtcNow:yyyy}-{Guid.NewGuid().ToString("N").Substring(0, 6).ToUpper()}";
+        }
+
+        /// <summary>
+        /// Generates organized blob path for inspection files
+        /// Folder Structure:
+        /// Inspections/
+        ///   └── Inspection_{Id}/
+        ///       ├── General/                    - General inspection files
+        ///       ├── NonConformities/
+        ///       │   └── {NcId}/
+        ///       │       ├── Evidence/           - NC evidence files
+        ///       │       └── Communications/     - Communication attachments
+        ///       └── Reports/                    - Generated reports
+        /// </summary>
+        // Replace the problematic switch expression with a standard switch statement for C# 8.0 compatibility
+        private string GenerateBlobPath(int inspectionId, string fileType, string fileName, string ncId = null, string fileId = null)
+        {
+            fileId = fileId ?? Guid.NewGuid().ToString();
+            var basePath = $"Inspections/Inspection_{inspectionId}";
+            var fileTypeLower = fileType?.ToLower();
+
+            switch (fileTypeLower)
+            {
+                case "evidence":
+                    return $"{basePath}/NonConformities/{ncId}/Evidence/{fileId}_{fileName}";
+                case "communication":
+                    return $"{basePath}/NonConformities/{ncId}/Communications/{fileId}_{fileName}";
+                case "report":
+                    return $"{basePath}/Reports/{fileId}_{fileName}";
+                case "general":
+                default:
+                    return $"{basePath}/General/{fileId}_{fileName}";
+            }
+        }
+
+        #endregion
+
+        #region Non-Conformity Management
+
+        [AbpAuthorize(AppPermissions.Pages_Inspections_Edit)]
+        public async Task<NonConformityDto> UpdateQuestionFinding(UpdateQuestionFindingInput input)
+        {
+            var inspection = await _inspectionRepository.FirstOrDefaultAsync(input.InspectionId);
+            if (inspection == null)
+            {
+                throw new UserFriendlyException(L("InspectionNotFound"));
+            }
+
+            var data = ParseJsonData(inspection.JsonData);
+            var question = FindQuestion(data, input.QuestionId);
+
+            if (question == null)
+            {
+                throw new UserFriendlyException(L("QuestionNotFound"));
+            }
+
+            var oldFindingId = question.FindingId;
+            question.FindingId = input.FindingId;
+            question.Description = input.Description;
+            question.InspectedBy = GetCurrentUserName();
+            question.InspectedAt = DateTime.UtcNow;
+
+            NonConformityDto nc = null;
+
+            // Create NC if Non-Compliant
+            if (input.FindingId == FindingType.NonCompliant)
+            {
+                if (question.NonConformity == null)
+                {
+                    nc = new NonConformityDto
+                    {
+                        NcId = GenerateNcId(),
+                        Title = input.NcTitle ?? question.Question,
+                        Description = input.NcDescription ?? input.Description,
+                        Location = input.Location,
+                        ReportedAt = DateTime.UtcNow,
+                        ReportedBy = GetCurrentUserName(),
+                        ReportedByUserId = AbpSession.UserId,
+                        Status = NcStatus.Open,
+                        Communications = new List<CommunicationDto>(),
+                        Files = new List<FileEvidenceDto>(),
+                        RootCause = new RootCauseDto { Id = Guid.NewGuid().ToString(), Status = RootCauseStatus.NotStarted }
+                    };
+                    question.NonConformity = nc;
+
+                    AddAuditTrailEntry(data, AuditTrailActions.NC_CREATED, nc.NcId, input.QuestionId, null,
+                        $"Non-conformity created: {nc.Title}");
+                }
+                else
+                {
+                    nc = question.NonConformity;
+                }
+            }
+            else if (oldFindingId == FindingType.NonCompliant && input.FindingId != FindingType.NonCompliant)
+            {
+                // Finding changed from NC to something else - log it
+                AddAuditTrailEntry(data, AuditTrailActions.FINDING_CHANGED, question.NonConformity?.NcId, input.QuestionId, null,
+                    $"Finding changed from Non-Compliant to {GetFindingName(input.FindingId)}",
+                    "Non-Compliant", GetFindingName(input.FindingId));
+            }
+
+            inspection.JsonData = SerializeJsonData(data);
+            await _inspectionRepository.UpdateAsync(inspection);
+
+            return nc;
+        }
+
+        private string GetFindingName(int findingId)
+        {
+            return findingId switch
+            {
+                FindingType.Compliant => "Compliant",
+                FindingType.NonCompliant => "Non-Compliant",
+                FindingType.NotApplicable => "Not Applicable",
+                FindingType.NotAudited => "Not Audited",
+                _ => "Unknown"
+            };
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_Inspections_Edit)]
+        public async Task SendToExternal(SendToExternalInput input)
+        {
+            var inspection = await _inspectionRepository.FirstOrDefaultAsync(input.InspectionId);
+            if (inspection == null)
+            {
+                throw new UserFriendlyException(L("InspectionNotFound"));
+            }
+
+            var data = ParseJsonData(inspection.JsonData);
+            var (question, nc) = FindNonConformity(data, input.NcId);
+
+            if (nc == null)
+            {
+                throw new UserFriendlyException(L("NonConformityNotFound"));
+            }
+
+            // Set up external access
+            nc.ExternalAccess = new ExternalAccessDto
+            {
+                Id = Guid.NewGuid().ToString(),
+                VendorId = input.VendorId,
+                VendorName = input.VendorName,
+                VendorEmail = input.VendorEmail,
+                AdditionalEmails = input.AdditionalEmails ?? new List<string>(),
+                AccessToken = Guid.NewGuid().ToString(),
+                SentAt = DateTime.UtcNow,
+                ExpiresAt = DateTime.UtcNow.AddDays(input.ExpiryDays),
+                SentBy = GetCurrentUserName(),
+                SentByUserId = AbpSession.UserId
+            };
+
+            // Update status to In Progress
+            if (nc.Status == NcStatus.Open)
+            {
+                nc.Status = NcStatus.InProgress;
+            }
+
+            // Set root cause requirement
+            if (input.RequiresRootCause && nc.RootCause != null)
+            {
+                nc.RootCause.Status = RootCauseStatus.Pending;
+            }
+
+            AddAuditTrailEntry(data, AuditTrailActions.EXTERNAL_ACCESS_SENT, input.NcId, question.Id, null,
+                $"External access sent to {input.VendorName} ({input.VendorEmail})",
+                metadata: new Dictionary<string, object>
+                {
+                    { "vendorId", input.VendorId },
+                    { "vendorEmail", input.VendorEmail },
+                    { "additionalEmails", input.AdditionalEmails },
+                    { "expiresAt", nc.ExternalAccess.ExpiresAt }
+                });
+
+            inspection.JsonData = SerializeJsonData(data);
+            await _inspectionRepository.UpdateAsync(inspection);
+
+            // Send email notification to vendor
+            await _backgroundJobManager.EnqueueAsync<ExternalInspectionNotificationJob, ExternalInspectionNotificationJobArgs>(
+                new ExternalInspectionNotificationJobArgs
+                {
+                    TenantId = AbpSession.TenantId,
+                    InspectionId = input.InspectionId,
+                    InspectionTitle = inspection.Title,
+                    NcId = input.NcId,
+                    NcDescription = nc.Description,
+                    VendorId = input.VendorId,
+                    VendorName = input.VendorName,
+                    VendorEmail = input.VendorEmail,
+                    AdditionalEmails = input.AdditionalEmails,
+                    AccessToken = nc.ExternalAccess.AccessToken,
+                    Message = input.Message,
+                    RequiresRootCause = input.RequiresRootCause,
+                    SentAt = nc.ExternalAccess.SentAt,
+                    ExpiresAt = nc.ExternalAccess.ExpiresAt,
+                    SentByUserId = AbpSession.UserId,
+                    SentByName = GetCurrentUserName()
+                });
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_Inspections_Edit)]
+        public async Task SendToInternal(SendToInternalInput input)
+        {
+            var inspection = await _inspectionRepository.FirstOrDefaultAsync(input.InspectionId);
+            if (inspection == null)
+            {
+                throw new UserFriendlyException(L("InspectionNotFound"));
+            }
+
+            var data = ParseJsonData(inspection.JsonData);
+            var (question, nc) = FindNonConformity(data, input.NcId);
+
+            if (nc == null)
+            {
+                throw new UserFriendlyException(L("NonConformityNotFound"));
+            }
+
+            // Set up internal access
+            nc.InternalAccess = new InternalAccessDto
+            {
+                Id = Guid.NewGuid().ToString(),
+                AssignedUserIds = input.AssignedUserIds ?? new List<string>(),
+                AssignedUserNames = input.AssignedUserNames ?? new List<string>(),
+                Message = input.Message,
+                DueDate = input.DueDate,
+                SentAt = DateTime.UtcNow,
+                SentBy = GetCurrentUserName(),
+                SentByUserId = AbpSession.UserId
+            };
+
+            // Update status to In Progress
+            if (nc.Status == NcStatus.Open)
+            {
+                nc.Status = NcStatus.InProgress;
+            }
+
+            // Set root cause requirement
+            if (input.RequiresRootCause && nc.RootCause != null)
+            {
+                nc.RootCause.Status = RootCauseStatus.Pending;
+            }
+
+            AddAuditTrailEntry(data, AuditTrailActions.INTERNAL_ACCESS_SENT, input.NcId, question.Id, null,
+                $"Internal access sent to {string.Join(", ", input.AssignedUserNames)}",
+                metadata: new Dictionary<string, object>
+                {
+                    { "assignedUserIds", input.AssignedUserIds },
+                    { "assignedUserNames", input.AssignedUserNames },
+                    { "dueDate", input.DueDate }
+                });
+
+            inspection.JsonData = SerializeJsonData(data);
+            await _inspectionRepository.UpdateAsync(inspection);
+
+            // TODO: Send notification to assigned internal users via SignalR or email
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_Inspections_Edit)]
+        public async Task ChangeNcStatus(ChangeNcStatusInput input)
+        {
+            var inspection = await _inspectionRepository.FirstOrDefaultAsync(input.InspectionId);
+            if (inspection == null)
+            {
+                throw new UserFriendlyException(L("InspectionNotFound"));
+            }
+
+            var data = ParseJsonData(inspection.JsonData);
+            var (question, nc) = FindNonConformity(data, input.NcId);
+
+            if (nc == null)
+            {
+                throw new UserFriendlyException(L("NonConformityNotFound"));
+            }
+
+            var oldStatus = nc.Status;
+            nc.Status = input.NewStatus;
+
+            AddAuditTrailEntry(data, AuditTrailActions.NC_STATUS_CHANGED, input.NcId, question.Id, null,
+                $"Status changed: {input.Comment}",
+                GetStatusName(oldStatus), GetStatusName(input.NewStatus));
+
+            inspection.JsonData = SerializeJsonData(data);
+            await _inspectionRepository.UpdateAsync(inspection);
+        }
+
+        private string GetStatusName(int status)
+        {
+            return status switch
+            {
+                NcStatus.Open => "Open",
+                NcStatus.InProgress => "In Progress",
+                NcStatus.Closed => "Closed",
+                _ => "Unknown"
+            };
+        }
+
+        private string GetRootCauseStatusText(int status)
+        {
+            return status switch
+            {
+                RootCauseStatus.NotStarted => "Not Started",
+                RootCauseStatus.Pending => "Pending Review",
+                RootCauseStatus.Approved => "Approved",
+                RootCauseStatus.Rejected => "Rejected",
+                _ => "Not Started"
+            };
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_Inspections_Edit)]
+        public async Task CloseNc(CloseNcInput input)
+        {
+            var inspection = await _inspectionRepository.FirstOrDefaultAsync(input.InspectionId);
+            if (inspection == null)
+            {
+                throw new UserFriendlyException(L("InspectionNotFound"));
+            }
+
+            var data = ParseJsonData(inspection.JsonData);
+            var (question, nc) = FindNonConformity(data, input.NcId);
+
+            if (nc == null)
+            {
+                throw new UserFriendlyException(L("NonConformityNotFound"));
+            }
+
+            nc.Status = NcStatus.Closed;
+            nc.ClosedAt = DateTime.UtcNow;
+            nc.ClosedBy = GetCurrentUserName();
+            nc.ClosedByUserId = AbpSession.UserId;
+            nc.ClosureComment = input.ClosureComment;
+
+            AddAuditTrailEntry(data, AuditTrailActions.NC_CLOSED, input.NcId, question.Id, null,
+                $"Non-conformity closed: {input.ClosureComment}");
+
+            inspection.JsonData = SerializeJsonData(data);
+            await _inspectionRepository.UpdateAsync(inspection);
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_Inspections)]
+        public async Task<List<NonConformityListItemDto>> GetNonConformitiesList(int inspectionId)
+        {
+            var inspection = await _inspectionRepository.FirstOrDefaultAsync(inspectionId);
+            if (inspection == null)
+            {
+                throw new UserFriendlyException(L("InspectionNotFound"));
+            }
+
+            var data = ParseJsonData(inspection.JsonData);
+            var ncList = new List<NonConformityListItemDto>();
+
+            foreach (var title in data.Titles)
+            {
+                foreach (var subtitle in title.Subtitles)
+                {
+                    foreach (var question in subtitle.Questions)
+                    {
+                        if (question.NonConformity != null)
+                        {
+                            var nc = question.NonConformity;
+                            var latestExternal = nc.Communications?
+                                .Where(c => c.IsExternal)
+                                .OrderByDescending(c => c.Timestamp)
+                                .FirstOrDefault();
+
+                            ncList.Add(new NonConformityListItemDto
+                            {
+                                NcId = nc.NcId,
+                                QuestionId = question.Id,
+                                Title = nc.Title,
+                                Description = nc.Description,
+                                Location = nc.Location,
+                                ReportedAt = nc.ReportedAt,
+                                ReportedBy = nc.ReportedBy,
+                                Status = nc.Status,
+                                StatusText = GetStatusName(nc.Status),
+                                HasExternalAccess = nc.ExternalAccess != null,
+                                VendorName = nc.ExternalAccess?.VendorName,
+                                UnreadCommunicationCount = nc.Communications?.Count(c => c.IsExternal && !c.IsRead) ?? 0,
+                                PendingEvidenceCount = nc.Files?.Count(f => f.Status == FileEvidenceStatus.Pending) ?? 0,
+                                LatestExternalFeedback = latestExternal?.Message,
+                                LatestExternalFeedbackAt = latestExternal?.Timestamp,
+                                // Internal access info
+                                HasInternalAccess = nc.InternalAccess != null,
+                                AssignedUserIds = nc.InternalAccess?.AssignedUserIds ?? new List<string>(),
+                                AssignedUserNames = nc.InternalAccess?.AssignedUserNames ?? new List<string>(),
+                                InternalMessage = nc.InternalAccess?.Message,
+                                InternalDueDate = nc.InternalAccess?.DueDate,
+                                // Root cause info
+                                RequiresRootCause = nc.RootCause != null,
+                                RootCauseStatus = nc.RootCause?.Status ?? 0,
+                                RootCauseStatusText = GetRootCauseStatusText(nc.RootCause?.Status ?? 0)
+                            });
+                        }
+                    }
+                }
+            }
+
+            return ncList;
+        }
+
+        #endregion
+
+        #region Communication
+
+        public async Task<CommunicationDto> AddCommunication(AddCommunicationInput input)
+        {
+            var inspection = await _inspectionRepository.FirstOrDefaultAsync(input.InspectionId);
+            if (inspection == null)
+            {
+                throw new UserFriendlyException(L("InspectionNotFound"));
+            }
+
+            var data = ParseJsonData(inspection.JsonData);
+            var (question, nc) = FindNonConformity(data, input.NcId);
+
+            if (nc == null)
+            {
+                throw new UserFriendlyException(L("NonConformityNotFound"));
+            }
+
+            bool isExternal = !string.IsNullOrEmpty(input.AccessToken);
+
+            // Validate external access if applicable
+            if (isExternal)
+            {
+                if (nc.ExternalAccess?.AccessToken != input.AccessToken)
+                {
+                    throw new UserFriendlyException(L("InvalidAccessToken"));
+                }
+                if (nc.ExternalAccess.ExpiresAt < DateTime.UtcNow)
+                {
+                    throw new UserFriendlyException(L("AccessTokenExpired"));
+                }
+            }
+
+            var communication = new CommunicationDto
+            {
+                Id = Guid.NewGuid().ToString(),
+                UserId = isExternal ? null : AbpSession.UserId,
+                UserName = isExternal ? input.ExternalUserName : GetCurrentUserName(),
+                UserEmail = isExternal ? input.ExternalUserEmail : null,
+                IsExternal = isExternal,
+                Message = input.Message,
+                Timestamp = DateTime.UtcNow,
+                AttachmentIds = input.AttachmentIds ?? new List<string>(),
+                ParentId = input.ParentId,
+                IsRead = !isExternal // Internal messages are auto-read
+            };
+
+            nc.Communications.Add(communication);
+
+            AddAuditTrailEntry(data, AuditTrailActions.COMMUNICATION_ADDED, input.NcId, question.Id, null,
+                $"Message: {(input.Message.Length > 50 ? input.Message.Substring(0, 50) + "..." : input.Message)}",
+                isExternal: isExternal, externalUserName: input.ExternalUserName);
+
+            inspection.JsonData = SerializeJsonData(data);
+            await _inspectionRepository.UpdateAsync(inspection);
+
+            // Broadcast to all connected clients via SignalR
+            await BroadcastNcCommunication(input.InspectionId, input.NcId, communication, "add");
+
+            return communication;
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_Inspections)]
+        public async Task<List<CommunicationListDto>> GetAllCommunications(int inspectionId)
+        {
+            var inspection = await _inspectionRepository.FirstOrDefaultAsync(inspectionId);
+            if (inspection == null)
+            {
+                throw new UserFriendlyException(L("InspectionNotFound"));
+            }
+
+            var data = ParseJsonData(inspection.JsonData);
+            var commList = new List<CommunicationListDto>();
+
+            foreach (var title in data.Titles)
+            {
+                foreach (var subtitle in title.Subtitles)
+                {
+                    foreach (var question in subtitle.Questions)
+                    {
+                        if (question.NonConformity?.Communications?.Any() == true)
+                        {
+                            commList.Add(new CommunicationListDto
+                            {
+                                NcId = question.NonConformity.NcId,
+                                NcTitle = question.NonConformity.Title,
+                                Communications = question.NonConformity.Communications
+                            });
+                        }
+                    }
+                }
+            }
+
+            return commList;
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_Inspections)]
+        public async Task<List<CommunicationDto>> GetNcCommunications(int inspectionId, string ncId)
+        {
+            var inspection = await _inspectionRepository.FirstOrDefaultAsync(inspectionId);
+            if (inspection == null)
+            {
+                throw new UserFriendlyException(L("InspectionNotFound"));
+            }
+
+            var data = ParseJsonData(inspection.JsonData);
+            var (_, nc) = FindNonConformity(data, ncId);
+
+            // Filter out soft-deleted messages
+            return nc?.Communications?.Where(c => !c.IsDeleted).ToList() ?? new List<CommunicationDto>();
+        }
+
+        public async Task DeleteCommunication(DeleteCommunicationInput input)
+        {
+            var inspection = await _inspectionRepository.FirstOrDefaultAsync(input.InspectionId);
+            if (inspection == null)
+            {
+                throw new UserFriendlyException(L("InspectionNotFound"));
+            }
+
+            var data = ParseJsonData(inspection.JsonData);
+            var (question, nc) = FindNonConformity(data, input.NcId);
+
+            if (nc == null)
+            {
+                throw new UserFriendlyException(L("NonConformityNotFound"));
+            }
+
+            var communication = nc.Communications?.FirstOrDefault(c => c.Id == input.CommunicationId);
+            if (communication == null)
+            {
+                throw new UserFriendlyException(L("CommunicationNotFound"));
+            }
+
+            // Validate ownership - only sender can delete their own message
+            bool canDelete = false;
+
+            if (input.IsExternal)
+            {
+                // External user - validate token and check if they sent the message
+                if (nc.ExternalAccess?.AccessToken == input.AccessToken && communication.IsExternal)
+                {
+                    canDelete = true;
+                }
+            }
+            else
+            {
+                // Internal user - check if they are the sender
+                if (communication.UserId == AbpSession.UserId)
+                {
+                    canDelete = true;
+                }
+            }
+
+            if (!canDelete)
+            {
+                throw new UserFriendlyException(L("YouCanOnlyDeleteYourOwnMessages"));
+            }
+
+            // Soft delete
+            communication.IsDeleted = true;
+            communication.DeletedAt = DateTime.UtcNow;
+            communication.DeletedByUserId = AbpSession.UserId;
+
+            // Add audit trail
+            AddAuditTrailEntry(data, AuditTrailActions.COMMUNICATION_DELETED, input.NcId, question.Id, null,
+                "Message deleted by sender");
+
+            inspection.JsonData = SerializeJsonData(data);
+            await _inspectionRepository.UpdateAsync(inspection);
+
+            // Broadcast delete to all connected clients via SignalR
+            await BroadcastNcCommunication(input.InspectionId, input.NcId, communication, "delete");
+        }
+
+        /// <summary>
+        /// Broadcast NC communication message to all connected clients via SignalR
+        /// </summary>
+        private async Task BroadcastNcCommunication(int inspectionId, string ncId, CommunicationDto communication, string action)
+        {
+            try
+            {
+                var onlineClients = _onlineClientManager.GetAllClients();
+                if (onlineClients == null || !onlineClients.Any()) return;
+
+                var message = new NcCommunicationMessageDto
+                {
+                    InspectionId = inspectionId,
+                    NcId = ncId,
+                    MessageId = communication.Id,
+                    Message = communication.Message,
+                    UserId = communication.UserId,
+                    UserName = communication.UserName,
+                    IsExternal = communication.IsExternal,
+                    Timestamp = communication.Timestamp,
+                    TimeAgo = GetTimeAgo(communication.Timestamp),
+                    AttachmentIds = communication.AttachmentIds,
+                    Action = action
+                };
+
+                await _chatCommunicator.SendNcCommunication(onlineClients.ToList(), message);
+            }
+            catch (Exception ex)
+            {
+                Logger.Error("Error broadcasting NC communication via SignalR", ex);
+            }
+        }
+
+        private string GetTimeAgo(DateTime timestamp)
+        {
+            var span = DateTime.UtcNow - timestamp;
+            if (span.TotalMinutes < 1) return "Just now";
+            if (span.TotalMinutes < 60) return $"{(int)span.TotalMinutes}m ago";
+            if (span.TotalHours < 24) return $"{(int)span.TotalHours}h ago";
+            return timestamp.ToString("MMM dd, yyyy HH:mm");
+        }
+
+        #endregion
+
+        #region Evidence/Files
+
+        public async Task<FileEvidenceDto> UploadEvidence(UploadEvidenceInput input)
+        {
+            var inspection = await _inspectionRepository.FirstOrDefaultAsync(input.InspectionId);
+            if (inspection == null)
+            {
+                throw new UserFriendlyException(L("InspectionNotFound"));
+            }
+
+            var data = ParseJsonData(inspection.JsonData);
+            var (question, nc) = FindNonConformity(data, input.NcId);
+
+            if (nc == null)
+            {
+                throw new UserFriendlyException(L("NonConformityNotFound"));
+            }
+
+            bool isExternal = !string.IsNullOrEmpty(input.AccessToken);
+
+            // Validate external access if applicable
+            if (isExternal)
+            {
+                if (nc.ExternalAccess?.AccessToken != input.AccessToken)
+                {
+                    throw new UserFriendlyException(L("InvalidAccessToken"));
+                }
+                if (nc.ExternalAccess.ExpiresAt < DateTime.UtcNow)
+                {
+                    throw new UserFriendlyException(L("AccessTokenExpired"));
+                }
+            }
+
+            // Upload to Azure Blob with organized folder structure
+            var container = await _blobMethods.SetUpContainer();
+            var fileId = Guid.NewGuid().ToString();
+            var blobPath = GenerateBlobPath(input.InspectionId, "evidence", input.FileName, input.NcId, fileId);
+
+            byte[] fileBytes;
+            if (input.FileContent != null)
+            {
+                fileBytes = input.FileContent;
+            }
+            else if (!string.IsNullOrEmpty(input.Base64Content))
+            {
+                fileBytes = Convert.FromBase64String(input.Base64Content);
+            }
+            else
+            {
+                throw new UserFriendlyException(L("NoFileContent"));
+            }
+
+            var blob = await _blobMethods.UploadFromByteArray(fileBytes, blobPath, input.FileType);
+
+            var fileEvidence = new FileEvidenceDto
+            {
+                Id = fileId,
+                FileName = input.FileName,
+                BlobUrl = blob.Uri.AbsoluteUri,
+                FileType = input.FileType,
+                FileSize = fileBytes.Length,
+                UploadedBy = isExternal ? input.ExternalUserName : GetCurrentUserName(),
+                UploadedByUserId = isExternal ? null : AbpSession.UserId,
+                IsExternal = isExternal,
+                UploadedAt = DateTime.UtcNow,
+                Status = isExternal ? FileEvidenceStatus.Pending : FileEvidenceStatus.Accepted // External uploads need review
+            };
+
+            nc.Files.Add(fileEvidence);
+
+            AddAuditTrailEntry(data, AuditTrailActions.EVIDENCE_UPLOADED, input.NcId, question.Id, fileId,
+                $"File uploaded: {input.FileName}",
+                isExternal: isExternal, externalUserName: input.ExternalUserName,
+                metadata: new Dictionary<string, object>
+                {
+                    { "fileName", input.FileName },
+                    { "fileSize", fileBytes.Length },
+                    { "fileType", input.FileType }
+                });
+
+            inspection.JsonData = SerializeJsonData(data);
+            await _inspectionRepository.UpdateAsync(inspection);
+
+            return fileEvidence;
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_Inspections_Edit)]
+        public async Task ReviewEvidence(ReviewEvidenceInput input)
+        {
+            var inspection = await _inspectionRepository.FirstOrDefaultAsync(input.InspectionId);
+            if (inspection == null)
+            {
+                throw new UserFriendlyException(L("InspectionNotFound"));
+            }
+
+            var data = ParseJsonData(inspection.JsonData);
+            var (question, nc) = FindNonConformity(data, input.NcId);
+
+            if (nc == null)
+            {
+                throw new UserFriendlyException(L("NonConformityNotFound"));
+            }
+
+            var file = nc.Files.FirstOrDefault(f => f.Id == input.FileId);
+            if (file == null)
+            {
+                throw new UserFriendlyException(L("FileNotFound"));
+            }
+
+            file.Status = input.Accept ? FileEvidenceStatus.Accepted : FileEvidenceStatus.Rejected;
+            file.ReviewedBy = GetCurrentUserName();
+            file.ReviewedByUserId = AbpSession.UserId;
+            file.ReviewedAt = DateTime.UtcNow;
+            file.ReviewComment = input.Comment;
+
+            var action = input.Accept ? AuditTrailActions.EVIDENCE_ACCEPTED : AuditTrailActions.EVIDENCE_REJECTED;
+            AddAuditTrailEntry(data, action, input.NcId, question.Id, input.FileId,
+                $"Evidence {(input.Accept ? "accepted" : "rejected")}: {file.FileName}" +
+                (input.Accept ? "" : $" - Reason: {input.Comment}"),
+                metadata: new Dictionary<string, object>
+                {
+                    { "fileName", file.FileName },
+                    { "reviewComment", input.Comment }
+                });
+
+            inspection.JsonData = SerializeJsonData(data);
+            await _inspectionRepository.UpdateAsync(inspection);
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_Inspections)]
+        public async Task<FileEvidenceListDto> GetAllFiles(int inspectionId)
+        {
+            var inspection = await _inspectionRepository.FirstOrDefaultAsync(inspectionId);
+            if (inspection == null)
+            {
+                throw new UserFriendlyException(L("InspectionNotFound"));
+            }
+
+            var data = ParseJsonData(inspection.JsonData);
+            var fileList = new FileEvidenceListDto
+            {
+                InspectionId = inspectionId,
+                Files = new List<FileEvidenceWithNcDto>()
+            };
+
+            foreach (var title in data.Titles)
+            {
+                foreach (var subtitle in title.Subtitles)
+                {
+                    foreach (var question in subtitle.Questions)
+                    {
+                        if (question.NonConformity?.Files?.Any() == true)
+                        {
+                            foreach (var file in question.NonConformity.Files)
+                            {
+                                fileList.Files.Add(new FileEvidenceWithNcDto
+                                {
+                                    Id = file.Id,
+                                    FileName = file.FileName,
+                                    BlobUrl = file.BlobUrl,
+                                    FileType = file.FileType,
+                                    FileSize = file.FileSize,
+                                    UploadedBy = file.UploadedBy,
+                                    UploadedByUserId = file.UploadedByUserId,
+                                    IsExternal = file.IsExternal,
+                                    UploadedAt = file.UploadedAt,
+                                    Status = file.Status,
+                                    ReviewedBy = file.ReviewedBy,
+                                    ReviewedByUserId = file.ReviewedByUserId,
+                                    ReviewedAt = file.ReviewedAt,
+                                    ReviewComment = file.ReviewComment,
+                                    NcId = question.NonConformity.NcId,
+                                    NcTitle = question.NonConformity.Title
+                                });
+                            }
+                        }
+                    }
+                }
+            }
+
+            return fileList;
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_Inspections)]
+        public async Task<List<FileEvidenceDto>> GetNcFiles(int inspectionId, string ncId)
+        {
+            var inspection = await _inspectionRepository.FirstOrDefaultAsync(inspectionId);
+            if (inspection == null)
+            {
+                throw new UserFriendlyException(L("InspectionNotFound"));
+            }
+
+            var data = ParseJsonData(inspection.JsonData);
+            var (question, nc) = FindNonConformity(data, ncId);
+
+            if (nc == null)
+            {
+                return new List<FileEvidenceDto>();
+            }
+
+            return nc.Files?.Select(f => new FileEvidenceDto
+            {
+                Id = f.Id,
+                FileName = f.FileName,
+                BlobUrl = f.BlobUrl,
+                FileType = f.FileType,
+                FileSize = f.FileSize,
+                UploadedBy = f.UploadedBy,
+                UploadedByUserId = f.UploadedByUserId,
+                IsExternal = f.IsExternal,
+                UploadedAt = f.UploadedAt,
+                Status = f.Status,
+                ReviewedBy = f.ReviewedBy,
+                ReviewedByUserId = f.ReviewedByUserId,
+                ReviewedAt = f.ReviewedAt,
+                ReviewComment = f.ReviewComment
+            }).ToList() ?? new List<FileEvidenceDto>();
+        }
+
+        /// <summary>
+        /// Uploads a communication attachment file
+        /// </summary>
+        public async Task<FileEvidenceDto> UploadCommunicationAttachment(UploadEvidenceInput input)
+        {
+            var inspection = await _inspectionRepository.FirstOrDefaultAsync(input.InspectionId);
+            if (inspection == null)
+            {
+                throw new UserFriendlyException(L("InspectionNotFound"));
+            }
+
+            var data = ParseJsonData(inspection.JsonData);
+            var (question, nc) = FindNonConformity(data, input.NcId);
+
+            if (nc == null)
+            {
+                throw new UserFriendlyException(L("NonConformityNotFound"));
+            }
+
+            bool isExternal = !string.IsNullOrEmpty(input.AccessToken);
+
+            // Validate external access if applicable
+            if (isExternal)
+            {
+                if (nc.ExternalAccess?.AccessToken != input.AccessToken)
+                {
+                    throw new UserFriendlyException(L("InvalidAccessToken"));
+                }
+                if (nc.ExternalAccess.ExpiresAt < DateTime.UtcNow)
+                {
+                    throw new UserFriendlyException(L("AccessTokenExpired"));
+                }
+            }
+
+            // Upload to Azure Blob in Communications folder
+            var container = await _blobMethods.SetUpContainer();
+            var fileId = Guid.NewGuid().ToString();
+            var blobPath = GenerateBlobPath(input.InspectionId, "communication", input.FileName, input.NcId, fileId);
+
+            byte[] fileBytes;
+            if (input.FileContent != null)
+            {
+                fileBytes = input.FileContent;
+            }
+            else if (!string.IsNullOrEmpty(input.Base64Content))
+            {
+                fileBytes = Convert.FromBase64String(input.Base64Content);
+            }
+            else
+            {
+                throw new UserFriendlyException(L("NoFileContent"));
+            }
+
+            var blob = await _blobMethods.UploadFromByteArray(fileBytes, blobPath, input.FileType);
+
+            // Return file info (but don't add to NC.Files list - this is a communication attachment)
+            return new FileEvidenceDto
+            {
+                Id = fileId,
+                FileName = input.FileName,
+                BlobUrl = blob.Uri.AbsoluteUri,
+                FileType = input.FileType,
+                FileSize = fileBytes.Length,
+                UploadedBy = isExternal ? input.ExternalUserName : GetCurrentUserName(),
+                UploadedByUserId = isExternal ? null : AbpSession.UserId,
+                IsExternal = isExternal,
+                UploadedAt = DateTime.UtcNow,
+                Status = FileEvidenceStatus.Accepted // Communication attachments don't need review
+            };
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_Inspections_Edit)]
+        public async Task DeleteEvidence(int inspectionId, string ncId, string fileId)
+        {
+            var inspection = await _inspectionRepository.FirstOrDefaultAsync(inspectionId);
+            if (inspection == null)
+            {
+                throw new UserFriendlyException(L("InspectionNotFound"));
+            }
+
+            var data = ParseJsonData(inspection.JsonData);
+            var (question, nc) = FindNonConformity(data, ncId);
+
+            if (nc == null)
+            {
+                throw new UserFriendlyException(L("NonConformityNotFound"));
+            }
+
+            var file = nc.Files.FirstOrDefault(f => f.Id == fileId);
+            if (file == null)
+            {
+                throw new UserFriendlyException(L("FileNotFound"));
+            }
+
+            // Delete from Azure Blob
+            if (!string.IsNullOrEmpty(file.BlobUrl))
+            {
+                var container = await _blobMethods.SetUpContainer();
+                await _blobMethods.DeleteBlob(container, file.BlobUrl);
+            }
+
+            nc.Files.Remove(file);
+
+            AddAuditTrailEntry(data, AuditTrailActions.EVIDENCE_DELETED, ncId, question.Id, fileId,
+                $"Evidence deleted: {file.FileName}",
+                metadata: new Dictionary<string, object> { { "fileName", file.FileName } });
+
+            inspection.JsonData = SerializeJsonData(data);
+            await _inspectionRepository.UpdateAsync(inspection);
+        }
+
+        #endregion
+
+        #region Root Cause
+
+        public async Task SubmitRootCause(SubmitRootCauseInput input)
+        {
+            var inspection = await _inspectionRepository.FirstOrDefaultAsync(input.InspectionId);
+            if (inspection == null)
+            {
+                throw new UserFriendlyException(L("InspectionNotFound"));
+            }
+
+            var data = ParseJsonData(inspection.JsonData);
+            var (question, nc) = FindNonConformity(data, input.NcId);
+
+            if (nc == null)
+            {
+                throw new UserFriendlyException(L("NonConformityNotFound"));
+            }
+
+            bool isExternal = !string.IsNullOrEmpty(input.AccessToken);
+
+            // Validate external access if applicable
+            if (isExternal)
+            {
+                if (nc.ExternalAccess?.AccessToken != input.AccessToken)
+                {
+                    throw new UserFriendlyException(L("InvalidAccessToken"));
+                }
+                if (nc.ExternalAccess.ExpiresAt < DateTime.UtcNow)
+                {
+                    throw new UserFriendlyException(L("AccessTokenExpired"));
+                }
+            }
+
+            if (nc.RootCause == null)
+            {
+                nc.RootCause = new RootCauseDto { Id = Guid.NewGuid().ToString() };
+            }
+
+            nc.RootCause.ImmediateCause = input.ImmediateCause;
+            nc.RootCause.UnderlyingCause = input.UnderlyingCause;
+            nc.RootCause.CorrectiveAction = input.CorrectiveAction;
+            nc.RootCause.PreventiveAction = input.PreventiveAction;
+            nc.RootCause.SubmittedBy = isExternal ? input.ExternalUserName : GetCurrentUserName();
+            nc.RootCause.SubmittedByUserId = isExternal ? null : AbpSession.UserId;
+            nc.RootCause.IsExternalSubmission = isExternal;
+            nc.RootCause.SubmittedAt = DateTime.UtcNow;
+            nc.RootCause.Status = RootCauseStatus.Pending;
+
+            AddAuditTrailEntry(data, AuditTrailActions.ROOT_CAUSE_SUBMITTED, input.NcId, question.Id, null,
+                "Root cause analysis submitted",
+                isExternal: isExternal, externalUserName: input.ExternalUserName);
+
+            inspection.JsonData = SerializeJsonData(data);
+            await _inspectionRepository.UpdateAsync(inspection);
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_Inspections_Edit)]
+        public async Task ReviewRootCause(ReviewRootCauseInput input)
+        {
+            var inspection = await _inspectionRepository.FirstOrDefaultAsync(input.InspectionId);
+            if (inspection == null)
+            {
+                throw new UserFriendlyException(L("InspectionNotFound"));
+            }
+
+            var data = ParseJsonData(inspection.JsonData);
+            var (question, nc) = FindNonConformity(data, input.NcId);
+
+            if (nc == null || nc.RootCause == null)
+            {
+                throw new UserFriendlyException(L("RootCauseNotFound"));
+            }
+
+            if (input.Approve)
+            {
+                nc.RootCause.Status = RootCauseStatus.Approved;
+                nc.RootCause.ApprovedBy = GetCurrentUserName();
+                nc.RootCause.ApprovedByUserId = AbpSession.UserId;
+                nc.RootCause.ApprovedAt = DateTime.UtcNow;
+
+                AddAuditTrailEntry(data, AuditTrailActions.ROOT_CAUSE_APPROVED, input.NcId, question.Id, null,
+                    "Root cause analysis approved");
+            }
+            else
+            {
+                nc.RootCause.Status = RootCauseStatus.Rejected;
+                nc.RootCause.RejectedBy = GetCurrentUserName();
+                nc.RootCause.RejectedByUserId = AbpSession.UserId;
+                nc.RootCause.RejectedAt = DateTime.UtcNow;
+                nc.RootCause.RejectionReason = input.Comment;
+
+                AddAuditTrailEntry(data, AuditTrailActions.ROOT_CAUSE_REJECTED, input.NcId, question.Id, null,
+                    $"Root cause analysis rejected: {input.Comment}");
+            }
+
+            inspection.JsonData = SerializeJsonData(data);
+            await _inspectionRepository.UpdateAsync(inspection);
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_Inspections)]
+        public async Task<RootCauseDto> GetRootCause(int inspectionId, string ncId)
+        {
+            var inspection = await _inspectionRepository.FirstOrDefaultAsync(inspectionId);
+            if (inspection == null)
+            {
+                throw new UserFriendlyException(L("InspectionNotFound"));
+            }
+
+            var data = ParseJsonData(inspection.JsonData);
+            var (_, nc) = FindNonConformity(data, ncId);
+
+            return nc?.RootCause;
+        }
+
+        #endregion
+
+        #region Dashboard & Reports
+
+        [AbpAuthorize(AppPermissions.Pages_Inspections)]
+        public async Task<InspectionDashboardDto> GetInspectionDashboard(int inspectionId)
+        {
+            var inspection = await _inspectionRepository.FirstOrDefaultAsync(inspectionId);
+            if (inspection == null)
+            {
+                throw new UserFriendlyException(L("InspectionNotFound"));
+            }
+
+            var data = ParseJsonData(inspection.JsonData);
+            var dashboard = new InspectionDashboardDto
+            {
+                InspectionId = inspectionId,
+                InspectionTitle = inspection.Title,
+                InspectionDate = inspection.Date
+            };
+
+            int compliant = 0, nonCompliant = 0, notApplicable = 0, notAudited = 0, answered = 0;
+            int openNc = 0, inProgressNc = 0, closedNc = 0;
+            int pendingExternal = 0, pendingEvidence = 0;
+
+            foreach (var title in data.Titles)
+            {
+                foreach (var subtitle in title.Subtitles)
+                {
+                    dashboard.TotalQuestions += subtitle.Questions.Count;
+
+                    foreach (var question in subtitle.Questions)
+                    {
+                        if (question.FindingId.HasValue)
+                        {
+                            answered++;
+                            switch (question.FindingId.Value)
+                            {
+                                case FindingType.Compliant: compliant++; break;
+                                case FindingType.NonCompliant: nonCompliant++; break;
+                                case FindingType.NotApplicable: notApplicable++; break;
+                                case FindingType.NotAudited: notAudited++; break;
+                            }
+                        }
+
+                        if (question.NonConformity != null)
+                        {
+                            switch (question.NonConformity.Status)
+                            {
+                                case NcStatus.Open: openNc++; break;
+                                case NcStatus.InProgress: inProgressNc++; break;
+                                case NcStatus.Closed: closedNc++; break;
+                            }
+
+                            if (question.NonConformity.ExternalAccess != null &&
+                                question.NonConformity.Status != NcStatus.Closed)
+                            {
+                                pendingExternal++;
+                            }
+
+                            pendingEvidence += question.NonConformity.Files?.Count(f => f.Status == FileEvidenceStatus.Pending) ?? 0;
+                        }
+                    }
+                }
+            }
+
+            dashboard.CompliantCount = compliant;
+            dashboard.NonCompliantCount = nonCompliant;
+            dashboard.NotApplicableCount = notApplicable;
+            dashboard.NotAuditedCount = notAudited;
+            dashboard.AnsweredCount = answered;
+
+            dashboard.OpenNcCount = openNc;
+            dashboard.InProgressNcCount = inProgressNc;
+            dashboard.ClosedNcCount = closedNc;
+
+            dashboard.PendingExternalCount = pendingExternal;
+            dashboard.PendingEvidenceReviewCount = pendingEvidence;
+
+            // Calculate rates
+            if (dashboard.TotalQuestions > 0)
+            {
+                dashboard.ProgressRate = Math.Round((decimal)answered / dashboard.TotalQuestions * 100, 1);
+                var applicableQuestions = compliant + nonCompliant;
+                if (applicableQuestions > 0)
+                {
+                    dashboard.ComplianceRate = Math.Round((decimal)compliant / applicableQuestions * 100, 1);
+                }
+            }
+
+            return dashboard;
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_Inspections)]
+        public async Task<AuditTrailListDto> GetAuditTrail(int inspectionId, string ncId = null)
+        {
+            var inspection = await _inspectionRepository.FirstOrDefaultAsync(inspectionId);
+            if (inspection == null)
+            {
+                throw new UserFriendlyException(L("InspectionNotFound"));
+            }
+
+            var data = ParseJsonData(inspection.JsonData);
+            var entries = data.AuditTrail ?? new List<AuditTrailEntryDto>();
+
+            if (!string.IsNullOrEmpty(ncId))
+            {
+                entries = entries.Where(e => e.NcId == ncId).ToList();
+            }
+
+            return new AuditTrailListDto
+            {
+                InspectionId = inspectionId,
+                NcId = ncId,
+                Entries = entries.OrderByDescending(e => e.Timestamp).ToList()
+            };
+        }
+
+        #endregion
+
+        #region External Access
+
+        public async Task<ExternalAccessOutput> ValidateExternalAccess(string accessToken)
+        {
+            // Search all inspections for the access token
+            var inspections = await _inspectionRepository.GetAllListAsync();
+
+            foreach (var inspection in inspections)
+            {
+                var data = ParseJsonData(inspection.JsonData);
+
+                foreach (var title in data.Titles)
+                {
+                    foreach (var subtitle in title.Subtitles)
+                    {
+                        foreach (var question in subtitle.Questions)
+                        {
+                            if (question.NonConformity?.ExternalAccess?.AccessToken == accessToken)
+                            {
+                                var nc = question.NonConformity;
+                                var isExpired = nc.ExternalAccess.ExpiresAt < DateTime.UtcNow;
+
+                                return new ExternalAccessOutput
+                                {
+                                    IsValid = !isExpired,
+                                    IsExpired = isExpired,
+                                    ErrorMessage = isExpired ? L("AccessTokenExpired") : null,
+                                    InspectionId = inspection.Id,
+                                    InspectionTitle = inspection.Title,
+                                    NcId = nc.NcId,
+                                    NonConformity = nc,
+                                    RequiresRootCause = nc.RootCause?.Status == RootCauseStatus.Pending,
+                                    VendorName = nc.ExternalAccess.VendorName,
+                                    ExpiresAt = nc.ExternalAccess.ExpiresAt
+                                };
+                            }
+                        }
+                    }
+                }
+            }
+
+            return new ExternalAccessOutput
+            {
+                IsValid = false,
+                ErrorMessage = L("InvalidAccessToken")
+            };
+        }
+
+        public async Task RecordExternalAccess(string accessToken, string ipAddress, string userAgent)
+        {
+            var accessResult = await ValidateExternalAccess(accessToken);
+            if (!accessResult.IsValid) return;
+
+            var inspection = await _inspectionRepository.FirstOrDefaultAsync(accessResult.InspectionId);
+            if (inspection == null) return;
+
+            var data = ParseJsonData(inspection.JsonData);
+            var (question, nc) = FindNonConformity(data, accessResult.NcId);
+
+            if (nc?.ExternalAccess != null)
+            {
+                nc.ExternalAccess.LastAccessedAt = DateTime.UtcNow;
+
+                AddAuditTrailEntry(data, AuditTrailActions.EXTERNAL_ACCESS_OPENED, accessResult.NcId, question?.Id, null,
+                    "External user accessed the link",
+                    isExternal: true, externalUserName: nc.ExternalAccess.VendorName,
+                    metadata: new Dictionary<string, object>
+                    {
+                        { "ipAddress", ipAddress },
+                        { "userAgent", userAgent }
+                    });
+
+                inspection.JsonData = SerializeJsonData(data);
+                await _inspectionRepository.UpdateAsync(inspection);
+            }
+        }
+
+        #endregion
+
+    }
+}

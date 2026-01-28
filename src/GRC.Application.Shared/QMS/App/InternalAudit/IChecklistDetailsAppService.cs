@@ -14,6 +14,8 @@ namespace GRC.QMS.App.InternalAudit
     {
         Task<PagedResultDto<GetChecklistDetailForViewDto>> GetAll(GetAllChecklistDetailsInput input);
 
+        Task<PagedResultDto<GetChecklistDetailForViewDto>> GetAllInspectionChecklists(GetAllChecklistDetailsInput input);
+
         Task<GetChecklistDetailForViewDto> GetChecklistDetailForView(int id);
         Task<string> UploadDocument(IFormFile files, string documentFolder);
 

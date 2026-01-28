@@ -5172,11 +5172,17 @@ namespace GRC.InternalAudit
             var currentStatus = GetQuestionStatus(question);
             var isInDiscussion = currentStatus == "In Discussion";
 
-            // Load communications
+            // Load communications (skip deleted messages)
             if (question.Communications != null)
             {
                 foreach (var comm in question.Communications)
                 {
+                    // Skip soft-deleted messages
+                    if (comm.IsDeleted)
+                    {
+                        continue;
+                    }
+
                     var senderName = comm.SenderName ?? "Unknown";
                     var messageSenderIsAuditor = comm.SenderId.HasValue;
                     var hasAttachments = comm.Files != null && comm.Files.Any();
@@ -5211,6 +5217,8 @@ namespace GRC.InternalAudit
                     var canUploadEvidence = currentUserIsAuditee && isInDiscussion;
                     var canApproveEvidence = currentUserIsAuditor && !messageSenderIsAuditor && isInDiscussion && hasAttachments;
                     var canRejectEvidence = currentUserIsAuditor && !messageSenderIsAuditor && isInDiscussion && hasAttachments;
+                    // Sender can delete their own message (soft delete)
+                    var canDelete = AbpSession.UserId.HasValue && comm.SenderId.HasValue && comm.SenderId.Value == AbpSession.UserId.Value;
 
                     detail.Messages.Add(new ConversationMessageDto
                     {
@@ -5238,7 +5246,10 @@ namespace GRC.InternalAudit
                         CanReply = canReply,
                         CanUploadEvidence = canUploadEvidence,
                         CanApproveEvidence = canApproveEvidence,
-                        CanRejectEvidence = canRejectEvidence
+                        CanRejectEvidence = canRejectEvidence,
+                        CanDelete = canDelete,
+                        // Sender identification
+                        SenderId = comm.SenderId
                     });
                 }
             }
@@ -5270,11 +5281,17 @@ namespace GRC.InternalAudit
             var currentStatus = GetQuestionStatus(question);
             var isInDiscussion = currentStatus == "In Discussion";
 
-            // Load communications
+            // Load communications (skip deleted messages)
             if (question.Communications != null)
             {
                 foreach (var comm in question.Communications)
                 {
+                    // Skip soft-deleted messages
+                    if (comm.IsDeleted)
+                    {
+                        continue;
+                    }
+
                     var senderName = comm.SenderName ?? "Unknown";
                     var messageSenderIsAuditor = comm.SenderId.HasValue;
                     var hasAttachments = comm.Files != null && comm.Files.Any();
@@ -5309,6 +5326,8 @@ namespace GRC.InternalAudit
                     var canUploadEvidence = currentUserIsAuditee && isInDiscussion;
                     var canApproveEvidence = currentUserIsAuditor && !messageSenderIsAuditor && isInDiscussion && hasAttachments;
                     var canRejectEvidence = currentUserIsAuditor && !messageSenderIsAuditor && isInDiscussion && hasAttachments;
+                    // Sender can delete their own message (soft delete)
+                    var canDelete = AbpSession.UserId.HasValue && comm.SenderId.HasValue && comm.SenderId.Value == AbpSession.UserId.Value;
 
                     detail.Messages.Add(new ConversationMessageDto
                     {
@@ -5336,7 +5355,10 @@ namespace GRC.InternalAudit
                         CanReply = canReply,
                         CanUploadEvidence = canUploadEvidence,
                         CanApproveEvidence = canApproveEvidence,
-                        CanRejectEvidence = canRejectEvidence
+                        CanRejectEvidence = canRejectEvidence,
+                        CanDelete = canDelete,
+                        // Sender identification
+                        SenderId = comm.SenderId
                     });
                 }
             }
@@ -6051,6 +6073,9 @@ namespace GRC.InternalAudit
             {
                 var container = await _blobMethods.SetUpContainer();
 
+                // Get the AuditPlanId for centralized folder structure
+                var auditPlanId = planChecklist.InternalAuditPlanId;
+
                 foreach (var file in input.Files)
                 {
                     if (file.Length > 0)
@@ -6065,8 +6090,8 @@ namespace GRC.InternalAudit
                             // Add timestamp to filename to ensure uniqueness
                             var newFileName = fileNameWithoutExtension + "_" + DateTime.Now.ToString("yyyyMMddHHmmss") + fileExtension;
 
-                            // Build blob path: AuditCommunications/{questionGuid}/{chatGuid}/{newFileName}
-                            var blobPath = $"AuditCommunications/{input.QuestionGuid}/{chatGuid}/{newFileName}";
+                            // Build blob path: AuditPlan/{planId}/Communications/{questionGuid}/{chatGuid}/{newFileName}
+                            var blobPath = $"AuditPlan/{auditPlanId}/Communications/{input.QuestionGuid}/{chatGuid}/{newFileName}";
 
                             // Copy file to memory stream
                             await file.CopyToAsync(ms);
@@ -6263,8 +6288,12 @@ namespace GRC.InternalAudit
 
             try
             {
+                // Extract blob path from full Azure URL if necessary
+                // Full URL format: https://{account}.blob.core.windows.net/{container}/{blobPath}
+                var blobPath = ExtractBlobPathFromUrl(filePath);
+
                 var container = await _blobMethods.SetUpContainer();
-                var blob = container.GetBlockBlobReference(filePath);
+                var blob = container.GetBlockBlobReference(blobPath);
 
                 if (!await blob.ExistsAsync())
                 {
@@ -6316,6 +6345,53 @@ namespace GRC.InternalAudit
                 ".txt" => "text/plain",
                 _ => "application/octet-stream"
             };
+        }
+
+        /// <summary>
+        /// Extract blob path from a full Azure blob URL or return the path as-is if it's already a relative path
+        /// Full URL format: https://{account}.blob.core.windows.net/{container}/{blobPath}
+        /// </summary>
+        private string ExtractBlobPathFromUrl(string filePath)
+        {
+            if (string.IsNullOrEmpty(filePath))
+            {
+                return filePath;
+            }
+
+            // Check if it's a full Azure blob URL
+            if (filePath.Contains("blob.core.windows.net"))
+            {
+                try
+                {
+                    var uri = new Uri(filePath);
+                    // Path format: /{container}/{blobPath}
+                    // We need to skip the container name (first segment after /)
+                    var segments = uri.AbsolutePath.Split(new[] { '/' }, StringSplitOptions.RemoveEmptyEntries);
+                    if (segments.Length > 1)
+                    {
+                        // Skip container name (first segment), join the rest as blob path
+                        return string.Join("/", segments.Skip(1));
+                    }
+                }
+                catch (UriFormatException)
+                {
+                    // If URL parsing fails, try string-based extraction as fallback
+                    var blobNetIndex = filePath.IndexOf("blob.core.windows.net/");
+                    if (blobNetIndex >= 0)
+                    {
+                        var afterHost = filePath.Substring(blobNetIndex + "blob.core.windows.net/".Length);
+                        // Skip container name (everything before first /)
+                        var firstSlash = afterHost.IndexOf('/');
+                        if (firstSlash >= 0)
+                        {
+                            return afterHost.Substring(firstSlash + 1);
+                        }
+                    }
+                }
+            }
+
+            // Return as-is if it's already a relative path
+            return filePath;
         }
 
         /// <summary>
@@ -6508,6 +6584,181 @@ namespace GRC.InternalAudit
             await _internalAuditPlanChecklistRepository.UpdateAsync(planChecklist);
         }
 
+        /// <summary>
+        /// Soft delete a communication message (only sender can delete their own message)
+        /// </summary>
+        public async Task DeleteCommunication(DeleteCommunicationInput input)
+        {
+            var planChecklist = await _internalAuditPlanChecklistRepository.FirstOrDefaultAsync(input.InternalAuditPlanChecklistId);
+            if (planChecklist == null)
+            {
+                throw new UserFriendlyException("Audit plan checklist not found");
+            }
+
+            var currentUserId = AbpSession.UserId.Value;
+            bool updated = false;
+
+            if (planChecklist.Type == 1)
+            {
+                var masters = JsonConvert.DeserializeObject<List<MastersDto>>(planChecklist.JsonData);
+                updated = SoftDeleteCommunicationInClauseStructure(masters, input.QuestionGuid, input.ChatGuid, currentUserId);
+                if (updated)
+                {
+                    planChecklist.JsonData = JsonConvert.SerializeObject(masters);
+                }
+            }
+            else if (planChecklist.Type == 2)
+            {
+                var processes = JsonConvert.DeserializeObject<List<DepartmentDto>>(planChecklist.JsonData);
+                updated = SoftDeleteCommunicationInProcessStructure(processes, input.QuestionGuid, input.ChatGuid, currentUserId);
+                if (updated)
+                {
+                    planChecklist.JsonData = JsonConvert.SerializeObject(processes);
+                }
+            }
+
+            if (!updated)
+            {
+                throw new UserFriendlyException("Communication not found or you are not authorized to delete this message");
+            }
+
+            await _internalAuditPlanChecklistRepository.UpdateAsync(planChecklist);
+
+            // Broadcast delete via SignalR for real-time updates
+            await BroadcastDeleteCommunication(input.InternalAuditPlanChecklistId, input.QuestionGuid, input.ChatGuid, planChecklist);
+        }
+
+        /// <summary>
+        /// Broadcast communication deletion via SignalR to relevant users
+        /// </summary>
+        private async Task BroadcastDeleteCommunication(int checklistId, string questionGuid, string chatGuid, InternalAuditPlanChecklist planChecklist)
+        {
+            try
+            {
+                // Get the audit plan to find auditors and auditees
+                var plan = await _internalAuditPlanRepository.FirstOrDefaultAsync(p => p.InternalAuditScheduleId == planChecklist.InternalAuditScheduleId);
+                if (plan == null) return;
+
+                // Collect all user IDs who should receive the notification
+                var recipientUserIds = new List<long>();
+
+                // Get all auditors for this plan
+                var auditors = await _internalAuditPlanAuditorRepository.GetAllListAsync(a => a.InternalAuditPlanId == plan.Id);
+                recipientUserIds.AddRange(auditors.Select(a => a.AuditorId));
+
+                // Get auditees from schedule departments
+                var auditeeUserIds = await (from scheduleDept in _internalAuditScheduleDepartmentsRepository.GetAll()
+                                            join orgUnit in _organizationUnitRepository.GetAll()
+                                                on scheduleDept.OrganizationUnitId equals orgUnit.Id
+                                            join userOrgUnit in _userRepository.GetAll()
+                                                on orgUnit.Id equals userOrgUnit.OrganizationUnitId
+                                            where scheduleDept.InternalAuditScheduleId == planChecklist.InternalAuditScheduleId
+                                            select userOrgUnit.Id)
+                                            .Distinct()
+                                            .ToListAsync();
+
+                recipientUserIds.AddRange(auditeeUserIds);
+                recipientUserIds = recipientUserIds.Distinct().ToList();
+
+                // Get current user info
+                var currentUser = await UserManager.GetUserByIdAsync(AbpSession.UserId.Value);
+
+                // Build SignalR message for delete notification
+                var signalRMessage = new AuditCommunicationMessageDto
+                {
+                    InternalAuditPlanChecklistId = checklistId,
+                    QuestionGuid = questionGuid,
+                    ChatGuid = chatGuid,
+                    Message = "",
+                    SenderId = AbpSession.UserId.Value,
+                    SenderName = currentUser.FullName,
+                    SenderRole = auditors.Any(a => a.AuditorId == AbpSession.UserId.Value) ? "Auditor" : "Auditee",
+                    TimeAgo = "Just now",
+                    SentDate = Clock.Now,
+                    IsDeleted = true // This indicates it's a delete notification
+                };
+
+                // Get online clients for all recipients
+                var onlineClients = _onlineClientManager.GetAllClients()
+                    .Where(c => c.UserId.HasValue && recipientUserIds.Contains(c.UserId.Value))
+                    .ToList();
+
+                if (onlineClients.Any())
+                {
+                    await _chatCommunicator.SendAuditCommunication(onlineClients, signalRMessage);
+                }
+            }
+            catch (Exception ex)
+            {
+                // Log but don't fail the main operation
+                Logger.Error("Failed to broadcast delete communication via SignalR", ex);
+            }
+        }
+
+        // Helper method to soft delete communication in clause-based structure
+        private bool SoftDeleteCommunicationInClauseStructure(List<MastersDto> masters, string questionGuid, string chatGuid, long currentUserId)
+        {
+            foreach (var master in masters)
+            {
+                foreach (var clause in master.Clauses ?? new List<ClausesDto>())
+                {
+                    foreach (var question in clause.Questions ?? new List<QuesDto>())
+                    {
+                        if (question.QuestionGuid == questionGuid && question.Communications != null)
+                        {
+                            var communication = question.Communications.FirstOrDefault(c => c.ChatGuid == chatGuid);
+                            if (communication != null)
+                            {
+                                // Only allow sender to delete their own message
+                                if (communication.SenderId != currentUserId)
+                                {
+                                    throw new UserFriendlyException("You can only delete your own messages");
+                                }
+
+                                communication.IsDeleted = true;
+                                communication.DeletedDate = Clock.Now;
+                                communication.DeletedBy = currentUserId;
+                                return true;
+                            }
+                        }
+                    }
+                }
+            }
+            return false;
+        }
+
+        // Helper method to soft delete communication in process-based structure
+        private bool SoftDeleteCommunicationInProcessStructure(List<DepartmentDto> departments, string questionGuid, string chatGuid, long currentUserId)
+        {
+            foreach (var dept in departments)
+            {
+                foreach (var process in dept.Processes ?? new List<ProcessDto>())
+                {
+                    foreach (var question in process.Questions ?? new List<QuesDto>())
+                    {
+                        if (question.QuestionGuid == questionGuid && question.Communications != null)
+                        {
+                            var communication = question.Communications.FirstOrDefault(c => c.ChatGuid == chatGuid);
+                            if (communication != null)
+                            {
+                                // Only allow sender to delete their own message
+                                if (communication.SenderId != currentUserId)
+                                {
+                                    throw new UserFriendlyException("You can only delete your own messages");
+                                }
+
+                                communication.IsDeleted = true;
+                                communication.DeletedDate = Clock.Now;
+                                communication.DeletedBy = currentUserId;
+                                return true;
+                            }
+                        }
+                    }
+                }
+            }
+            return false;
+        }
+
         // Helper method to add communication to clause-based structure
         private void AddCommunicationToClauseStructure(List<MastersDto> masters, string questionGuid, CommunicationDto communication)
         {
@@ -6629,6 +6880,9 @@ namespace GRC.InternalAudit
             var container = await _blobMethods.SetUpContainer();
             FindingFileDto uploadedFile = null;
 
+            // Get the AuditPlanId for centralized folder structure
+            var auditPlanId = planChecklist.InternalAuditPlanId;
+
             if (input.File.Length > 0)
             {
                 using (var ms = new MemoryStream())
@@ -6641,8 +6895,8 @@ namespace GRC.InternalAudit
                     // Add timestamp to filename to ensure uniqueness
                     var newFileName = fileNameWithoutExtension + "_" + DateTime.Now.ToString("yyyyMMddHHmmss") + fileExtension;
 
-                    // Build blob path: AuditFindings/{questionGuid}/{findingGuid}/{newFileName}
-                    var blobPath = $"AuditFindings/{input.QuestionGuid}/{input.FindingGuid}/{newFileName}";
+                    // Build blob path: AuditPlan/{planId}/Findings/{questionGuid}/{findingGuid}/{newFileName}
+                    var blobPath = $"AuditPlan/{auditPlanId}/Findings/{input.QuestionGuid}/{input.FindingGuid}/{newFileName}";
 
                     // Copy file to memory stream
                     await input.File.CopyToAsync(ms);

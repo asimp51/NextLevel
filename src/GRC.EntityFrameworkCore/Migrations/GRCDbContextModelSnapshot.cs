@@ -8524,6 +8524,9 @@ namespace GRC.Migrations
                     b.Property<string>("InternalUser")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("JsonData")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<long?>("OrganizationUnitId")
                         .HasColumnType("bigint");
 

@@ -130,6 +130,18 @@
         text-align: left;
         width: 100%;
         padding: 15px;
+        position: relative;
+        text-decoration: none;
+    }
+
+    .accordion-button:hover {
+        text-decoration: none;
+        background-color: rgba(52, 31, 151, 0.05);
+    }
+
+    .accordion-button:focus {
+        outline: none;
+        box-shadow: none;
     }
 
     .accordion-button:not(.collapsed) {
@@ -139,6 +151,24 @@
 
     .accordion-button i {
         margin-right: 10px;
+    }
+
+    /* Accordion collapse/expand arrow indicator - using Line Awesome */
+    .accordion-button::after {
+        content: '\f107';
+        font-family: 'Line Awesome Free';
+        font-weight: 900;
+        position: absolute;
+        right: 15px;
+        transition: transform 0.2s ease-in-out;
+    }
+
+    .accordion-button.collapsed::after {
+        transform: rotate(-90deg);
+    }
+
+    .accordion-button:not(.collapsed)::after {
+        transform: rotate(0deg);
     }
 
     .form-section {
@@ -269,6 +299,152 @@
     .card-body {
         padding: 20px;
     }
+
+    /* Modal footer styling */
+    .moc-container .modal-footer {
+        border-top: 1px solid var(--border-color);
+        background-color: var(--light-gray);
+        padding: 15px 20px;
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+
+    /* Improved status badges with semi-transparent backgrounds */
+    .status-initiated { background-color: rgba(52, 152, 219, 0.15); color: #2980b9; }
+    .status-submitted { background-color: rgba(243, 156, 18, 0.15); color: #d35400; }
+    .status-review { background-color: rgba(155, 89, 182, 0.15); color: #8e44ad; }
+    .status-approved { background-color: rgba(46, 204, 113, 0.15); color: #27ae60; }
+    .status-rejected { background-color: rgba(231, 76, 60, 0.15); color: #c0392b; }
+    .status-not-started { background-color: rgba(149, 165, 166, 0.15); color: #7f8c8d; }
+    .status-in-progress { background-color: rgba(52, 152, 219, 0.15); color: #2980b9; }
+    .status-completed { background-color: rgba(46, 204, 113, 0.15); color: #27ae60; }
+    .status-on-hold { background-color: rgba(243, 156, 18, 0.15); color: #d35400; }
+    .status-cancelled { background-color: rgba(231, 76, 60, 0.15); color: #c0392b; }
+
+    /* Implementation & Verification panels from original design */
+    .implementation-details-panel {
+        background-color: var(--light-gray);
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        border: 1px solid var(--border-color);
+    }
+
+    .tasks-panel {
+        background-color: white;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        border: 1px solid var(--border-color);
+        box-shadow: 0 3px 10px rgba(0,0,0,0.03);
+    }
+
+    .verification-panel {
+        background-color: rgba(46, 204, 113, 0.05);
+        padding: 20px;
+        border-radius: 8px;
+        margin-top: 20px;
+        border: 1px solid rgba(46, 204, 113, 0.2);
+    }
+
+    .panel-title {
+        color: var(--primary-color);
+        margin-bottom: 15px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+    }
+
+    .panel-title i {
+        margin-right: 10px;
+        background-color: var(--primary-lighter);
+        padding: 8px;
+        border-radius: 8px;
+        color: var(--primary-color);
+    }
+
+    /* Responsive styles for mobile */
+    @@media (max-width: 768px) {
+        .nav-tabs {
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            white-space: nowrap;
+            -webkit-overflow-scrolling: touch;
+            padding: 0;
+        }
+
+        .nav-tabs .nav-link {
+            padding: 10px 12px;
+            font-size: 0.85rem;
+        }
+
+        .tab-content {
+            padding: 15px;
+        }
+
+        .moc-header {
+            padding: 15px;
+        }
+
+        .moc-header h2 {
+            font-size: 18px;
+        }
+
+        .qrcode-container {
+            position: static;
+            display: inline-block;
+            margin-top: 10px;
+        }
+
+        .moc-status-badges {
+            flex-direction: column;
+            gap: 5px;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .moc-container {
+            border-radius: 0;
+        }
+
+        .tab-content {
+            padding: 10px;
+        }
+
+        .card-body {
+            padding: 15px;
+        }
+
+        .section-title {
+            font-size: 14px;
+        }
+
+        .accordion-button {
+            padding: 12px;
+            font-size: 14px;
+        }
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: var(--primary-light);
+        border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: var(--primary-color);
+    }
 </style>
 
 <div class="moc-container">
@@ -290,9 +466,12 @@
                     </span>
                 </div>
             </div>
-            <div class="col-md-3 text-right">
-                <div class="qrcode-container" id="qrcode-container"></div>
-            </div>
+            @if (Model.IsEditMode)
+            {
+                <div class="col-md-3 text-right">
+                    <div class="qrcode-container" id="qrcode-container"></div>
+                </div>
+            }
         </div>
     </div>
 
@@ -303,26 +482,29 @@
                 <i class="la la-file-alt"></i> @L("MOCDetails")
             </a>
         </li>
-        <li class="nav-item">
+        <li class="nav-item" id="approval-tab-item" style="@(!Model.IsEditMode ? "display:none;" : "")">
             <a class="nav-link" id="approval-tab" data-toggle="tab" href="#approval" role="tab">
                 <i class="la la-check-circle"></i> @L("ReviewApproval")
             </a>
         </li>
-        <li class="nav-item">
-            <a class="nav-link" id="implementation-tab" data-toggle="tab" href="#implementation" role="tab">
-                <i class="la la-tasks"></i> @L("Implementation")
-            </a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link" id="tasks-tab" data-toggle="tab" href="#tasks" role="tab">
-                <i class="la la-list-check"></i> @L("MOCTasks")
-            </a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link" id="documents-tab" data-toggle="tab" href="#documents" role="tab">
-                <i class="la la-archive"></i> @L("DocumentsVault")
-            </a>
-        </li>
+        @if (Model.IsEditMode)
+        {
+            <li class="nav-item">
+                <a class="nav-link" id="implementation-tab" data-toggle="tab" href="#implementation" role="tab">
+                    <i class="la la-tasks"></i> @L("Implementation")
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" id="tasks-tab" data-toggle="tab" href="#tasks" role="tab">
+                    <i class="la la-list-check"></i> @L("MOCTasks")
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" id="documents-tab" data-toggle="tab" href="#documents" role="tab">
+                    <i class="la la-archive"></i> @L("DocumentsVault")
+                </a>
+            </li>
+        }
     </ul>
 
     <form name="ManagementOfChangeInformationsForm" id="ManagementOfChangeInformationsForm" role="form" novalidate class="form-validation">
@@ -643,9 +825,21 @@
                         </div>
                         <div id="costCollapse" class="collapse" aria-labelledby="costHeading" data-parent="#detailsAccordion">
                             <div class="card-body">
-                                <button type="button" class="btn btn-outline-primary btn-sm mb-3" id="add-cost">
-                                    <i class="la la-plus"></i> @L("AddCostItem")
-                                </button>
+                                <div class="row mb-3">
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="ManagementOfChange_Currency">@L("Currency")</label>
+                                            @Html.DropDownList("Currency",
+                                                Model.CurrencyList,
+                                                new { @class = "form-control", id = "ManagementOfChange_Currency" })
+                                        </div>
+                                    </div>
+                                    <div class="col-md-8 d-flex align-items-end">
+                                        <button type="button" class="btn btn-outline-primary btn-sm mb-3" id="add-cost">
+                                            <i class="la la-plus"></i> @L("AddCostItem")
+                                        </button>
+                                    </div>
+                                </div>
 
                                 <div id="cost-items-container">
                                     <!-- Cost items will be added dynamically -->
@@ -693,7 +887,7 @@
                 </div>
             </div>
 
-            <!-- Tab 2: Review & Approval -->
+            <!-- Tab 2: Review & Approval (hidden on create, shown after save via JS) -->
             <div class="tab-pane fade" id="approval" role="tabpanel">
                 <div class="form-section">
                     <h4 class="section-title"><i class="la la-check-circle"></i> @L("ReviewApproval")</h4>
@@ -755,6 +949,8 @@
                 </div>
             </div>
 
+            @if (Model.IsEditMode)
+            {
             <!-- Tab 3: Implementation -->
             <div class="tab-pane fade" id="implementation" role="tabpanel">
                 <div class="form-section">
@@ -840,7 +1036,7 @@
                     <h4 class="section-title"><i class="la la-list-check"></i> @L("MOCTasks")</h4>
                     <p>@L("AllTasksRelatedToMOCWillBeListedHere")</p>
                     <div class="table-responsive">
-                        <table class="table table-bordered" id="moc-tasks-table">
+                        <table class="table table-bordered" id="mocTasksTable">
                             <thead class="thead-light">
                                 <tr>
                                     <th>@L("Task")</th>
@@ -850,7 +1046,7 @@
                                     <th>@L("CompletionDate")</th>
                                 </tr>
                             </thead>
-                            <tbody id="tasks-table-body">
+                            <tbody>
                                 <!-- Tasks will be loaded dynamically -->
                             </tbody>
                         </table>
@@ -860,35 +1056,24 @@
 
             <!-- Tab 5: Documents Vault -->
             <div class="tab-pane fade" id="documents" role="tabpanel">
-                <div class="form-section">
-                    <h4 class="section-title"><i class="la la-archive"></i> @L("DocumentsVault")</h4>
-                    <p>@L("AllDocumentsUploadedForMOCWillBeAvailableHere")</p>
-                    <div class="table-responsive">
-                        <table class="table table-bordered" id="documents-table">
-                            <thead class="thead-light">
-                                <tr>
-                                    <th>@L("DocumentName")</th>
-                                    <th>@L("Type")</th>
-                                    <th>@L("UploadedBy")</th>
-                                    <th>@L("Date")</th>
-                                    <th>@L("Actions")</th>
-                                </tr>
-                            </thead>
-                            <tbody id="documents-table-body">
-                                <!-- Documents will be loaded dynamically -->
-                            </tbody>
-                        </table>
+                <div id="moc-documents-container">
+                    <!-- File Explorer will be loaded dynamically -->
+                    <div class="text-center py-5">
+                        <i class="fas fa-spinner fa-spin fa-2x text-muted"></i>
+                        <p class="text-muted mt-2">@L("Loading")</p>
                     </div>
                 </div>
             </div>
+            }
         </div>
 
     </form>
-</div>
 
-<div class="modal-footer">
-    <button type="button" class="btn btn-sm btn-secondary close-button" data-dismiss="modal">@L("Cancel")</button>
-    <button type="button" class="btn btn-sm btn-success save-button"><i class="fa fa-save"></i> @L("Save")</button>
+    <!-- Modal Footer inside moc-container -->
+    <div class="modal-footer">
+        <button type="button" class="btn btn-sm btn-secondary close-button" data-dismiss="modal">@L("Cancel")</button>
+        <button type="button" class="btn btn-sm btn-success save-button"><i class="fa fa-save"></i> @L("Save")</button>
+    </div>
 </div>
 
 <!-- QR Code Library -->

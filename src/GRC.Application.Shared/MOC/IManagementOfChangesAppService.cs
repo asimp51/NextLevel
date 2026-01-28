@@ -54,5 +54,16 @@ namespace GRC.MOC
         Task<IEnumerable<dynamic>> MOCCountByPriority();
         Task<IEnumerable<dynamic>> MOCCountByTypeOfChange();
         Task<IEnumerable<dynamic>> MOCTrendByMonth();
+
+        // Document Vault Methods
+        Task<List<MOCFileDto>> GetMOCFiles(int mocId);
+        Task<string> UploadMOCDocument(int mocId, System.IO.Stream fileStream, string fileName, string directoryName);
+        Task<bool> DeleteMOCDocument(string fileUrl);
+        Task<(byte[], string)> DownloadDocument(string url);
+
+        // Task Management Methods
+        Task<List<TodolistDto>> GetMOCTasks(int mocId);
+        Task<bool> HasOpenTasks(int mocId);
+        Task ValidateMOCCanBeClosed(int mocId);
     }
 }

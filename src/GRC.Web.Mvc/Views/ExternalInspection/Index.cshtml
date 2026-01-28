@@ -1,0 +1,680 @@
+@model GRC.Web.Models.External.ExternalInspectionViewModel
+@{
+    ViewData["Title"] = "Non-Conformity Response";
+    Layout = "~/Views/ExternalInspection/_ExternalLayout.cshtml";
+}
+
+<!-- Header -->
+<header class="external-header">
+    <div class="container-fluid">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <div class="logo-section">
+                    <img src="~/Common/Images/thinkproxlogo.png" alt="Company Logo" onerror="this.src='~/Common/Images/logop.svg'" />
+                    <div>
+                        <h1 class="company-name">Next Level</h1>
+                        <span class="company-tagline">GRC Excellence Platform</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 text-right">
+                @if (Model.ExpiresAt.HasValue)
+                {
+                    var daysRemaining = (Model.ExpiresAt.Value - DateTime.UtcNow).Days;
+                    <div class="expiry-banner d-inline-flex">
+                        <i class="fas fa-clock"></i>
+                        <span>
+                            @if (daysRemaining > 0)
+                            {
+                                @:Access expires in @daysRemaining day(s)
+                            }
+                            else
+                            {
+                                @:Access expires today
+                            }
+                        </span>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- Main Content -->
+<main class="external-main">
+    <!-- Welcome Banner -->
+    <div class="welcome-banner">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h2><i class="fas fa-hand-sparkles mr-2"></i> Welcome, @Model.VendorName!</h2>
+                <p class="text-muted mb-2">
+                    You have been invited to respond to a Non-Conformity finding from
+                    <strong>@Model.InspectionTitle</strong>
+                </p>
+                @if (!string.IsNullOrEmpty(Model.Message))
+                {
+                    <div class="alert alert-info mt-3 mb-0">
+                        <i class="fas fa-quote-left mr-2"></i>
+                        @Model.Message
+                    </div>
+                }
+                @if (Model.DueDate.HasValue)
+                {
+                    <div class="alert alert-warning mt-2 mb-0">
+                        <i class="fas fa-calendar-alt mr-2"></i>
+                        <strong>Due Date:</strong> @Model.DueDate.Value.ToString("MMMM dd, yyyy")
+                    </div>
+                }
+            </div>
+            <div class="col-md-4 text-md-right mt-3 mt-md-0">
+                <span class="vendor-badge">
+                    <i class="fas fa-building"></i>
+                    External Vendor Portal
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- NC Info Card -->
+    <div class="nc-info-card">
+        <div class="nc-header">
+            <div>
+                <span class="nc-id"><i class="fas fa-hashtag mr-1"></i> NC ID: @Model.NcId</span>
+                <h4 class="mt-1 mb-0">Non-Conformity Details</h4>
+            </div>
+            <span class="nc-status @Model.NcStatus?.ToLower()">@Model.NcStatus</span>
+        </div>
+        @if (!string.IsNullOrEmpty(Model.NcDescription))
+        {
+            <p class="text-muted mb-0">@Model.NcDescription</p>
+        }
+    </div>
+
+    <!-- Content Tabs -->
+    <div class="content-card">
+        <ul class="nav nav-tabs nav-tabs-external" id="externalTabs" role="tablist">
+            <li class="nav-item">
+                <a class="nav-link active" id="communication-tab" data-toggle="tab" href="#communication" role="tab">
+                    <i class="fas fa-comments"></i> Communication
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" id="documents-tab" data-toggle="tab" href="#documents" role="tab">
+                    <i class="fas fa-folder-open"></i> Document Vault
+                </a>
+            </li>
+            @if (Model.RequiresRootCause)
+            {
+                <li class="nav-item">
+                    <a class="nav-link" id="rootcause-tab" data-toggle="tab" href="#rootcause" role="tab">
+                        <i class="fas fa-search-plus"></i> Root Cause Analysis
+                    </a>
+                </li>
+            }
+        </ul>
+
+        <div class="tab-content tab-content-external" id="externalTabsContent">
+            <!-- Communication Tab -->
+            <div class="tab-pane fade show active" id="communication" role="tabpanel">
+                <h5 class="mb-3"><i class="fas fa-comments text-primary mr-2"></i> Communication Thread</h5>
+                <p class="text-muted mb-4">Exchange messages with the inspection team regarding this non-conformity.</p>
+
+                <div class="chat-container" id="chatContainer">
+                    <div class="text-center text-muted py-4" id="chatLoading">
+                        <div class="spinner-border spinner-border-sm" role="status"></div>
+                        <span class="ml-2">Loading messages...</span>
+                    </div>
+                </div>
+
+                <div class="message-input-group">
+                    <textarea id="messageInput" class="form-control" rows="2" placeholder="Type your message here..."></textarea>
+                    <button type="button" class="btn-send" id="sendMessageBtn" title="Send Message">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Documents Tab -->
+            <div class="tab-pane fade" id="documents" role="tabpanel">
+                <h5 class="mb-3"><i class="fas fa-folder-open text-primary mr-2"></i> Document Vault</h5>
+                <p class="text-muted mb-4">Upload evidence documents, supporting files, and attachments related to this non-conformity.</p>
+
+                <div class="file-upload-zone" id="fileUploadZone">
+                    <input type="file" id="fileInput" style="display: none;" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg" />
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <h5>Drag & Drop Files Here</h5>
+                    <p class="text-muted mb-0">or click to browse files</p>
+                    <small class="text-muted">Supported: PDF, DOC, DOCX, XLS, XLSX, PNG, JPG (Max 10MB each)</small>
+                </div>
+
+                <div class="file-list" id="fileList">
+                    <div class="text-center text-muted py-3" id="filesLoading">
+                        <div class="spinner-border spinner-border-sm" role="status"></div>
+                        <span class="ml-2">Loading files...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Root Cause Tab -->
+            @if (Model.RequiresRootCause)
+            {
+                <div class="tab-pane fade" id="rootcause" role="tabpanel">
+                    <h5 class="mb-3"><i class="fas fa-search-plus text-primary mr-2"></i> Root Cause Analysis</h5>
+                    <p class="text-muted mb-4">Please provide a detailed root cause analysis for this non-conformity.</p>
+
+                    @if (Model.RootCauseStatus == "Submitted" || Model.RootCauseStatus == "Approved")
+                    {
+                        <!-- Submitted Root Cause Display -->
+                        <div class="submitted-rc">
+                            <h5><i class="fas fa-check-circle mr-2"></i> Root Cause Analysis Submitted</h5>
+
+                            <div class="rc-section">
+                                <div class="rc-label">Immediate Cause</div>
+                                <div class="rc-value">@(Model.ImmediateCause ?? "Not provided")</div>
+                            </div>
+
+                            <div class="rc-section">
+                                <div class="rc-label">Underlying Cause</div>
+                                <div class="rc-value">@(Model.UnderlyingCause ?? "Not provided")</div>
+                            </div>
+
+                            <div class="rc-section">
+                                <div class="rc-label">Corrective Action</div>
+                                <div class="rc-value">@(Model.CorrectiveAction ?? "Not provided")</div>
+                            </div>
+
+                            <div class="rc-section">
+                                <div class="rc-label">Preventive Action</div>
+                                <div class="rc-value">@(Model.PreventiveAction ?? "Not provided")</div>
+                            </div>
+
+                            @if (Model.RootCauseStatus == "Approved")
+                            {
+                                <div class="alert alert-success mt-3 mb-0">
+                                    <i class="fas fa-check-double mr-2"></i>
+                                    Your root cause analysis has been approved by the inspection team.
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="alert alert-info mt-3 mb-0">
+                                    <i class="fas fa-hourglass-half mr-2"></i>
+                                    Your root cause analysis is pending review by the inspection team.
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <!-- Root Cause Form -->
+                        <form id="rootCauseForm" class="root-cause-form">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="immediateCause">
+                                            <i class="fas fa-bolt"></i> Immediate Cause
+                                        </label>
+                                        <textarea id="immediateCause" class="form-control" rows="4"
+                                                  placeholder="What directly caused this non-conformity?" required></textarea>
+                                        <small class="text-muted">The direct cause that led to the non-conformity</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="underlyingCause">
+                                            <i class="fas fa-sitemap"></i> Underlying Cause
+                                        </label>
+                                        <textarea id="underlyingCause" class="form-control" rows="4"
+                                                  placeholder="What is the root cause behind the immediate cause?" required></textarea>
+                                        <small class="text-muted">The fundamental reason why the immediate cause occurred</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="correctiveAction">
+                                            <i class="fas fa-wrench"></i> Corrective Action
+                                        </label>
+                                        <textarea id="correctiveAction" class="form-control" rows="4"
+                                                  placeholder="What actions will be taken to fix this issue?" required></textarea>
+                                        <small class="text-muted">Steps to eliminate the cause of the non-conformity</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="preventiveAction">
+                                            <i class="fas fa-shield-alt"></i> Preventive Action
+                                        </label>
+                                        <textarea id="preventiveAction" class="form-control" rows="4"
+                                                  placeholder="What actions will prevent recurrence?" required></textarea>
+                                        <small class="text-muted">Steps to prevent similar non-conformities in the future</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <button type="submit" class="btn btn-submit-rc">
+                                    <i class="fas fa-paper-plane mr-2"></i> Submit Root Cause Analysis
+                                </button>
+                            </div>
+                        </form>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</main>
+
+<!-- Footer -->
+<footer class="external-footer">
+    <p>
+        <i class="fas fa-lock mr-1"></i> This is a secure portal. All communications are encrypted.
+    </p>
+    <p class="mb-0">
+        Powered by <a href="#">Next Level</a> | &copy; @DateTime.Now.Year All Rights Reserved
+    </p>
+</footer>
+
+<!-- Hidden Fields -->
+<input type="hidden" id="accessToken" value="@Model.AccessToken" />
+<input type="hidden" id="inspectionId" value="@Model.InspectionId" />
+<input type="hidden" id="ncId" value="@Model.NcId" />
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            var accessToken = $('#accessToken').val();
+            var inspectionId = parseInt($('#inspectionId').val());
+            var ncId = $('#ncId').val();
+            var pollingInterval = null;
+            var lastMessageCount = 0;
+
+            // Load communications
+            loadCommunications();
+
+            // Start polling for real-time updates (every 5 seconds when chat tab is active)
+            startPolling();
+
+            // Load files when tab is clicked
+            $('#documents-tab').on('shown.bs.tab', function () {
+                loadFiles();
+            });
+
+            // Resume polling when chat tab is shown
+            $('#communication-tab').on('shown.bs.tab', function () {
+                startPolling();
+            });
+
+            // Stop polling when other tabs are shown
+            $('#documents-tab, #rootcause-tab').on('shown.bs.tab', function () {
+                stopPolling();
+            });
+
+            // Stop polling when page is not visible
+            document.addEventListener('visibilitychange', function() {
+                if (document.hidden) {
+                    stopPolling();
+                } else {
+                    if ($('#communication-tab').hasClass('active')) {
+                        startPolling();
+                    }
+                }
+            });
+
+            function startPolling() {
+                if (!pollingInterval) {
+                    pollingInterval = setInterval(function() {
+                        loadCommunicationsSilent();
+                    }, 5000); // Poll every 5 seconds
+                }
+            }
+
+            function stopPolling() {
+                if (pollingInterval) {
+                    clearInterval(pollingInterval);
+                    pollingInterval = null;
+                }
+            }
+
+            function loadCommunicationsSilent() {
+                $.ajax({
+                    url: '@Url.Action("GetCommunications", "ExternalInspection")',
+                    type: 'GET',
+                    data: { token: accessToken },
+                    success: function (result) {
+                        if (result.success && result.data) {
+                            // Only re-render if message count changed
+                            if (result.data.length !== lastMessageCount) {
+                                renderCommunications(result.data);
+                                lastMessageCount = result.data.length;
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Send message
+            $('#sendMessageBtn').on('click', function () {
+                sendMessage();
+            });
+
+            $('#messageInput').on('keypress', function (e) {
+                if (e.which === 13 && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+
+            // File upload zone
+            var fileUploadZone = document.getElementById('fileUploadZone');
+            var fileInput = document.getElementById('fileInput');
+
+            fileUploadZone.addEventListener('click', function () {
+                fileInput.click();
+            });
+
+            fileUploadZone.addEventListener('dragover', function (e) {
+                e.preventDefault();
+                fileUploadZone.classList.add('dragover');
+            });
+
+            fileUploadZone.addEventListener('dragleave', function (e) {
+                e.preventDefault();
+                fileUploadZone.classList.remove('dragover');
+            });
+
+            fileUploadZone.addEventListener('drop', function (e) {
+                e.preventDefault();
+                fileUploadZone.classList.remove('dragover');
+                handleFiles(e.dataTransfer.files);
+            });
+
+            fileInput.addEventListener('change', function () {
+                handleFiles(fileInput.files);
+            });
+
+            // Root cause form submit
+            $('#rootCauseForm').on('submit', function (e) {
+                e.preventDefault();
+                submitRootCause();
+            });
+
+            function loadCommunications() {
+                $.ajax({
+                    url: '@Url.Action("GetCommunications", "ExternalInspection")',
+                    type: 'GET',
+                    data: { token: accessToken },
+                    success: function (result) {
+                        $('#chatLoading').hide();
+                        if (result.success && result.data) {
+                            renderCommunications(result.data);
+                            lastMessageCount = result.data.length;
+                        } else {
+                            lastMessageCount = 0;
+                            $('#chatContainer').html('<div class="text-center text-muted py-4"><i class="fas fa-comments fa-2x mb-2"></i><p>No messages yet. Start the conversation!</p></div>');
+                        }
+                    },
+                    error: function () {
+                        $('#chatLoading').hide();
+                        $('#chatContainer').html('<div class="text-center text-danger py-4"><i class="fas fa-exclamation-circle fa-2x mb-2"></i><p>Failed to load messages</p></div>');
+                    }
+                });
+            }
+
+            function renderCommunications(messages) {
+                if (!messages || messages.length === 0) {
+                    $('#chatContainer').html('<div class="text-center text-muted py-4"><i class="fas fa-comments fa-2x mb-2"></i><p>No messages yet. Start the conversation!</p></div>');
+                    return;
+                }
+
+                var html = '';
+                messages.forEach(function (msg) {
+                    var isExternal = msg.isExternal;
+                    var avatarInitials = msg.userName ? msg.userName.substring(0, 2).toUpperCase() : (msg.senderName ? msg.senderName.substring(0, 2).toUpperCase() : 'U');
+                    var timestamp = msg.timestamp || msg.createdAt;
+                    var formattedDate = new Date(timestamp).toLocaleString();
+                    var userName = msg.userName || msg.senderName || 'Unknown';
+
+                    html += '<div class="chat-message ' + (isExternal ? 'sent' : '') + '" id="msg-' + msg.id + '">';
+                    html += '<div class="chat-avatar ' + (isExternal ? 'external' : 'internal') + '">' + avatarInitials + '</div>';
+                    html += '<div class="chat-bubble">';
+                    html += '<div class="chat-text">' + escapeHtml(msg.message) + '</div>';
+
+                    // Show attachments if any
+                    if (msg.attachmentIds && msg.attachmentIds.length > 0) {
+                        html += '<div class="chat-attachment"><i class="fas fa-paperclip"></i> ' + msg.attachmentIds.length + ' attachment(s)</div>';
+                    }
+
+                    html += '<div class="chat-meta">' + userName + ' - ' + formattedDate;
+                    if (!isExternal) {
+                        html += ' <span class="badge badge-secondary" style="font-size: 0.65rem;">Internal</span>';
+                    }
+                    // Show delete button for external user's own messages
+                    if (isExternal && msg.id) {
+                        html += ' <button type="button" class="btn-delete-msg" onclick="deleteMessage(\'' + msg.id + '\')" title="Delete"><i class="fas fa-trash-alt"></i></button>';
+                    }
+                    html += '</div>';
+                    html += '</div></div>';
+                });
+
+                $('#chatContainer').html(html);
+                scrollToBottom();
+            }
+
+            // Delete message function for external user
+            window.deleteMessage = function(messageId) {
+                if (!confirm('Are you sure you want to delete this message?')) {
+                    return;
+                }
+
+                $.ajax({
+                    url: '@Url.Action("DeleteMessage", "ExternalInspection")',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({
+                        accessToken: accessToken,
+                        communicationId: messageId
+                    }),
+                    success: function (result) {
+                        if (result.success) {
+                            loadCommunications();
+                            showSuccess('Message deleted');
+                        } else {
+                            showError(result.message || 'Failed to delete message');
+                        }
+                    },
+                    error: function () {
+                        showError('Failed to delete message');
+                    }
+                });
+            };
+
+            function sendMessage() {
+                var message = $('#messageInput').val().trim();
+                if (!message) return;
+
+                var btn = $('#sendMessageBtn');
+                btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i>');
+
+                $.ajax({
+                    url: '@Url.Action("AddMessage", "ExternalInspection")',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({
+                        accessToken: accessToken,
+                        message: message
+                    }),
+                    success: function (result) {
+                        btn.prop('disabled', false).html('<i class="fas fa-paper-plane"></i>');
+                        if (result.success) {
+                            $('#messageInput').val('');
+                            loadCommunications();
+                        } else {
+                            showError(result.message || 'Failed to send message');
+                        }
+                    },
+                    error: function () {
+                        btn.prop('disabled', false).html('<i class="fas fa-paper-plane"></i>');
+                        showError('Failed to send message');
+                    }
+                });
+            }
+
+            function loadFiles() {
+                $.ajax({
+                    url: '@Url.Action("GetFiles", "ExternalInspection")',
+                    type: 'GET',
+                    data: { token: accessToken },
+                    success: function (result) {
+                        $('#filesLoading').hide();
+                        if (result.success && result.data) {
+                            renderFiles(result.data);
+                        } else {
+                            renderFiles([]);
+                        }
+                    },
+                    error: function () {
+                        $('#filesLoading').hide();
+                        $('#fileList').html('<div class="text-center text-danger py-4">Failed to load files</div>');
+                    }
+                });
+            }
+
+            function renderFiles(files) {
+                if (!files || files.length === 0) {
+                    $('#fileList').html('<div class="text-center text-muted py-4"><i class="fas fa-folder-open fa-2x mb-2"></i><p>No files uploaded yet</p></div>');
+                    return;
+                }
+
+                var html = '';
+                files.forEach(function (file) {
+                    var iconClass = getFileIconClass(file.fileName);
+                    var statusClass = file.status ? file.status.toLowerCase() : 'pending';
+
+                    html += '<div class="file-item">';
+                    html += '<div class="file-icon ' + iconClass + '"><i class="fas fa-file"></i></div>';
+                    html += '<div class="file-info">';
+                    html += '<div class="file-name">' + escapeHtml(file.fileName) + '</div>';
+                    html += '<div class="file-meta">Uploaded ' + new Date(file.uploadedAt).toLocaleDateString() + '</div>';
+                    html += '</div>';
+                    html += '<span class="file-status ' + statusClass + '">' + (file.status || 'Pending') + '</span>';
+                    if (file.blobUrl) {
+                        html += '<a href="' + file.blobUrl + '" target="_blank" class="btn btn-sm btn-outline-primary ml-2"><i class="fas fa-download"></i></a>';
+                    }
+                    html += '</div>';
+                });
+
+                $('#fileList').html(html);
+            }
+
+            function handleFiles(files) {
+                for (var i = 0; i < files.length; i++) {
+                    uploadFile(files[i]);
+                }
+            }
+
+            function uploadFile(file) {
+                if (file.size > 10 * 1024 * 1024) {
+                    showError('File size must be less than 10MB');
+                    return;
+                }
+
+                var formData = new FormData();
+                formData.append('file', file);
+                formData.append('accessToken', accessToken);
+
+                // Show uploading indicator
+                var uploadingHtml = '<div class="file-item uploading" id="uploading-' + Date.now() + '">';
+                uploadingHtml += '<div class="file-icon default"><i class="fas fa-spinner fa-spin"></i></div>';
+                uploadingHtml += '<div class="file-info"><div class="file-name">' + escapeHtml(file.name) + '</div><div class="file-meta">Uploading...</div></div>';
+                uploadingHtml += '</div>';
+
+                $('#fileList').prepend(uploadingHtml);
+
+                $.ajax({
+                    url: '@Url.Action("UploadFile", "ExternalInspection")',
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    success: function (result) {
+                        if (result.success) {
+                            loadFiles();
+                            showSuccess('File uploaded successfully');
+                        } else {
+                            showError(result.message || 'Failed to upload file');
+                            loadFiles();
+                        }
+                    },
+                    error: function () {
+                        showError('Failed to upload file');
+                        loadFiles();
+                    }
+                });
+            }
+
+            function submitRootCause() {
+                var btn = $('#rootCauseForm button[type="submit"]');
+                btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-2"></i> Submitting...');
+
+                $.ajax({
+                    url: '@Url.Action("SubmitRootCause", "ExternalInspection")',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({
+                        accessToken: accessToken,
+                        immediateCause: $('#immediateCause').val(),
+                        underlyingCause: $('#underlyingCause').val(),
+                        correctiveAction: $('#correctiveAction').val(),
+                        preventiveAction: $('#preventiveAction').val()
+                    }),
+                    success: function (result) {
+                        btn.prop('disabled', false).html('<i class="fas fa-paper-plane mr-2"></i> Submit Root Cause Analysis');
+                        if (result.success) {
+                            showSuccess('Root Cause Analysis submitted successfully!');
+                            // Reload page to show submitted state
+                            setTimeout(function () {
+                                location.reload();
+                            }, 1500);
+                        } else {
+                            showError(result.message || 'Failed to submit root cause analysis');
+                        }
+                    },
+                    error: function () {
+                        btn.prop('disabled', false).html('<i class="fas fa-paper-plane mr-2"></i> Submit Root Cause Analysis');
+                        showError('Failed to submit root cause analysis');
+                    }
+                });
+            }
+
+            function getFileIconClass(fileName) {
+                var ext = fileName.split('.').pop().toLowerCase();
+                if (ext === 'pdf') return 'pdf';
+                if (['doc', 'docx'].includes(ext)) return 'doc';
+                if (['png', 'jpg', 'jpeg', 'gif'].includes(ext)) return 'image';
+                return 'default';
+            }
+
+            function scrollToBottom() {
+                var chatContainer = document.getElementById('chatContainer');
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            }
+
+            function escapeHtml(text) {
+                var div = document.createElement('div');
+                div.appendChild(document.createTextNode(text));
+                return div.innerHTML;
+            }
+
+            function showSuccess(message) {
+                // Simple alert for now - can be replaced with toast
+                alert(message);
+            }
+
+            function showError(message) {
+                // Simple alert for now - can be replaced with toast
+                alert('Error: ' + message);
+            }
+        });
+    </script>
+}

@@ -1,0 +1,76 @@
+@model GRC.Web.Models.External.ExternalInspectionViewModel
+@{
+    ViewData["Title"] = "Access Error";
+    Layout = "~/Views/ExternalInspection/_ExternalLayout.cshtml";
+}
+
+<div class="d-flex align-items-center justify-content-center" style="min-height: 100vh;">
+    <div class="text-center" style="max-width: 500px; padding: 2rem;">
+        <div class="card shadow-lg" style="border-radius: 20px; overflow: hidden;">
+            <div class="card-body p-5">
+                <!-- Logo -->
+                <div class="mb-4">
+                    <img src="~/Common/Images/thinkproxlogo.png" alt="Company Logo" style="height: 60px;" onerror="this.src='~/Common/Images/logop.svg'" />
+                </div>
+
+                @if (Model.IsExpired)
+                {
+                    <!-- Expired Token -->
+                    <div class="mb-4">
+                        <div style="width: 100px; height: 100px; background: #fef3c7; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                            <i class="fas fa-clock" style="font-size: 3rem; color: #f59e0b;"></i>
+                        </div>
+                    </div>
+                    <h2 class="mb-3" style="color: #1e3a5f; font-weight: 700;">Access Link Expired</h2>
+                    <p class="text-muted mb-4">
+                        The access link you're trying to use has expired. Access links are valid for a limited time to ensure security.
+                    </p>
+                    <div class="alert alert-warning" style="border-radius: 10px;">
+                        <i class="fas fa-info-circle mr-2"></i>
+                        Please contact the organization that sent you this link to request a new one.
+                    </div>
+                }
+                else
+                {
+                    <!-- Invalid Token -->
+                    <div class="mb-4">
+                        <div style="width: 100px; height: 100px; background: #fee2e2; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                            <i class="fas fa-exclamation-triangle" style="font-size: 3rem; color: #dc2626;"></i>
+                        </div>
+                    </div>
+                    <h2 class="mb-3" style="color: #1e3a5f; font-weight: 700;">Invalid Access Link</h2>
+                    <p class="text-muted mb-4">
+                        @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+                        {
+                            @Model.ErrorMessage
+                        }
+                        else
+                        {
+                            @:The access link you're trying to use is invalid or does not exist. Please check that you have the correct link.
+                        }
+                    </p>
+                    <div class="alert alert-danger" style="border-radius: 10px;">
+                        <i class="fas fa-shield-alt mr-2"></i>
+                        For security reasons, access links are unique and cannot be guessed.
+                    </div>
+                }
+
+                <!-- Help Section -->
+                <hr class="my-4">
+                <div class="text-left" style="background: #f8fafc; padding: 1.5rem; border-radius: 10px;">
+                    <h6 class="mb-3"><i class="fas fa-question-circle text-primary mr-2"></i> Need Help?</h6>
+                    <ul class="mb-0 pl-3" style="color: #6b7280; font-size: 0.9rem;">
+                        <li class="mb-2">Check your email for the correct link</li>
+                        <li class="mb-2">Make sure you copied the entire URL</li>
+                        <li class="mb-2">Contact the sender for a new access link</li>
+                    </ul>
+                </div>
+
+                <!-- Footer -->
+                <div class="mt-4 text-muted" style="font-size: 0.85rem;">
+                    <i class="fas fa-lock mr-1"></i> Secured by Next Level
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

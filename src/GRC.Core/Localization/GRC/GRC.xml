@@ -634,7 +634,6 @@
     <text name="ReportsHeaderInfo">Reports header info</text>
     <text name="EditReport">Edit report</text>
     <text name="DeleteReport">Delete report</text>
-    <text name="Reports">Reports</text>
     <text name="GRC.LookUps.Location">Location</text>
     <text name="LocationsHeaderInfo">Locations header info</text>
     <text name="CreateNewLocation">Create new location</text>
@@ -1857,7 +1856,6 @@
     <text name="CorrectiveActionCommunicates">Corrective action communicates</text>
     <text name="CorrectiveActionNCDescription">Corrective action n c description</text>
     <text name="PickCorrectiveAction">Pick corrective action</text>
-    <text name="CorrectiveAction">Corrective action</text>
     <text name="GRC.CAR.CorrectiveAction">CorrectiveAction</text>
     <text name="NCCategoryId">Category</text>
     <text name="CustomerName">Customer name</text>
@@ -2685,6 +2683,17 @@
 
     <text name="TaskPriority"> Priority</text>
     <text name="Title"> Title</text>
+    <text name="Subtitle">Subtitle</text>
+    <text name="InspectionChecklist">Inspection Checklist</text>
+    <text name="ExecuteInspectionChecklist">Execute Inspection Checklist</text>
+    <text name="SaveProgress">Save Progress</text>
+    <text name="CompleteInspection">Complete Inspection</text>
+    <text name="NoChecklistDataAvailable">No checklist data available</text>
+    <text name="ChecklistDataNotFound">The checklist data could not be found or is empty.</text>
+    <text name="InspectionCompletedSuccessfully">Inspection completed successfully</text>
+    <text name="ProgressSavedSuccessfully">Progress saved successfully</text>
+    <text name="NoDataToSave">No data to save</text>
+    <text name="PleaseAddAtLeastOneQuestion">Please add at least one question</text>
     <text name="ActionPlanTitle"> Action Plan Title</text>
     <text name="HighLevelPlan">High Level Plan</text>
     <text name="DetailActionPlan">Detail Action Plan</text>
@@ -2923,6 +2932,7 @@
     <text name="EditChecklistDetail">Edit checklist </text>
     <text name="DeleteChecklistDetail">Delete checklist </text>
     <text name="ChecklistDetails">Checklists</text>
+    <text name="Checklists">Checklists</text>
     <text name="Asset">Asset</text>
     <text name="Problems">Problems</text>
 
@@ -3402,7 +3412,6 @@
 	    <text name="Errors">Errors</text>
 	    <text name="ErrorDetails">Error Details</text>
 	    <text name="ImportMessages">Import Messages</text>
-	  <text name="PleaseSelectFile">Please select a file to upload</text>
 	    <text name="UploadingFile">Uploading file</text>
 	    <text name="ImportCompleted">Import completed</text>
 	    <text name="ImportFailed">Import failed</text>
@@ -3485,6 +3494,11 @@
     <text name="Doyouwanttocancelthismeetingandnotifytoinvitees">Do you want to cancel this meeting and notify to invitees</text>
 
     <text name="SelectChecklist">Select Checklist</text>
+    <text name="AttachChecklist">Attach Checklist</text>
+    <text name="NoChecklistsAvailable">No checklists available</text>
+    <text name="CreateChecklistInSetup">Please create a checklist in the Inspection Setup page first.</text>
+    <text name="ChecklistAttachedSuccessfully">Checklist attached successfully</text>
+    <text name="PleaseSelectChecklist">Please select a checklist</text>
     <text name="Other">Other</text>
 
     <text name="PleaseCompleteTheAudit">Please complete the audit</text>
@@ -3525,6 +3539,22 @@
 
     <text name="ViewAgendaReport">View Agenda Report</text>
     <text name="Report">Report</text>
+    <text name="Reports">Reports</text>
+    <text name="ComprehensiveReport">Comprehensive Report</text>
+    <text name="PrintableReport">Printable Report</text>
+    <text name="StrategicPerformanceOverview">Strategic Performance Overview</text>
+    <text name="TotalObjectives">Total Objectives</text>
+    <text name="AtRisk">At Risk</text>
+    <text name="AvgProgress">Avg Progress</text>
+    <text name="StrategicHierarchy">Strategic Hierarchy</text>
+    <text name="ObjectivesByDepartment">Objectives by Department</text>
+    <text name="ObjectivesByLevel">Objectives by Level</text>
+    <text name="TimelineOverview">Timeline Overview</text>
+    <text name="StatusDistribution">Status Distribution</text>
+    <text name="DetailedObjectives">Detailed Objectives</text>
+    <text name="ExpandAll">Expand All</text>
+    <text name="CollapseAll">Collapse All</text>
+    <text name="ObjectivesComprehensiveReport">Objectives Comprehensive Report</text>
 
     <text name="MeetingMinutes">Meeting Minutes</text>
 
@@ -4505,7 +4535,6 @@
     <text name="NoInternetConnection">You are currently not connected to internet</text>
     <text name="Warning">Warning</text>
     <text name="RequestTimedOut">Your request timed out, please try again later.</text>
-    <text name="AnErrorOccurred">An error occurred, please try again later.</text>
     <text name="AnHttpErrorOccured">There was an error communicating with the server.</text>
     <text name="ChangePasswordToLogin">You must change your password before logging on!</text>
     <text name="NoPermission">You do not have any permission. Contact your administrator.</text>
@@ -5214,6 +5243,7 @@
 
 	  <!-- RiskVC Module - Backend and Frontend Localization -->
 	  <text name="RiskNotFound">Risk not found</text>
+	  <text name="ObjectiveNotFound">Objective not found</text>
 	  <text name="LoadingRiskData">Loading risk data...</text>
 	  <text name="SavingChanges">Saving changes...</text>
 	  <!--<text name="PleaseWait">Please wait...</text>-->
@@ -5242,7 +5272,6 @@
 	  <!-- RiskVC UI Messages -->
 	  <text name="NoDataAvailable">No data available</text>
 	  <text name="AddNew">Add New</text>
-	  <text name="Remove">Remove</text>
 	  <text name="AISuggestions">AI Suggestions</text>
 	  <text name="GenerateWithAI">Generate with AI</text>
 	  <text name="SelectSuggestions">Select suggestions to add</text>
@@ -5310,8 +5339,7 @@
 	  <text name="AdditionalLocations">Additional Locations (if any)</text>
 	  <text name="AddRootPosition">Add Root Position</text>
 	  <text name="SaveChart">Save Chart</text>
-	  <text name="ExpandAll">Expand All</text>
-	  <text name="CollapseAll">Collapse All</text>
+	  
 	  <text name="Loadingorganizationalchart">Loading organizational chart...</text>
 	  <text name="NoOrganizationalChartFound">No Organizational Chart Found</text>
 	  <text name="Createanorganizationalstructureforthiscompany">Create an organizational structure for this company.</text>
@@ -5460,7 +5488,6 @@
 	  <text name="ImplementationDetails">Implementation Details</text>
 	  <text name="ActualImplementationStartDate">Actual Implementation Start Date</text>
 	  <text name="CurrentImplementationStatus">Current Implementation Status</text>
-	  <text name="NotStarted">Not Started</text>
 	  <text name="ImplementationNotes">Implementation Notes</text>
 	  <text name="PostEvaluationVerificationMethods">Post Evaluation/Verification Methods</text>
 	  <text name="PostEvaluationVerificationResults">Post Evaluation/Verification Results</text>
@@ -5469,6 +5496,37 @@
 	  <text name="MOCTaskManagement">MOC Task Management</text>
 	  <text name="Notasksassignedyet">No tasks assigned yet</text>
 	  <text name="ClickAssignTasktocreatethefirsttaskforthisMOC">Click "Assign Task" to create the first task for this MOC.</text>
+	  <text name="CannotCloseMOCWithOpenTasks">Cannot close MOC. There are {0} open task(s) that must be completed first.</text>
+
+	  <!-- MOC Additional Localization Keys -->
+	  <text name="ImpactCategory">Impact Category</text>
+	  <text name="ImpactSubCategory">Impact Sub-Category</text>
+	  <text name="PostEvaluationMethods">Post Evaluation Methods</text>
+	  <text name="PostEvaluationResults">Post Evaluation Results</text>
+	  <text name="ReasonForChange">Reason for Change</text>
+	  <text name="PostImplementationVerification">Post Implementation Verification</text>
+	  <text name="FormalStudyRequired">Formal Study Required</text>
+	  <text name="TrainingRequired">Training Required</text>
+	  <text name="TemporaryEndDate">Temporary End Date</text>
+	  <text name="InitiationDate">Initiation Date</text>
+	  <text name="InitiatorName">Initiator Name</text>
+	  <text name="MOCFormDescription">Complete the form below to submit a Management of Change request</text>
+	  <text name="NoApproversAssignedYet">No approvers assigned yet</text>
+	  <text name="SoftwareApplications">Software Applications</text>
+	  <text name="SupportedFormats">Supported file formats: PDF, Word, Excel, PowerPoint, Images</text>
+	  <text name="ApprovalNotes">Approval Notes</text>
+	  <text name="DragDropOrClickToUpload">Drag and drop files here or click to upload</text>
+	  <text name="AllTasksRelatedToMOCWillBeListedHere">All tasks related to this MOC will be listed here</text>
+	  <text name="Benefits">Benefits</text>
+	  <text name="ReviewApproval">Review &amp; Approval</text>
+	  <text name="ExpectedDuration">Expected Duration</text>
+	  <text name="ImplementationStatus">Implementation Status</text>
+	  <text name="DocumentationUpdates">Documentation Updates</text>
+	  <text name="ActualStartDate">Actual Start Date</text>
+
+	  <text name="NoDocumentsFound">No documents found</text>
+	  <text name="UploadFirstDocument">Upload your first document</text>
+	  <text name="GridView">Grid View</text>
 	  <text name="Trainingcategory">category</text>
 	  <text name="Dropfileshereorclicktoupload">Drop files here or click to upload.</text>
 	  <text name="Booking">Booking</text>
@@ -5663,7 +5721,6 @@
 	  <text name="ChangePriority">Change Priority</text>
 	  <text name="ExpectedDurationofChange">Expected Duration of Change</text>	  
 	  <text name="Isaformalstudyrequired">Is a formal study required?</text>
-	  <text name="Attachments">Attachments</text>
 	  <text name="AllTeamMembers">All Team Members</text>
 	  <text name="DearTeam">Dear Team</text>
 	  <text name="Introduction">Introduction</text>
@@ -5834,8 +5891,6 @@
 	  <text name="ThereIsNothing">There is nothing</text>
 	  <text name="documentsvaultnote">Note: Uploaded documents can be viewed in the Documents Vault</text>
 	  <text name="AssignedTasksNote">Note: Assigned tasks can be viewed in the Task Hub</text>
-	  <text name="NoDocumentsFound">No documents found</text>
-	  <text name="UploadFirstDocument">Upload your first document</text>
 	  <text name="AddAnother">Add Another</text>
 	  <text name="Create5WhyAnalysis">Create 5 Why Analysis</text>
 	  <text name="SendForFinalReviewAndApproval">Send for final review and approval</text>
@@ -5968,7 +6023,6 @@
 	  <text name="RiskName">Risk Name</text>
 	  <text name="AllComplete">All Complete</text>
 	  <text name="OnTrack">On Track</text>
-	  <text name="AtRisk">At Risk</text>
 	  <text name="RiskExposureDetailNote">Exposure scores and mitigation progress are calculated based on hazards belonging to this risk category only.</text>
 	  <text name="NoRisksFound">No Risks Found</text>
 	  <text name="NoRisksFoundInThisCategory">No risks found in this category. Risks will appear here once hazards are assigned to this category.</text>
@@ -5985,6 +6039,11 @@
 	  <text name="NoFilesUploaded">No files uploaded yet</text>
 	  <text name="FilesUploadedSuccessfully">Files uploaded successfully</text>
 	  <text name="FileUploadFailed">File upload failed</text>
+	  <text name="SaveMOCFirstToUploadDocuments">Save MOC first to upload documents</text>
+	  <text name="ErrorLoadingDocuments">Error loading documents</text>
+	  <text name="ErrorUploadingFiles">Error uploading files</text>
+	  <text name="AreYouSureYouWantToDeleteThisFile">Are you sure you want to delete this file?</text>
+	  <text name="ErrorDeletingFile">Error deleting file</text>
 	  <text name="FilesSelected">files selected</text>
 	  <text name="PleaseSelectFiles">Please select files to upload</text>
 
@@ -6025,11 +6084,141 @@
 	  <text name="ReplySentSuccessfully">Reply sent successfully</text>
 	  <text name="ErrorSendingReply">Error sending reply</text>
 	  <text name="AcceptEvidenceConfirmMessage">Are you sure you want to accept this evidence? This will mark the question as compliant.</text>
-	  <text name="EvidenceAccepted">Evidence accepted successfully</text>
 	  <text name="ErrorUpdatingStatus">Error updating status</text>
 	  <text name="PleaseEnterMessageForRequest">Please enter a message for your request</text>
 	  <text name="RequestSentSuccessfully">Request sent successfully</text>
 	  <text name="ErrorSendingRequest">Error sending request</text>
+	  <text name="CannotDeleteStaticRecord">Cannot delete static record. This is a system default record.</text>
+	  <text name="CannotEditStaticRecord">Cannot edit static record. This is a system default record.</text>
+
+	  <!-- External Inspection Portal -->
+	  <text name="InvalidAccessToken">Invalid or expired access token</text>
+	  <text name="AccessTokenExpired">Access token has expired</text>
+	  <text name="RootCauseSubmittedSuccessfully">Root cause analysis submitted successfully</text>
+	  <text name="MessageSentSuccessfully">Message sent successfully</text>
+	  <text name="FileUploadedSuccessfully">File uploaded successfully</text>
+	  <text name="PleaseSelectFile">Please select a file to upload</text>
+	  <text name="AnErrorOccurred">An error occurred. Please try again.</text>
+	  <text name="SendToExternal">Send to External Vendor</text>
+	  <text name="SelectVendor">Select Vendor</text>
+	  <text name="VendorInformation">Vendor Information</text>
+	  <text name="VendorName">Vendor Name</text>
+	  <text name="VendorEmail">Vendor Email</text>
+	  <text name="AutoFilledFromVendorSelection">Auto-filled from vendor selection</text>
+	  <text name="AdditionalEmails">Additional Emails</text>
+	  <text name="SeparateEmailsWithComma">Separate emails with comma</text>
+	  <text name="SeparateEmailsWithCommaHint">Enter additional email addresses separated by commas</text>
+	  <text name="ExpiryDays">Expiry Days</text>
+	  <text name="DueDateForVendorResponse">Due date for vendor to respond</text>
+	  <text name="RequireRootCauseAnalysis">Require Root Cause Analysis</text>
+	  <text name="RequireRootCauseAnalysisHint">If checked, vendor will be required to submit root cause analysis</text>
+	  <text name="SuccessfullySent">Successfully sent to external vendor</text>
+	  <text name="PleaseSelectVendor">Please select a vendor</text>
+	  <text name="SendToInternal">Send to Internal User</text>
+	  <text name="AssignTo">Assign To</text>
+	  <text name="SelectOneOrMoreInternalUsers">Select one or more internal users to assign</text>
+	  <text name="OptionalMessageToAssignedUsers">Optional message to assigned users</text>
+	  <text name="SelectDueDate">Select due date</text>
+	  <text name="EmployeeList">Employee List</text>
+	  <text name="SearchUser">Search user</text>
+
+	  <!-- NC Details Page -->
+	  <text name="NonConformityDetails">Non-Conformity Details</text>
+	  <text name="QuestionInfo">Question Information</text>
+	  <text name="ExternalAccess">External Access</text>
+	  <text name="InternalAccess">Internal Access</text>
+	  <text name="SentAt">Sent At</text>
+	  <text name="RootCauseAnalysis">Root Cause Analysis</text>
+	  <text name="AuditTrail">Audit Trail</text>
+	  <text name="CommunicationThread">Communication Thread</text>
+	  <text name="CommunicationThreadDescription">Exchange messages with the inspection team or external vendors regarding this non-conformity.</text>
+	  <text name="TypeYourMessage">Type your message</text>
+	  <text name="LoadingMessages">Loading messages</text>
+	  <text name="NoMessagesYet">No messages yet. Start the conversation!</text>
+	  <text name="FailedToLoadMessages">Failed to load messages</text>
+	  <text name="MessageSent">Message sent</text>
+	  <text name="FailedToSendMessage">Failed to send message</text>
+	  <text name="DocumentVaultDescription">Upload and manage evidence documents related to this non-conformity.</text>
+	  <text name="DragDropFilesHere">Drag and Drop Files Here</text>
+	  <text name="OrClickToBrowse">or click to browse files</text>
+	  <text name="SupportedFileTypes">Supported file types</text>
+	  <text name="LoadingFiles">Loading files</text>
+	  <text name="FailedToLoadFiles">Failed to load files</text>
+	  <text name="FileSizeMustBeLessThan10MB">File size must be less than 10MB</text>
+	  <text name="Uploading">Uploading</text>
+	  <text name="AreYouSureAcceptFile">Are you sure you want to accept this file?</text>
+	  <text name="AreYouSureRejectFile">Are you sure you want to reject this file?</text>
+	  <text name="PleaseEnterRejectionReason">Please enter rejection reason</text>
+	  <text name="RejectionReason">Rejection Reason</text>
+	  <text name="FileAccepted">File accepted</text>
+	  <text name="FileRejected">File rejected</text>
+	  <text name="FailedToAcceptFile">Failed to accept file</text>
+	  <text name="FailedToRejectFile">Failed to reject file</text>
+	  <text name="RootCauseDescription">Review and manage root cause analysis submitted for this non-conformity.</text>
+	  <text name="FailedToLoadRootCause">Failed to load root cause analysis</text>
+	  <text name="AwaitingRootCauseSubmission">Awaiting Root Cause Submission</text>
+	  <text name="RootCauseNotSubmittedYet">The root cause analysis has not been submitted yet.</text>
+	  <text name="RootCauseAnalysisSubmitted">Root Cause Analysis Submitted</text>
+	  <text name="ImmediateCause">Immediate Cause</text>
+	  <text name="UnderlyingCause">Underlying Cause</text>
+	  <text name="CorrectiveAction">Corrective Action</text>
+	  <text name="PreventiveAction">Preventive Action</text>
+	  <text name="NotProvided">Not provided</text>
+	  <text name="SubmittedBy">Submitted By</text>
+	  <text name="PendingYourReview">Pending Your Review</text>
+	  <text name="AreYouSureApproveRootCause">Are you sure you want to approve this root cause analysis?</text>
+	  <text name="FailedToApproveRootCause">Failed to approve root cause analysis</text>
+	  <text name="FailedToRejectRootCause">Failed to reject root cause analysis</text>
+	  <text name="RootCauseRejected">Root Cause Rejected</text>
+	  <text name="AuditTrailDescription">View the complete history of actions and changes for this non-conformity.</text>
+	  <text name="FailedToLoadAuditTrail">Failed to load audit trail</text>
+	  <text name="NoAuditTrailEntries">No audit trail entries found</text>
+	  <text name="NotStarted">Not Started</text>
+	  <text name="PendingReview">Pending Review</text>
+	  <text name="NcCreated">NC Created</text>
+	  <text name="StatusChanged">Status Changed</text>
+	  <text name="NcClosed">NC Closed</text>
+	  <text name="SentToExternal">Sent to External</text>
+	  <text name="SentToInternal">Sent to Internal</text>
+	  <text name="MessageAdded">Message Added</text>
+	  <text name="EvidenceUploaded">Evidence Uploaded</text>
+	  <text name="EvidenceAccepted">Evidence Accepted</text>
+	  <text name="EvidenceRejected">Evidence Rejected</text>
+	  <text name="RootCauseSubmitted">Root Cause Submitted</text>
+	  <text name="RootCauseApproved">Root Cause Approved</text>
+
+	  <!-- Delete Message -->
+	  <text name="DeleteMessage">Delete Message</text>
+	  <text name="AreYouSureDeleteMessage">Are you sure you want to delete this message?</text>
+	  <text name="MessageDeleted">Message deleted</text>
+	  <text name="FailedToDeleteMessage">Failed to delete message</text>
+	  <text name="YouCanOnlyDeleteYourOwnMessages">You can only delete your own messages</text>
+	  <text name="CommunicationNotFound">Communication not found</text>
+
+	  <!-- Attachments -->
+	  <text name="AttachFile">Attach File</text>
+	  <text name="Attachments">Attachment(s)</text>
+	  <text name="Remove">Remove</text>
+
+	  <!-- Document Vault -->
+	  <text name="DocumentVaultViewDescription">View and manage evidence documents uploaded for this non-conformity.</text>
+
+	  <!-- Inspection Index Page -->
+	  <text name="NoNonConformitiesFound">No non-conformities found</text>
+	  <text name="AreYouSureToCloseNc">Are you sure you want to close this non-conformity?</text>
+	  <text name="CloseNonConformity">Close Non-Conformity</text>
+	  <text name="EnterClosureComment">Enter closure comment</text>
+	  <text name="ClosureComment">Closure Comment</text>
+	  <text name="NcClosedSuccessfully">Non-conformity closed successfully</text>
+	  <text name="PendingExternalResponses">pending external responses</text>
+	  <text name="EvidencePendingReview">evidence files pending review</text>
+	  <text name="ExternalFeedbackReceived">External Feedback Received</text>
+	  <text name="ReportGenerationNotImplemented">Report generation not implemented yet</text>
+	  <text name="ComplianceRate">Compliance Rate</text>
+	  <text name="OpenNonConformities">Open Non-Conformities</text>
+	  <text name="ErrorLoadingData">Error loading data</text>
+	  <text name="UploadedAt">Uploaded At</text>
+	  <text name="EnterRejectionReason">Enter rejection reason</text>
 
   </texts>
 </localizationDictionary>

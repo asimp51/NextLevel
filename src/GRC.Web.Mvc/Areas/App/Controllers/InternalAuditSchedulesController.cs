@@ -982,6 +982,16 @@ namespace GRC.Web.Areas.App.Controllers
             return Json(new { success = true });
         }
 
+        /// <summary>
+        /// Soft delete a communication message (only sender can delete their own message)
+        /// </summary>
+        [HttpPost]
+        public async Task<JsonResult> DeleteCommunication([FromBody] DeleteCommunicationInput input)
+        {
+            await _internalAuditPlansAppService.DeleteCommunication(input);
+            return Json(new { success = true });
+        }
+
         // ============================================
         // Finding Evidence Methods for JSON-Based Storage
         // ============================================

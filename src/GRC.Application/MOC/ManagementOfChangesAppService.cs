@@ -34,6 +34,9 @@ using Newtonsoft.Json;
 using Microsoft.AspNetCore.Http;
 using GRC.CAR.Dtos;
 using GRC.BCM;
+using GRC.FileStorage;
+using Microsoft.WindowsAzure.Storage.Blob;
+using System.IO;
 
 namespace GRC.MOC
 {
@@ -58,8 +61,9 @@ namespace GRC.MOC
         private readonly IRepository<GRC.DocumentControl.DocumentManagement, int> _lookup_documentManagementRepository;
         private readonly IRepository<Vendor> _vendorRepository;
         private readonly IRepository<BCSoftware> _softwareRepository;
+        private readonly IBlobMethods _blobMethods;
 
-        public ManagementOfChangesAppService(IRepository<GRC.DocumentControl.DocumentManagement, int> lookup_documentManagementRepository,IRepository<Todolist> todolistRepository,IRepository<ProjectFile> projectFileRepository,IRepository<ProjectFileWorkflow> projectFileWorkflowRepository, IStoreProcedureRepository storeProcedureRepository, IRepository<RiskIdentification> riskIdentificationRepository,IRepository<RiskCategory> riskCategoryRepository,IRepository<MOCCategory> mocCategoryRepository,IRepository<MOCSubCategory> mocSubCategoryRepository,IRepository<GRC.BCM.BIProcess> biProcessRepository,IRepository<ManagementOfChange> managementOfChangeRepository, IManagementOfChangesExcelExporter managementOfChangesExcelExporter, IRepository<User, long> lookup_userRepository, IRepository<TypeOfChange, int> lookup_typeOfChangeRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IHttpContextAccessor httpContextAccessor, IRepository<Vendor> vendorRepository, IRepository<BCSoftware> softwareRepository)
+        public ManagementOfChangesAppService(IRepository<GRC.DocumentControl.DocumentManagement, int> lookup_documentManagementRepository,IRepository<Todolist> todolistRepository,IRepository<ProjectFile> projectFileRepository,IRepository<ProjectFileWorkflow> projectFileWorkflowRepository, IStoreProcedureRepository storeProcedureRepository, IRepository<RiskIdentification> riskIdentificationRepository,IRepository<RiskCategory> riskCategoryRepository,IRepository<MOCCategory> mocCategoryRepository,IRepository<MOCSubCategory> mocSubCategoryRepository,IRepository<GRC.BCM.BIProcess> biProcessRepository,IRepository<ManagementOfChange> managementOfChangeRepository, IManagementOfChangesExcelExporter managementOfChangesExcelExporter, IRepository<User, long> lookup_userRepository, IRepository<TypeOfChange, int> lookup_typeOfChangeRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IHttpContextAccessor httpContextAccessor, IRepository<Vendor> vendorRepository, IRepository<BCSoftware> softwareRepository, IBlobMethods blobMethods)
         {
             _lookup_documentManagementRepository = lookup_documentManagementRepository;
             _managementOfChangeRepository = managementOfChangeRepository;
@@ -79,6 +83,7 @@ namespace GRC.MOC
             _httpContextAccessor = httpContextAccessor;
             _vendorRepository = vendorRepository;
             _softwareRepository = softwareRepository;
+            _blobMethods = blobMethods;
 
         }
 
@@ -1011,6 +1016,139 @@ namespace GRC.MOC
                           group moc by moc.CreationTime.Month into g
                           orderby g.Key
                           select new { Month = g.Key, Count = g.Count() }).ToDynamicListAsync();
+        }
+
+        #endregion
+
+        #region MOC Files - Azure Blob
+
+        /// <summary>
+        /// Get all files for a specific MOC from Azure Blob Storage
+        /// </summary>
+        public async Task<List<MOCFileDto>> GetMOCFiles(int mocId)
+        {
+            var moc = await _managementOfChangeRepository.FirstOrDefaultAsync(mocId);
+            if (moc == null)
+                return new List<MOCFileDto>();
+
+            var directoryName = $"MOC/{moc.AutoCode}";
+            return await GetFilesInSubfolder(directoryName);
+        }
+
+        /// <summary>
+        /// Get files from Azure Blob subfolder
+        /// </summary>
+        private async Task<List<MOCFileDto>> GetFilesInSubfolder(string directoryName)
+        {
+            var blobs = await _blobMethods.GetFilesInSubfolder(directoryName);
+            var model = new List<MOCFileDto>();
+
+            foreach (IListBlobItem blobItem in blobs)
+            {
+                CloudBlockBlob blob = (CloudBlockBlob)blobItem;
+                await blob.FetchAttributesAsync();
+                var obj = new MOCFileDto
+                {
+                    URL = blob.Uri.ToString(),
+                    FileName = Path.GetFileNameWithoutExtension(blob.Name),
+                    FileExtension = Path.GetExtension(blob.Name),
+                    FileSize = blob.Properties.Length
+                };
+                model.Add(obj);
+            }
+
+            return model;
+        }
+
+        /// <summary>
+        /// Upload a document for a MOC to Azure Blob Storage
+        /// </summary>
+        public async Task<string> UploadMOCDocument(int mocId, Stream fileStream, string fileName, string directoryName)
+        {
+            var container = await _blobMethods.SetUpContainer();
+            var uniqueFileName = $"{directoryName}/{Guid.NewGuid()}_{fileName}";
+            var blob = container.GetBlockBlobReference(uniqueFileName);
+            await blob.UploadFromStreamAsync(fileStream);
+            return blob.Uri.ToString();
+        }
+
+        /// <summary>
+        /// Delete a file from Azure Blob Storage
+        /// </summary>
+        public async Task<bool> DeleteMOCDocument(string url)
+        {
+            var container = await _blobMethods.SetUpContainer();
+            return await _blobMethods.DeleteBlob(container, url);
+        }
+
+        /// <summary>
+        /// Download a document from Azure Blob Storage
+        /// </summary>
+        public async Task<(byte[], string)> DownloadDocument(string url)
+        {
+            var container = await _blobMethods.SetUpContainer();
+            var uri = new Uri(url);
+            var blobName = uri.Segments.Last();
+            var blob = container.GetBlockBlobReference(Uri.UnescapeDataString(url.Replace(container.Uri.ToString() + "/", "")));
+
+            using (var memoryStream = new MemoryStream())
+            {
+                await blob.DownloadToStreamAsync(memoryStream);
+                var contentType = blob.Properties.ContentType ?? "application/octet-stream";
+                return (memoryStream.ToArray(), contentType);
+            }
+        }
+
+        #endregion
+
+        #region MOC Tasks
+
+        /// <summary>
+        /// Get all tasks for a specific MOC
+        /// </summary>
+        public async Task<List<TodolistDto>> GetMOCTasks(int mocId)
+        {
+            var tasks = await _todolistRepository.GetAll()
+                .Include(t => t.TodoAssignees)
+                .Where(t => t.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.MOC && t.MasterRecordId == mocId)
+                .OrderByDescending(t => t.CreationTime)
+                .ToListAsync();
+
+            return ObjectMapper.Map<List<TodolistDto>>(tasks);
+        }
+
+        /// <summary>
+        /// Check if MOC has any open (incomplete) tasks
+        /// </summary>
+        public async Task<bool> HasOpenTasks(int mocId)
+        {
+            return await _todolistRepository.GetAll()
+                .AnyAsync(t => t.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.MOC
+                            && t.MasterRecordId == mocId
+                            && !t.IsCompleted);
+        }
+
+        /// <summary>
+        /// Get count of open tasks for a MOC
+        /// </summary>
+        public async Task<int> GetOpenTasksCount(int mocId)
+        {
+            return await _todolistRepository.GetAll()
+                .CountAsync(t => t.ModuleId == (int)GRC.Status.ModuleStatusNames.ChatModuleName.MOC
+                              && t.MasterRecordId == mocId
+                              && !t.IsCompleted);
+        }
+
+        /// <summary>
+        /// Validate if MOC can be closed (no open tasks)
+        /// </summary>
+        public async Task ValidateMOCCanBeClosed(int mocId)
+        {
+            var openTasksCount = await GetOpenTasksCount(mocId);
+            if (openTasksCount > 0)
+            {
+                throw new UserFriendlyException(L("CannotCloseMOCWithOpenTasks", openTasksCount));
+            }
         }
 
         #endregion

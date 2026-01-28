@@ -360,8 +360,6 @@
 		<text name="DeleteBCMSTerm">حذف مصطلح نظام إدارة استمرارية الأعمال</text>
 		<text name="BCM">نظام إدارة استمرارية الأعمال</text>
 		<text name="Vendor">المورد</text>
-		<text name="GRC.BCM.Vendor">المورد</text>
-		<text name="Services">الخدمات</text>
 		<text name="IsCritical">حرج</text>
 		<text name="PrimaryAddress">العنوان الأساسي</text>
 		<text name="SecondaryAddress">العنوان الثانوي</text>
@@ -567,8 +565,6 @@
 		<text name="ReportsHeaderInfo">معلومات رأس التقارير</text>
 		<text name="EditReport">تحرير التقرير</text>
 		<text name="DeleteReport">حذف التقرير</text>
-		<text name="Reports">التقارير</text>
-		<text name="GRC.LookUps.Location">الموقع</text>
 		<text name="LocationsHeaderInfo">معلومات رأس المواقع</text>
 		<text name="CreateNewLocation">إنشاء موقع جديد</text>
 		<text name="EditLocation">تحرير الموقع</text>
@@ -1749,7 +1745,6 @@
 		<text name="ProposedTitle">تمت مراجعة الإجراء/الإجراءات التصحيحية المقترحة وتبين أنها</text>
 
 		<text name="RCAProposed">التحليل الجذري المقترح</text>
-		<text name="DocumentVault">خزينة المستندات</text>
 
 		<text name="GRC.CAR.RCAProposed">التحليل الجذري المقترح</text>
 		<text name="RCAProposedsHeaderInfo">معلومات رأس التحليلات الجذرية المقترحة</text>
@@ -1767,8 +1762,6 @@
 		<text name="CorrectiveActionCommunicates">تواصل الإجراءات التصحيحية</text>
 		<text name="CorrectiveActionNCDescription">وصف عدم المطابقة للإجراء التصحيحي</text>
 		<text name="PickCorrectiveAction">اختر الإجراء التصحيحي</text>
-		<text name="CorrectiveAction">الإجراء التصحيحي</text>
-		<text name="GRC.CAR.CorrectiveAction">الإجراء التصحيحي</text>
 		<text name="NCCategoryId">الفئة</text>
 		<text name="CustomerName">اسم العميل</text>
 		<text name="CustomerRepresentative">ممثل العميل</text>
@@ -1814,7 +1807,6 @@
 		<text name="ActivityType">نوع النشاط</text>
 		<text name="R">مسؤول</text>
 		<text name="I">مشارك</text>
-		<text name="Communication">التواصل</text>
 		<text name="RiskCorrelation">ارتباطات المخاطر</text>
 
 		<text name="AdditionalInformation">تحديد سياق المخاطر / سيناريو أسوأ حالة معقول</text>
@@ -2581,6 +2573,17 @@
 
 				<text name="TaskPriority">الأولوية</text>
 				<text name="Title">العنوان</text>
+				<text name="Subtitle">العنوان الفرعي</text>
+				<text name="InspectionChecklist">قائمة فحص التفتيش</text>
+				<text name="ExecuteInspectionChecklist">تنفيذ قائمة فحص التفتيش</text>
+				<text name="SaveProgress">حفظ التقدم</text>
+				<text name="CompleteInspection">إكمال الفحص</text>
+				<text name="NoChecklistDataAvailable">لا توجد بيانات قائمة مراجعة متاحة</text>
+				<text name="ChecklistDataNotFound">تعذر العثور على بيانات قائمة المراجعة أو أنها فارغة.</text>
+				<text name="InspectionCompletedSuccessfully">تم إكمال الفحص بنجاح</text>
+				<text name="ProgressSavedSuccessfully">تم حفظ التقدم بنجاح</text>
+				<text name="NoDataToSave">لا توجد بيانات للحفظ</text>
+				<text name="PleaseAddAtLeastOneQuestion">يرجى إضافة سؤال واحد على الأقل</text>
 				<text name="ActionPlanTitle">عنوان خطة العمل</text>
 				<text name="HighLevelPlan">الخطة عالية المستوى</text>
 				<text name="DetailActionPlan">خطة العمل التفصيلية</text>
@@ -2813,6 +2816,7 @@
 				<text name="EditChecklistDetail">تعديل قائمة المراجعة</text>
 				<text name="DeleteChecklistDetail">حذف قائمة المراجعة</text>
 				<text name="ChecklistDetails">قوائم المراجعة</text>
+				<text name="Checklists">قوائم المراجعة</text>
 				<text name="Asset">الأصل</text>
 				<text name="Problems">المشاكل</text>
 
@@ -2867,7 +2871,6 @@
 				<text name="IssueTypes">أنواع القضايا</text>
 				<text name="EquipmentName">اسم المعدات</text>
 				<text name="ManufacturerName">اسم الشركة المصنعة</text>
-				<text name="Location">الموقع</text>
 				<text name="PurchaseDate">تاريخ الشراء</text>
 				<text name="EquipmentsHeaderInfo">معلومات رأس المعدات</text>
 				<text name="CreateNewEquipment">إنشاء معدات جديدة</text>
@@ -3270,7 +3273,6 @@
 				<text name="Errors">الأخطاء</text>
 				<text name="ErrorDetails">تفاصيل الخطأ</text>
 				<text name="ImportMessages">رسائل الاستيراد</text>
-				<text name="PleaseSelectFile">يرجى اختيار ملف لرفعه</text>
 				<text name="UploadingFile">جاري رفع الملف</text>
 				<text name="ImportCompleted">اكتمل الاستيراد</text>
 				<text name="ImportFailed">فشل الاستيراد</text>
@@ -3352,6 +3354,11 @@
 				<text name="Doyouwanttocancelthismeetingandnotifytoinvitees">هل تريد إلغاء هذا الاجتماع وإخطار المدعوين</text>
 
 				<text name="SelectChecklist">اختر قائمة المراجعة</text>
+				<text name="AttachChecklist">إرفاق قائمة المراجعة</text>
+				<text name="NoChecklistsAvailable">لا توجد قوائم مراجعة متاحة</text>
+				<text name="CreateChecklistInSetup">يرجى إنشاء قائمة مراجعة في صفحة إعداد الفحص أولاً.</text>
+				<text name="ChecklistAttachedSuccessfully">تم إرفاق قائمة المراجعة بنجاح</text>
+				<text name="PleaseSelectChecklist">يرجى اختيار قائمة مراجعة</text>
 				<text name="Other">آخر</text>
 
 				<text name="PleaseCompleteTheAudit">يرجى إكمال التدقيق</text>
@@ -3392,6 +3399,22 @@
 
 				<text name="ViewAgendaReport">عرض تقرير جدول الأعمال</text>
 				<text name="Report">التقرير</text>
+				<text name="ComprehensiveReport">التقرير الشامل</text>
+				<text name="PrintableReport">تقرير قابل للطباعة</text>
+				<text name="StrategicPerformanceOverview">نظرة عامة على الأداء الاستراتيجي</text>
+				<text name="TotalObjectives">إجمالي الأهداف</text>
+				<text name="OnTrack">في المسار الصحيح</text>
+				<text name="AtRisk">في خطر</text>
+				<text name="AvgProgress">متوسط التقدم</text>
+				<text name="StrategicHierarchy">التسلسل الهرمي الاستراتيجي</text>
+				<text name="ObjectivesByDepartment">الأهداف حسب القسم</text>
+				<text name="ObjectivesByLevel">الأهداف حسب المستوى</text>
+				<text name="TimelineOverview">نظرة عامة على الجدول الزمني</text>
+				<text name="StatusDistribution">توزيع الحالة</text>
+				<text name="DetailedObjectives">الأهداف التفصيلية</text>
+				<text name="ExpandAll">توسيع الكل</text>
+				<text name="CollapseAll">طي الكل</text>
+				<text name="ObjectivesComprehensiveReport">التقرير الشامل للأهداف</text>
 
 				<text name="MeetingMinutes">محضر الاجتماع</text>
 
@@ -3502,7 +3525,6 @@
 				<text name="MinValue">القيمة الدنيا</text>
 				<text name="MaxValue">القيمة القصوى</text>
 				<text name="BoardView">عرض اللوحة</text>
-				<text name="ListView">عرض القائمة</text>
 				<text name="AddTodolist">إضافة قائمة مهام</text>
 				<text name="HomePage">الصفحة الرئيسية</text>
 				<text name="AboutUs">من نحن</text>
@@ -4164,7 +4186,6 @@
 				<text name="AnnualPrice">السعر السنوي</text>
 				<text name="StartUsingFree">ابدأ استخدام مجاني</text>
 				<text name="TryIt">جربه</text>
-				<text name="Days">أيام</text>
 				<text name="AddChart">إضافة مخطط</text>
 
 				<text name="Modules">الوحدات</text>
@@ -4293,7 +4314,6 @@
 				<text name="YourPhoneNumberIsVerified">تم التحقق من رقم هاتفك</text>
 				<text name="YourPhoneNumberIsNotVerified">لم يتم التحقق من رقم هاتفك</text>
 				<text name="WrongSmsVerificationCode">رمز التحقق خاطئ!</text>
-				<text name="SelectUsers">اختر المستخدمين</text>
 				<text name="SelectInvitees">اختر المدعوين</text>
 				<text name="SelectAttendees">اختر الحضور</text>
 				<text name="FurtherDataNotExist">لا توجد بيانات إضافية</text>
@@ -4356,7 +4376,6 @@
 				<text name="NoInternetConnection">أنت غير متصل بالإنترنت حاليًا</text>
 				<text name="Warning">تحذير</text>
 				<text name="RequestTimedOut">انتهت مهلة طلبك، يرجى المحاولة مرة أخرى لاحقًا.</text>
-				<text name="AnErrorOccurred">حدث خطأ، يرجى المحاولة مرة أخرى لاحقًا.</text>
 				<text name="AnHttpErrorOccured">حدث خطأ في الاتصال بالخادم.</text>
 				<text name="ChangePasswordToLogin">يجب عليك تغيير كلمة المرور الخاصة بك قبل تسجيل الدخول!</text>
 				<text name="NoPermission">ليس لديك أي إذن. اتصل بمسؤولك.</text>
@@ -5388,7 +5407,6 @@
 			<text name="YourPhoneNumberIsVerified">تم التحقق من رقم هاتفك</text>
 			<text name="YourPhoneNumberIsNotVerified">لم يتم التحقق من رقم هاتفك</text>
 			<text name="WrongSmsVerificationCode">رمز التحقق غير صحيح!</text>
-			<text name="SelectUsers">حدد المستخدمين</text>
 			<text name="OrganizationUnits">الوحدات التنظيمية</text>
 			<text name="YouCanManageUsersOrganizationUnitsFromOrganizationUnitsPage">يمكنك إدارة وحدات التنظيم من صفحة الوحدات التنظيمية.</text>
 			<text name="DemoUiComponents">مكونات واجهة المستخدم التجريبية</text>
@@ -5399,7 +5417,6 @@
 			<text name="SelectFile">حدد الملف</text>
 			<text name="UploadedFile">الملف المحمَل</text>
 			<text name="PostedData">البيانات المنشورة</text>
-			<text name="Remove">إزالة</text>
 			<text name="OrganizationUnitNotFoundForThisUser">لا توجد وحدة تنظيمية لهذا المستخدم.</text>
 			<text name="DemoUiComponents_Info">
 				This page shows a few useful UI components those can be used in your application.
@@ -5466,7 +5483,6 @@
 			<text name="NoInternetConnection">أنت غير متصل حاليا بالإنترنت</text>
 			<text name="Warning">تحذير</text>
 			<text name="RequestTimedOut">انتهت مهلة طلبك، الرجاء إعادة المحاولة لاحقا.</text>
-			<text name="AnErrorOccurred">لقد حدث خطأ، رجاء أعد المحاولة لاحقا.</text>
 			<text name="AnHttpErrorOccured">حدث خطأ أثناء الاتصال بالخادم.</text>
 			<text name="ChangePasswordToLogin">يجب تغيير كلمة المرور قبل تسجيل الدخول!</text>
 			<text name="NoPermission">ليس لديك أي إذن. تواصل مع مشرف النظام.</text>
@@ -5788,7 +5804,6 @@
 			<text name="UserDelegationDeleteWarningMessage">سيتم حذف تفويض المستخدم {0}.</text>
 			<text name="SwitchToDelegatedUserWarningMessage">هل أنت متأكد من التبديل إلى المستخدم {0}؟</text>
 			<text name="SwitchToUser">التبديل إلى المستخدم</text>
-			<text name="ExpiresAt">تنتهي في {0}</text>
 			<text name="ThereIsNoActiveUserDelegationBetweenYourUserAndCurrentUser">لا يوجد تفويض مستخدم نشط بينك وبين المستخدم الحالي!</text>
 			<text name="Parameter">Parameter</text>
 			<text name="Entity">Entity</text>
@@ -5964,6 +5979,11 @@
 			<text name="NoFilesUploaded">لم يتم رفع أي ملفات بعد</text>
 			<text name="FilesUploadedSuccessfully">تم رفع الملفات بنجاح</text>
 			<text name="FileUploadFailed">فشل رفع الملف</text>
+			<text name="SaveMOCFirstToUploadDocuments">احفظ MOC أولاً لتحميل المستندات</text>
+			<text name="ErrorLoadingDocuments">خطأ في تحميل المستندات</text>
+			<text name="ErrorUploadingFiles">خطأ في رفع الملفات</text>
+			<text name="AreYouSureYouWantToDeleteThisFile">هل أنت متأكد أنك تريد حذف هذا الملف؟</text>
+			<text name="ErrorDeletingFile">خطأ في حذف الملف</text>
 			<text name="FilesSelected">ملفات محددة</text>
 			<text name="PleaseSelectFiles">الرجاء تحديد الملفات للرفع</text>
 			<text name="BCDependencies">تبعيات استمرارية الأعمال</text>
@@ -5978,8 +5998,6 @@
 			<text name="DeleteBCMSTerm">حذف مصطلح نظام إدارة استمرارية الأعمال</text>
 			<text name="BCM">إدارة استمرارية الأعمال</text>
 			<text name="Vendor">المورد</text>
-			<text name="GRC.BCM.Vendor">المورد</text>
-			<text name="Services">الخدمات</text>
 			<text name="IsCritical">حرج</text>
 			<text name="PrimaryAddress">العنوان الأساسي</text>
 			<text name="SecondaryAddress">العنوان الثانوي</text>
@@ -6172,7 +6190,6 @@
 			<text name="EditReport">تحرير التقرير</text>
 			<text name="DeleteReport">حذف التقرير</text>
 			<text name="Reports">التقارير</text>
-			<text name="GRC.LookUps.Location">الموقع</text>
 			<text name="LocationsHeaderInfo">معلومات رأس المواقع</text>
 			<text name="CreateNewLocation">إنشاء موقع جديد</text>
 			<text name="EditLocation">تحرير الموقع</text>
@@ -7221,7 +7238,6 @@
 			<text name="ReviewAndVerificationAction">إجراء المراجعة والتحقق</text>
 			<text name="ProposedTitle">تم مراجعة الإجراء (الإجراءات) التصحيحية المقترحة ووجد أنها</text>
 			<text name="RCAProposed">تحليل السبب الجذري المقترح</text>
-			<text name="DocumentVault">خزانة الوثائق</text>
 			<text name="GRC.CAR.RCAProposed">تحليل السبب الجذري المقترح</text>
 			<text name="RCAProposedsHeaderInfo">معلومات رأس تحليل السبب الجذري المقترح</text>
 			<text name="CreateNewRCAProposed">إنشاء تحليل سبب جذري مقترح جديد</text>
@@ -7238,8 +7254,6 @@
 			<text name="CorrectiveActionCommunicates">إبلاغ الإجراءات التصحيحية</text>
 			<text name="CorrectiveActionNCDescription">وصف عدم المطابقة للإجراء التصحيحي</text>
 			<text name="PickCorrectiveAction">اختيار الإجراء التصحيحي</text>
-			<text name="CorrectiveAction">الإجراء التصحيحي</text>
-			<text name="GRC.CAR.CorrectiveAction">الإجراء التصحيحي</text>
 			<text name="NCCategoryId">الفئة</text>
 			<text name="CustomerName">اسم العميل</text>
 			<text name="CustomerRepresentative">ممثل العميل</text>
@@ -7285,7 +7299,6 @@
 			<text name="ActivityType">نوع النشاط</text>
 			<text name="R">مسؤول</text>
 			<text name="I">مشارك</text>
-			<text name="Communication">التواصل</text>
 			<text name="RiskCorrelation">ارتباطات المخاطر</text>
 			<text name="AdditionalInformation">تحديد سياق المخاطر / السيناريو الأسوأ المعقول</text>
 			<text name="AdditionalInformationDescription">من خلال تحليل السيناريو الأسوأ المعقول ستنتقل من الارتباك إلى الوضوح - وسيساعدك أيضاً في اتخاذ القرارات.</text>
@@ -8422,7 +8435,6 @@
 			<text name="TaskCode">معرف المهمة</text>
 			<text name="ChildRiskCode">معرف المخاطر</text>
 			<text name="InPlanning">في التخطيط</text>
-			<text name="InProgress">قيد التنفيذ</text>
 			<text name="OnHold">معلق</text>
 			<text name="Open">مفتوح</text>
 			<text name="Closed">مغلق</text>
@@ -8790,6 +8802,7 @@
 
 			<!-- RiskVC Module - Backend and Frontend Localization -->
 			<text name="RiskNotFound">لم يتم العثور على المخاطر</text>
+			<text name="ObjectiveNotFound">لم يتم العثور على الهدف</text>
 			<text name="LoadingRiskData">جاري تحميل بيانات المخاطر...</text>
 			<text name="SavingChanges">جاري حفظ التغييرات...</text>
 			<text name="PleaseWait">يرجى الانتظار...</text>
@@ -8818,7 +8831,6 @@
 			<!-- RiskVC UI Messages -->
 			
 			<text name="AddNew">إضافة جديد</text>
-			<text name="Remove">إزالة</text>
 			<text name="AISuggestions">اقتراحات الذكاء الاصطناعي</text>
 			<text name="GenerateWithAI">إنشاء بالذكاء الاصطناعي</text>
 			<text name="SelectSuggestions">اختر الاقتراحات للإضافة</text>
@@ -8999,7 +9011,6 @@
 		<text name="ExportSalesCompanies">تصدير شركات المبيعات</text>
 		<text name="ManageSalesCompanies">إدارة شركات المبيعات</text>
 		
-		<text name="ContactPerson">جهة الاتصال</text>
 		<text name="InterestLevel">مستوى الاهتمام</text>
 		<text name="ConfigureCompanies">تكوين الشركات والفرص</text>
 		<text name="AllCompanies">جميع الشركات</text>
@@ -9089,7 +9100,6 @@
 		<text name="SelectManager">اختر المدير</text>
 		<text name="AllManagers">جميع المديرين</text>
 		<text name="SelectCompany">اختر الشركة</text>
-		<text name="Phone">الهاتف</text>
 		<text name="LastModifiedDate">تاريخ آخر تعديل</text>
 		<text name="Performance">الأداء</text>
 		<text name="PerformanceByArea">الأداء حسب المنطقة</text>
@@ -9226,14 +9236,12 @@
 		<text name="RemoveItem">إزالة البند</text>
 		<text name="AddCostItem">إضافة بند تكلفة</text>
 		<text name="Dragdropfileshereorclicktobrowse">اسحب الملفات هنا أو انقر للتصفح</text>
-		<text name="Attachments">المرفقات</text>
 		<text name="MOCInitiatorInformation">معلومات مُبادر تغيير الإدارة (MOC)</text>
 		<text name="NotesforReviewersApprovers">ملاحظات للمراجعين / الموافقين</text>
 		
 		<text name="ImplementationDetails">تفاصيل التنفيذ</text>
 		<text name="ActualImplementationStartDate">تاريخ بدء التنفيذ الفعلي</text>
 		<text name="CurrentImplementationStatus">حالة التنفيذ الحالية</text>
-		<text name="NotStarted">لم يبدأ بعد</text>
 		<text name="ImplementationNotes">ملاحظات التنفيذ</text>
 		<text name="PostEvaluationVerificationMethods">طرق التقييم / التحقق بعد التنفيذ</text>
 		<text name="PostEvaluationVerificationResults">نتائج التقييم / التحقق بعد التنفيذ</text>
@@ -9241,6 +9249,9 @@
 		<text name="ActualClosingDate">تاريخ الإغلاق الفعلي</text>
 		<text name="MOCTaskManagement">إدارة مهام تغيير الإدارة (MOC)</text>
 		<text name="ClickAssignTasktocreatethefirsttaskforthisMOC">انقر على "تعيين مهمة" لإنشاء المهمة الأولى لهذا التغيير (MOC).</text>
+		<text name="CannotCloseMOCWithOpenTasks">لا يمكن إغلاق MOC. يوجد {0} مهمة مفتوحة يجب إكمالها أولاً.</text>
+		<text name="GridView">عرض الشبكة</text>
+		<text name="ListView">عرض القائمة</text>
 		<text name="Notasksassignedyet">لم يتم تعيين أي مهام بعد</text>
 		<text name="SkillSetstr">مجموعة المهارات</text>
 		<text name="EnvironmentalScan">المسح البيئي</text>
@@ -9630,8 +9641,6 @@
 		<text name="RiskExposureDetails">تفاصيل التعرض للمخاطر</text>
 		<text name="RiskName">اسم المخاطرة</text>
 		<text name="AllComplete">مكتمل بالكامل</text>
-		<text name="OnTrack">على المسار الصحيح</text>
-		<text name="AtRisk">في خطر</text>
 		<text name="RiskExposureDetailNote">يتم حساب درجات التعرض وتقدم التخفيف بناءً على المخاطر التي تنتمي إلى فئة المخاطر هذه فقط.</text>
 		<text name="NoRisksFound">لم يتم العثور على مخاطر</text>
 		<text name="NoRisksFoundInThisCategory">لم يتم العثور على مخاطر في هذه الفئة. ستظهر المخاطر هنا بمجرد تعيين المخاطر لهذه الفئة.</text>
@@ -9677,11 +9686,148 @@
 		<text name="ReplySentSuccessfully">تم إرسال الرد بنجاح</text>
 		<text name="ErrorSendingReply">خطأ في إرسال الرد</text>
 		<text name="AcceptEvidenceConfirmMessage">هل أنت متأكد من قبول هذا الدليل؟ سيتم تحديد السؤال كمتوافق.</text>
-		<text name="EvidenceAccepted">تم قبول الدليل بنجاح</text>
 		<text name="ErrorUpdatingStatus">خطأ في تحديث الحالة</text>
 		<text name="PleaseEnterMessageForRequest">يرجى إدخال رسالة لطلبك</text>
 		<text name="RequestSentSuccessfully">تم إرسال الطلب بنجاح</text>
 		<text name="ErrorSendingRequest">خطأ في إرسال الطلب</text>
+		<text name="CannotDeleteStaticRecord">لا يمكن حذف السجل الثابت. هذا سجل افتراضي للنظام.</text>
+		<text name="CannotEditStaticRecord">لا يمكن تعديل السجل الثابت. هذا سجل افتراضي للنظام.</text>
+
+		<!-- External Inspection Portal -->
+		<text name="InvalidAccessToken">رمز الوصول غير صالح أو منتهي الصلاحية</text>
+		<text name="AccessTokenExpired">انتهت صلاحية رمز الوصول</text>
+		<text name="RootCauseSubmittedSuccessfully">تم تقديم تحليل السبب الجذري بنجاح</text>
+		<text name="MessageSentSuccessfully">تم إرسال الرسالة بنجاح</text>
+		<text name="FileUploadedSuccessfully">تم رفع الملف بنجاح</text>
+		<text name="PleaseSelectFile">يرجى اختيار ملف للرفع</text>
+		<text name="AnErrorOccurred">حدث خطأ. يرجى المحاولة مرة أخرى.</text>
+		<text name="SendToExternal">إرسال إلى المورد الخارجي</text>
+		<text name="SelectVendor">اختر المورد</text>
+		<text name="VendorInformation">معلومات المورد</text>
+		<text name="ContactPerson">جهة الاتصال</text>
+		<text name="Phone">الهاتف</text>
+		<text name="Services">الخدمات</text>
+		<text name="VendorName">اسم المورد</text>
+		<text name="VendorEmail">البريد الإلكتروني للمورد</text>
+		<text name="AutoFilledFromVendorSelection">يتم ملؤه تلقائيًا من اختيار المورد</text>
+		<text name="AdditionalEmails">بريد إلكتروني إضافي</text>
+		<text name="SeparateEmailsWithComma">افصل بين العناوين بفاصلة</text>
+		<text name="SeparateEmailsWithCommaHint">أدخل عناوين البريد الإلكتروني الإضافية مفصولة بفواصل</text>
+		<text name="ExpiryDays">أيام انتهاء الصلاحية</text>
+		<text name="DueDateForVendorResponse">تاريخ استحقاق رد المورد</text>
+		<text name="RequireRootCauseAnalysis">طلب تحليل السبب الجذري</text>
+		<text name="RequireRootCauseAnalysisHint">إذا تم التحديد، سيُطلب من المورد تقديم تحليل السبب الجذري</text>
+		<text name="SuccessfullySent">تم الإرسال إلى المورد الخارجي بنجاح</text>
+		<text name="PleaseSelectVendor">يرجى اختيار مورد</text>
+		<text name="SendToInternal">إرسال إلى مستخدم داخلي</text>
+		<text name="AssignTo">تعيين إلى</text>
+		<text name="SelectOneOrMoreInternalUsers">اختر مستخدمًا داخليًا واحدًا أو أكثر للتعيين</text>
+		<text name="OptionalMessageToAssignedUsers">رسالة اختيارية للمستخدمين المعينين</text>
+		<text name="SelectDueDate">اختر تاريخ الاستحقاق</text>
+		<text name="EmployeeList">قائمة الموظفين</text>
+		<text name="SearchUser">البحث عن مستخدم</text>
+		<text name="SelectUsers">اختر المستخدمين</text>
+		<text name="PleaseSelectAtLeastOneUser">يرجى اختيار مستخدم واحد على الأقل</text>
+
+		<!-- NC Details Page -->
+		<text name="NonConformityDetails">تفاصيل عدم المطابقة</text>
+		<text name="QuestionInfo">معلومات السؤال</text>
+		<text name="ExternalAccess">الوصول الخارجي</text>
+		<text name="InternalAccess">الوصول الداخلي</text>
+		<text name="SentAt">تاريخ الإرسال</text>
+		<text name="Communication">التواصل</text>
+		<text name="DocumentVault">خزينة المستندات</text>
+		<text name="RootCauseAnalysis">تحليل السبب الجذري</text>
+		<text name="AuditTrail">سجل التدقيق</text>
+		<text name="CommunicationThread">سلسلة التواصل</text>
+		<text name="CommunicationThreadDescription">تبادل الرسائل مع فريق التفتيش أو الموردين الخارجيين بخصوص عدم المطابقة هذه.</text>
+		<text name="TypeYourMessage">اكتب رسالتك</text>
+		<text name="LoadingMessages">جارٍ تحميل الرسائل</text>
+		<text name="NoMessagesYet">لا توجد رسائل حتى الآن. ابدأ المحادثة!</text>
+		<text name="FailedToLoadMessages">فشل في تحميل الرسائل</text>
+		<text name="MessageSent">تم إرسال الرسالة</text>
+		<text name="FailedToSendMessage">فشل في إرسال الرسالة</text>
+		<text name="DocumentVaultDescription">رفع وإدارة مستندات الأدلة المتعلقة بعدم المطابقة هذه.</text>
+		<text name="DragDropFilesHere">اسحب وأسقط الملفات هنا</text>
+		<text name="OrClickToBrowse">أو انقر للتصفح</text>
+		<text name="SupportedFileTypes">أنواع الملفات المدعومة</text>
+		<text name="LoadingFiles">جارٍ تحميل الملفات</text>
+		<text name="FailedToLoadFiles">فشل في تحميل الملفات</text>
+		<text name="FileSizeMustBeLessThan10MB">يجب أن يكون حجم الملف أقل من 10 ميجابايت</text>
+		<text name="Uploading">جارٍ الرفع</text>
+		<text name="AreYouSureAcceptFile">هل أنت متأكد من قبول هذا الملف؟</text>
+		<text name="AreYouSureRejectFile">هل أنت متأكد من رفض هذا الملف؟</text>
+		<text name="PleaseEnterRejectionReason">يرجى إدخال سبب الرفض</text>
+		<text name="RejectionReason">سبب الرفض</text>
+		<text name="FileAccepted">تم قبول الملف</text>
+		<text name="FileRejected">تم رفض الملف</text>
+		<text name="FailedToAcceptFile">فشل في قبول الملف</text>
+		<text name="FailedToRejectFile">فشل في رفض الملف</text>
+		<text name="RootCauseDescription">مراجعة وإدارة تحليل السبب الجذري المقدم لعدم المطابقة هذه.</text>
+		<text name="FailedToLoadRootCause">فشل في تحميل تحليل السبب الجذري</text>
+		<text name="AwaitingRootCauseSubmission">في انتظار تقديم السبب الجذري</text>
+		<text name="RootCauseNotSubmittedYet">لم يتم تقديم تحليل السبب الجذري بعد.</text>
+		<text name="RootCauseAnalysisSubmitted">تم تقديم تحليل السبب الجذري</text>
+		<text name="ImmediateCause">السبب المباشر</text>
+		<text name="UnderlyingCause">السبب الأساسي</text>
+		<text name="CorrectiveAction">الإجراء التصحيحي</text>
+		<text name="PreventiveAction">الإجراء الوقائي</text>
+		<text name="NotProvided">غير متوفر</text>
+		<text name="SubmittedBy">مقدم من</text>
+		<text name="PendingYourReview">في انتظار مراجعتك</text>
+		<text name="AreYouSureApproveRootCause">هل أنت متأكد من الموافقة على تحليل السبب الجذري هذا؟</text>
+		<text name="FailedToApproveRootCause">فشل في الموافقة على تحليل السبب الجذري</text>
+		<text name="FailedToRejectRootCause">فشل في رفض تحليل السبب الجذري</text>
+		<text name="RootCauseRejected">تم رفض السبب الجذري</text>
+		<text name="AuditTrailDescription">عرض السجل الكامل للإجراءات والتغييرات لعدم المطابقة هذه.</text>
+		<text name="FailedToLoadAuditTrail">فشل في تحميل سجل التدقيق</text>
+		<text name="NoAuditTrailEntries">لا توجد إدخالات في سجل التدقيق</text>
+		<text name="NotStarted">لم يبدأ</text>
+		<text name="PendingReview">في انتظار المراجعة</text>
+		<text name="NcCreated">تم إنشاء عدم المطابقة</text>
+		<text name="StatusChanged">تم تغيير الحالة</text>
+		<text name="NcClosed">تم إغلاق عدم المطابقة</text>
+		<text name="SentToExternal">تم الإرسال إلى الخارج</text>
+		<text name="SentToInternal">تم الإرسال إلى الداخل</text>
+		<text name="MessageAdded">تمت إضافة رسالة</text>
+		<text name="EvidenceUploaded">تم رفع الدليل</text>
+		<text name="EvidenceAccepted">تم قبول الدليل</text>
+		<text name="EvidenceRejected">تم رفض الدليل</text>
+		<text name="RootCauseSubmitted">تم تقديم السبب الجذري</text>
+		<text name="RootCauseApproved">تم اعتماد السبب الجذري</text>
+
+		<!-- Delete Message -->
+		<text name="DeleteMessage">حذف الرسالة</text>
+		<text name="AreYouSureDeleteMessage">هل أنت متأكد من حذف هذه الرسالة؟</text>
+		<text name="MessageDeleted">تم حذف الرسالة</text>
+		<text name="FailedToDeleteMessage">فشل في حذف الرسالة</text>
+		<text name="YouCanOnlyDeleteYourOwnMessages">يمكنك فقط حذف رسائلك الخاصة</text>
+		<text name="CommunicationNotFound">لم يتم العثور على المراسلة</text>
+
+		<!-- Attachments -->
+		<text name="AttachFile">إرفاق ملف</text>
+		<text name="Attachments">المرفقات</text>
+		<text name="Remove">إزالة</text>
+
+		<!-- Document Vault -->
+		<text name="DocumentVaultViewDescription">عرض وإدارة مستندات الأدلة المرفوعة لعدم المطابقة هذه.</text>
+
+		<!-- Inspection Index Page -->
+		<text name="NoNonConformitiesFound">لم يتم العثور على حالات عدم مطابقة</text>
+		<text name="AreYouSureToCloseNc">هل أنت متأكد من إغلاق حالة عدم المطابقة هذه؟</text>
+		<text name="CloseNonConformity">إغلاق عدم المطابقة</text>
+		<text name="EnterClosureComment">أدخل تعليق الإغلاق</text>
+		<text name="ClosureComment">تعليق الإغلاق</text>
+		<text name="NcClosedSuccessfully">تم إغلاق عدم المطابقة بنجاح</text>
+		<text name="PendingExternalResponses">ردود خارجية معلقة</text>
+		<text name="EvidencePendingReview">ملفات أدلة بانتظار المراجعة</text>
+		<text name="ExternalFeedbackReceived">تم استلام ملاحظات خارجية</text>
+		<text name="ReportGenerationNotImplemented">لم يتم تنفيذ إنشاء التقرير بعد</text>
+		<text name="ComplianceRate">نسبة الامتثال</text>
+		<text name="OpenNonConformities">حالات عدم المطابقة المفتوحة</text>
+		<text name="ErrorLoadingData">خطأ في تحميل البيانات</text>
+		<text name="UploadedAt">تاريخ الرفع</text>
+		<text name="EnterRejectionReason">أدخل سبب الرفض</text>
 
 	</texts>
 </localizationDictionary>

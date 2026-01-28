@@ -10,5 +10,7 @@
 
         public string InspectionLocationTitle { get; set; }
 
+        public string ChecklistName { get; set; }
+
     }
 }

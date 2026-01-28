@@ -121,6 +121,10 @@ namespace GRC.InternalAudit.Dtos
         public bool CanUploadEvidence { get; set; } // Can upload evidence attachments
         public bool CanApproveEvidence { get; set; } // Can approve evidence (auditor only)
         public bool CanRejectEvidence { get; set; } // Can reject evidence (auditor only)
+        public bool CanDelete { get; set; } // Can delete message (sender only)
+
+        // Sender identification for delete permission check
+        public long? SenderId { get; set; }
 
         public ConversationMessageDto()
         {

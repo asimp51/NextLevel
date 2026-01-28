@@ -28,6 +28,11 @@ namespace GRC.Chat
         /// Send audit communication message to clients for real-time updates
         /// </summary>
         Task SendAuditCommunication(IReadOnlyList<IOnlineClient> clients, AuditCommunicationMessageDto message);
+
+        /// <summary>
+        /// Send NC (Non-Conformity) communication message to clients for real-time updates
+        /// </summary>
+        Task SendNcCommunication(IReadOnlyList<IOnlineClient> clients, NcCommunicationMessageDto message);
     }
 
     /// <summary>
@@ -60,6 +65,11 @@ namespace GRC.Chat
         /// Whether the message has file attachments
         /// </summary>
         public bool HasAttachments { get; set; }
+
+        /// <summary>
+        /// Whether this is a delete notification (message was soft-deleted by sender)
+        /// </summary>
+        public bool IsDeleted { get; set; }
     }
 
     /// <summary>
@@ -71,5 +81,27 @@ namespace GRC.Chat
         public string FileName { get; set; }
         public string FilePath { get; set; }
         public string FileIcon { get; set; }
+    }
+
+    /// <summary>
+    /// DTO for real-time NC (Non-Conformity) communication messages
+    /// </summary>
+    public class NcCommunicationMessageDto
+    {
+        public int InspectionId { get; set; }
+        public string NcId { get; set; }
+        public string MessageId { get; set; }
+        public string Message { get; set; }
+        public long? UserId { get; set; }
+        public string UserName { get; set; }
+        public bool IsExternal { get; set; }
+        public System.DateTime Timestamp { get; set; }
+        public string TimeAgo { get; set; }
+        public List<string> AttachmentIds { get; set; }
+
+        /// <summary>
+        /// Action type: "add", "delete"
+        /// </summary>
+        public string Action { get; set; }
     }
 }

@@ -26,6 +26,12 @@ namespace GRC.Inpection
 
         public virtual int? ChecklistId { get; set; }
 
+        /// <summary>
+        /// JSON data containing the checklist structure with answers, files, and communications.
+        /// This is a copy from ChecklistDetail.JsonData when checklist is attached.
+        /// </summary>
+        public virtual string JsonData { get; set; }
+
         public virtual string Shift { get; set; }
 
         public virtual string ExternalUser { get; set; }

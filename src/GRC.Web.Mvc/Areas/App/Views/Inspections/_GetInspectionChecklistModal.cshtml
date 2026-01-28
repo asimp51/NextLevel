@@ -1,0 +1,61 @@
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.Inspections
+@model SelectInspectionChecklistViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("SelectChecklist")))
+
+<div class="modal-body">
+    <form id="SelectInspectionChecklistForm" role="form" novalidate class="form-horizontal">
+        <input type="hidden" id="InspectionId" name="inspectionId" value="@Model.InspectionId" />
+
+        <div class="form-group">
+            <label>@L("Inspection"): <strong>@Model.InspectionTitle</strong></label>
+        </div>
+
+        @if (Model.AvailableChecklists != null && Model.AvailableChecklists.Count > 0)
+        {
+            <div class="form-group">
+                <label class="d-block mb-3">@L("SelectChecklist"):</label>
+                <div class="checklist-options" style="max-height: 400px; overflow-y: auto;">
+                    @foreach (var checklist in Model.AvailableChecklists)
+                    {
+                        <div class="custom-control custom-radio mb-3 p-3 border rounded">
+                            <input type="radio"
+                                   id="checklist_@checklist.ChecklistDetail.Id"
+                                   name="selectedChecklistId"
+                                   value="@checklist.ChecklistDetail.Id"
+                                   class="custom-control-input" />
+                            <label class="custom-control-label" for="checklist_@checklist.ChecklistDetail.Id">
+                                <strong>@checklist.ChecklistDetail.ChecklistName</strong>
+                                @if (!string.IsNullOrEmpty(checklist.ChecklistDetail.Description))
+                                {
+                                    <br />
+                                    <small class="text-muted">@checklist.ChecklistDetail.Description</small>
+                                }
+                            </label>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-warning">
+                <i class="fas fa-exclamation-triangle mr-2"></i>
+                @L("NoChecklistsAvailable")
+                <br />
+                <small>@L("CreateChecklistInSetup")</small>
+            </div>
+        }
+
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">@L("Cancel")</button>
+            @if (Model.AvailableChecklists != null && Model.AvailableChecklists.Count > 0)
+            {
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-link mr-1"></i> @L("AttachChecklist")
+                </button>
+            }
+        </div>
+    </form>
+</div>

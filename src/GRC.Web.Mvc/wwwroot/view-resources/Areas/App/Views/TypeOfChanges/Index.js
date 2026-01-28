@@ -88,18 +88,18 @@
 						{
                             text: app.localize('Edit'),
                             iconStyle: 'far fa-edit mr-2',
-                            visible: function () {
-                                return _permissions.edit;
+                            visible: function (data) {
+                                return _permissions.edit && !data.record.typeOfChange.isStatic;
                             },
                             action: function (data) {
-                            _createOrEditModal.open({ id: data.record.typeOfChange.id });                                
+                            _createOrEditModal.open({ id: data.record.typeOfChange.id });
                             }
-                        }, 
+                        },
 						{
                             text: app.localize('Delete'),
                             iconStyle: 'far fa-trash-alt mr-2',
-                            visible: function () {
-                                return _permissions.delete;
+                            visible: function (data) {
+                                return _permissions.delete && !data.record.typeOfChange.isStatic;
                             },
                             action: function (data) {
                                 deleteTypeOfChange(data.record.typeOfChange);

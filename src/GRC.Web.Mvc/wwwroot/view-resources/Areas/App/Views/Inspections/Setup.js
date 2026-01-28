@@ -3,9 +3,11 @@
 
         var _$inpectionTypesTable = $('#InpectionTypesTable');
         var _$inspectionLocationsTable = $('#InspectionLocationsTable');
+        var _$inspectionChecklistsTable = $('#InspectionChecklistsTable');
 
         var _inpectionTypesService = abp.services.app.inpectionTypes;
         var _inspectionLocationsService = abp.services.app.inspectionLocations;
+        var _checklistDetailsService = abp.services.app.checklistDetails;
 
         // Permissions for InpectionTypes
         var _inpectionTypesPermissions = {
@@ -19,6 +21,13 @@
             create: abp.auth.hasPermission('Pages.InspectionLocations.Create'),
             edit: abp.auth.hasPermission('Pages.InspectionLocations.Edit'),
             'delete': abp.auth.hasPermission('Pages.InspectionLocations.Delete')
+        };
+
+        // Permissions for Checklists
+        var _checklistPermissions = {
+            create: abp.auth.hasPermission('Pages.ChecklistDetails.Create'),
+            edit: abp.auth.hasPermission('Pages.ChecklistDetails.Edit'),
+            'delete': abp.auth.hasPermission('Pages.ChecklistDetails.Delete')
         };
 
         // Modal Manager for InpectionTypes
@@ -248,6 +257,140 @@
         });
 
         // =====================================================
+        // TAB 3: INSPECTION CHECKLISTS DataTable
+        // =====================================================
+        var inspectionChecklistsDataTable = _$inspectionChecklistsTable.DataTable({
+            paging: true,
+            serverSide: true,
+            processing: true,
+            responsive: true,
+            fixedHeader: true,
+            bFilter: false,
+            listAction: {
+                ajaxFunction: _checklistDetailsService.getAllInspectionChecklists,
+                inputFilter: function () {
+                    return {
+                        checklistNameFilter: $('#InspectionChecklistsTableFilter').val()
+                    };
+                }
+            },
+            columnDefs: [
+                {
+                    targets: 2,
+                    data: null,
+                    orderable: false,
+                    autoWidth: false,
+                    defaultContent: '',
+                    rowAction: {
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
+                        items: [
+                            {
+                                text: app.localize('Edit'),
+                                visible: function () {
+                                    return _checklistPermissions.edit;
+                                },
+                                action: function (data) {
+                                    window.location = "/App/Inspections/ChecklistCreateOrEdit/" + data.record.checklistDetail.id;
+                                }
+                            },
+                            {
+                                text: app.localize('Clone'),
+                                visible: function () {
+                                    return _checklistPermissions.create;
+                                },
+                                action: function (data) {
+                                    cloneInspectionChecklist(data.record.checklistDetail.id);
+                                }
+                            },
+                            {
+                                text: app.localize('Delete'),
+                                visible: function () {
+                                    return _checklistPermissions.delete;
+                                },
+                                action: function (data) {
+                                    deleteInspectionChecklist(data.record.checklistDetail.id);
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    targets: 0,
+                    data: "checklistDetail.checklistName",
+                    name: "checklistName"
+                },
+                {
+                    targets: 1,
+                    data: "checklistDetail.description",
+                    name: "description"
+                }
+            ]
+        });
+
+        // Clone Inspection Checklist
+        function cloneInspectionChecklist(checklistId) {
+            abp.message.confirm(
+                '',
+                app.localize('AreYouSure'),
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        abp.ui.setBusy();
+                        _checklistDetailsService.cloneChecklistDetail({
+                            id: checklistId
+                        }).done(function (newId) {
+                            abp.ui.clearBusy();
+                            abp.notify.success(app.localize('ChecklistClonedSuccessfully'));
+                            window.location = "/App/Inspections/ChecklistCreateOrEdit/" + newId;
+                        }).fail(function () {
+                            abp.ui.clearBusy();
+                        });
+                    }
+                }
+            );
+        }
+
+        // Delete Inspection Checklist
+        function deleteInspectionChecklist(checklistId) {
+            abp.message.confirm(
+                '',
+                app.localize('AreYouSure'),
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        _checklistDetailsService.delete({
+                            id: checklistId
+                        }).done(function () {
+                            getInspectionChecklists();
+                            abp.notify.success(app.localize('SuccessfullyDeleted'));
+                        });
+                    }
+                }
+            );
+        }
+
+        // Reload Inspection Checklists DataTable
+        function getInspectionChecklists() {
+            inspectionChecklistsDataTable.ajax.reload();
+        }
+
+        // Event: Create New Inspection Checklist Button
+        $('#CreateNewInspectionChecklistButton').click(function (e) {
+            e.preventDefault();
+            window.location = "/App/Inspections/ChecklistCreateOrEdit";
+        });
+
+        // Event: Search Inspection Checklists Button
+        $('#GetInspectionChecklistsButton').click(function (e) {
+            e.preventDefault();
+            getInspectionChecklists();
+        });
+
+        // Event: On Checklist Save
+        abp.event.on('app.createOrEditChecklistDetailModalSaved', function () {
+            getInspectionChecklists();
+        });
+
+        // =====================================================
         // KEYBOARD SUPPORT
         // =====================================================
         $('#InpectionTypesTableFilter').keypress(function (e) {
@@ -261,6 +404,13 @@
             if (e.which === 13) {
                 e.preventDefault();
                 getInspectionLocations();
+            }
+        });
+
+        $('#InspectionChecklistsTableFilter').keypress(function (e) {
+            if (e.which === 13) {
+                e.preventDefault();
+                getInspectionChecklists();
             }
         });
 

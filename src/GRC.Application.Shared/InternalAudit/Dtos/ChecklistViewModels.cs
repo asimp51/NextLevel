@@ -342,7 +342,17 @@ namespace GRC.InternalAudit.Dtos
         [JsonProperty("attachments", NullValueHandling = NullValueHandling.Ignore)]
         public List<CommunicationFileDto> Attachments { get; set; }
 
-               public CommunicationDto()
+        // Soft delete properties - message is hidden but not removed from storage
+        [JsonProperty("isDeleted")]
+        public bool IsDeleted { get; set; }
+
+        [JsonProperty("deletedDate", NullValueHandling = NullValueHandling.Ignore)]
+        public DateTime? DeletedDate { get; set; }
+
+        [JsonProperty("deletedBy", NullValueHandling = NullValueHandling.Ignore)]
+        public long? DeletedBy { get; set; }
+
+        public CommunicationDto()
         {
             Attachments = new List<CommunicationFileDto>();
         }

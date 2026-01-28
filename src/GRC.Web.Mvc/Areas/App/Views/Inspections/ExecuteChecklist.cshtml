@@ -1,0 +1,259 @@
+@using GRC.Inpection.Dtos
+@using GRC.Web.Areas.App.Startup
+@model GetInspectionForViewDto
+
+@{
+    ViewBag.Title = L("ExecuteInspectionChecklist");
+    ViewBag.CurrentPageName = AppPageNames.Common.Inspections;
+}
+
+@section Styles
+{
+    <style>
+        .inspection-header {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .inspection-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .inspection-info-item {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .inspection-info-item label {
+            font-weight: 600;
+            color: #6c757d;
+            font-size: 12px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .inspection-info-item span {
+            font-size: 14px;
+            color: #333;
+        }
+
+        .checklist-container {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: white;
+        }
+
+        .checklist-header {
+            background: #341F97;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .checklist-body {
+            padding: 20px;
+        }
+
+        .title-section {
+            margin-bottom: 30px;
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+        }
+
+        .title-header {
+            background: #f8f9fa;
+            padding: 12px 15px;
+            border-bottom: 1px solid #e9ecef;
+            border-radius: 6px 6px 0 0;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .subtitle-section {
+            padding: 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .subtitle-section:last-child {
+            border-bottom: none;
+        }
+
+        .subtitle-header {
+            font-weight: 500;
+            color: #555;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed #e9ecef;
+        }
+
+        .question-item {
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            background: #fafafa;
+        }
+
+        .question-text {
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .response-section {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .response-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-finding {
+            padding: 8px 16px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 13px;
+        }
+
+        .btn-finding.compliant.active {
+            background: #28a745;
+            color: white;
+            border-color: #28a745;
+        }
+
+        .btn-finding.non-compliant.active {
+            background: #dc3545;
+            color: white;
+            border-color: #dc3545;
+        }
+
+        .btn-finding.not-applicable.active {
+            background: #17a2b8;
+            color: white;
+            border-color: #17a2b8;
+        }
+
+        .btn-finding.not-audited.active {
+            background: #ffc107;
+            color: #333;
+            border-color: #ffc107;
+        }
+
+        .description-area {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .description-area textarea {
+            width: 100%;
+            min-height: 80px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 10px;
+            resize: vertical;
+        }
+
+        .action-buttons {
+            margin-top: 30px;
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .no-checklist-data {
+            text-align: center;
+            padding: 50px;
+            color: #6c757d;
+        }
+
+        .no-checklist-data i {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+    </style>
+}
+
+<div class="content d-flex flex-column flex-column-fluid">
+    <div class="d-flex flex-column-fluid">
+        <div class="@await Html.PartialAsync("~/Areas/App/Views/Common/_ContainerCssClass.cshtml")">
+            <div class="card card-custom gutter-b">
+                <div class="card-body">
+                    <!-- Inspection Header -->
+                    <div class="inspection-header">
+                        <h4 class="mb-3">@Model.Inspection.Title</h4>
+                        <div class="inspection-info">
+                            <div class="inspection-info-item">
+                                <label>@L("Date")</label>
+                                <span>@Model.Inspection.Date.ToString("d")</span>
+                            </div>
+                            <div class="inspection-info-item">
+                                <label>@L("InspectionType")</label>
+                                <span>@(Model.InspectionTypeTitle ?? "-")</span>
+                            </div>
+                            <div class="inspection-info-item">
+                                <label>@L("Location")</label>
+                                <span>@(Model.InspectionLocationTitle ?? "-")</span>
+                            </div>
+                            <div class="inspection-info-item">
+                                <label>@L("Department")</label>
+                                <span>@(Model.OrganizationUnitDisplayName ?? "-")</span>
+                            </div>
+                            <div class="inspection-info-item">
+                                <label>@L("Checklist")</label>
+                                <span>@(Model.ChecklistName ?? "-")</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Checklist Content -->
+                    <div class="checklist-container">
+                        <div class="checklist-header">
+                            <h5 class="mb-0"><i class="fas fa-clipboard-list mr-2"></i>@L("InspectionChecklist")</h5>
+                        </div>
+                        <div class="checklist-body" id="checklistContent">
+                            <!-- Content will be loaded via JavaScript -->
+                            <div class="text-center py-5">
+                                <i class="fas fa-spinner fa-spin fa-2x"></i>
+                                <p class="mt-3">@L("Loading")...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="action-buttons">
+                        <a href="@Url.Action("Index")" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left mr-1"></i> @L("Back")
+                        </a>
+                        <button type="button" id="btnSaveProgress" class="btn btn-info">
+                            <i class="fas fa-save mr-1"></i> @L("SaveProgress")
+                        </button>
+                        <button type="button" id="btnComplete" class="btn btn-success">
+                            <i class="fas fa-check mr-1"></i> @L("CompleteInspection")
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<input type="hidden" id="InspectionId" value="@Model.Inspection.Id" />
+<input type="hidden" id="ChecklistId" value="@Model.Inspection.ChecklistId" />
+<input type="hidden" id="JsonData" value="@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(Model.Inspection.JsonData ?? "{}"))" />
+
+@section Scripts
+{
+    <script src="~/view-resources/Areas/App/Views/Inspections/ExecuteChecklist.js" asp-append-version="true"></script>
+}

@@ -591,9 +591,9 @@
 
 
                         };
-                        //if (typeof Type[data] === 'undefined') {
-                        //    return '<span class="label kt-badge kt-badge--warning kt-badge--inline">Pending</span>';
-                        //}
+                        if (typeof type[data] === 'undefined') {
+                            return '<span class="label kt-badge kt-badge--warning kt-badge--inline">pending</span>';
+                        }
                         return '<span class="' + Type[data].class + '">' + Type[data].title + '</span>';
 
 

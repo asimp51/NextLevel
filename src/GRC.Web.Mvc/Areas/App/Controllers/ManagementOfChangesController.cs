@@ -370,5 +370,60 @@ namespace GRC.Web.Areas.App.Controllers
             return Json(new { success = true });
         }
 
+        // ============= DOCUMENTS VAULT ACTIONS =============
+
+        public async Task<PartialViewResult> GetMOCDocuments(int mocId)
+        {
+            var files = await _managementOfChangesAppService.GetMOCFiles(mocId);
+            return PartialView("_MOCFileExplorer", files);
+        }
+
+        [HttpPost]
+        public async Task<JsonResult> UploadMOCDocuments(IFormCollection form)
+        {
+            var mocId = Convert.ToInt32(form["mocId"]);
+            var moc = await _managementOfChangesAppService.GetManagementOfChangeForEdit(new EntityDto { Id = mocId });
+
+            var files = form.Files;
+            var uploadedFiles = new List<string>();
+
+            foreach (var file in files)
+            {
+                if (file.Length > 0)
+                {
+                    var directoryName = $"MOC/{moc.ManagementOfChange.AutoCode}";
+                    var fileName = file.FileName;
+
+                    using (var stream = file.OpenReadStream())
+                    {
+                        var uploadedUrl = await _managementOfChangesAppService.UploadMOCDocument(mocId, stream, fileName, directoryName);
+                        uploadedFiles.Add(uploadedUrl);
+                    }
+                }
+            }
+
+            return Json(new { success = true, files = uploadedFiles });
+        }
+
+        [HttpPost]
+        public async Task<JsonResult> DeleteMOCDocument(string fileUrl)
+        {
+            var result = await _managementOfChangesAppService.DeleteMOCDocument(fileUrl);
+            return Json(new { success = result });
+        }
+
+        public async Task<IActionResult> ViewFile(string url, string ext)
+        {
+            if (ext == ".docx" || ext == ".xlsx" || ext == ".pptx")
+            {
+                return View(model: url);
+            }
+            else
+            {
+                var file = await _managementOfChangesAppService.DownloadDocument(url);
+                return File(file.Item1, file.Item2);
+            }
+        }
+
     }
 }

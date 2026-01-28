@@ -319,6 +319,18 @@ namespace GRC.MRM.Dtos
 
         public List<DashboardStrategyDto> SubStrategy { get; set; } = new List<DashboardStrategyDto>();
 
+        // Key Result specific properties
+        [Display(Name = "StartValue")]
+        public string StartValue { get; set; }
+
+        [Display(Name = "TargetValue")]
+        public string TargetValue { get; set; }
+
+        [Display(Name = "ResultType")]
+        public int? ResultType { get; set; }
+
+        [Display(Name = "ResultTypeName")]
+        public string ResultTypeName { get; set; }
 
     }
 

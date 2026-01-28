@@ -115,7 +115,43 @@ namespace GRC.QMS.App.InternalAudit
                 await checklistDetails.ToListAsync()
             );
          }
-		 
+
+        /// <summary>
+        /// Get all Inspection Checklists (where IsProcess = false AND IsClause = false)
+        /// These are checklists that are NOT Internal Audit checklists
+        /// </summary>
+        public async Task<PagedResultDto<GetChecklistDetailForViewDto>> GetAllInspectionChecklists(GetAllChecklistDetailsInput input)
+        {
+            var filteredChecklistDetails = _checklistDetailRepository.GetAll()
+                .Where(c => !c.IsProcess && !c.IsClause)
+                .WhereIf(!string.IsNullOrWhiteSpace(input.ChecklistNameFilter), c => c.ChecklistName.Contains(input.ChecklistNameFilter))
+                .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), c => c.Description.Contains(input.DescriptionFilter));
+
+            var pagedAndFilteredChecklistDetails = filteredChecklistDetails
+                .OrderBy(input.Sorting ?? "id desc")
+                .PageBy(input);
+
+            var checklistDetails = from o in pagedAndFilteredChecklistDetails
+                                   select new GetChecklistDetailForViewDto()
+                                   {
+                                       ChecklistDetail = new ChecklistDetailDto
+                                       {
+                                           ChecklistName = o.ChecklistName,
+                                           Description = o.Description,
+                                           Id = o.Id,
+                                           CreationTime = o.CreationTime,
+                                           JsonData = o.JsonData
+                                       }
+                                   };
+
+            var totalCount = await filteredChecklistDetails.CountAsync();
+
+            return new PagedResultDto<GetChecklistDetailForViewDto>(
+                totalCount,
+                await checklistDetails.ToListAsync()
+            );
+        }
+
 		 public async Task<GetChecklistDetailForViewDto> GetChecklistDetailForView(int id)
          {
             var checklistDetail = await _checklistDetailRepository.GetAsync(id);

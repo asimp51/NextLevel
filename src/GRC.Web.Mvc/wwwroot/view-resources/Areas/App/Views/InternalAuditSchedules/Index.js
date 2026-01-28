@@ -1402,6 +1402,34 @@
                     loadAuditAnalytics();
                 }
             });
+
+            // Set up SignalR event handler for real-time communication updates
+            abp.event.on('app.audit.communicationReceived', function (message) {
+                // Check if this is a delete notification
+                if (message.isDeleted) {
+                    // Find and remove the deleted message from UI
+                    var $message = $('.message').filter(function () {
+                        return $(this).find('.delete-message-btn').data('chat-guid') === message.chatGuid;
+                    });
+
+                    if ($message.length > 0) {
+                        $message.fadeOut(300, function () {
+                            $(this).remove();
+                        });
+                    }
+                } else {
+                    // Handle new message - refresh the conversation panel if on conversation tab
+                    if ($('#tab_direction-3').hasClass('active') &&
+                        message.questionGuid &&
+                        message.internalAuditPlanChecklistId === window.byAuditCurrentChecklistId) {
+                        // Get current active question
+                        var currentQuestionGuid = $('.question-item.active').data('question-guid');
+                        if (currentQuestionGuid === message.questionGuid) {
+                            loadConversationTimeline(message.questionGuid);
+                        }
+                    }
+                }
+            });
         };
 
         // ============================================
@@ -1532,7 +1560,18 @@
                     }
 
                     conversationHtml += '    </div>';
-                    conversationHtml += '    <div class="message-time">' + msg.timeAgo + '</div>';
+                    conversationHtml += '    <div class="message-time">';
+                    conversationHtml += '      ' + msg.timeAgo;
+                    // Show delete button only for sender's own messages
+                    if (msg.canDelete) {
+                        conversationHtml += '      <button type="button" class="btn btn-link btn-sm text-danger delete-message-btn p-0 ml-2" ';
+                        conversationHtml += '              data-question-guid="' + data.activeQuestion.questionGuid + '" ';
+                        conversationHtml += '              data-chat-guid="' + msg.chatGuid + '" ';
+                        conversationHtml += '              title="' + app.localize('DeleteMessage') + '">';
+                        conversationHtml += '        <i class="fas fa-trash-alt"></i>';
+                        conversationHtml += '      </button>';
+                    }
+                    conversationHtml += '    </div>';
                     conversationHtml += '  </div>';
                     conversationHtml += '  <div class="message-content">';
                     conversationHtml += '    <p>' + htmlEncode(msg.message) + '</p>';
@@ -1555,7 +1594,7 @@
 
                             if (msg.canApproveEvidence) {
                                 conversationHtml += '  <button type="button" class="btn btn-sm btn-success approve-evidence-btn" data-question-guid="' + data.activeQuestion.questionGuid + '" data-chat-guid="' + msg.chatGuid + '">';
-                                conversationHtml += '    <i class="fas fa-check"></i> Approve Evidence';
+                                conversationHtml += '    <i class="fas fa-check"></i> ' + app.localize('AcceptEvidence');
                                 conversationHtml += '  </button>';
                             }
 
@@ -1795,6 +1834,24 @@
                 var questionGuid = $(this).data('question-guid');
                 var chatGuid = $(this).data('chat-guid');
                 rejectEvidence(questionGuid, chatGuid);
+            });
+
+            // Handle Delete Message button click (sender can delete their own message)
+            $(document).off('click', '.delete-message-btn').on('click', '.delete-message-btn', function () {
+                var questionGuid = $(this).data('question-guid');
+                var chatGuid = $(this).data('chat-guid');
+                var $btn = $(this);
+
+                // Confirmation dialog before delete
+                abp.message.confirm(
+                    app.localize('AreYouSureDeleteMessage'),
+                    app.localize('DeleteMessage'),
+                    function (isConfirmed) {
+                        if (isConfirmed) {
+                            deleteCommunication(questionGuid, chatGuid, $btn);
+                        }
+                    }
+                );
             });
         }
 
@@ -2221,6 +2278,37 @@
             );
         }
 
+        // Delete communication message (soft delete - only sender can delete their own message)
+        function deleteCommunication(questionGuid, chatGuid, $btn) {
+            abp.ui.setBusy($('#tab_direction-3'));
+
+            $.ajax({
+                url: abp.appPath + 'App/InternalAuditSchedules/DeleteCommunication',
+                type: 'POST',
+                data: JSON.stringify({
+                    InternalAuditPlanChecklistId: window.byAuditCurrentChecklistId,
+                    QuestionGuid: questionGuid,
+                    ChatGuid: chatGuid
+                }),
+                contentType: 'application/json',
+                success: function (result) {
+                    abp.notify.success(app.localize('MessageDeleted'));
+
+                    // Remove the message from UI immediately
+                    $btn.closest('.message').fadeOut(300, function () {
+                        $(this).remove();
+                    });
+                },
+                error: function (error) {
+                    var errorMsg = error.message || error.responseJSON?.error?.message || 'Unknown error';
+                    abp.message.error(app.localize('FailedToDeleteMessage') + ': ' + errorMsg);
+                },
+                complete: function () {
+                    abp.ui.clearBusy($('#tab_direction-3'));
+                }
+            });
+        }
+
         // Helper function to get file icon based on extension
         function getFileIcon(filename) {
             var ext = filename.split('.').pop().toLowerCase();
@@ -2298,7 +2386,7 @@
 
                     if (message.canApproveEvidence) {
                         messageHtml += '  <button type="button" class="btn btn-sm btn-success approve-evidence-btn" data-question-guid="' + message.questionGuid + '" data-chat-guid="' + message.chatGuid + '">';
-                        messageHtml += '    <i class="fas fa-check"></i> ' + (app.localize('ApproveEvidence') || 'Approve Evidence');
+                        messageHtml += '    <i class="fas fa-check"></i> ' + app.localize('AcceptEvidence');
                         messageHtml += '  </button>';
                     }
 

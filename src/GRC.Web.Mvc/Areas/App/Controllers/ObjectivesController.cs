@@ -295,6 +295,99 @@ namespace GRC.Web.Areas.App.Controllers
             return View(workingMode);
         }
 
+        /// <summary>
+        /// Comprehensive Visual Report - All-in-one objectives report with tree, charts, timeline, and tables
+        /// </summary>
+        public async Task<ActionResult> ComprehensiveReport()
+        {
+            var viewModel = new ComprehensiveReportViewModel();
+
+            // Get hierarchical strategy data
+            var strategies = await _objectivesAppService.GetAllData();
+            viewModel.Strategies = strategies ?? new List<MRM.Dtos.DashboardStrategyDto>();
+            viewModel.HierarchyJson = JsonConvert.SerializeObject(strategies);
+
+            // Get department distribution data
+            IEnumerable<dynamic> deptData = await _objectivesAppService.ByObjectiveDepartmentCount();
+            if (deptData != null && deptData.Any())
+            {
+                viewModel.DepartmentCountsJson = JsonConvert.SerializeObject(deptData.Select(c => (int)c.Series).ToArray());
+                viewModel.DepartmentLabelsJson = JsonConvert.SerializeObject(deptData.Select(c => (string)c.DisplayName).ToArray());
+            }
+
+            // Get level distribution data
+            IEnumerable<dynamic> levelData = await _objectivesAppService.ByObjectiveLevelCount();
+            if (levelData != null && levelData.Any())
+            {
+                viewModel.LevelCountsJson = JsonConvert.SerializeObject(levelData.Select(c => (int)c.Series).ToArray());
+                viewModel.LevelLabelsJson = JsonConvert.SerializeObject(levelData.Select(c => (string)c.LevelName).ToArray());
+            }
+
+            // Get all objectives for summary statistics
+            var allObjectives = await _objectivesAppService.GetAll(new GetAllObjectivesInput
+            {
+                MaxResultCount = int.MaxValue,
+                SkipCount = 0
+            });
+
+            if (allObjectives?.Items != null)
+            {
+                viewModel.AllObjectives = allObjectives.Items.ToList();
+                viewModel.TotalObjectives = allObjectives.TotalCount;
+
+                // Calculate status counts
+                viewModel.CompletedCount = allObjectives.Items.Count(o => o.Objective?.Status == 4 || o.Objective?.Progress == 100);
+                viewModel.InProgressCount = allObjectives.Items.Count(o => o.Objective?.Status == 2 || (o.Objective?.Progress > 0 && o.Objective?.Progress < 100));
+                viewModel.NotStartedCount = allObjectives.Items.Count(o => o.Objective?.Status == 1 || o.Objective?.Progress == 0 || o.Objective?.Progress == null);
+
+                // At risk: in progress but past due date
+                viewModel.AtRiskCount = allObjectives.Items.Count(o =>
+                    o.Objective?.DueDate.HasValue == true &&
+                    o.Objective.DueDate.Value < DateTime.Now &&
+                    o.Objective?.Progress < 100);
+
+                // On track: in progress and on schedule
+                viewModel.OnTrackCount = allObjectives.Items.Count(o =>
+                    o.Objective?.Progress > 0 &&
+                    o.Objective?.Progress < 100 &&
+                    (o.Objective?.DueDate == null || o.Objective.DueDate.Value >= DateTime.Now));
+
+                // Overdue: past due date and not completed
+                viewModel.OverdueCount = allObjectives.Items.Count(o =>
+                    o.Objective?.DueDate.HasValue == true &&
+                    o.Objective.DueDate.Value < DateTime.Now &&
+                    o.Objective?.Status != 4 &&
+                    o.Objective?.Progress < 100);
+
+                // Average progress
+                var progressValues = allObjectives.Items
+                    .Where(o => o.Objective?.Progress.HasValue == true)
+                    .Select(o => o.Objective.Progress.Value);
+                viewModel.AverageProgress = progressValues.Any() ? (decimal)progressValues.Average() : 0;
+
+                // Total budget - property not available on ObjectiveDto
+                viewModel.TotalBudget = 0;
+
+                // Build timeline data for Gantt
+                var timelineData = allObjectives.Items
+                    .Where(o => o.Objective?.FromDate.HasValue == true || o.Objective?.ToDate.HasValue == true)
+                    .Select(o => new
+                    {
+                        id = o.Objective.Id,
+                        title = o.Objective.Title ?? o.Objective.Description,
+                        start = o.Objective.FromDate?.ToString("yyyy-MM-dd") ?? o.Objective.StartDate?.ToString("yyyy-MM-dd"),
+                        end = o.Objective.ToDate?.ToString("yyyy-MM-dd") ?? o.Objective.EndDate?.ToString("yyyy-MM-dd"),
+                        progress = o.Objective.Progress ?? 0,
+                        level = o.ObjectiveLevelLevelName,
+                        parentId = o.Objective.ParentId,
+                        status = o.Objective.Status
+                    }).ToList();
+                viewModel.TimelineJson = JsonConvert.SerializeObject(timelineData);
+            }
+
+            return View(viewModel);
+        }
+
         [AbpMvcAuthorize(AppPermissions.Pages_Objectives_Create, AppPermissions.Pages_Objectives_Edit)]
         public async Task<PartialViewResult> CreateOrEditModal(int? id, int? type)
         {

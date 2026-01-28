@@ -1879,11 +1879,22 @@
                 contentType: false,
                 success: function (response) {
                     _modalManager.setBusy(false);
-                    debugger;
                     abp.notify.info(app.localize('SavedSuccessfully'));
-                    _modalManager.close();
-                    abp.event.trigger('app.createOrEditManagementOfChangeModalSaved');
 
+                    // Show approval tab after save (if it was hidden)
+                    $('#approval-tab-item').show();
+
+                    // Show QR code container and regenerate QR code
+                    $('.qrcode-container').parent().show();
+
+                    // Update the MOC ID if this was a new record
+                    if (response && response.result && response.result.id) {
+                        $('#ManagementOfChange_Id').val(response.result.id);
+                        // Regenerate QR code with new ID
+                        generateQRCode();
+                    }
+
+                    abp.event.trigger('app.createOrEditManagementOfChangeModalSaved');
                 }
             });
 
@@ -2285,20 +2296,150 @@
             $('#ManagementOfChange_TypeOfChangeId').on('change', function() {
                 var selectedText = $(this).find('option:selected').text().toLowerCase();
 
-                // Show/hide vendor container based on type
-                if (selectedText.includes('vendor') || selectedText.includes('supplier') || selectedText.includes('third party')) {
+                // Default: show all standard fields, hide conditional fields
+                var showDepartment = true;
+                var showProcess = true;
+                var showDocument = true;
+                var showVendor = false;
+                var showSoftware = false;
+
+                // Apply rules based on TypeOfChange
+                // Match: "Org. Structure Change", "Organizational Change", etc.
+                if (selectedText.includes('structure') || selectedText.includes('organizational') || selectedText.includes('organization')) {
+                    // Organizational/Structure Change: Show Department, Process; Hide Document, Vendor, Software
+                    showDepartment = true;
+                    showProcess = true;
+                    showDocument = false;
+                    showVendor = false;
+                    showSoftware = false;
+                }
+                // Match: "Process Change"
+                else if (selectedText.includes('process')) {
+                    // Process Change: Show Department, Process, Document; Hide Vendor, Software
+                    showDepartment = true;
+                    showProcess = true;
+                    showDocument = true;
+                    showVendor = false;
+                    showSoftware = false;
+                }
+                else if (selectedText.includes('equipment')) {
+                    // Equipment Change: Show Department, Process, Document; Hide Vendor, Software
+                    showDepartment = true;
+                    showProcess = true;
+                    showDocument = true;
+                    showVendor = false;
+                    showSoftware = false;
+                }
+                else if (selectedText.includes('material')) {
+                    // Material Change: Show Department, Process, Document, Vendor; Hide Software
+                    showDepartment = true;
+                    showProcess = true;
+                    showDocument = true;
+                    showVendor = true;
+                    showSoftware = false;
+                }
+                else if (selectedText.includes('vendor') || selectedText.includes('supplier') || selectedText.includes('third party')) {
+                    // Vendor/Supplier Change: Show Department, Process, Document, Vendor; Hide Software
+                    showDepartment = true;
+                    showProcess = true;
+                    showDocument = true;
+                    showVendor = true;
+                    showSoftware = false;
+                }
+                else if (selectedText.includes('document')) {
+                    // Documentation Change: Hide Department; Show Process, Document; Hide Vendor, Software
+                    showDepartment = false;
+                    showProcess = true;
+                    showDocument = true;
+                    showVendor = false;
+                    showSoftware = false;
+                }
+                else if (selectedText.includes('software') || selectedText.includes('technology') || selectedText.includes('application') || selectedText.includes('system') || selectedText.includes('it ')) {
+                    // Software/Technology Change: Show Department, Process, Document, Software; Hide Vendor
+                    showDepartment = true;
+                    showProcess = true;
+                    showDocument = true;
+                    showVendor = false;
+                    showSoftware = true;
+                }
+                else if (selectedText.includes('regulatory') || selectedText.includes('compliance')) {
+                    // Regulatory Change: Show Department, Process, Document; Hide Vendor, Software
+                    showDepartment = true;
+                    showProcess = true;
+                    showDocument = true;
+                    showVendor = false;
+                    showSoftware = false;
+                }
+                else if (selectedText.includes('safety') || selectedText.includes('environment')) {
+                    // Safety/Environmental Change: Show Department, Process, Document; Hide Vendor, Software
+                    showDepartment = true;
+                    showProcess = true;
+                    showDocument = true;
+                    showVendor = false;
+                    showSoftware = false;
+                }
+                // Match: "Key Personnel Change"
+                else if (selectedText.includes('personnel') || selectedText.includes('staff') || selectedText.includes('employee')) {
+                    // Personnel Change: Show Department; Hide Process, Document, Vendor, Software
+                    showDepartment = true;
+                    showProcess = false;
+                    showDocument = false;
+                    showVendor = false;
+                    showSoftware = false;
+                }
+                // Match: "Policy Change"
+                else if (selectedText.includes('policy')) {
+                    // Policy Change: Show Department, Document; Hide Process, Vendor, Software
+                    showDepartment = true;
+                    showProcess = false;
+                    showDocument = true;
+                    showVendor = false;
+                    showSoftware = false;
+                }
+                // Match: "Leadership Change"
+                else if (selectedText.includes('leadership')) {
+                    // Leadership Change: Show Department; Hide Process, Document, Vendor, Software
+                    showDepartment = true;
+                    showProcess = false;
+                    showDocument = false;
+                    showVendor = false;
+                    showSoftware = false;
+                }
+
+                // Apply visibility with animation
+                if (showDepartment) {
+                    $('#department-container').slideDown();
+                } else {
+                    $('#department-container').slideUp();
+                    $('#ManagementOfChange_OrganizationUnitId').val('').trigger('change');
+                }
+
+                if (showProcess) {
+                    $('#process-container').slideDown();
+                } else {
+                    $('#process-container').slideUp();
+                    $('#ManagementOfChange_ProcessId').val('').trigger('change');
+                }
+
+                if (showDocument) {
+                    $('#document-container').slideDown();
+                } else {
+                    $('#document-container').slideUp();
+                    $('#ManagementOfChange_DocumentManagementId').val('').trigger('change');
+                }
+
+                if (showVendor) {
                     $('#vendor-container').slideDown();
                 } else {
                     $('#vendor-container').slideUp();
-                    $('#ManagementOfChange_VendorId').val('');
+                    $('#ManagementOfChange_VendorId').val('').trigger('change');
                 }
 
-                // Show/hide software container based on type
-                if (selectedText.includes('software') || selectedText.includes('application') || selectedText.includes('system') || selectedText.includes('it')) {
+                if (showSoftware) {
                     $('#software-container').slideDown();
                 } else {
                     $('#software-container').slideUp();
-                    $('#ManagementOfChange_SoftwareId').val('');
+                    $('#ManagementOfChange_SoftwareId').val('').trigger('change');
                 }
             });
 
@@ -3005,6 +3146,131 @@
             });
         }
 
+        // ============= DOCUMENTS VAULT FUNCTIONALITY =============
+        var documentsLoaded = false;
+
+        function initializeDocumentsTab() {
+            // Load documents when tab is shown
+            $('a[data-toggle="tab"]').on('shown.bs.tab', function(e) {
+                if ($(e.target).attr('href') === '#documents' && !documentsLoaded) {
+                    loadMOCDocuments();
+                }
+            });
+        }
+
+        function loadMOCDocuments() {
+            var mocId = $('#ManagementOfChange_Id').val();
+            if (!mocId || mocId === '0') {
+                $('#moc-documents-container').html('<div class="text-center py-5"><i class="fas fa-folder-open fa-3x text-muted mb-3"></i><h6 class="text-muted">' + (app.localize('NoDocumentsFound') || 'No documents found') + '</h6><p class="text-muted">' + (app.localize('SaveMOCFirstToUploadDocuments') || 'Save MOC first to upload documents') + '</p></div>');
+                return;
+            }
+
+            $.ajax({
+                url: abp.appPath + 'App/ManagementOfChanges/GetMOCDocuments',
+                data: { mocId: mocId },
+                type: 'GET',
+                success: function(result) {
+                    $('#moc-documents-container').html(result);
+                    documentsLoaded = true;
+                    initializeDocumentViewToggle();
+                    initializeDocumentUpload();
+                    initializeDocumentDelete();
+                },
+                error: function() {
+                    $('#moc-documents-container').html('<div class="alert alert-danger">' + (app.localize('ErrorLoadingDocuments') || 'Error loading documents') + '</div>');
+                }
+            });
+        }
+
+        function initializeDocumentViewToggle() {
+            $('#mocGridView').on('click', function() {
+                $(this).addClass('active').siblings().removeClass('active');
+                $('#mocDocumentsContainer').removeClass('moc-documents-list').addClass('moc-documents-grid');
+            });
+
+            $('#mocListView').on('click', function() {
+                $(this).addClass('active').siblings().removeClass('active');
+                $('#mocDocumentsContainer').removeClass('moc-documents-grid').addClass('moc-documents-list');
+            });
+        }
+
+        function initializeDocumentUpload() {
+            $('#mocFileUpload').on('change', function() {
+                var files = this.files;
+                if (files.length === 0) return;
+
+                var mocId = $('#ManagementOfChange_Id').val();
+                if (!mocId || mocId === '0') {
+                    abp.message.warn(app.localize('PleaseSaveTheMOCFirst') || 'Please save the MOC first before uploading documents.');
+                    return;
+                }
+
+                var formData = new FormData();
+                for (var i = 0; i < files.length; i++) {
+                    formData.append('files', files[i]);
+                }
+                formData.append('mocId', mocId);
+
+                abp.ui.setBusy('#moc-documents-container');
+
+                $.ajax({
+                    url: abp.appPath + 'App/ManagementOfChanges/UploadMOCDocuments',
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    success: function(result) {
+                        abp.ui.clearBusy('#moc-documents-container');
+                        abp.notify.success(app.localize('FilesUploadedSuccessfully') || 'Files uploaded successfully');
+                        documentsLoaded = false;
+                        loadMOCDocuments();
+                    },
+                    error: function() {
+                        abp.ui.clearBusy('#moc-documents-container');
+                        abp.notify.error(app.localize('ErrorUploadingFiles') || 'Error uploading files');
+                    }
+                });
+
+                // Clear the file input
+                $(this).val('');
+            });
+        }
+
+        function initializeDocumentDelete() {
+            $(document).on('click', '.delMocFile', function(e) {
+                e.preventDefault();
+                var $this = $(this);
+                var url = $this.data('url');
+                var fileId = $this.data('id');
+
+                abp.message.confirm(
+                    app.localize('AreYouSureYouWantToDeleteThisFile') || 'Are you sure you want to delete this file?',
+                    app.localize('Delete'),
+                    function(isConfirmed) {
+                        if (isConfirmed) {
+                            abp.ui.setBusy('#moc-documents-container');
+
+                            $.ajax({
+                                url: abp.appPath + 'App/ManagementOfChanges/DeleteMOCDocument',
+                                type: 'POST',
+                                data: { fileUrl: url },
+                                success: function(result) {
+                                    abp.ui.clearBusy('#moc-documents-container');
+                                    abp.notify.success(app.localize('FileDeletedSuccessfully') || 'File deleted successfully');
+                                    documentsLoaded = false;
+                                    loadMOCDocuments();
+                                },
+                                error: function() {
+                                    abp.ui.clearBusy('#moc-documents-container');
+                                    abp.notify.error(app.localize('ErrorDeletingFile') || 'Error deleting file');
+                                }
+                            });
+                        }
+                    }
+                );
+            });
+        }
+
         // ============= INITIALIZE ALL NEW FUNCTIONALITY =============
         function initializeNewMOCFunctionality() {
             // Generate QR code
@@ -3032,6 +3298,9 @@
 
             // Initialize MOC category cascading
             initializeMOCCategoryCascading();
+
+            // Initialize Documents tab
+            initializeDocumentsTab();
         }
 
         // Call initialization when modal is ready

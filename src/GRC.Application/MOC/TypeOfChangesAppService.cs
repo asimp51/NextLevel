@@ -33,6 +33,8 @@ namespace GRC.MOC
 
         public async Task<PagedResultDto<GetTypeOfChangeForViewDto>> GetAll(GetAllTypeOfChangesInput input)
         {
+            // Seed default data if no records exist for this tenant
+            await SeedDefaultTypeOfChangesAsync();
 
             var filteredTypeOfChanges = _typeOfChangeRepository.GetAll()
                         .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Title.Contains(input.Filter) || e.Description.Contains(input.Filter))
@@ -49,6 +51,7 @@ namespace GRC.MOC
 
                                     o.Title,
                                     o.Description,
+                                    o.IsStatic,
                                     Id = o.Id
                                 };
 
@@ -66,6 +69,7 @@ namespace GRC.MOC
 
                         Title = o.Title,
                         Description = o.Description,
+                        IsStatic = o.IsStatic,
                         Id = o.Id,
                     }
                 };
@@ -78,6 +82,42 @@ namespace GRC.MOC
                 results
             );
 
+        }
+
+        private async Task SeedDefaultTypeOfChangesAsync()
+        {
+            var existingCount = await _typeOfChangeRepository.CountAsync();
+
+            if (existingCount == 0)
+            {
+                // No data exists - seed default values
+                var defaultTypes = new List<TypeOfChange>
+                {
+                    new TypeOfChange { Title = "Process Change", Description = "Changes to business processes or workflows", IsStatic = true, TenantId = AbpSession.TenantId },
+                    new TypeOfChange { Title = "Equipment Change", Description = "Changes to equipment or machinery", IsStatic = true, TenantId = AbpSession.TenantId },
+                    new TypeOfChange { Title = "Organizational Change", Description = "Changes to organizational structure or personnel", IsStatic = true, TenantId = AbpSession.TenantId },
+                    new TypeOfChange { Title = "Software/IT Change", Description = "Changes to software, applications or IT systems", IsStatic = true, TenantId = AbpSession.TenantId },
+                    new TypeOfChange { Title = "Vendor/Supplier Change", Description = "Changes to vendors, suppliers or third parties", IsStatic = true, TenantId = AbpSession.TenantId },
+                    new TypeOfChange { Title = "Document Change", Description = "Changes to documents, procedures or policies", IsStatic = true, TenantId = AbpSession.TenantId },
+                    new TypeOfChange { Title = "Facility Change", Description = "Changes to facilities or infrastructure", IsStatic = true, TenantId = AbpSession.TenantId },
+                    new TypeOfChange { Title = "Personnel Change", Description = "Changes related to personnel or roles", IsStatic = true, TenantId = AbpSession.TenantId }
+                };
+
+                foreach (var typeOfChange in defaultTypes)
+                {
+                    await _typeOfChangeRepository.InsertAsync(typeOfChange);
+                }
+            }
+            else
+            {
+                // Data exists - update all records to have IsStatic = true if not already set
+                var allTypes = await _typeOfChangeRepository.GetAllListAsync();
+                foreach (var typeOfChange in allTypes.Where(t => !t.IsStatic))
+                {
+                    typeOfChange.IsStatic = true;
+                    await _typeOfChangeRepository.UpdateAsync(typeOfChange);
+                }
+            }
         }
 
         public async Task<GetTypeOfChangeForViewDto> GetTypeOfChangeForView(int id)
@@ -129,6 +169,10 @@ namespace GRC.MOC
         protected virtual async Task Update(CreateOrEditTypeOfChangeDto input)
         {
             var typeOfChange = await _typeOfChangeRepository.FirstOrDefaultAsync((int)input.Id);
+            if (typeOfChange != null && typeOfChange.IsStatic)
+            {
+                throw new UserFriendlyException(L("CannotEditStaticRecord"));
+            }
             ObjectMapper.Map(input, typeOfChange);
 
         }
@@ -136,6 +180,11 @@ namespace GRC.MOC
         [AbpAuthorize(AppPermissions.Pages_TypeOfChanges_Delete)]
         public async Task Delete(EntityDto input)
         {
+            var typeOfChange = await _typeOfChangeRepository.FirstOrDefaultAsync(input.Id);
+            if (typeOfChange != null && typeOfChange.IsStatic)
+            {
+                throw new UserFriendlyException(L("CannotDeleteStaticRecord"));
+            }
             await _typeOfChangeRepository.DeleteAsync(input.Id);
         }
 

@@ -211,8 +211,8 @@ namespace GRC.Web.Areas.App.Controllers
                     throw new UserFriendlyException(L("File_SizeLimit_Error"));
                 }
 
-                // Upload to Azure Blob and get URL
-                var fileUrl = await _internalAuditPlansAppService.UploadAuditPlanDocument(file, "InternalAuditPlan/" + id);
+                // Upload to Azure Blob and get URL - Centralized folder: AuditPlan/{planId}/Documents
+                var fileUrl = await _internalAuditPlansAppService.UploadAuditPlanDocument(file, "AuditPlan/" + id + "/Documents");
 
                 // Step 3: Update the InternalAuditPlan with file info
                 await _internalAuditPlansAppService.UpdatePlanWithFileInfo((int)id, new InternalAuditPlanFileDto

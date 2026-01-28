@@ -1,4 +1,4 @@
-﻿using GRC.Inpection.Dtos;
+using GRC.Inpection.Dtos;
 using GRC.Inspection.Dtos;
 using System.Collections.Generic;
 
@@ -25,6 +25,8 @@ namespace GRC.Web.Areas.App.Models.Inspections
         public List<IncidentUserLookupTableDto1> InspectionUserReportList { get; set; }
 
         public string[] InternalUserList { get; set; }
+
+        public List<InspectionFileDto> InspectionFiles { get; set; }
 
         public bool IsEditMode => Inspection.Id.HasValue;
     }

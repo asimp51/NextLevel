@@ -199,6 +199,11 @@ namespace GRC.InternalAudit
         /// </summary>
         Task RejectEvidence(RejectCommunicationInput input);
 
+        /// <summary>
+        /// Soft delete a communication message (only sender can delete their own message)
+        /// </summary>
+        Task DeleteCommunication(DeleteCommunicationInput input);
+
         // ============================================
         // Finding Evidence Methods for JSON-Based Storage
         // ============================================
