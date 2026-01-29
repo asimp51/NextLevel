@@ -1,6 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="GRC.Inpection.Inspection">Inspection</text>
+  <texts>
+    <text name="GRC.Inpection.Inspection">Inspection</text>
     <text name="ChecklistId">Checklist id</text>
     <text name="ExternalUser">External user</text>
     <text name="InternalUser">Internal user</text>
@@ -5480,7 +5481,7 @@
 	  <text name="ItemDescription">Item Description</text>
 	  <text name="DescribeTheCostItem">Describe the cost item</text>
 	  <text name="ApproxCost">Approx. Cost</text>
-	  <text name="Amount">Amount</text>
+	  <!--<text name="Amount">Amount</text>-->
 	  <text name="AnyComments">Any comments</text>
 	  <text name="RemoveItem">Remove Item</text>
 	  <text name="AddCostItem">Add Cost Item</text>
@@ -6240,7 +6241,7 @@
 	  <text name="ManagerSignature">Manager Signature</text>
 	  <text name="ControlledDocument">Controlled Document</text>
 	  <text name="NonCompliant">Non-Compliant</text>
-	  <text name="NoChecklistDataAvailable">No checklist data available</text>
+	  <!--<text name="NoChecklistDataAvailable">No checklist data available</text>-->
 	  <text name="ErrorLoadingChecklist">Error loading checklist data</text>
 	  <text name="AdditionalCommentsIfAny">Additional Comments (if any)</text>
 	  <text name="PrintReport">Print Report</text>

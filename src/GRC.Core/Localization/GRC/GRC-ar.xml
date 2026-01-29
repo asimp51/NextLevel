@@ -9236,7 +9236,7 @@
 		<text name="ItemDescription">وصف البند</text>
 		<text name="DescribeTheCostItem">وصف بند التكلفة</text>
 		<text name="ApproxCost">التكلفة التقريبية</text>
-		<text name="Amount">المبلغ</text>
+		<!--<text name="Amount">المبلغ</text>-->
 		<text name="AnyComments">أي تعليقات</text>
 		<text name="RemoveItem">إزالة البند</text>
 		<text name="AddCostItem">إضافة بند تكلفة</text>
@@ -9848,7 +9848,7 @@
 		<text name="SupervisorSignature">توقيع المشرف</text>
 		<text name="ManagerSignature">توقيع المدير</text>
 		<text name="ControlledDocument">مستند مُحكم</text>
-		<text name="NoChecklistDataAvailable">لا تتوفر بيانات قائمة التحقق</text>
+		<!--<text name="NoChecklistDataAvailable">لا تتوفر بيانات قائمة التحقق</text>-->
 		<text name="ErrorLoadingChecklist">خطأ في تحميل بيانات قائمة التحقق</text>
 		<text name="AdditionalCommentsIfAny">ملاحظات إضافية (إن وجدت)</text>
 		<text name="PrintReport">طباعة التقرير</text>
