@@ -5456,6 +5456,8 @@
 	  <text name="LowImpact">Low Impact</text>
 	  <text name="MediumImpact">Medium Impact</text>
 	  <text name="HighImpact">High Impact</text>
+	  <text name="EnterComments">Enter comments</text>
+	  <text name="SelectSubCategories">Select Sub Categories</text>
 	  <text name="AffectedStakeholders">Affected Stakeholders</text>
 	  <text name="StudyDetails">Study Details</text>
 	  <text name="RiskAssessmentSummary">Risk Assessment Summary</text>
@@ -5476,7 +5478,10 @@
 	  <text name="DocumentationUpdatesRequired">Documentation Updates Required</text>
 	  <text name="EstimatedCostofChange">Estimated Cost of Change</text>
 	  <text name="ItemDescription">Item Description</text>
+	  <text name="DescribeTheCostItem">Describe the cost item</text>
 	  <text name="ApproxCost">Approx. Cost</text>
+	  <text name="Amount">Amount</text>
+	  <text name="AnyComments">Any comments</text>
 	  <text name="RemoveItem">Remove Item</text>
 	  <text name="AddCostItem">Add Cost Item</text>
 	  <text name="Dragdropfileshereorclicktobrowse">Drag &#38; drop files here or click to browse</text>
@@ -6219,6 +6224,26 @@
 	  <text name="ErrorLoadingData">Error loading data</text>
 	  <text name="UploadedAt">Uploaded At</text>
 	  <text name="EnterRejectionReason">Enter rejection reason</text>
+	  <text name="PleaseSelectCategoryFirst">Please select a category first</text>
+	  <text name="PleaseSelectSubCategoryFirst">Please select a sub-category first</text>
+	  <text name="ItemAlreadyAdded">This item has already been added</text>
+
+	  <!-- Inspection Report -->
+	  <text name="InspectionReport">Inspection Report</text>
+	  <text name="SafetyInspectionReport">Safety Inspection Report</text>
+	  <text name="SaveAsPDF">Save as PDF</text>
+	  <text name="QualityManagement">Quality Management</text>
+	  <text name="GeneralChecklist">General Checklist</text>
+	  <text name="Inspector">Inspector</text>
+	  <text name="InspectorSignature">Inspector Signature</text>
+	  <text name="SupervisorSignature">Supervisor Signature</text>
+	  <text name="ManagerSignature">Manager Signature</text>
+	  <text name="ControlledDocument">Controlled Document</text>
+	  <text name="NonCompliant">Non-Compliant</text>
+	  <text name="NoChecklistDataAvailable">No checklist data available</text>
+	  <text name="ErrorLoadingChecklist">Error loading checklist data</text>
+	  <text name="AdditionalCommentsIfAny">Additional Comments (if any)</text>
+	  <text name="PrintReport">Print Report</text>
 
   </texts>
 </localizationDictionary>

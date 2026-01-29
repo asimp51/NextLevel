@@ -1,0 +1,683 @@
+@using GRC.Inpection.Dtos
+@using GRC.Web.Areas.App.Startup
+@model GetInspectionForViewDto
+
+@{
+    Layout = null;
+    var dayOfWeek = Model.Inspection.Date.DayOfWeek.ToString();
+    var inspectorName = ViewBag.InspectorName ?? "-";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@L("InspectionReport") - @Model.Inspection.Title</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            font-size: 12px;
+            line-height: 1.5;
+            color: #333;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+
+        .report-container {
+            max-width: 850px;
+            margin: 0 auto;
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        /* Header Section */
+        .report-header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 20px 25px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-left img {
+            max-height: 50px;
+            filter: brightness(0) invert(1);
+        }
+
+        .company-info h3 {
+            font-size: 11px;
+            font-weight: normal;
+            opacity: 0.9;
+            margin-bottom: 3px;
+        }
+
+        .header-center {
+            text-align: center;
+            flex: 1;
+        }
+
+        .header-center h1 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .header-center h2 {
+            font-size: 14px;
+            font-weight: normal;
+            opacity: 0.9;
+        }
+
+        .header-right {
+            text-align: right;
+            font-size: 11px;
+        }
+
+        .header-right .doc-ref {
+            background: rgba(255,255,255,0.2);
+            padding: 8px 12px;
+            border-radius: 4px;
+        }
+
+        .header-right .doc-ref div {
+            margin: 3px 0;
+        }
+
+        .header-right .doc-ref span {
+            font-weight: bold;
+            margin-right: 5px;
+        }
+
+        /* Info Cards Section */
+        .info-section {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            padding: 20px 25px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .info-card {
+            background: white;
+            padding: 12px 15px;
+            border-radius: 6px;
+            border-left: 4px solid #2a5298;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .info-card label {
+            font-size: 10px;
+            text-transform: uppercase;
+            color: #666;
+            font-weight: 600;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .info-card span {
+            font-size: 13px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        /* Summary Stats */
+        .summary-section {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            padding: 15px 25px;
+            background: white;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .stat-box {
+            text-align: center;
+            padding: 10px 25px;
+            border-radius: 6px;
+            min-width: 100px;
+        }
+
+        .stat-box.compliant {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .stat-box.non-compliant {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .stat-box.not-applicable {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        .stat-box .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            display: block;
+        }
+
+        .stat-box .stat-label {
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+
+        /* Checklist Table */
+        .checklist-section {
+            padding: 20px 25px;
+        }
+
+        .checklist-table {
+            width: 100%;
+            border-collapse: collapse;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .checklist-table thead th {
+            background: #343a40;
+            color: white;
+            font-weight: 600;
+            padding: 12px 10px;
+            text-align: center;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .checklist-table thead th:first-child {
+            text-align: left;
+            padding-left: 15px;
+        }
+
+        .category-header td {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            font-weight: 600;
+            padding: 10px 15px;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .category-header td i {
+            margin-right: 8px;
+        }
+
+        .checklist-table tbody tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .checklist-table tbody tr:hover {
+            background: #e9ecef;
+        }
+
+        .checklist-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #e0e0e0;
+            vertical-align: middle;
+        }
+
+        .question-number {
+            width: 40px;
+            text-align: center;
+            font-weight: 600;
+            color: #666;
+        }
+
+        .question-text {
+            width: auto;
+            font-size: 12px;
+        }
+
+        .col-response {
+            width: 50px;
+            text-align: center;
+        }
+
+        .col-remarks {
+            width: 150px;
+            font-size: 11px;
+            color: #666;
+        }
+
+        /* Checkmarks */
+        .check-yes {
+            color: #28a745;
+            font-size: 16px;
+        }
+
+        .check-no {
+            color: #dc3545;
+            font-size: 16px;
+        }
+
+        .check-na {
+            color: #17a2b8;
+            font-size: 16px;
+        }
+
+        /* Comments Section */
+        .comments-section {
+            padding: 20px 25px;
+            background: #f8f9fa;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .comments-section h4 {
+            font-size: 13px;
+            color: #333;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .comments-section h4 i {
+            color: #2a5298;
+        }
+
+        .comments-box {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            padding: 12px 15px;
+            min-height: 60px;
+            font-size: 12px;
+        }
+
+        /* Signatures Section */
+        .signatures-section {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            padding: 25px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .signature-box {
+            text-align: center;
+        }
+
+        .signature-line {
+            border-bottom: 1px solid #333;
+            height: 40px;
+            margin-bottom: 5px;
+        }
+
+        .signature-label {
+            font-size: 11px;
+            color: #666;
+        }
+
+        /* Footer */
+        .report-footer {
+            background: #343a40;
+            color: white;
+            text-align: center;
+            padding: 12px 25px;
+            font-size: 11px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .report-footer .controlled-doc {
+            background: rgba(255,255,255,0.2);
+            padding: 4px 12px;
+            border-radius: 3px;
+            font-weight: 500;
+        }
+
+        /* Print Actions */
+        .print-actions {
+            text-align: center;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .print-actions button {
+            padding: 12px 30px;
+            font-size: 14px;
+            cursor: pointer;
+            border: none;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-print {
+            background: linear-gradient(135deg, #28a745 0%, #218838 100%);
+            color: white;
+        }
+
+        .btn-print:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(40,167,69,0.4);
+        }
+
+        .btn-back {
+            background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
+            color: white;
+        }
+
+        .btn-back:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(108,117,125,0.4);
+        }
+
+        .btn-pdf {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+        }
+
+        .btn-pdf:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(220,53,69,0.4);
+        }
+
+        /* Print Styles */
+        @@media print {
+            body {
+                padding: 0;
+                background: white;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .report-container {
+                max-width: 100%;
+                box-shadow: none;
+                border-radius: 0;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .report-header,
+            .category-header td,
+            .checklist-table thead th,
+            .stat-box,
+            .report-footer {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .checklist-table tbody tr:nth-child(even) {
+                background: #f8f9fa !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+
+        @@media (max-width: 768px) {
+            .info-section {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .summary-section {
+                flex-wrap: wrap;
+            }
+
+            .signatures-section {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Print Actions -->
+    <div class="print-actions no-print">
+        <button class="btn-print" onclick="window.print()">
+            <i class="fas fa-print"></i> @L("Print")
+        </button>
+        <button class="btn-pdf" onclick="window.print()">
+            <i class="fas fa-file-pdf"></i> @L("SaveAsPDF")
+        </button>
+        <button class="btn-back" onclick="window.history.back()">
+            <i class="fas fa-arrow-left"></i> @L("Back")
+        </button>
+    </div>
+
+    <div class="report-container">
+        <!-- Header -->
+        <div class="report-header">
+            <div class="header-left">
+                <img src="~/Common/Images/app-logo-on-light.svg" alt="Logo" onerror="this.style.display='none'" />
+                <div class="company-info">
+                    <h3>@L("QualityManagement")</h3>
+                </div>
+            </div>
+            <div class="header-center">
+                <h1>@L("SafetyInspectionReport")</h1>
+                <h2>@(Model.ChecklistName ?? L("GeneralChecklist"))</h2>
+            </div>
+            <div class="header-right">
+                <div class="doc-ref">
+                    <div><span>Doc ID:</span> INS-@Model.Inspection.Id.ToString("D4")</div>
+                    <div><span>Rev:</span> 01</div>
+                    <div><span>Date:</span> @Model.Inspection.Date.ToString("dd/MM/yyyy")</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Info Cards Section -->
+        <div class="info-section">
+            <div class="info-card">
+                <label><i class="far fa-calendar-alt"></i> @L("Day")</label>
+                <span>@dayOfWeek</span>
+            </div>
+            <div class="info-card">
+                <label><i class="far fa-clock"></i> @L("Date")</label>
+                <span>@Model.Inspection.Date.ToString("dd-MM-yyyy")</span>
+            </div>
+            <div class="info-card">
+                <label><i class="fas fa-business-time"></i> @L("Shift")</label>
+                <span>@(Model.Inspection.Shift ?? "-")</span>
+            </div>
+            <div class="info-card">
+                <label><i class="fas fa-map-marker-alt"></i> @L("Location")</label>
+                <span>@(Model.InspectionLocationTitle ?? "-")</span>
+            </div>
+            <div class="info-card">
+                <label><i class="fas fa-user-tie"></i> @L("Inspector")</label>
+                <span>@inspectorName</span>
+            </div>
+            <div class="info-card">
+                <label><i class="fas fa-building"></i> @L("Department")</label>
+                <span>@(Model.OrganizationUnitDisplayName ?? "-")</span>
+            </div>
+            <div class="info-card">
+                <label><i class="fas fa-play-circle"></i> @L("StartTime")</label>
+                <span>@Model.Inspection.Date.ToString("HH:mm")</span>
+            </div>
+            <div class="info-card">
+                <label><i class="fas fa-clipboard-check"></i> @L("InspectionType")</label>
+                <span>@(Model.InspectionTypeTitle ?? "-")</span>
+            </div>
+        </div>
+
+        <!-- Summary Stats -->
+        <div class="summary-section" id="summarySection">
+            <div class="stat-box compliant">
+                <span class="stat-number" id="statCompliant">0</span>
+                <span class="stat-label">@L("Compliant")</span>
+            </div>
+            <div class="stat-box non-compliant">
+                <span class="stat-number" id="statNonCompliant">0</span>
+                <span class="stat-label">@L("NonCompliant")</span>
+            </div>
+            <div class="stat-box not-applicable">
+                <span class="stat-number" id="statNA">0</span>
+                <span class="stat-label">N/A</span>
+            </div>
+        </div>
+
+        <!-- Checklist Table -->
+        <div class="checklist-section">
+            <table class="checklist-table">
+                <thead>
+                    <tr>
+                        <th style="width: 40px;">#</th>
+                        <th style="text-align: left;">@L("Observation")</th>
+                        <th style="width: 50px;">@L("Yes")</th>
+                        <th style="width: 50px;">@L("No")</th>
+                        <th style="width: 50px;">N/A</th>
+                        <th style="width: 150px;">@L("Remarks")</th>
+                    </tr>
+                </thead>
+                <tbody id="checklistBody">
+                    <!-- Content will be rendered by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Additional Comments -->
+        <div class="comments-section">
+            <h4><i class="fas fa-comment-alt"></i> @L("AdditionalCommentsIfAny")</h4>
+            <div class="comments-box">
+                @(Model.Inspection.Purpose ?? "-")
+            </div>
+        </div>
+
+        <!-- Signatures Section -->
+        <div class="signatures-section">
+            <div class="signature-box">
+                <div class="signature-line"></div>
+                <div class="signature-label">@L("InspectorSignature")</div>
+            </div>
+            <div class="signature-box">
+                <div class="signature-line"></div>
+                <div class="signature-label">@L("SupervisorSignature")</div>
+            </div>
+            <div class="signature-box">
+                <div class="signature-line"></div>
+                <div class="signature-label">@L("ManagerSignature")</div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="report-footer">
+            <span>@L("GeneratedOn"): @DateTime.Now.ToString("dd/MM/yyyy HH:mm")</span>
+            <span class="controlled-doc">@L("ControlledDocument")</span>
+            <span>@L("Page") 1 @L("Of") 1</span>
+        </div>
+    </div>
+
+    <input type="hidden" id="JsonData" value="@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(Model.Inspection.JsonData ?? "{}"))" />
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var jsonDataStr = document.getElementById('JsonData').value;
+            var checklistBody = document.getElementById('checklistBody');
+
+            var stats = {
+                compliant: 0,
+                nonCompliant: 0,
+                notApplicable: 0
+            };
+
+            try {
+                if (jsonDataStr && jsonDataStr !== '{}' && jsonDataStr !== '') {
+                    var data = JSON.parse(jsonDataStr);
+                    renderChecklist(data);
+                } else {
+                    checklistBody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 30px; color: #666;"><i class="fas fa-clipboard-list fa-2x" style="margin-bottom: 10px; display: block;"></i>@L("NoChecklistDataAvailable")</td></tr>';
+                }
+            } catch (e) {
+                console.error('Error parsing JSON:', e);
+                checklistBody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 30px; color: #dc3545;"><i class="fas fa-exclamation-triangle fa-2x" style="margin-bottom: 10px; display: block;"></i>@L("ErrorLoadingChecklist")</td></tr>';
+            }
+
+            function renderChecklist(data) {
+                if (!data || !data.titles || data.titles.length === 0) {
+                    checklistBody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 30px; color: #666;">@L("NoChecklistDataAvailable")</td></tr>';
+                    return;
+                }
+
+                var html = '';
+                var categoryIcons = ['fa-fire-extinguisher', 'fa-tape', 'fa-broom', 'fa-bolt', 'fa-ellipsis-h', 'fa-shield-alt', 'fa-hard-hat', 'fa-first-aid'];
+
+                data.titles.forEach(function (title, titleIdx) {
+                    var icon = categoryIcons[titleIdx % categoryIcons.length];
+
+                    // Category Header
+                    html += '<tr class="category-header"><td colspan="6"><i class="fas ' + icon + '"></i>' + escapeHtml(title.title) + '</td></tr>';
+
+                    if (title.subtitles && title.subtitles.length > 0) {
+                        title.subtitles.forEach(function (subtitle) {
+                            if (subtitle.questions && subtitle.questions.length > 0) {
+                                subtitle.questions.forEach(function (question, idx) {
+                                    var findingId = question.findingId || 0;
+                                    var description = question.description || '';
+
+                                    // Update stats
+                                    if (findingId === 1) stats.compliant++;
+                                    else if (findingId === 2) stats.nonCompliant++;
+                                    else if (findingId === 4 || findingId === 3) stats.notApplicable++;
+
+                                    // findingId: 1=Compliant(Yes), 2=Non-Compliant(No), 3=Not Audited, 4=N/A
+                                    var yesCheck = findingId === 1 ? '<i class="fas fa-check-circle check-yes"></i>' : '';
+                                    var noCheck = findingId === 2 ? '<i class="fas fa-times-circle check-no"></i>' : '';
+                                    var naCheck = (findingId === 4 || findingId === 3) ? '<i class="fas fa-minus-circle check-na"></i>' : '';
+
+                                    html += '<tr>';
+                                    html += '<td class="question-number">' + (idx + 1) + '</td>';
+                                    html += '<td class="question-text">' + escapeHtml(question.question) + '</td>';
+                                    html += '<td class="col-response">' + yesCheck + '</td>';
+                                    html += '<td class="col-response">' + noCheck + '</td>';
+                                    html += '<td class="col-response">' + naCheck + '</td>';
+                                    html += '<td class="col-remarks">' + escapeHtml(description) + '</td>';
+                                    html += '</tr>';
+                                });
+                            }
+                        });
+                    }
+                });
+
+                checklistBody.innerHTML = html;
+
+                // Update summary stats
+                document.getElementById('statCompliant').textContent = stats.compliant;
+                document.getElementById('statNonCompliant').textContent = stats.nonCompliant;
+                document.getElementById('statNA').textContent = stats.notApplicable;
+            }
+
+            function escapeHtml(text) {
+                if (!text) return '';
+                var div = document.createElement('div');
+                div.appendChild(document.createTextNode(text));
+                return div.innerHTML;
+            }
+        });
+    </script>
+</body>
+</html>

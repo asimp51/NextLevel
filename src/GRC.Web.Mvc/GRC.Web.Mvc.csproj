@@ -1339,6 +1339,7 @@
     <Content Include="Areas\App\Views\Inspections\ExecuteChecklist.cshtml" />
     <Content Include="Areas\App\Views\Inspections\Index.cshtml" />
     <Content Include="Areas\App\Views\Inspections\NcDetails.cshtml" />
+    <Content Include="Areas\App\Views\Inspections\PrintReport.cshtml" />
     <Content Include="Areas\App\Views\Inspections\Setup.cshtml" />
     <Content Include="Areas\App\Views\Inspections\_CreateOrEditModal.cshtml" />
     <Content Include="Areas\App\Views\Inspections\_GetInspectionChecklistModal.cshtml" />

@@ -232,6 +232,19 @@
                                 }
                             },
                             {
+                                text: app.localize('PrintReport'),
+                                iconStyle: 'fas fa-print mr-2',
+                                visible: function (data) {
+                                    // Only show if inspection has a checklist attached
+                                    return data.record.inspection.checklistId != null;
+                                },
+                                action: function (data) {
+                                    var inspectionId = data.record.inspection.id;
+                                    // Open print report in new window
+                                    window.open(abp.appPath + 'App/Inspections/PrintReport?inspectionId=' + inspectionId, '_blank');
+                                }
+                            },
+                            {
                                 text: app.localize('History'),
                                 iconStyle: 'fas fa-history mr-2',
                                 visible: function () {

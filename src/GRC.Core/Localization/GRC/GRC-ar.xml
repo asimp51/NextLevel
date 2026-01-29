@@ -9210,6 +9210,8 @@
 		<text name="LowImpact">تأثير منخفض</text>
 		<text name="MediumImpact">تأثير متوسط</text>
 		<text name="HighImpact">تأثير عالي</text>
+		<text name="EnterComments">أدخل التعليقات</text>
+		<text name="SelectSubCategories">اختر الفئات الفرعية</text>
 		<text name="AffectedStakeholders">أصحاب المصلحة المتأثرون</text>
 		<text name="Isaformalstudyrequired">هل هناك حاجة لدراسة رسمية؟</text>
 		<text name="StudyDetails">تفاصيل الدراسة</text>
@@ -9232,7 +9234,10 @@
 		<text name="DocumentationUpdatesRequired">تحديثات المستندات المطلوبة</text>
 		<text name="EstimatedCostofChange">التكلفة المقدرة للتغيير</text>
 		<text name="ItemDescription">وصف البند</text>
+		<text name="DescribeTheCostItem">وصف بند التكلفة</text>
 		<text name="ApproxCost">التكلفة التقريبية</text>
+		<text name="Amount">المبلغ</text>
+		<text name="AnyComments">أي تعليقات</text>
 		<text name="RemoveItem">إزالة البند</text>
 		<text name="AddCostItem">إضافة بند تكلفة</text>
 		<text name="Dragdropfileshereorclicktobrowse">اسحب الملفات هنا أو انقر للتصفح</text>
@@ -9828,6 +9833,25 @@
 		<text name="ErrorLoadingData">خطأ في تحميل البيانات</text>
 		<text name="UploadedAt">تاريخ الرفع</text>
 		<text name="EnterRejectionReason">أدخل سبب الرفض</text>
+		<text name="PleaseSelectCategoryFirst">الرجاء اختيار فئة أولاً</text>
+		<text name="PleaseSelectSubCategoryFirst">الرجاء اختيار فئة فرعية أولاً</text>
+		<text name="ItemAlreadyAdded">تم إضافة هذا العنصر بالفعل</text>
+
+		<!-- Inspection Report -->
+		<text name="InspectionReport">تقرير التفتيش</text>
+		<text name="SafetyInspectionReport">تقرير فحص السلامة</text>
+		<text name="SaveAsPDF">حفظ بصيغة PDF</text>
+		<text name="QualityManagement">إدارة الجودة</text>
+		<text name="GeneralChecklist">قائمة التحقق العامة</text>
+		<text name="Inspector">المفتش</text>
+		<text name="InspectorSignature">توقيع المفتش</text>
+		<text name="SupervisorSignature">توقيع المشرف</text>
+		<text name="ManagerSignature">توقيع المدير</text>
+		<text name="ControlledDocument">مستند مُحكم</text>
+		<text name="NoChecklistDataAvailable">لا تتوفر بيانات قائمة التحقق</text>
+		<text name="ErrorLoadingChecklist">خطأ في تحميل بيانات قائمة التحقق</text>
+		<text name="AdditionalCommentsIfAny">ملاحظات إضافية (إن وجدت)</text>
+		<text name="PrintReport">طباعة التقرير</text>
 
 	</texts>
 </localizationDictionary>

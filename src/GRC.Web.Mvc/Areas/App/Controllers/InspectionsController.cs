@@ -163,6 +163,18 @@ namespace GRC.Web.Areas.App.Controllers
             return View(inspectionWithChecklist);
         }
 
+        [AbpMvcAuthorize(AppPermissions.Pages_Inspections)]
+        public async Task<ActionResult> PrintReport(int inspectionId)
+        {
+            var inspectionWithChecklist = await _inspectionsAppService.GetInspectionWithChecklist(inspectionId);
+
+            // Get inspector name
+            var inspection = await _inspectionsAppService.GetInspectionForEdit(new Abp.Application.Services.Dto.EntityDto { Id = inspectionId });
+            ViewBag.InspectorName = inspection.Inspection.InternalUser ?? "-";
+
+            return View(inspectionWithChecklist);
+        }
+
         [AbpMvcAuthorize(AppPermissions.Pages_Inspections_Edit)]
         public async Task<PartialViewResult> SendToExternalModal(int inspectionId, string ncId)
         {

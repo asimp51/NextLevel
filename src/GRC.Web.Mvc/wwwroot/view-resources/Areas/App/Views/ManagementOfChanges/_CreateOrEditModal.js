@@ -123,7 +123,20 @@
 
             _$managementOfChangeInformationForm = _modalManager.getModal().find('form[name=ManagementOfChangeInformationsForm]');
             _$managementOfChangeInformationForm.validate();
-            $(".select2-multiple").select2();
+
+            // Initialize Select2 on all dropdowns with .select2 class
+            _modalManager.getModal().find('.select2').select2({
+                dropdownParent: _modalManager.getModal(),
+                width: '100%'
+            });
+
+            // Initialize Select2 multiselect for MOC SubCategory
+            _modalManager.getModal().find('.select2-multiple').select2({
+                dropdownParent: _modalManager.getModal(),
+                width: '100%',
+                multiple: true,
+                placeholder: app.localize('SelectSubCategories')
+            });
 
             // MOC Task Management Event Handlers
             $(document).on('click', ".addMOCTask", function (e) {
@@ -319,61 +332,43 @@
             //    templateResult: formatState,
             //    templateSelection: formatState
             //});
-            $("#typeOfChangeId").select2({
-                dropdownParent: $('#' + modalId),
-            });
-            
             // Function to check and toggle DocumentManagementId visibility
             function toggleDocumentManagementVisibility() {
-                var selectedText = $("#typeOfChangeId").find('option:selected').text();
-                var documentContainer = $("#documentManagementId").closest('.col-md-4');
-                
+                var selectedText = $("#ManagementOfChange_TypeOfChangeId").find('option:selected').text();
+                var documentContainer = $("#ManagementOfChange_DocumentManagementId").closest('.form-group');
+
                 if (moduleId == "6" || (selectedText && selectedText.toLowerCase().includes('document'))) {
                     documentContainer.show();
                 } else {
                     documentContainer.hide();
-                    $("#documentManagementId").val('').trigger('change');
+                    $("#ManagementOfChange_DocumentManagementId").val('').trigger('change');
                 }
             }
-            
+
             // Hide DocumentManagementId field by default and check initial state
-            $("#documentManagementId").closest('.col-md-4').hide();
+            $("#ManagementOfChange_DocumentManagementId").closest('.form-group').hide();
             toggleDocumentManagementVisibility();
-            
+
             // Handle TypeOfChange change to show/hide DocumentManagementId
-            $("#typeOfChangeId").change(function() {
+            $("#ManagementOfChange_TypeOfChangeId").change(function() {
                 toggleDocumentManagementVisibility();
-            });
-            $("#organizationUnitId").select2({
-                dropdownParent: $('#' + modalId),
-            });
-            
-            // Initialize MOCCategory and MOCSubCategory dropdowns
-            $("#mocCategoryId").select2({
-                dropdownParent: $('#' + modalId),
-            });
-            $("#mocSubCategoryId").select2({
-                dropdownParent: $('#' + modalId),
-            });
-            $("#processId").select2({
-                dropdownParent: $('#' + modalId),
             });
 
             // Initialize MOC multiselect functionality
             initializeMOCMultiselect();
             
             // Handle MOCCategory change to filter MOCSubCategory
-            $("#mocCategoryId").change(function() {
+            $("#ManagementOfChange_MOCCategoryId").change(function() {
                 var selectedMOCCategoryId = $(this).val();
-                var mocSubCategoryDropdown = $("#mocSubCategoryId");
-                
+                var mocSubCategoryDropdown = $("#ManagementOfChange_MOCSubCategoryId");
+
                 // Clear current options
                 mocSubCategoryDropdown.empty().append('<option value="">Select MOC Sub Category</option>');
-                
+
                 if (selectedMOCCategoryId && selectedMOCCategoryId !== '') {
                     // Show loading indicator
                     mocSubCategoryDropdown.prop('disabled', true);
-                    
+
                     // Make AJAX call to get filtered subcategories
                     $.ajax({
                         url: abp.appPath + 'App/ManagementOfChanges/GetMOCSubCategoriesByMOCCategory',
@@ -382,7 +377,7 @@
                         success: function(result) {
                             // Clear loading and enable dropdown
                             mocSubCategoryDropdown.prop('disabled', false);
-                            
+
                             // Add filtered options
                             $.each(result.result, function(index, item) {
                                 mocSubCategoryDropdown.append(
@@ -402,27 +397,26 @@
             });
             
             // Handle OrganizationUnit change to filter BIProcess
-            $("#organizationUnitId").change(function() {
+            $("#ManagementOfChange_OrganizationUnitId").change(function() {
                 var selectedOrganizationUnitId = $(this).val();
-                var processDropdown = $("#processId");
-                
+                var processDropdown = $("#ManagementOfChange_ProcessId");
+
                 // Clear current options
                 processDropdown.empty().append('<option value="">Select Process</option>');
-                
+
                 if (selectedOrganizationUnitId && selectedOrganizationUnitId !== '') {
                     // Show loading indicator
                     processDropdown.prop('disabled', true);
-                    
+
                     // Make AJAX call to get filtered processes
                     $.ajax({
                         url: abp.appPath + 'App/ManagementOfChanges/GetBIProcessesByOrganizationUnit',
                         type: 'GET',
                         data: { organizationUnitId: selectedOrganizationUnitId },
                         success: function (result) {
-                            debugger;
                             // Clear loading and enable dropdown
                             processDropdown.prop('disabled', false);
-                            
+
                             // Add filtered options
                             $.each(result.result, function(index, item) {
                                 processDropdown.append(
@@ -442,16 +436,16 @@
             });
             
             // Handle changeDuration change to show/hide temporary date container
-            $("#changeDuration").change(function() {
+            $("#ManagementOfChange_ChangeDuration").change(function() {
                 var selectedDuration = $(this).val();
                 var temporaryDateContainer = $("#temporary-date-container");
-                
-                if (selectedDuration === 'Temporary') {
+
+                if (selectedDuration === '2') { // 2 = Temporary
                     temporaryDateContainer.show();
-                    temporaryDateContainer.find('#temporary-end-date').prop('required', true);
+                    temporaryDateContainer.find('#ManagementOfChange_ImplementationDate').prop('required', true);
                 } else {
                     temporaryDateContainer.hide();
-                    temporaryDateContainer.find('#temporary-end-date').prop('required', false);
+                    temporaryDateContainer.find('#ManagementOfChange_ImplementationDate').prop('required', false);
                 }
             });
             
@@ -479,15 +473,94 @@
                 }
             });
             
-            // Add impact items
+            // Add impact items - supports multiselect subcategories
             $(document).on('click', '#add-impact', function () {
+                const category = $('#ManagementOfChange_MOCCategoryId').val();
+                const subcategories = $('#ManagementOfChange_MOCSubCategoryId').val(); // Array for multiselect
+
+                if (!category || category === '') {
+                    abp.message.warn(app.localize('PleaseSelectCategoryFirst'));
+                    return;
+                }
+
+                if (!subcategories || subcategories.length === 0) {
+                    abp.message.warn(app.localize('PleaseSelectSubCategoryFirst'));
+                    return;
+                }
+
+                const categoryText = $('#ManagementOfChange_MOCCategoryId option:selected').text();
+
+                // Loop through each selected subcategory
+                subcategories.forEach(function(subcatId) {
+                    // Check if already added
+                    if ($(`.impact-item-card[data-subcategory="${subcatId}"]`).length > 0) {
+                        return; // Skip if already exists
+                    }
+
+                    const subcatText = $(`#ManagementOfChange_MOCSubCategoryId option[value="${subcatId}"]`).text();
+                    const itemIndex = $('.impact-item-card').length;
+
+                    const newItem = `
+                        <div class="impact-item-card" data-category="${category}" data-subcategory="${subcatId}" data-index="${itemIndex}">
+                            <div class="impact-item-header">
+                                <h5 class="impact-item-title">${subcatText}</h5>
+                                <button type="button" class="btn btn-outline-danger btn-sm btn-remove-impact">
+                                    <i class="fa fa-trash"></i> ${app.localize('Remove')}
+                                </button>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>${app.localize('Category')}</label>
+                                        <select class="form-control impact-category" disabled>
+                                            <option value="${category}" selected>${categoryText}</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>${app.localize('SubCategory')}</label>
+                                        <select class="form-control impact-subcategory" disabled>
+                                            <option value="${subcatId}" selected>${subcatText}</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>${app.localize('ImpactLevel')}</label>
+                                        <select class="form-control impact-level" name="impactItems[${itemIndex}].impactLevel">
+                                            <option value="0">${app.localize('NoImpact')}</option>
+                                            <option value="1">${app.localize('Low')}</option>
+                                            <option value="2">${app.localize('Medium')}</option>
+                                            <option value="3">${app.localize('High')}</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>${app.localize('Comments')}</label>
+                                        <input type="text" class="form-control impact-comments" name="impactItems[${itemIndex}].comments" placeholder="${app.localize('EnterComments')}">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+
+                    $('#impact-items-container').append(newItem);
+                });
+
+                // Reset subcategory dropdown
+                $('#ManagementOfChange_MOCSubCategoryId').val(null).trigger('change');
+
+                updateImpactChart();
+            });
+
+            // Legacy code below - keeping for backwards compatibility
+            $(document).on('click', '#add-impact-legacy', function () {
                 const category = $('#mocCategoryId').val();
                 const subcategories = $('#mocSubCategoryId').val();
-
-                console.log('Category:', category);
-                console.log('Subcategories:', subcategories);
-                console.log('Subcategories type:', typeof subcategories);
-                console.log('Subcategories length:', subcategories ? subcategories.length : 'null');
 
                 if (!category || category === '' || category === 'Select MOC Category') {
                     alert('Please select a MOC category first');
@@ -555,50 +628,71 @@
                 updateImpactChart();
             });
           
-            // Remove impact item
-            $(document).on('click', '.remove-impact', function() {
-                $(this).closest('.impact-item').remove();
+            // Remove impact item (supports both old .impact-item and new .impact-item-card)
+            $(document).on('click', '.remove-impact, .btn-remove-impact', function() {
+                $(this).closest('.impact-item, .impact-item-card').remove();
                 updateImpactChart();
             });
-            
-            // Update impact level selection
+
+            // Update impact level selection (for legacy items with dropdowns)
             $(document).on('change', '.impact-level', function() {
                 updateImpactChart();
             });
-            
+
             // Update impact chart
             function updateImpactChart() {
-                // Count impact levels
-                const counts = {
-                    none: 0,
-                    low: 0,
-                    medium: 0,
-                    high: 0
-                };
-                
-                $('.impact-level').each(function() {
-                    counts[$(this).val()]++;
+                // Count impact items by category
+                var categoryCount = {};
+
+                // Support both old .impact-item and new .impact-item-card
+                $('.impact-item, .impact-item-card').each(function() {
+                    var category = $(this).data('category');
+                    if (category) {
+                        // Get category text from dropdown or title
+                        var categoryText = $(this).find('.impact-category option:selected').text()
+                            || $(this).find('.impact-item-title').text().split(' - ')[0]
+                            || 'Unknown';
+                        if (!categoryCount[categoryText]) {
+                            categoryCount[categoryText] = 0;
+                        }
+                        categoryCount[categoryText]++;
+                    }
                 });
-                
+
+                var labels = Object.keys(categoryCount);
+                var data = Object.values(categoryCount);
+
+                // If no items, show empty chart message
+                if (labels.length === 0) {
+                    labels = ['No Items'];
+                    data = [0];
+                }
+
                 // Update chart
-                const ctx = document.getElementById('impactChart').getContext('2d');
-                
+                var ctx = document.getElementById('impactChart');
+                if (!ctx) return;
+
+                ctx = ctx.getContext('2d');
+
                 if (window.impactChart && typeof window.impactChart.destroy === 'function') {
                     window.impactChart.destroy();
                 }
-                
+
                 window.impactChart = new Chart(ctx, {
-                    type: 'bar',
+                    type: 'doughnut',
                     data: {
-                        labels: ['No Impact', 'Low Impact', 'Medium Impact', 'High Impact'],
+                        labels: labels,
                         datasets: [{
-                            label: 'Impact Levels',
-                            data: [counts.none, counts.low, counts.medium, counts.high],
+                            label: 'Impact Categories',
+                            data: data,
                             backgroundColor: [
-                                '#95a5a6',
+                                '#341F97',
+                                '#5D3FD3',
                                 '#2ecc71',
                                 '#f39c12',
-                                '#e74c3c'
+                                '#e74c3c',
+                                '#3498db',
+                                '#9b59b6'
                             ],
                             borderWidth: 1
                         }]
@@ -1501,79 +1595,27 @@
         var costChart = null;
         var costPieChart = null;
         
-        // Add cost item functionality
-        $(document).on('click', '#add-cost', function(e) {
-            e.preventDefault();
-            
-            var costContainer = $('#cost-items-container');
-            var costItemCount = costContainer.find('.cost-item').length;
-            
-            var newCostItem = `
-                <div class="cost-item mb-3" data-index="${costItemCount}">
-                    <div class="row">
-                        <div class="col-md-5">
-                            <label class="form-label">Item Description</label>
-                            <input type="text" class="form-control cost-description" name="costItems[${costItemCount}].description" placeholder="Describe the cost item">
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label">Approx. Cost</label>
-                            <input type="number" class="form-control cost-amount" name="costItems[${costItemCount}].amount" placeholder="Amount" min="0" step="0.01">
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label">Comments</label>
-                            <input type="text" class="form-control cost-comments" name="costItems[${costItemCount}].comments" placeholder="Any comments">
-                        </div>
-                    </div>
-                    <a href="javascript:void(0);" class="btn btn-sm btn-outline-danger mt-2 remove-cost">Remove Item</a>
-                </div>
-            `;
-            
-            costContainer.append(newCostItem);
-            updateCostCharts();
-        });
-        
-        // Remove cost item functionality
-        $(document).on('click', '.remove-cost', function(e) {
-            e.preventDefault();
-            $(this).closest('.cost-item').remove();
-            updateCostIndices();
-            updateCostCharts();
-        });
-        
-        // Update cost item indices after removal
-        function updateCostIndices() {
-            $('#cost-items-container .cost-item').each(function(index) {
-                $(this).attr('data-index', index);
-                $(this).find('input[name*="costItems"]').each(function() {
-                    var name = $(this).attr('name');
-                    var newName = name.replace(/costItems\[\d+\]/, 'costItems[' + index + ']');
-                    $(this).attr('name', newName);
-                });
-            });
-        }
-        
-        // Update cost amount changes
-        $(document).on('input', '.cost-amount', function() {
-            updateCostCharts();
-        });
+        // NOTE: Add cost button handler is defined in initializeCostItems() function below
+        // This ensures proper JSON tracking of cost items
         
         // Update cost charts
         function updateCostCharts() {
-            var costItems = [];
+            var costItemsData = [];
             var totalCost = 0;
-            
+
             $('#cost-items-container .cost-item').each(function() {
                 var description = $(this).find('.cost-description').val() || 'Unnamed Item';
-                var amount = parseFloat($(this).find('.cost-amount').val()) || 0;
-                
+                // Support both old (.cost-amount) and new (.cost-estimated) field classes
+                var amount = parseFloat($(this).find('.cost-estimated').val()) || parseFloat($(this).find('.cost-amount').val()) || 0;
+
                 if (description && amount > 0) {
-                    costItems.push({ description: description, amount: amount });
+                    costItemsData.push({ description: description, amount: amount });
                     totalCost += amount;
                 }
             });
-            
-            updateCostBarChart(costItems);
-            updateCostPieChart(costItems, totalCost);
+
+            updateCostBarChart(costItemsData);
+            updateCostPieChart(costItemsData, totalCost);
         }
         
         // Update cost bar chart
@@ -2502,34 +2544,7 @@
                 }
             }
 
-            // Add impact button handler
-            $('#add-impact').on('click', function() {
-                var categoryId = $('#ManagementOfChange_MOCCategoryId').val();
-                var categoryText = $('#ManagementOfChange_MOCCategoryId option:selected').text();
-                var subCategoryId = $('#ManagementOfChange_MOCSubCategoryId').val();
-                var subCategoryText = $('#ManagementOfChange_MOCSubCategoryId option:selected').text();
-
-                if (!categoryId) {
-                    abp.notify.warn(app.localize('PleaseSelectCategory'));
-                    return;
-                }
-
-                var item = {
-                    categoryId: categoryId,
-                    categoryName: categoryText,
-                    subCategoryId: subCategoryId,
-                    subCategoryName: subCategoryText || ''
-                };
-
-                impactItems.push(item);
-                renderImpactItem(item, impactItems.length - 1);
-                updateImpactItemsJson();
-                updateImpactChart();
-
-                // Clear selections
-                $('#ManagementOfChange_MOCCategoryId').val('');
-                $('#ManagementOfChange_MOCSubCategoryId').val('');
-            });
+            // Note: Add impact button handler is defined earlier using $(document).on('click', '#add-impact', ...)
         }
 
         function renderImpactItem(item, index) {
@@ -2541,7 +2556,7 @@
             var html = '<div class="impact-item" data-index="' + index + '">';
             html += '<span class="impact-item-title">' + displayText + '</span>';
             html += '<button type="button" class="btn-remove-impact" data-index="' + index + '" title="Remove">';
-            html += '<i class="la la-times"></i>';
+            html += '<i class="fa fa-times"></i>';
             html += '</button>';
             html += '</div>';
 
@@ -2594,8 +2609,7 @@
                     id: costItemCounter,
                     description: '',
                     estimatedCost: 0,
-                    actualCost: 0,
-                    category: ''
+                    comments: ''
                 };
                 costItems.push(item);
                 renderCostItem(item, costItems.length - 1);
@@ -2606,21 +2620,22 @@
         function renderCostItem(item, index) {
             var html = '<div class="cost-item" data-index="' + index + '">';
             html += '<div class="row">';
+            html += '<div class="col-md-5">';
+            html += '<label class="form-label">' + (app.localize('ItemDescription') || 'Item Description') + '</label>';
+            html += '<input type="text" class="form-control cost-description" placeholder="' + (app.localize('DescribeTheCostItem') || 'Describe the cost item') + '" value="' + (item.description || '') + '" />';
+            html += '</div>';
+            html += '<div class="col-md-3">';
+            html += '<label class="form-label">' + (app.localize('ApproxCost') || 'Approx. Cost') + '</label>';
+            html += '<input type="number" class="form-control cost-estimated" placeholder="' + (app.localize('Amount') || 'Amount') + '" value="' + (item.estimatedCost || '') + '" min="0" step="0.01" />';
+            html += '</div>';
             html += '<div class="col-md-4">';
-            html += '<input type="text" class="form-control cost-description" placeholder="' + (app.localize('CostDescription') || 'Description') + '" value="' + (item.description || '') + '" />';
+            html += '<label class="form-label">' + (app.localize('Comments') || 'Comments') + '</label>';
+            html += '<input type="text" class="form-control cost-comments" placeholder="' + (app.localize('AnyComments') || 'Any comments') + '" value="' + (item.comments || '') + '" />';
             html += '</div>';
-            html += '<div class="col-md-3">';
-            html += '<input type="number" class="form-control cost-estimated" placeholder="' + (app.localize('EstimatedCost') || 'Estimated') + '" value="' + (item.estimatedCost || 0) + '" />';
             html += '</div>';
-            html += '<div class="col-md-3">';
-            html += '<input type="number" class="form-control cost-actual" placeholder="' + (app.localize('ActualCost') || 'Actual') + '" value="' + (item.actualCost || 0) + '" />';
-            html += '</div>';
-            html += '<div class="col-md-2">';
-            html += '<button type="button" class="btn btn-outline-danger btn-remove-cost" data-index="' + index + '">';
-            html += '<i class="la la-trash"></i>';
+            html += '<button type="button" class="btn btn-outline-danger btn-sm btn-remove-cost mt-2" data-index="' + index + '">';
+            html += '<i class="fa fa-trash"></i> ' + (app.localize('RemoveItem') || 'Remove Item');
             html += '</button>';
-            html += '</div>';
-            html += '</div>';
             html += '</div>';
 
             $('#cost-items-container').append(html);
@@ -2631,6 +2646,7 @@
             $item.find('.cost-description').on('change', function() {
                 costItems[index].description = $(this).val();
                 updateCostItemsJson();
+                updateCostCharts();
             });
 
             $item.find('.cost-estimated').on('change', function() {
@@ -2639,10 +2655,9 @@
                 updateCostCharts();
             });
 
-            $item.find('.cost-actual').on('change', function() {
-                costItems[index].actualCost = parseFloat($(this).val()) || 0;
+            $item.find('.cost-comments').on('change', function() {
+                costItems[index].comments = $(this).val();
                 updateCostItemsJson();
-                updateCostCharts();
             });
 
             $item.find('.btn-remove-cost').on('click', function() {
