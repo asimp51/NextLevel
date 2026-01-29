@@ -168,7 +168,7 @@
             {
                 public const string Azure = "FileStorageProvider.Azure";
                 public const string AWS = "FileStorageProvider.AWS";
-                
+
             }
 
             public static class Tenant
@@ -176,6 +176,27 @@
                 public const string Azure = "FileStorageProvider.Azure.Tenant";
                 public const string AWS = "FileStorageProvider.AWS.Tenant";
             }
+        }
+
+        /// <summary>
+        /// ONLYOFFICE Document Server settings
+        /// </summary>
+        public static class OnlyOffice
+        {
+            /// <summary>
+            /// URL of the ONLYOFFICE Document Server (e.g., http://localhost:8080)
+            /// </summary>
+            public const string ServerUrl = "App.OnlyOffice.ServerUrl";
+
+            /// <summary>
+            /// Secret key for JWT token signing (optional, for secure mode)
+            /// </summary>
+            public const string SecretKey = "App.OnlyOffice.SecretKey";
+
+            /// <summary>
+            /// Enable/disable ONLYOFFICE integration
+            /// </summary>
+            public const string IsEnabled = "App.OnlyOffice.IsEnabled";
         }
 
     }

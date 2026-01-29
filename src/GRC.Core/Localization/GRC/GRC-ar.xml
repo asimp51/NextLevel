@@ -2578,7 +2578,6 @@
 				<text name="ExecuteInspectionChecklist">تنفيذ قائمة فحص التفتيش</text>
 				<text name="SaveProgress">حفظ التقدم</text>
 				<text name="CompleteInspection">إكمال الفحص</text>
-				<text name="NoChecklistDataAvailable">لا توجد بيانات قائمة مراجعة متاحة</text>
 				<text name="ChecklistDataNotFound">تعذر العثور على بيانات قائمة المراجعة أو أنها فارغة.</text>
 				<text name="InspectionCompletedSuccessfully">تم إكمال الفحص بنجاح</text>
 				<text name="ProgressSavedSuccessfully">تم حفظ التقدم بنجاح</text>
@@ -3313,6 +3312,15 @@
 				<text name="ParallelApproval">الاعتماد المتوازي</text>
 				<text name="SerialApproval">الاعتماد التسلسلي</text>
 				<text name="ViewAllActivities">عرض جميع الأنشطة</text>
+
+				<!-- ONLYOFFICE Integration -->
+				<text name="ViewDocument">عرض المستند</text>
+				<text name="EditDocument">تعديل المستند</text>
+				<text name="EditInOnlyOffice">تعديل في محرر المستندات</text>
+				<text name="FileNotFound">الملف غير موجود</text>
+				<text name="FileContentNotFound">محتوى الملف غير موجود</text>
+				<text name="YouDontHavePermissionToEditThisFile">ليس لديك صلاحية لتعديل هذا الملف</text>
+				<text name="FailedToSaveFile">فشل في حفظ الملف</text>
 
 				<text name="NotAnswered">لم يتم الإجابة</text>
 
@@ -8876,6 +8884,9 @@
 			<text name="AI_Query_CreateContingencyPlan">أنشئ خطة طوارئ مفصلة للتعامل مع خطر '{0}' أثناء عملية '{1}'. قم بتنسيق الرد باستخدام نص عادي مع عناوين واضحة مثل 'الهدف'، 'الاستجابة للطوارئ'، و'الخلاصة'. تجنب استخدام الأحرف الخاصة أو الرموز التعبيرية.</text>
 			<text name="AI_Query_IdentifyPostEventMitigations">أنشئ قائمة بأهم ستة إجراءات تخفيف (حواجز بعد الحدث الرئيسي) حيث يكون الخطر هو {0} والحدث الرئيسي هو {1}. عند اقتراح إجراءات التخفيف لا تتضمن {2}. يرجى تقديم ردك في قائمة مرقمة وعدم تقديم أي تعليقات إضافية (بما في ذلك الحدث الرئيسي) بخلاف القائمة المرقمة لإجراءات التخفيف (الحواجز بعد الحدث الرئيسي).</text>
 			<!--khubaib-->
+			<text name="AttachedDocuments">المستندات المرفقة</text>
+			<text name="DragDropOrClickToUpload">اسحب الملفات وأفلتها هنا أو انقر للتحميل</text>
+			<text name="SupportedFormats">الملفات المدعومة: PDF، Word، Excel، PowerPoint، الصور</text>
 </texts>
 
 			  <!-- Missing Sales Localizations -->
@@ -9236,7 +9247,6 @@
 		<text name="ItemDescription">وصف البند</text>
 		<text name="DescribeTheCostItem">وصف بند التكلفة</text>
 		<text name="ApproxCost">التكلفة التقريبية</text>
-		<text name="Amount">المبلغ</text>
 		<text name="AnyComments">أي تعليقات</text>
 		<text name="RemoveItem">إزالة البند</text>
 		<text name="AddCostItem">إضافة بند تكلفة</text>
@@ -9852,6 +9862,13 @@
 		<text name="ErrorLoadingChecklist">خطأ في تحميل بيانات قائمة التحقق</text>
 		<text name="AdditionalCommentsIfAny">ملاحظات إضافية (إن وجدت)</text>
 		<text name="PrintReport">طباعة التقرير</text>
+
+		<!-- MOC File Upload Messages -->
+		<text name="SaveFailed">فشل الحفظ</text>
+		<text name="MOCSavedButFileUploadFailed">تم حفظ إدارة التغيير ولكن فشل رفع الملف</text>
+		<text name="AttachedDocuments">المستندات المرفقة</text>
+		<text name="DragDropOrClickToUpload">اسحب وأسقط الملفات هنا أو انقر للرفع</text>
+		<text name="SupportedFormats">تنسيقات الملفات المدعومة: PDF، Word، Excel، PowerPoint، الصور</text>
 
 	</texts>
 </localizationDictionary>

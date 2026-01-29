@@ -28,13 +28,22 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IDocumentManagementsAppService _documentManagementsAppService;
         private readonly IHostEnvironment _env;
         private readonly TenantManager _tenantManager;
-        public ProjectFilesController(TenantManager tenantManager,IHostEnvironment env,IDocumentManagementsAppService documentManagementsAppService,IProjectFilesAppService projectFilesAppService, IProjectFileWorkflowsAppService projectFileWorkflowsAppService)
+        private readonly Microsoft.Extensions.Configuration.IConfiguration _configuration;
+
+        public ProjectFilesController(
+            TenantManager tenantManager,
+            IHostEnvironment env,
+            IDocumentManagementsAppService documentManagementsAppService,
+            IProjectFilesAppService projectFilesAppService,
+            IProjectFileWorkflowsAppService projectFileWorkflowsAppService,
+            Microsoft.Extensions.Configuration.IConfiguration configuration)
         {
             _projectFilesAppService = projectFilesAppService;
             _projectFileWorkflowsAppService = projectFileWorkflowsAppService;
             _documentManagementsAppService = documentManagementsAppService;
             _env = env;
             _tenantManager = tenantManager;
+            _configuration = configuration;
         }
 
         public ActionResult Index()
@@ -297,6 +306,64 @@ namespace GRC.Web.Areas.App.Controllers
 
             return PartialView("_CustomWorkflowBuilderModal", viewModel);
         }
+
+        #region ONLYOFFICE Document Editor
+
+        /// <summary>
+        /// Open document in ONLYOFFICE editor
+        /// </summary>
+        [HttpGet]
+        public async Task<IActionResult> EditInOnlyOffice(int id)
+        {
+            try
+            {
+                var config = await _projectFilesAppService.GetOnlyOfficeEditorConfigAsync(id);
+
+                // Build URLs
+                var baseUrl = $"{Request.Scheme}://{Request.Host}";
+                var documentUrl = $"{baseUrl}/wopi/download/{id}";
+                var callbackUrl = $"{baseUrl}/wopi/callback/{id}";
+
+                // Get ONLYOFFICE server URL from tenant settings or use default
+                var onlyOfficeServerUrl = await GetOnlyOfficeServerUrl();
+
+                var viewModel = OnlyOfficeEditorViewModel.FromDto(config, documentUrl, callbackUrl, onlyOfficeServerUrl);
+
+                return View("OnlyOfficeEditor", viewModel);
+            }
+            catch (Exception ex)
+            {
+                Logger.Error($"Failed to open document {id} in ONLYOFFICE: {ex.Message}", ex);
+                return RedirectToAction("Index");
+            }
+        }
+
+        /// <summary>
+        /// Get ONLYOFFICE server URL from appsettings.json
+        /// </summary>
+        private Task<string> GetOnlyOfficeServerUrl()
+        {
+            var serverUrl = _configuration["OnlyOffice:ServerUrl"];
+
+            // Return configured URL or default fallback
+            if (string.IsNullOrEmpty(serverUrl))
+            {
+                serverUrl = "http://localhost:8080";
+            }
+
+            return System.Threading.Tasks.Task.FromResult(serverUrl);
+        }
+
+        /// <summary>
+        /// Check if ONLYOFFICE is enabled
+        /// </summary>
+        private bool IsOnlyOfficeEnabled()
+        {
+            var isEnabled = _configuration["OnlyOffice:IsEnabled"];
+            return string.IsNullOrEmpty(isEnabled) || isEnabled.ToLower() == "true";
+        }
+
+        #endregion
 
         /// <summary>
         /// Download workflow summary PDF only

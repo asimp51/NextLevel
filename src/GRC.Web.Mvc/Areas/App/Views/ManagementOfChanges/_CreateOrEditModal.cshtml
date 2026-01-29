@@ -85,6 +85,10 @@
             <input type="hidden" id="ManagementOfChange_Id" name="Id" value="@Model.ManagementOfChange.Id" />
             <input type="hidden" id="ManagementOfChange_ProjectFileId" name="ProjectFileId" value="@Model.ManagementOfChange.ProjectFileId" />
             <input type="hidden" id="ManagementOfChange_AutoCode" name="AutoCode" value="@Model.ManagementOfChange.AutoCode" />
+            <input type="hidden" id="ManagementOfChange_ModuleId" name="ModuleId" value="@Model.ManagementOfChange.ModuleId" />
+            <input type="hidden" id="ManagementOfChange_RecordId" name="RecordId" value="@Model.ManagementOfChange.RecordId" />
+            <input type="hidden" id="ManagementOfChange_IsApproved" name="IsApproved" value="@Model.ManagementOfChange.IsApproved" />
+            <input type="hidden" id="ManagementOfChange_IsEditMode" value="@Model.IsEditMode.ToString().ToLower()" />
 
             <!-- Tabs Container -->
             <div class="moc-tabs">
@@ -95,29 +99,31 @@
                             <i class="fa fa-file-alt"></i> @L("MOCDetails")
                         </a>
                     </li>
-                    <li class="nav-item" id="approval-tab-item" style="@(!Model.IsEditMode ? "display:none;" : "")">
+                    @{
+                        var isApproved = Model.ManagementOfChange.IsApproved == 1;
+                        var showAfterSave = !Model.IsEditMode ? "display:none;" : "";
+                        var showAfterApproval = (!Model.IsEditMode || !isApproved) ? "display:none;" : "";
+                    }
+                    <li class="nav-item" id="approval-tab-item" style="@showAfterSave">
                         <a class="nav-link" id="approval-tab" data-toggle="tab" href="#approval" role="tab">
                             <i class="fa fa-check-circle"></i> @L("ReviewApproval")
                         </a>
                     </li>
-                    @if (Model.IsEditMode)
-                    {
-                        <li class="nav-item">
-                            <a class="nav-link" id="implementation-tab" data-toggle="tab" href="#implementation" role="tab">
-                                <i class="fa fa-tasks"></i> @L("Implementation")
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" id="tasks-tab" data-toggle="tab" href="#tasks" role="tab">
-                                <i class="fa fa-list"></i> @L("MOCTasks")
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" id="documents-tab" data-toggle="tab" href="#documents" role="tab">
-                                <i class="fa fa-archive"></i> @L("DocumentsVault")
-                            </a>
-                        </li>
-                    }
+                    <li class="nav-item" id="implementation-tab-item" style="@showAfterApproval">
+                        <a class="nav-link" id="implementation-tab" data-toggle="tab" href="#implementation" role="tab">
+                            <i class="fa fa-tasks"></i> @L("Implementation")
+                        </a>
+                    </li>
+                    <li class="nav-item" id="tasks-tab-item" style="@showAfterApproval">
+                        <a class="nav-link" id="tasks-tab" data-toggle="tab" href="#tasks" role="tab">
+                            <i class="fa fa-list"></i> @L("MOCTasks")
+                        </a>
+                    </li>
+                    <li class="nav-item" id="documents-tab-item" style="@showAfterSave">
+                        <a class="nav-link" id="documents-tab" data-toggle="tab" href="#documents" role="tab">
+                            <i class="fa fa-archive"></i> @L("DocumentsVault")
+                        </a>
+                    </li>
                 </ul>
 
                 <!-- Tab Content -->
@@ -202,8 +208,8 @@
                                                 new { @class = "form-control select2", id = "ManagementOfChange_ProcessId" })
                                         </div>
 
-                                        <!-- Document(s) -->
-                                        <div class="form-group" id="document-container">
+                                        <!-- Document(s) - Hidden by default, shown when TypeOfChange contains "Document" -->
+                                        <div class="form-group" id="document-container" style="display:none;">
                                             <label for="ManagementOfChange_DocumentManagementId">@L("Documents")</label>
                                             @Html.DropDownList("DocumentManagementId",
                                                 new SelectList(Model.ManagementOfChangeDocumentManagementList, "Id", "DisplayName", Model.ManagementOfChange.DocumentManagementId),
@@ -298,7 +304,7 @@
                                             <label for="ManagementOfChange_MOCSubCategoryId">@L("ImpactSubCategory")</label>
                                             @Html.ListBox("MOCSubCategoryId",
                                                 new MultiSelectList(Model.ManagementOfChangeMOCSubCategoryList, "Id", "DisplayName"),
-                                                new { @class = "form-control select2-multiple", id = "ManagementOfChange_MOCSubCategoryId", multiple = "multiple" })
+                                                new { @class = "form-control select2-multiple", id = "ManagementOfChange_MOCSubCategoryId", multiple = "multiple", disabled = (Model.ManagementOfChange.MOCCategoryId == null ? "disabled" : null) })
                                         </div>
                                     </div>
                                     <div class="col-md-2">
@@ -334,15 +340,15 @@
                                     </div>
                                     <div class="col-md-12">
                                         <div class="form-group">
-                                            <label>@L("FormalStudyRequired")</label>
-                                            <div>
-                                                <div class="form-check form-check-inline">
-                                                    <input class="form-check-input" type="radio" name="IsFormalStudy" id="formalStudyYes" value="1" @(Model.ManagementOfChange.IsFormalStudy == 1 ? "checked" : "")>
-                                                    <label class="form-check-label" for="formalStudyYes">@L("Yes")</label>
+                                            <label class="form-label">@L("FormalStudyRequired")</label>
+                                            <div class="frame-wrap">
+                                                <div class="custom-control custom-radio custom-control-inline">
+                                                    <input type="radio" class="custom-control-input" id="formalStudyYes" value="1" name="IsFormalStudy" @(Model.ManagementOfChange.IsFormalStudy == 1 ? "checked" : "")>
+                                                    <label class="custom-control-label" for="formalStudyYes">@L("Yes")</label>
                                                 </div>
-                                                <div class="form-check form-check-inline">
-                                                    <input class="form-check-input" type="radio" name="IsFormalStudy" id="formalStudyNo" value="0" @(Model.ManagementOfChange.IsFormalStudy != 1 ? "checked" : "")>
-                                                    <label class="form-check-label" for="formalStudyNo">@L("No")</label>
+                                                <div class="custom-control custom-radio custom-control-inline">
+                                                    <input type="radio" class="custom-control-input" id="formalStudyNo" value="2" name="IsFormalStudy" @(Model.ManagementOfChange.IsFormalStudy == 2 ? "checked" : "")>
+                                                    <label class="custom-control-label" for="formalStudyNo">@L("No")</label>
                                                 </div>
                                             </div>
                                         </div>
@@ -392,15 +398,15 @@
 
                                 <!-- Training Required -->
                                 <div class="form-group">
-                                    <label>@L("TrainingRequired")</label>
-                                    <div>
-                                        <div class="form-check form-check-inline">
-                                            <input class="form-check-input" type="radio" name="IsFormalTraining" id="trainingYes" value="1" @(Model.ManagementOfChange.IsFormalTraining == 1 ? "checked" : "")>
-                                            <label class="form-check-label" for="trainingYes">@L("Yes")</label>
+                                    <label class="form-label">@L("TrainingRequired")</label>
+                                    <div class="frame-wrap">
+                                        <div class="custom-control custom-radio custom-control-inline">
+                                            <input type="radio" class="custom-control-input" id="trainingYes" value="1" name="IsFormalTraining" @(Model.ManagementOfChange.IsFormalTraining == 1 ? "checked" : "")>
+                                            <label class="custom-control-label" for="trainingYes">@L("Yes")</label>
                                         </div>
-                                        <div class="form-check form-check-inline">
-                                            <input class="form-check-input" type="radio" name="IsFormalTraining" id="trainingNo" value="0" @(Model.ManagementOfChange.IsFormalTraining != 1 ? "checked" : "")>
-                                            <label class="form-check-label" for="trainingNo">@L("No")</label>
+                                        <div class="custom-control custom-radio custom-control-inline">
+                                            <input type="radio" class="custom-control-input" id="trainingNo" value="2" name="IsFormalTraining" @(Model.ManagementOfChange.IsFormalTraining == 2 ? "checked" : "")>
+                                            <label class="custom-control-label" for="trainingNo">@L("No")</label>
                                         </div>
                                     </div>
                                 </div>
@@ -556,8 +562,6 @@
                 </div>
             </div>
 
-            @if (Model.IsEditMode)
-            {
             <!-- Tab 3: Implementation -->
             <div class="tab-pane fade" id="implementation" role="tabpanel">
                 <div class="form-section">
@@ -671,7 +675,7 @@
                     </div>
                 </div>
             </div>
-            }
+
                 </div> <!-- close tab-content -->
             </div> <!-- close moc-tabs -->
         </form>

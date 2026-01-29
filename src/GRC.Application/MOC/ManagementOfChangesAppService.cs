@@ -560,6 +560,22 @@ namespace GRC.MOC
                 }).ToListAsync();
         }
 
+        public async Task<List<ManagementOfChangeUserLookupTableDto>> GetApprovedAndCurrentDocuments()
+        {
+            // Get documents where ResolutionStatus = 2 (Approved) and CurrentFile = true and ModuleId = Document
+            return await _projectFileRepository.GetAll()
+                .Where(pf => pf.ResolutionStatus == 2
+                    && pf.CurrentFile == true
+                    && pf.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Document)
+                .Select(pf => new ManagementOfChangeUserLookupTableDto
+                {
+                    Id = pf.RecordId ?? pf.Id,
+                    DisplayName = pf.DocumentName ?? pf.DocumentName ?? ""
+                })
+                .OrderBy(d => d.DisplayName)
+                .ToListAsync();
+        }
+
 
 
         public async Task<int> CreateOrEdit(CreateOrEditManagementOfChangeDto input)

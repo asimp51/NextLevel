@@ -160,5 +160,11 @@ namespace GRC.MOC.Dtos
         public string InitiatorDepartment { get; set; }
         public DateTime? InitiationDate { get; set; }
 
+        // Multiselect fields (comma-separated IDs)
+        public string OrganizationUnitIds { get; set; }
+        public string ProcessIds { get; set; }
+        public string DocumentManagementIds { get; set; }
+        public string VerifiedByIds { get; set; }
+
     }
 }

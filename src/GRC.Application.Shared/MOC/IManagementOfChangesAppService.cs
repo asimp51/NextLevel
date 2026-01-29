@@ -61,6 +61,9 @@ namespace GRC.MOC
         Task<bool> DeleteMOCDocument(string fileUrl);
         Task<(byte[], string)> DownloadDocument(string url);
 
+        // Get approved and current documents for Document Change type
+        Task<List<ManagementOfChangeUserLookupTableDto>> GetApprovedAndCurrentDocuments();
+
         // Task Management Methods
         Task<List<TodolistDto>> GetMOCTasks(int mocId);
         Task<bool> HasOpenTasks(int mocId);

@@ -175,5 +175,11 @@ namespace GRC.MOC
         public virtual string InitiatorDepartment { get; set; }
         public virtual DateTime? InitiationDate { get; set; }
 
+        // Multiselect fields (comma-separated IDs)
+        public virtual string OrganizationUnitIds { get; set; }
+        public virtual string ProcessIds { get; set; }
+        public virtual string DocumentManagementIds { get; set; }
+        public virtual string VerifiedByIds { get; set; }
+
     }
 }

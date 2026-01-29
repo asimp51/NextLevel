@@ -2688,7 +2688,6 @@
     <text name="ExecuteInspectionChecklist">Execute Inspection Checklist</text>
     <text name="SaveProgress">Save Progress</text>
     <text name="CompleteInspection">Complete Inspection</text>
-    <text name="NoChecklistDataAvailable">No checklist data available</text>
     <text name="ChecklistDataNotFound">The checklist data could not be found or is empty.</text>
     <text name="InspectionCompletedSuccessfully">Inspection completed successfully</text>
     <text name="ProgressSavedSuccessfully">Progress saved successfully</text>
@@ -3450,6 +3449,15 @@
 	  <text name="ParallelApproval">Parallel Approval</text>
 	  <text name="SerialApproval">Serial Approval</text>
 	  <text name="ViewAllActivities">View All Activities</text>
+
+	  <!-- ONLYOFFICE Integration -->
+	  <text name="ViewDocument">View Document</text>
+	  <text name="EditDocument">Edit Document</text>
+	  <text name="EditInOnlyOffice">Edit in Document Editor</text>
+	  <text name="FileNotFound">File not found</text>
+	  <text name="FileContentNotFound">File content not found</text>
+	  <text name="YouDontHavePermissionToEditThisFile">You don't have permission to edit this file</text>
+	  <text name="FailedToSaveFile">Failed to save file</text>
 
 	  <text name="NotAnswered">Not Answered</text>
 
@@ -5480,7 +5488,6 @@
 	  <text name="ItemDescription">Item Description</text>
 	  <text name="DescribeTheCostItem">Describe the cost item</text>
 	  <text name="ApproxCost">Approx. Cost</text>
-	  <text name="Amount">Amount</text>
 	  <text name="AnyComments">Any comments</text>
 	  <text name="RemoveItem">Remove Item</text>
 	  <text name="AddCostItem">Add Cost Item</text>
@@ -6244,6 +6251,13 @@
 	  <text name="ErrorLoadingChecklist">Error loading checklist data</text>
 	  <text name="AdditionalCommentsIfAny">Additional Comments (if any)</text>
 	  <text name="PrintReport">Print Report</text>
+	  <text name="AttachedDocuments">Attached Documents</text>
+	  <text name="DragDropOrClickToUpload">Drag and drop files here or click to upload</text>
+	  <text name="SupportedFormats">Supported file formats: PDF, Word, Excel, PowerPoint, Images</text>
+
+	  <!-- MOC File Upload Messages -->
+	  <text name="SaveFailed">Save failed</text>
+	  <text name="MOCSavedButFileUploadFailed">MOC saved but file upload failed</text>
 
   </texts>
 </localizationDictionary>

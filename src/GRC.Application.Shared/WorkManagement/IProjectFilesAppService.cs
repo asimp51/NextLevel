@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using GRC.MOC.Dtos;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using GRC.MRM.Dtos;
+using GRC.Wopi.Dtos;
 
 namespace GRC.WorkManagement
 {
@@ -69,6 +70,40 @@ namespace GRC.WorkManagement
 		/// Returns pre-populated data for creating a new version
 		/// </summary>
 		Task<GetProjectFileForEditOutput> GetRejectedDocumentForResubmit(int rejectedDocumentId);
+
+		#region ONLYOFFICE / WOPI Integration
+
+		/// <summary>
+		/// Get file information for WOPI CheckFileInfo endpoint
+		/// </summary>
+		Task<WopiFileInfoDto> GetWopiFileInfoAsync(int fileId);
+
+		/// <summary>
+		/// Get file content bytes for WOPI GetFile endpoint
+		/// </summary>
+		Task<byte[]> GetWopiFileContentAsync(int fileId);
+
+		/// <summary>
+		/// Update file content for WOPI PutFile endpoint
+		/// </summary>
+		Task UpdateWopiFileContentAsync(int fileId, byte[] content);
+
+		/// <summary>
+		/// Handle ONLYOFFICE callback when document is saved
+		/// </summary>
+		Task<OnlyOfficeCallbackResponseDto> HandleOnlyOfficeCallbackAsync(int fileId, OnlyOfficeCallbackDto callback);
+
+		/// <summary>
+		/// Get editor configuration for ONLYOFFICE Document Server
+		/// </summary>
+		Task<OnlyOfficeEditorConfigDto> GetOnlyOfficeEditorConfigAsync(int fileId);
+
+		/// <summary>
+		/// Generate a unique document key for ONLYOFFICE
+		/// </summary>
+		Task<string> GenerateDocumentKeyAsync(int fileId);
+
+		#endregion
 
     }
 }

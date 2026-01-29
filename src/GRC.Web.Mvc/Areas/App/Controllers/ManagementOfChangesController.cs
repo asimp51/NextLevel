@@ -276,7 +276,7 @@ namespace GRC.Web.Areas.App.Controllers
             }
 
 
-            return Json(true);
+            return Json(new { success = true, result = new { id = Id } });
         }
 
         public async Task<PartialViewResult> ViewManagementOfChangeModal(int? id)
@@ -318,6 +318,13 @@ namespace GRC.Web.Areas.App.Controllers
         {
             var mocSubCategories = await _managementOfChangesAppService.GetMOCSubCategoryByMOCCategoryId(mocCategoryId);
             return Json(mocSubCategories);
+        }
+
+        [HttpGet]
+        public async Task<JsonResult> GetApprovedAndCurrentDocuments()
+        {
+            var documents = await _managementOfChangesAppService.GetApprovedAndCurrentDocuments();
+            return Json(new { result = documents });
         }
 
         [HttpGet]

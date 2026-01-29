@@ -805,3 +805,88 @@
     border-left: none;
     border-right: 3px solid var(--moc-primary-light);
 }
+
+/* Upload Area Styles */
+.view-moc-modal .upload-area {
+    border: 2px dashed var(--moc-border-color);
+    border-radius: 8px;
+    padding: 30px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: var(--moc-transition);
+    background-color: var(--moc-secondary-color);
+    margin-bottom: 15px;
+}
+
+.view-moc-modal .upload-area:hover {
+    border-color: var(--moc-primary-color);
+    background-color: var(--moc-primary-lighter);
+}
+
+.view-moc-modal .upload-area.highlight {
+    border-color: var(--moc-primary-color);
+    background-color: var(--moc-primary-lighter);
+}
+
+.view-moc-modal .upload-area i {
+    font-size: 36px;
+    color: var(--moc-primary-color);
+    margin-bottom: 10px;
+    display: block;
+}
+
+.view-moc-modal .upload-area p {
+    margin: 0 0 5px 0;
+    color: var(--moc-text-dark);
+    font-weight: 500;
+}
+
+.view-moc-modal .upload-area small {
+    color: var(--moc-text-light);
+}
+
+/* File Item Styles (Attachment List) - Simple Style */
+.view-moc-modal #attachment-list .file-item {
+    display: flex;
+    align-items: center;
+    padding: 12px 15px;
+    background-color: white;
+    border: 1px solid var(--moc-border-color);
+    border-radius: 6px;
+    margin-bottom: 8px;
+    transition: var(--moc-transition);
+}
+
+.view-moc-modal #attachment-list .file-item:hover {
+    background-color: var(--moc-secondary-color);
+}
+
+.view-moc-modal #attachment-list .file-item .file-name {
+    flex: 1;
+    font-size: 13px;
+    color: var(--moc-text-dark);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.view-moc-modal #attachment-list .file-item .file-size {
+    font-size: 12px;
+    color: var(--moc-text-light);
+    margin-left: auto;
+}
+
+.view-moc-modal #attachment-list .file-item .remove-file {
+    margin-left: 10px;
+}
+
+/* RTL Support for File Items */
+[dir="rtl"] .view-moc-modal #attachment-list .file-item .file-size {
+    margin-left: 0;
+    margin-right: auto;
+}
+
+[dir="rtl"] .view-moc-modal #attachment-list .file-item .remove-file {
+    margin-left: 0;
+    margin-right: 10px;
+}

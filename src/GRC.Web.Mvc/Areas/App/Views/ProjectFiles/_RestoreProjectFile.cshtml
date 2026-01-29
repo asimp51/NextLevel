@@ -133,36 +133,64 @@
             <button type="button" id="@Model.ProjectFile.Id" data-approval="@(!Model.ProjectFile.IsApproval ? "approval" : "view")" class="btn btn-pf-primary approval">
                 <i class="fas fa-sitemap"></i> @(!Model.ProjectFile.IsApproval ? L("StartApprovalWorkflow") : L("ViewApprovalWorkflow"))
             </button>
-            <a asp-action="ViewFile" asp-route-id="@Model.ProjectFile.Id" target="_blank" class="btn btn-pf-primary">
-                <i class="fas fa-eye"></i> @L("View")
-            </a>
-            <a asp-action="DownloadFile" asp-route-id="@Model.ProjectFile.Id" target="_blank" class="btn btn-pf-primary">
-                <i class="fas fa-download"></i> @L("Download")
-            </a>
+            @* View/Edit dropdown *@
+            <div class="btn-group">
+                <button type="button" class="btn btn-pf-primary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    <i class="fas fa-eye"></i> @L("View") / @L("Edit")
+                </button>
+                <div class="dropdown-menu">
+                    <a class="dropdown-item" asp-action="ViewFile" asp-route-id="@Model.ProjectFile.Id" target="_blank">
+                        <i class="fas fa-eye mr-2"></i> @L("ViewDocument")
+                    </a>
+                    @{
+                        // Check if document can be edited (Draft or Pending, not Approved)
+                        var canEditDocument = Model.ProjectFile.ResolutionStatus != 2 &&
+                                             (Model.ProjectFile.CreatorUserId == AbpSession.UserId ||
+                                              Model.ProjectFile.ResolutionStatus == 1 ||
+                                              Model.ProjectFile.ResolutionStatus == 4);
+
+                        // Check if file type is supported by ONLYOFFICE
+                        var extension = (Model.ProjectFile.FileExtension ?? "").ToLower().TrimStart('.');
+                        var supportedExtensions = new[] { "doc", "docx", "xls", "xlsx", "ppt", "pptx", "odt", "ods", "odp", "rtf", "txt", "csv" };
+                        var isEditableFormat = supportedExtensions.Contains(extension);
+                    }
+                    @if (canEditDocument && isEditableFormat)
+                    {
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item" asp-action="EditInOnlyOffice" asp-route-id="@Model.ProjectFile.Id" target="_blank">
+                            <i class="fas fa-edit mr-2"></i> @L("EditInOnlyOffice")
+                        </a>
+                    }
+                </div>
+            </div>
+
+            @* Single Download button with dropdown options *@
+            <div class="btn-group">
+                <button type="button" class="btn btn-pf-primary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    <i class="fas fa-download"></i> @L("Download")
+                </button>
+                <div class="dropdown-menu">
+                    <a class="dropdown-item" asp-action="DownloadFile" asp-route-id="@Model.ProjectFile.Id" target="_blank">
+                        <i class="fas fa-file mr-2"></i> @L("DocumentOnly")
+                    </a>
+                    @if (Model.ProjectFile.ResolutionStatus == 2 || Model.ProjectFile.ResolutionStatus == 3)
+                    {
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item" asp-action="DownloadWorkflowSummary" asp-route-id="@Model.ProjectFile.Id" target="_blank">
+                            <i class="fas fa-list-alt mr-2"></i> @L("DocApprovalSheet")
+                        </a>
+                        <a class="dropdown-item" asp-action="DownloadDocumentWithSummary" asp-route-id="@Model.ProjectFile.Id" target="_blank">
+                            <i class="fas fa-file-pdf mr-2"></i> @L("DocumentWithApprovalSheet")
+                        </a>
+                    }
+                </div>
+            </div>
 
             @if (canEdit && Model.ProjectFile.CurrentFile == true && Model.MOC != null && Model.MOC.IsApproved == 2)
             {
                 <button type="button" id="@(Model.ProjectFile.ParentId ?? Model.ProjectFile.Id)" class="btn btn-pf-primary upload">
                     <i class="fas fa-upload"></i> @(Model.ProjectFile.ResolutionStatus == 3 ? L("UploadNewFile") : L("UploadNewVersion"))
                 </button>
-            }
-
-            @* PDF Download options - show only for approved or rejected documents *@
-            @if (Model.ProjectFile.ResolutionStatus == 2 || Model.ProjectFile.ResolutionStatus == 3)
-            {
-                <div class="btn-group">
-                    <button type="button" class="btn btn-pf-outline dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                        <i class="fas fa-file-pdf"></i> @L("DownloadPDF")
-                    </button>
-                    <div class="dropdown-menu">
-                        <a class="dropdown-item" asp-action="DownloadWorkflowSummary" asp-route-id="@Model.ProjectFile.Id" target="_blank">
-                            <i class="fas fa-list-alt mr-2"></i> @L("WorkflowSummaryOnly")
-                        </a>
-                        <a class="dropdown-item" asp-action="DownloadDocumentWithSummary" asp-route-id="@Model.ProjectFile.Id" target="_blank">
-                            <i class="fas fa-file-pdf mr-2"></i> @L("DocumentWithSummary")
-                        </a>
-                    </div>
-                </div>
             }
         </div>
     </div>

@@ -3334,5 +3334,360 @@ namespace GRC.WorkManagement
 
         #endregion
 
+        #region ONLYOFFICE / WOPI Integration
+
+        /// <summary>
+        /// Get file information for WOPI CheckFileInfo endpoint
+        /// </summary>
+        public async Task<GRC.Wopi.Dtos.WopiFileInfoDto> GetWopiFileInfoAsync(int fileId)
+        {
+            var projectFile = await _projectFileRepository.GetAll()
+               // .Include(f => f.CreatorUser)
+                .FirstOrDefaultAsync(f => f.Id == fileId);
+
+            if (projectFile == null)
+            {
+                throw new Abp.UI.UserFriendlyException(L("FileNotFound"));
+            }
+
+            var currentUserId = AbpSession.UserId;
+            var currentUser = currentUserId.HasValue
+                ? await _lookup_userRepository.FirstOrDefaultAsync(currentUserId.Value)
+                : null;
+
+            var canEdit = await CanUserEditDocumentAsync(fileId, currentUserId);
+            var fileSize = projectFile.FileSize ;
+
+            return new GRC.Wopi.Dtos.WopiFileInfoDto
+            {
+                BaseFileName = projectFile.FileName ?? projectFile.DocumentName ?? "Document",
+                Size = fileSize,
+                Version = projectFile.LastModificationTime?.Ticks.ToString() ?? projectFile.CreationTime.Ticks.ToString(),
+                OwnerId = projectFile.CreatorUserId?.ToString() ?? "0",
+                UserId = currentUserId?.ToString() ?? "0",
+                UserFriendlyName = currentUser?.FullName ?? currentUser?.UserName ?? "Anonymous",
+                UserCanWrite = canEdit,
+                ReadOnly = !canEdit,
+                UserCanRename = canEdit,
+                SupportsUpdate = true,
+                SupportsLocks = true,
+                SupportsGetLock = true,
+                SupportsRename = canEdit,
+                SupportsDeleteFile = canEdit,
+                LastModifiedTime = (projectFile.LastModificationTime ?? projectFile.CreationTime).ToString("o")
+            };
+        }
+
+        /// <summary>
+        /// Get file content bytes for WOPI GetFile endpoint
+        /// </summary>
+        public async Task<byte[]> GetWopiFileContentAsync(int fileId)
+        {
+            var projectFile = await _projectFileRepository.FirstOrDefaultAsync(fileId);
+
+            if (projectFile == null)
+            {
+                throw new Abp.UI.UserFriendlyException(L("FileNotFound"));
+            }
+
+            // Scenario 1: Legacy - File stored as Bytes in database
+            if (projectFile.Bytes != null && projectFile.Bytes.Length > 0)
+            {
+                return projectFile.Bytes;
+            }
+
+            // Scenario 2: New - FilePath exists (encrypted), need to decrypt and download from Azure
+            if (!string.IsNullOrEmpty(projectFile.FilePath))
+            {
+                try
+                {
+                    var container = await _blobMethods.SetUpContainer();
+                    var decryptedPath = Abp.Runtime.Security.SimpleStringCipher.Instance.Decrypt(projectFile.FilePath);
+                    var result = await _blobMethods.DownloadToByteArray(container, decryptedPath);
+
+                    if (result != null && result.Item1 != null)
+                    {
+                        return result.Item1;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Logger.Error($"Failed to download file from Azure: {ex.Message}", ex);
+                }
+            }
+
+            // Scenario 3: Try using RecordId pattern (DocumentManagement/{RecordId}/{FileName}{FileExtension})
+            if (projectFile.RecordId != null || !string.IsNullOrEmpty(projectFile.FileName))
+            {
+                try
+                {
+                    var container = await _blobMethods.SetUpContainer();
+                    var recordId = projectFile.RecordId ?? projectFile.Id;
+                    var directory = "DocumentManagement/" + recordId + "/";
+                    var fileName = projectFile.FileName + (projectFile.FileExtension ?? "");
+
+                    var result = await _blobMethods.DownloadToByteArray(container, directory, fileName);
+
+                    if (result != null && result.Length > 0)
+                    {
+                        return result;
+                    }
+
+                    // Fallback: try with document's own Id if RecordId failed
+                    if (projectFile.RecordId != null)
+                    {
+                        var fallbackDirectory = "DocumentManagement/" + projectFile.Id + "/";
+                        result = await _blobMethods.DownloadToByteArray(container, fallbackDirectory, fileName);
+                        if (result != null && result.Length > 0)
+                        {
+                            return result;
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Logger.Error($"Failed to download file using RecordId pattern: {ex.Message}", ex);
+                }
+            }
+
+            throw new Abp.UI.UserFriendlyException(L("FileContentNotFound"));
+        }
+
+        /// <summary>
+        /// Update file content for WOPI PutFile endpoint
+        /// </summary>
+        public async Task UpdateWopiFileContentAsync(int fileId, byte[] content)
+        {
+            var projectFile = await _projectFileRepository.FirstOrDefaultAsync(fileId);
+
+            if (projectFile == null)
+            {
+                throw new Abp.UI.UserFriendlyException(L("FileNotFound"));
+            }
+
+            // Check permissions
+            var canEdit = await CanUserEditDocumentAsync(fileId, AbpSession.UserId);
+            if (!canEdit)
+            {
+                throw new Abp.UI.UserFriendlyException(L("YouDontHavePermissionToEditThisFile"));
+            }
+
+            try
+            {
+                // Upload to Azure Blob Storage using correct pattern: DocumentManagement/{RecordId}/{FileName}{FileExtension}
+                var container = await _blobMethods.SetUpContainer();
+                var recordId = projectFile.RecordId ?? projectFile.Id;
+                var blobName = "DocumentManagement/" + recordId + "/" + projectFile.FileName + (projectFile.FileExtension ?? "");
+
+                // Use UploadFromByteArray method (SetUpContainer sets the internal CloudBlobContainer)
+                await _blobMethods.UploadFromByteArray(content, blobName, projectFile.ContentType ?? "application/octet-stream");
+
+                // Update file record
+                projectFile.FilePath = Abp.Runtime.Security.SimpleStringCipher.Instance.Encrypt(blobName);
+                projectFile.FileSize = content.Length;
+                projectFile.LastModificationTime = DateTime.UtcNow;
+                projectFile.LastModifierUserId = AbpSession.UserId;
+
+                // Clear legacy bytes if any
+                projectFile.Bytes = null;
+
+                await _projectFileRepository.UpdateAsync(projectFile);
+                await CurrentUnitOfWork.SaveChangesAsync();
+
+                Logger.Info($"File {fileId} updated successfully by user {AbpSession.UserId}");
+            }
+            catch (Exception ex)
+            {
+                Logger.Error($"Failed to update file content: {ex.Message}", ex);
+                throw new Abp.UI.UserFriendlyException(L("FailedToSaveFile"));
+            }
+        }
+
+        /// <summary>
+        /// Handle ONLYOFFICE callback when document is saved
+        /// </summary>
+        public async Task<GRC.Wopi.Dtos.OnlyOfficeCallbackResponseDto> HandleOnlyOfficeCallbackAsync(int fileId, GRC.Wopi.Dtos.OnlyOfficeCallbackDto callback)
+        {
+            try
+            {
+                Logger.Info($"ONLYOFFICE callback for file {fileId}, status: {callback.Status}");
+
+                // Status codes:
+                // 0 - no document with the key identifier could be found
+                // 1 - document is being edited
+                // 2 - document is ready for saving (user closed editor)
+                // 3 - document saving error
+                // 4 - document is closed with no changes
+                // 6 - document is being edited, but the current document state is saved (force save)
+                // 7 - error has occurred while force save
+
+                if (callback.Status == 2 || callback.Status == 6)
+                {
+                    // Document needs to be saved
+                    if (!string.IsNullOrEmpty(callback.Url))
+                    {
+                        using (var httpClient = new System.Net.Http.HttpClient())
+                        {
+                            var documentBytes = await httpClient.GetByteArrayAsync(callback.Url);
+                            await UpdateWopiFileContentAsync(fileId, documentBytes);
+                        }
+                    }
+                }
+
+                return new GRC.Wopi.Dtos.OnlyOfficeCallbackResponseDto { Error = 0 };
+            }
+            catch (Exception ex)
+            {
+                Logger.Error($"Error handling ONLYOFFICE callback: {ex.Message}", ex);
+                return new GRC.Wopi.Dtos.OnlyOfficeCallbackResponseDto { Error = 1 };
+            }
+        }
+
+        /// <summary>
+        /// Get editor configuration for ONLYOFFICE Document Server
+        /// </summary>
+        public async Task<GRC.Wopi.Dtos.OnlyOfficeEditorConfigDto> GetOnlyOfficeEditorConfigAsync(int fileId)
+        {
+            var projectFile = await _projectFileRepository.GetAll()
+             //   .Include(f => f.CreatorUser)
+                .FirstOrDefaultAsync(f => f.Id == fileId);
+
+            if (projectFile == null)
+            {
+                throw new Abp.UI.UserFriendlyException(L("FileNotFound"));
+            }
+
+            var currentUser = await _lookup_userRepository.FirstOrDefaultAsync(AbpSession.UserId.Value);
+            var canEdit = await CanUserEditDocumentAsync(fileId, AbpSession.UserId);
+            var documentKey = await GenerateDocumentKeyAsync(fileId);
+
+            // Determine document type based on extension
+            var extension = (projectFile.FileExtension ?? Path.GetExtension(projectFile.FileName) ?? "").TrimStart('.').ToLower();
+            var (fileType, documentType) = GetOnlyOfficeDocumentType(extension);
+
+            return new GRC.Wopi.Dtos.OnlyOfficeEditorConfigDto
+            {
+                DocumentId = fileId,
+                FileName = projectFile.FileName ?? projectFile.DocumentName ?? "Document",
+                FileExtension = extension,
+                FileType = fileType,
+                DocumentType = documentType,
+                DocumentKey = documentKey,
+                CanEdit = canEdit,
+                UserId = AbpSession.UserId?.ToString() ?? "0",
+                UserName = currentUser?.FullName ?? currentUser?.UserName ?? "Anonymous"
+            };
+        }
+
+        /// <summary>
+        /// Generate a unique document key for ONLYOFFICE
+        /// The key must change when document content changes
+        /// </summary>
+        public async Task<string> GenerateDocumentKeyAsync(int fileId)
+        {
+            var projectFile = await _projectFileRepository.FirstOrDefaultAsync(fileId);
+            if (projectFile == null)
+            {
+                throw new Abp.UI.UserFriendlyException(L("FileNotFound"));
+            }
+
+            // Use file ID + last modification time to generate unique key
+            var timestamp = projectFile.LastModificationTime ?? projectFile.CreationTime;
+            var keySource = $"{fileId}_{timestamp.Ticks}_{projectFile.TenantId}";
+
+            using (var sha256 = System.Security.Cryptography.SHA256.Create())
+            {
+                var hash = sha256.ComputeHash(Encoding.UTF8.GetBytes(keySource));
+                return Convert.ToBase64String(hash).Replace("+", "-").Replace("/", "_").Substring(0, 20);
+            }
+        }
+
+        /// <summary>
+        /// Check if current user can edit the document
+        /// </summary>
+        private async Task<bool> CanUserEditDocumentAsync(int fileId, long? userId)
+        {
+            if (!userId.HasValue)
+            {
+                return false;
+            }
+
+            var projectFile = await _projectFileRepository.FirstOrDefaultAsync(fileId);
+            if (projectFile == null)
+            {
+                return false;
+            }
+
+            // Creator can always edit
+            if (projectFile.CreatorUserId == userId)
+            {
+                return true;
+            }
+
+            // Check if document is in draft/pending status (not locked by workflow)
+            // ResolutionStatus: 1=Pending, 2=Approved, 3=Rejected, 4=Draft
+            if (projectFile.ResolutionStatus == 2) // Approved - read only
+            {
+                return false;
+            }
+
+            // Allow editing for draft/pending documents
+            return projectFile.ResolutionStatus == 1 || projectFile.ResolutionStatus == 4;
+        }
+
+        /// <summary>
+        /// Get ONLYOFFICE document type based on file extension
+        /// </summary>
+        private (string fileType, string documentType) GetOnlyOfficeDocumentType(string extension)
+        {
+            switch (extension.ToLower())
+            {
+                // Word documents
+                case "doc":
+                case "docx":
+                case "docm":
+                case "dot":
+                case "dotx":
+                case "dotm":
+                case "odt":
+                case "rtf":
+                case "txt":
+                case "html":
+                case "htm":
+                case "pdf":
+                    return (extension, "word");
+
+                // Excel spreadsheets
+                case "xls":
+                case "xlsx":
+                case "xlsm":
+                case "xlsb":
+                case "xlt":
+                case "xltx":
+                case "xltm":
+                case "ods":
+                case "csv":
+                    return (extension, "cell");
+
+                // PowerPoint presentations
+                case "pps":
+                case "ppsx":
+                case "ppsm":
+                case "ppt":
+                case "pptx":
+                case "pptm":
+                case "pot":
+                case "potx":
+                case "potm":
+                case "odp":
+                    return (extension, "slide");
+
+                default:
+                    return (extension, "word");
+            }
+        }
+
+        #endregion
+
     }
 }

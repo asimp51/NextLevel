@@ -12872,6 +12872,9 @@ namespace GRC.Migrations
                     b.Property<int?>("DocumentManagementId")
                         .HasColumnType("int");
 
+                    b.Property<string>("DocumentManagementIds")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("DocumentationUpdates")
                         .HasColumnType("nvarchar(max)");
 
@@ -12977,6 +12980,9 @@ namespace GRC.Migrations
                     b.Property<long?>("OrganizationUnitId")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("OrganizationUnitIds")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("PostEvaluationMethod")
                         .HasColumnType("nvarchar(max)");
 
@@ -12985,6 +12991,9 @@ namespace GRC.Migrations
 
                     b.Property<int?>("ProcessId")
                         .HasColumnType("int");
+
+                    b.Property<string>("ProcessIds")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("ProjectFileId")
                         .HasColumnType("int");
@@ -13027,6 +13036,9 @@ namespace GRC.Migrations
 
                     b.Property<long?>("VerifiedById")
                         .HasColumnType("bigint");
+
+                    b.Property<string>("VerifiedByIds")
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 

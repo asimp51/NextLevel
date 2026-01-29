@@ -313,13 +313,75 @@
                 );
             }
 
-            // MOC File Upload Setup
-            setupMOCAttachmentPanel(
-                '#mocUploadArea',
-                '#MOCFiles',
-                '#MOCFilesPreview',
-                mocAllFiles
-            );
+            // MOC File Upload Setup - Simple handler
+            var $attachmentBox = $("#attachment-box");
+            var $attachmentsInput = $("#attachments");
+            var $attachmentList = $("#attachment-list");
+
+            // Function to add files to the list
+            function addFilesToList(files) {
+                for (var i = 0; i < files.length; i++) {
+                    var file = files[i];
+                    var fileItem = $('<div class="file-item mb-2">' +
+                        '<span class="file-name">' + file.name + '</span>' +
+                        '<span class="file-size ml-auto">(' + (file.size / 1024).toFixed(2) + ' KB)</span>' +
+                        '<button type="button" class="btn btn-sm btn-outline-danger ml-2 remove-file">' + (app.localize('Remove') || 'Remove') + '</button>' +
+                        '</div>');
+                    $attachmentList.append(fileItem);
+                    mocAllFiles.push(file);
+                }
+            }
+
+            // Click to open file dialog
+            $attachmentBox.on('click', function(e) {
+                e.preventDefault();
+                $attachmentsInput.trigger('click');
+            });
+
+            // Prevent click bubbling from input
+            $attachmentsInput.on('click', function(e) {
+                e.stopPropagation();
+            });
+
+            // File input change handler
+            $attachmentsInput.on('change', function() {
+                addFilesToList(this.files);
+            });
+
+            // Drag and drop handlers
+            $attachmentBox.on('dragover', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                $(this).addClass('highlight');
+            });
+
+            $attachmentBox.on('dragleave', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                $(this).removeClass('highlight');
+            });
+
+            $attachmentBox.on('drop', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                $(this).removeClass('highlight');
+                var files = e.originalEvent.dataTransfer.files;
+                addFilesToList(files);
+            });
+
+            // Handle remove file button
+            $(document).on('click', '.remove-file', function(e) {
+                e.preventDefault();
+                var $fileItem = $(this).closest('.file-item');
+                var fileName = $fileItem.find('.file-name').text();
+
+                // Remove from mocAllFiles array
+                mocAllFiles = mocAllFiles.filter(function(f) {
+                    return f.name !== fileName;
+                });
+
+                $fileItem.remove();
+            });
 
             //$("#communicatedTo").select2({
             //    placeholder: "select users",
@@ -332,17 +394,75 @@
             //    templateResult: formatState,
             //    templateSelection: formatState
             //});
-            // Function to check and toggle DocumentManagementId visibility
+            // Function to check and toggle DocumentManagementId visibility and load approved documents
             function toggleDocumentManagementVisibility() {
                 var selectedText = $("#ManagementOfChange_TypeOfChangeId").find('option:selected').text();
                 var documentContainer = $("#ManagementOfChange_DocumentManagementId").closest('.form-group');
+                var isDocumentChange = selectedText && selectedText.toLowerCase().includes('document');
 
-                if (moduleId == "6" || (selectedText && selectedText.toLowerCase().includes('document'))) {
+                if (moduleId == "6" || isDocumentChange) {
                     documentContainer.show();
+
+                    // Load approved and current documents when "Document Change" is selected
+                    if (isDocumentChange) {
+                        loadApprovedAndCurrentDocuments();
+                    }
                 } else {
                     documentContainer.hide();
                     $("#ManagementOfChange_DocumentManagementId").val('').trigger('change');
                 }
+            }
+
+            // Function to load approved and current documents
+            function loadApprovedAndCurrentDocuments() {
+                var documentDropdown = $("#ManagementOfChange_DocumentManagementId");
+                var preSelectedDocumentId = $("#ManagementOfChange_RecordId").val();
+
+                // Disable while loading
+                documentDropdown.prop('disabled', true);
+
+                $.ajax({
+                    url: abp.appPath + 'App/ManagementOfChanges/GetApprovedAndCurrentDocuments',
+                    type: 'GET',
+                    success: function(response) {
+                        // Clear current options
+                        documentDropdown.empty();
+                        documentDropdown.append('<option value="">' + (app.localize('SelectDocument') || 'Select Document') + '</option>');
+
+                        // Add approved documents
+                        if (response.result && response.result.length > 0) {
+                            $.each(response.result, function(index, item) {
+                                documentDropdown.append(
+                                    $('<option></option>').val(item.id).text(item.displayName)
+                                );
+                            });
+                        }
+
+                        // Enable dropdown
+                        documentDropdown.prop('disabled', false);
+
+                        // Pre-select document if coming from DMS
+                        if (preSelectedDocumentId && preSelectedDocumentId !== '') {
+                            documentDropdown.val(preSelectedDocumentId).trigger('change');
+                        }
+                    },
+                    error: function() {
+                        documentDropdown.prop('disabled', false);
+                        abp.notify.error('Error loading documents');
+                    }
+                });
+            }
+
+            // Auto-select "Document Change" if coming from DMS (RecordId has value)
+            var recordId = $("#ManagementOfChange_RecordId").val();
+            if (recordId && recordId !== '' && !$("#ManagementOfChange_Id").val()) {
+                // Find and select the option containing "document" text
+                $("#ManagementOfChange_TypeOfChangeId option").each(function() {
+                    if ($(this).text().toLowerCase().includes('document')) {
+                        $("#ManagementOfChange_TypeOfChangeId").val($(this).val()).trigger('change');
+                        return false; // break the loop
+                    }
+                });
             }
 
             // Hide DocumentManagementId field by default and check initial state
@@ -350,23 +470,34 @@
             toggleDocumentManagementVisibility();
 
             // Handle TypeOfChange change to show/hide DocumentManagementId
-            $("#ManagementOfChange_TypeOfChangeId").change(function() {
+            $("#ManagementOfChange_TypeOfChangeId").off('change.docVisibility').on('change.docVisibility', function() {
                 toggleDocumentManagementVisibility();
             });
 
             // Initialize MOC multiselect functionality
             initializeMOCMultiselect();
-            
-            // Handle MOCCategory change to filter MOCSubCategory
-            $("#ManagementOfChange_MOCCategoryId").change(function() {
+
+            // Disable SubCategory by default if no Category is selected
+            var initialCategoryVal = $("#ManagementOfChange_MOCCategoryId").val();
+            if (!initialCategoryVal || initialCategoryVal === '') {
+                $("#ManagementOfChange_MOCSubCategoryId").prop('disabled', true).trigger('change');
+            }
+
+            // Handle MOCCategory change to filter MOCSubCategory (use namespaced event to not interfere with Select2)
+            $("#ManagementOfChange_MOCCategoryId").off('change.subcategory').on('change.subcategory', function() {
                 var selectedMOCCategoryId = $(this).val();
                 var mocSubCategoryDropdown = $("#ManagementOfChange_MOCSubCategoryId");
 
+                // Destroy Select2 before modifying options
+                if (mocSubCategoryDropdown.hasClass('select2-hidden-accessible')) {
+                    mocSubCategoryDropdown.select2('destroy');
+                }
+
                 // Clear current options
-                mocSubCategoryDropdown.empty().append('<option value="">Select MOC Sub Category</option>');
+                mocSubCategoryDropdown.empty();
 
                 if (selectedMOCCategoryId && selectedMOCCategoryId !== '') {
-                    // Show loading indicator
+                    // Disable while loading
                     mocSubCategoryDropdown.prop('disabled', true);
 
                     // Make AJAX call to get filtered subcategories
@@ -375,24 +506,50 @@
                         type: 'GET',
                         data: { mocCategoryId: selectedMOCCategoryId },
                         success: function(result) {
-                            // Clear loading and enable dropdown
-                            mocSubCategoryDropdown.prop('disabled', false);
+                            // Clear again to be sure (prevent duplicates)
+                            mocSubCategoryDropdown.empty();
 
                             // Add filtered options
-                            $.each(result.result, function(index, item) {
-                                mocSubCategoryDropdown.append(
-                                    $('<option></option>').val(item.id).text(item.displayName)
-                                );
+                            if (result.result && result.result.length > 0) {
+                                $.each(result.result, function(index, item) {
+                                    mocSubCategoryDropdown.append(
+                                        $('<option></option>').val(item.id).text(item.displayName)
+                                    );
+                                });
+                            }
+
+                            // Enable dropdown
+                            mocSubCategoryDropdown.prop('disabled', false);
+
+                            // Re-initialize Select2 multiselect
+                            mocSubCategoryDropdown.select2({
+                                dropdownParent: _modalManager.getModal(),
+                                width: '100%',
+                                multiple: true,
+                                placeholder: app.localize('SelectSubCategories') || 'Select Sub Categories'
                             });
                         },
                         error: function() {
-                            mocSubCategoryDropdown.prop('disabled', false);
+                            mocSubCategoryDropdown.prop('disabled', true);
+                            // Re-initialize Select2 even on error
+                            mocSubCategoryDropdown.select2({
+                                dropdownParent: _modalManager.getModal(),
+                                width: '100%',
+                                multiple: true,
+                                placeholder: app.localize('SelectSubCategories') || 'Select Sub Categories'
+                            });
                             abp.notify.error('Error loading MOC Sub Categories');
                         }
                     });
                 } else {
-                    // If no MOCCategory selected, disable MOCSubCategory
+                    // If no MOCCategory selected, disable MOCSubCategory and re-init Select2
                     mocSubCategoryDropdown.prop('disabled', true);
+                    mocSubCategoryDropdown.select2({
+                        dropdownParent: _modalManager.getModal(),
+                        width: '100%',
+                        multiple: true,
+                        placeholder: app.localize('SelectSubCategories') || 'Select Sub Categories'
+                    });
                 }
             });
             
@@ -450,23 +607,23 @@
             });
             
             // Handle formal study radio buttons
-            $('input[name="formal-study"]').change(function() {
+            $('input[name="IsFormalStudy"]').change(function() {
                 var studyDetailsContainer = $("#study-details");
-                
-                if ($(this).val() === 'yes' && $(this).is(':checked')) {
+
+                if ($(this).val() === '1' && $(this).is(':checked')) {
                     studyDetailsContainer.show();
-                    studyDetailsContainer.find('#study-description').prop('required', true);
+                    studyDetailsContainer.find('#ManagementOfChange_StudyDetails').prop('required', true);
                 } else {
                     studyDetailsContainer.hide();
-                    studyDetailsContainer.find('#study-description').prop('required', false);
+                    studyDetailsContainer.find('#ManagementOfChange_StudyDetails').prop('required', false);
                 }
             });
-            
+
             // Handle training required radio buttons
-            $('input[name="training-required"]').change(function() {
+            $('input[name="IsFormalTraining"]').change(function() {
                 var trainingItemsContainer = $("#training-items-container");
-                
-                if ($(this).val() === 'yes' && $(this).is(':checked')) {
+
+                if ($(this).val() === '1' && $(this).is(':checked')) {
                     trainingItemsContainer.show();
                 } else {
                     trainingItemsContainer.hide();
@@ -746,32 +903,6 @@
                 } else {
                     abp.notify.warn('At least one training item is required');
                 }
-            });
-            
-            // Handle file upload attachment box
-            $("#attachment-box").click(function() {
-                $("#attachments").click();
-            });
-            
-            $("#attachments").change(function() {
-                var files = this.files;
-                var attachmentList = $("#attachment-list");
-                
-                for (var i = 0; i < files.length; i++) {
-                    var file = files[i];
-                    var fileItem = $('<div class="file-item mb-2">' +
-                        '<span class="file-name">' + file.name + '</span>' +
-                        '<span class="file-size ml-2">(' + (file.size / 1024).toFixed(2) + ' KB)</span>' +
-                        '<button type="button" class="btn btn-sm btn-outline-danger ml-2 remove-file">Remove</button>' +
-                        '</div>');
-                    attachmentList.append(fileItem);
-                }
-            });
-            
-            // Handle remove file button
-            $(document).on('click', '.remove-file', function(e) {
-                e.preventDefault();
-                $(this).closest('.file-item').remove();
             });
             
             // MOC Documents Vault functionality
@@ -1716,84 +1847,6 @@
                 }
             });
         }
-        
-        // Training management functionality
-        // Show/hide training items based on radio selection
-        $('input[name="training-required"]').change(function() {
-            var trainingContainer = $('#training-items-container');
-            if ($(this).val() === 'yes') {
-                trainingContainer.show();
-            } else {
-                trainingContainer.hide();
-            }
-        });
-        
-        // Add training item functionality
-        $(document).on('click', '#add-training', function(e) {
-            e.preventDefault();
-            
-            var trainingContainer = $('#training-items-container');
-            var trainingItemCount = trainingContainer.find('.training-item').length;
-            
-            var newTrainingItem = `
-                <div class="training-item mb-3" data-index="${trainingItemCount}">
-                    <div class="row">
-                        <div class="col-md-6">
-                            <label class="form-label">Training Description</label>
-                            <input type="text" class="form-control training-description" name="trainingItems[${trainingItemCount}].description" placeholder="Describe the training">
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label">Estimated Duration</label>
-                            <input type="text" class="form-control training-duration" name="trainingItems[${trainingItemCount}].duration" placeholder="e.g. 2 hours">
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label">Training Type</label>
-                            <select class="form-control training-type" name="trainingItems[${trainingItemCount}].type">
-                                <option value="Inhouse">Inhouse</option>
-                                <option value="External">External</option>
-                                <option value="OJT">OJT</option>
-                                <option value="Online">Online</option>
-                                <option value="Classroom">Classroom</option>
-                                <option value="Workshop">Workshop</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="row mt-2">
-                        <div class="col-md-3">
-                            <label class="form-label">Approx. Number of Trainees</label>
-                            <input type="number" class="form-control training-trainees" name="trainingItems[${trainingItemCount}].numberOfTrainees" placeholder="e.g. 12" min="1">
-                        </div>
-                        <div class="col-md-9">
-                            <label class="form-label">Additional Notes</label>
-                            <input type="text" class="form-control training-notes" name="trainingItems[${trainingItemCount}].notes" placeholder="Any additional notes">
-                        </div>
-                    </div>
-                    <a href="javascript:void(0);" class="btn btn-sm btn-outline-danger mt-2 remove-training">Remove Training</a>
-                </div>
-            `;
-            
-            trainingContainer.append(newTrainingItem);
-        });
-        
-        // Remove training item functionality
-        $(document).on('click', '.remove-training', function(e) {
-            e.preventDefault();
-            $(this).closest('.training-item').remove();
-            updateTrainingIndices();
-        });
-        
-        // Update training item indices after removal
-        function updateTrainingIndices() {
-            $('#training-items-container .training-item').each(function(index) {
-                $(this).attr('data-index', index);
-                $(this).find('input[name*="trainingItems"], select[name*="trainingItems"]').each(function() {
-                    var name = $(this).attr('name');
-                    var newName = name.replace(/trainingItems\[\d+\]/, 'trainingItems[' + index + ']');
-                    $(this).attr('name', newName);
-                });
-            });
-        }
-
         $('.save-button').click(function (e) {
             e.preventDefault();
             $("#ManagementOfChangeInformationsForm").submit();
@@ -1806,7 +1859,6 @@
 
             //    _modalManager.setBusy(true);
 
-            debugger;
             if (!_$managementOfChangeInformationForm.valid()) {
                 return;
             }
@@ -1869,10 +1921,13 @@
                 managementOfChange.RiskIdentification = Control;
                 
                 // Use JSON values from hidden inputs (updated by the accordion form handlers)
-                // CostItemsJson, TrainingItemsJson, and ImpactItemsJson are already set in hidden fields
                 managementOfChange.CostItemsJson = $('#ManagementOfChange_CostItemsJson').val() || '[]';
                 managementOfChange.TrainingItemsJson = $('#ManagementOfChange_TrainingItemsJson').val() || '[]';
                 managementOfChange.ImpactItemsJson = $('#ManagementOfChange_ImpactItemsJson').val() || '[]';
+
+                _modalManager.setBusy(true);
+
+                // Convert to FormData for the AddFile action (handles MOC + RiskIdentification + ProjectFile)
                 var options = {
                     initialFormData: new FormData(),
                     showLeafArrayIndexes: true,
@@ -1884,63 +1939,99 @@
                         return value;
                     }
                 };
-
                 var Form = window.jsonToFormData(managementOfChange, options);
-            //let Form = new FormData($('form[name=ManagementOfChangeInformationsForm]')[0]);
 
-           
-            //    //  myDropzone.processQueue();
-            //    //myDropzone[0].dropzone.files.forEach((file, i) => {
-            //    //    //let { paramName } = myDropzone[0].dropzone.options;
-            //    //    debugger
-            //    //    Form.append("MyFile", file);
-            //    //});
-            
-            //    Form.append("RiskIdentification", JSON.stringify(Control));
+                // Step 1: Save MOC data (without files) via AddFile action
+                $.ajax({
+                    method: 'POST',
+                    url: abp.appPath + 'App/ManagementOfChanges/AddFile',
+                    data: Form,
+                    processData: false,
+                    contentType: false,
+                    success: function (response) {
+                        // Get MOC ID from response or form
+                        var mocId = (response && response.result && response.result.id)
+                            ? response.result.id
+                            : $('#ManagementOfChange_Id').val();
 
-            //    $.each(managementOfChange.Repeated1, function (i, val) {
+                        if (mocId) {
+                            $('#ManagementOfChange_Id').val(mocId);
+                        }
 
-            //    console.log(val.Approvees);
-            //        Form.append("Approvers", val.Approvees);
-            //   });
-
-                myDropzone[0].dropzone.files.forEach((file, i) => {
-                    //let { paramName } = myDropzone[0].dropzone.options;
-                    debugger
-                    Form.append("MyFile", file);
-                });
-               // myDropzone.processQueue();
-
-                debugger
-            $.ajax({
-                method: 'POST',
-                url: abp.appPath + "App/ManagementOfChanges/AddFile",
-                datatype: 'Json',
-                data: Form,
-                processData: false,
-                contentType: false,
-                success: function (response) {
-                    _modalManager.setBusy(false);
-                    abp.notify.info(app.localize('SavedSuccessfully'));
-
-                    // Show approval tab after save (if it was hidden)
-                    $('#approval-tab-item').show();
-
-                    // Show QR code container and regenerate QR code
-                    $('.qrcode-container').parent().show();
-
-                    // Update the MOC ID if this was a new record
-                    if (response && response.result && response.result.id) {
-                        $('#ManagementOfChange_Id').val(response.result.id);
-                        // Regenerate QR code with new ID
-                        generateQRCode();
+                        // Step 2: If there are files, upload them separately
+                        if (mocAllFiles.length > 0 && mocId) {
+                            uploadMOCFiles(mocId);
+                        } else {
+                            onSaveComplete(mocId);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        _modalManager.setBusy(false);
+                        abp.notify.error(app.localize('SaveFailed') || 'Save failed');
                     }
+                });
 
-                    abp.event.trigger('app.createOrEditManagementOfChangeModalSaved');
-                }
+            // Function to upload files after MOC is saved
+            function uploadMOCFiles(mocId) {
+                var formData = new FormData();
+                formData.append('mocId', mocId);
+
+                mocAllFiles.forEach(function (file) {
+                    formData.append('files', file);
+                });
+
+                $.ajax({
+                    method: 'POST',
+                    url: abp.appPath + 'App/ManagementOfChanges/UploadMOCDocuments',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    success: function (response) {
+                        onSaveComplete(mocId);
+                    },
+                    error: function () {
+                        // Files failed but MOC was saved
+                        abp.notify.warn(app.localize('MOCSavedButFileUploadFailed') || 'MOC saved but file upload failed');
+                        onSaveComplete(mocId);
+                    }
+                });
+            }
+
+            // Function called when save is complete
+            function onSaveComplete(mocId) {
+                _modalManager.setBusy(false);
+                abp.notify.info(app.localize('SavedSuccessfully'));
+
+                // Show tabs that appear after first save (Approval + Documents Vault)
+                $('#approval-tab-item').show();
+                $('#documents-tab-item').show();
+
+                // Update edit mode flag
+                $('#ManagementOfChange_IsEditMode').val('true');
+
+                // Show QR code container and regenerate QR code
+                $('.qrcode-container').parent().show();
+                generateQRCode();
+
+                // Clear the files array after successful upload
+                mocAllFiles = [];
+                $('#attachment-list').empty();
+
+                abp.event.trigger('app.createOrEditManagementOfChangeModalSaved');
+            }
+
+            // Function to show Implementation and Tasks tabs after approval
+            function showPostApprovalTabs() {
+                $('#implementation-tab-item').show();
+                $('#tasks-tab-item').show();
+            }
+
+            // Listen for MOC approval event to show post-approval tabs
+            abp.event.on('app.moc.approved', function () {
+                showPostApprovalTabs();
+                $('#ManagementOfChange_IsApproved').val('1');
             });
 
-  
             return false;
         });
 
@@ -2703,10 +2794,11 @@
                 trainingItemCounter++;
                 var item = {
                     id: trainingItemCounter,
-                    trainingName: '',
-                    targetAudience: '',
-                    scheduledDate: '',
-                    status: 'Pending'
+                    description: '',
+                    duration: '',
+                    trainingType: 'Inhouse',
+                    numberOfTrainees: '',
+                    notes: ''
                 };
                 trainingItems.push(item);
                 renderTrainingItem(item, trainingItems.length - 1);
@@ -2717,21 +2809,39 @@
         function renderTrainingItem(item, index) {
             var html = '<div class="training-item" data-index="' + index + '">';
             html += '<div class="row">';
+            html += '<div class="col-md-5">';
+            html += '<label class="form-label">' + (app.localize('TrainingDescription') || 'Training Description') + '</label>';
+            html += '<input type="text" class="form-control training-description" placeholder="' + (app.localize('DescribeTheTraining') || 'Describe the training') + '" value="' + (item.description || '') + '" />';
+            html += '</div>';
+            html += '<div class="col-md-3">';
+            html += '<label class="form-label">' + (app.localize('EstimatedDuration') || 'Estimated Duration') + '</label>';
+            html += '<input type="text" class="form-control training-duration" placeholder="' + (app.localize('EgTwoHours') || 'e.g. 2 hours') + '" value="' + (item.duration || '') + '" />';
+            html += '</div>';
             html += '<div class="col-md-4">';
-            html += '<input type="text" class="form-control training-name" placeholder="' + (app.localize('TrainingName') || 'Training Name') + '" value="' + (item.trainingName || '') + '" />';
+            html += '<label class="form-label">' + (app.localize('TrainingType') || 'Training Type') + '</label>';
+            html += '<select class="form-control training-type">';
+            html += '<option value="Inhouse"' + (item.trainingType === 'Inhouse' ? ' selected' : '') + '>' + (app.localize('Inhouse') || 'Inhouse') + '</option>';
+            html += '<option value="External"' + (item.trainingType === 'External' ? ' selected' : '') + '>' + (app.localize('External') || 'External') + '</option>';
+            html += '<option value="OJT"' + (item.trainingType === 'OJT' ? ' selected' : '') + '>' + (app.localize('OJT') || 'OJT') + '</option>';
+            html += '<option value="Online"' + (item.trainingType === 'Online' ? ' selected' : '') + '>' + (app.localize('Online') || 'Online') + '</option>';
+            html += '<option value="Classroom"' + (item.trainingType === 'Classroom' ? ' selected' : '') + '>' + (app.localize('Classroom') || 'Classroom') + '</option>';
+            html += '<option value="Workshop"' + (item.trainingType === 'Workshop' ? ' selected' : '') + '>' + (app.localize('Workshop') || 'Workshop') + '</option>';
+            html += '</select>';
             html += '</div>';
+            html += '</div>';
+            html += '<div class="row mt-2">';
             html += '<div class="col-md-3">';
-            html += '<input type="text" class="form-control training-audience" placeholder="' + (app.localize('TargetAudience') || 'Target Audience') + '" value="' + (item.targetAudience || '') + '" />';
+            html += '<label class="form-label">' + (app.localize('ApproxNumberOfTrainees') || 'Approx. Number of Trainees') + '</label>';
+            html += '<input type="number" class="form-control training-trainees" placeholder="' + (app.localize('EgTwelve') || 'e.g. 12') + '" value="' + (item.numberOfTrainees || '') + '" min="1" />';
             html += '</div>';
-            html += '<div class="col-md-3">';
-            html += '<input type="date" class="form-control training-date" value="' + (item.scheduledDate || '') + '" />';
+            html += '<div class="col-md-9">';
+            html += '<label class="form-label">' + (app.localize('AdditionalNotes') || 'Additional Notes') + '</label>';
+            html += '<input type="text" class="form-control training-notes" placeholder="' + (app.localize('AnyAdditionalNotes') || 'Any additional notes') + '" value="' + (item.notes || '') + '" />';
             html += '</div>';
-            html += '<div class="col-md-2">';
-            html += '<button type="button" class="btn btn-outline-danger btn-remove-training" data-index="' + index + '">';
-            html += '<i class="la la-trash"></i>';
+            html += '</div>';
+            html += '<button type="button" class="btn btn-outline-danger btn-sm btn-remove-training mt-2" data-index="' + index + '">';
+            html += '<i class="fa fa-trash"></i> ' + (app.localize('RemoveTraining') || 'Remove Training');
             html += '</button>';
-            html += '</div>';
-            html += '</div>';
             html += '</div>';
 
             $('#training-items-container').append(html);
@@ -2739,18 +2849,28 @@
             // Bind events
             var $item = $('.training-item[data-index="' + index + '"]');
 
-            $item.find('.training-name').on('change', function() {
-                trainingItems[index].trainingName = $(this).val();
+            $item.find('.training-description').on('change', function() {
+                trainingItems[index].description = $(this).val();
                 updateTrainingItemsJson();
             });
 
-            $item.find('.training-audience').on('change', function() {
-                trainingItems[index].targetAudience = $(this).val();
+            $item.find('.training-duration').on('change', function() {
+                trainingItems[index].duration = $(this).val();
                 updateTrainingItemsJson();
             });
 
-            $item.find('.training-date').on('change', function() {
-                trainingItems[index].scheduledDate = $(this).val();
+            $item.find('.training-type').on('change', function() {
+                trainingItems[index].trainingType = $(this).val();
+                updateTrainingItemsJson();
+            });
+
+            $item.find('.training-trainees').on('change', function() {
+                trainingItems[index].numberOfTrainees = $(this).val();
+                updateTrainingItemsJson();
+            });
+
+            $item.find('.training-notes').on('change', function() {
+                trainingItems[index].notes = $(this).val();
                 updateTrainingItemsJson();
             });
 
@@ -3048,71 +3168,6 @@
             }
         }
 
-        // ============= ATTACHMENT UPLOAD HANDLING =============
-        function initializeAttachmentUpload() {
-            var uploadArea = document.getElementById('attachment-box');
-            var fileInput = document.getElementById('attachments');
-
-            if (!uploadArea || !fileInput) return;
-
-            // Click to upload
-            uploadArea.addEventListener('click', function() {
-                fileInput.click();
-            });
-
-            // Drag and drop
-            uploadArea.addEventListener('dragover', function(e) {
-                e.preventDefault();
-                uploadArea.classList.add('dragover');
-            });
-
-            uploadArea.addEventListener('dragleave', function() {
-                uploadArea.classList.remove('dragover');
-            });
-
-            uploadArea.addEventListener('drop', function(e) {
-                e.preventDefault();
-                uploadArea.classList.remove('dragover');
-                handleFiles(e.dataTransfer.files);
-            });
-
-            // File input change
-            fileInput.addEventListener('change', function() {
-                handleFiles(this.files);
-            });
-        }
-
-        function handleFiles(files) {
-            var fileList = document.getElementById('attachment-list');
-            if (!fileList) return;
-
-            for (var i = 0; i < files.length; i++) {
-                var file = files[i];
-                mocAllFiles.push(file);
-
-                var fileItem = document.createElement('div');
-                fileItem.className = 'file-item d-flex justify-content-between align-items-center p-2 border rounded mt-2';
-                fileItem.innerHTML = '<span><i class="la la-file"></i> ' + file.name + ' (' + formatFileSize(file.size) + ')</span>' +
-                    '<button type="button" class="btn btn-sm btn-outline-danger" onclick="removeNewFile(this, ' + (mocAllFiles.length - 1) + ')">' +
-                    '<i class="la la-times"></i></button>';
-                fileList.appendChild(fileItem);
-            }
-        }
-
-        function formatFileSize(bytes) {
-            if (bytes === 0) return '0 Bytes';
-            var k = 1024;
-            var sizes = ['Bytes', 'KB', 'MB', 'GB'];
-            var i = Math.floor(Math.log(bytes) / Math.log(k));
-            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
-        }
-
-        // Global function for removing new files
-        window.removeNewFile = function(btn, index) {
-            mocAllFiles.splice(index, 1);
-            $(btn).closest('.file-item').remove();
-        };
-
         // ============= SEND FOR APPROVAL INTEGRATION =============
         var _sendForApprovalModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/ManagementOfChanges/SendForApprovalModal',
@@ -3304,9 +3359,6 @@
 
             // Initialize charts
             initializeCharts();
-
-            // Initialize attachment upload
-            initializeAttachmentUpload();
 
             // Initialize Send for Approval
             initializeSendForApproval();
