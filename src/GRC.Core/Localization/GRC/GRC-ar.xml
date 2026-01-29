@@ -9858,7 +9858,7 @@
 		<text name="SupervisorSignature">توقيع المشرف</text>
 		<text name="ManagerSignature">توقيع المدير</text>
 		<text name="ControlledDocument">مستند مُحكم</text>
-		<text name="NoChecklistDataAvailable">لا تتوفر بيانات قائمة التحقق</text>
+		<!--<text name="NoChecklistDataAvailable">لا تتوفر بيانات قائمة التحقق</text>-->
 		<text name="ErrorLoadingChecklist">خطأ في تحميل بيانات قائمة التحقق</text>
 		<text name="AdditionalCommentsIfAny">ملاحظات إضافية (إن وجدت)</text>
 		<text name="PrintReport">طباعة التقرير</text>
