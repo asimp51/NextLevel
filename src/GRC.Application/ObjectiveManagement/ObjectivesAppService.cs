@@ -2474,8 +2474,11 @@ namespace GRC.ObjectiveManagement
 <table width='100%' cellpadding='0' cellspacing='0' style='font-family:Calibri;'>
     <tr>
         <td style='background-color:#e6e6e6;
-                   height:8px;
-                   border-radius:4px;
+                   height:8px;                   
+                   border-bottom-right-radius:4px !important;
+                   border-bottom-top-radius:4px !important;
+                   border-bottom-bottom-radius:4px !important;
+                   border-bottom-left-radius:4px !important;
                    overflow:hidden;'>
 
             <table width='{progress}%' cellpadding='0' cellspacing='0'>
