@@ -1,6 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="GRC.Inpection.Inspection">Inspection</text>
+  <texts>
+    <text name="GRC.Inpection.Inspection">Inspection</text>
     <text name="ChecklistId">Checklist id</text>
     <text name="ExternalUser">External user</text>
     <text name="InternalUser">Internal user</text>
@@ -5525,7 +5526,7 @@
 	  <text name="MOCFormDescription">Complete the form below to submit a Management of Change request</text>
 	  <text name="NoApproversAssignedYet">No approvers assigned yet</text>
 	  <text name="SoftwareApplications">Software Applications</text>
-	  <text name="SupportedFormats">Supported file formats: PDF, Word, Excel, PowerPoint, Images</text>
+	  <!--<text name="SupportedFormats">Supported file formats: PDF, Word, Excel, PowerPoint, Images</text>-->
 	  <text name="ApprovalNotes">Approval Notes</text>
 	  <text name="DragDropOrClickToUpload">Drag and drop files here or click to upload</text>
 	  <text name="AllTasksRelatedToMOCWillBeListedHere">All tasks related to this MOC will be listed here</text>
@@ -6252,9 +6253,9 @@
 	  <text name="AdditionalCommentsIfAny">Additional Comments (if any)</text>
 	  <text name="PrintReport">Print Report</text>
 	  <text name="AttachedDocuments">Attached Documents</text>
-	  <text name="DragDropOrClickToUpload">Drag and drop files here or click to upload</text>
+	  <!--<text name="DragDropOrClickToUpload">Drag and drop files here or click to upload</text>-->
 	  <text name="SupportedFormats">Supported file formats: PDF, Word, Excel, PowerPoint, Images</text>
-
+       
 	  <!-- MOC File Upload Messages -->
 	  <text name="SaveFailed">Save failed</text>
 	  <text name="MOCSavedButFileUploadFailed">MOC saved but file upload failed</text>

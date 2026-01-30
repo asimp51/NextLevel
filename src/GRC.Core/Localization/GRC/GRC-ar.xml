@@ -8885,8 +8885,8 @@
 			<text name="AI_Query_IdentifyPostEventMitigations">أنشئ قائمة بأهم ستة إجراءات تخفيف (حواجز بعد الحدث الرئيسي) حيث يكون الخطر هو {0} والحدث الرئيسي هو {1}. عند اقتراح إجراءات التخفيف لا تتضمن {2}. يرجى تقديم ردك في قائمة مرقمة وعدم تقديم أي تعليقات إضافية (بما في ذلك الحدث الرئيسي) بخلاف القائمة المرقمة لإجراءات التخفيف (الحواجز بعد الحدث الرئيسي).</text>
 			<!--khubaib-->
 			<text name="AttachedDocuments">المستندات المرفقة</text>
-			<text name="DragDropOrClickToUpload">اسحب الملفات وأفلتها هنا أو انقر للتحميل</text>
-			<text name="SupportedFormats">الملفات المدعومة: PDF، Word، Excel، PowerPoint، الصور</text>
+			<!--<text name="DragDropOrClickToUpload">اسحب الملفات وأفلتها هنا أو انقر للتحميل</text>-->
+			<!--<text name="SupportedFormats">الملفات المدعومة: PDF، Word، Excel، PowerPoint، الصور</text>-->
 </texts>
 
 			  <!-- Missing Sales Localizations -->
