@@ -1,0 +1,383 @@
+/* Inspection Header */
+.inspection-header {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    padding: 20px 25px;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.inspection-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.inspection-info-item {
+    flex: 1;
+    min-width: 150px;
+}
+
+.inspection-info-item label {
+    font-weight: 600;
+    color: #6c757d;
+    font-size: 11px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    display: block;
+}
+
+.inspection-info-item span {
+    font-size: 14px;
+    color: #333;
+    font-weight: 500;
+}
+
+/* Checklist Container */
+.checklist-container {
+    background: white;
+}
+
+/* Progress Header */
+.checklist-progress-header {
+    background: #341F97;
+    color: white;
+    padding: 15px 25px;
+}
+
+.checklist-progress-header .progress {
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 10px;
+}
+
+.checklist-progress-header .progress-bar {
+    border-radius: 10px;
+    font-weight: bold;
+}
+
+.page-counter .badge {
+    font-size: 14px;
+    padding: 8px 15px;
+}
+
+/* Checklist Body */
+.checklist-body {
+    padding: 25px;
+}
+
+/* Question Context */
+.question-context .badge {
+    font-size: 12px;
+    padding: 6px 12px;
+}
+
+/* Question Text */
+.question-text {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 8px;
+    border-left: 5px solid #341F97;
+    margin-bottom: 20px;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+[dir="rtl"] .question-text {
+    border-left: none;
+    border-right: 5px solid #341F97;
+}
+
+.question-number {
+    display: inline-block;
+    background: #341F97;
+    color: white;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-weight: bold;
+    margin-right: 10px;
+    font-size: 14px;
+}
+
+[dir="rtl"] .question-number {
+    margin-right: 0;
+    margin-left: 10px;
+}
+
+/* Description Textarea */
+.description-textarea {
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 14px;
+    transition: border-color 0.3s ease;
+}
+
+.description-textarea:focus {
+    border-color: #341F97;
+    box-shadow: 0 0 0 3px rgba(52, 31, 151, 0.1);
+}
+
+/* Response Buttons */
+.response-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.btn-response {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 15px 25px;
+    border: 2px solid #dee2e6;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: white;
+    min-width: 120px;
+}
+
+.btn-response:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.btn-response i {
+    font-size: 24px;
+    margin-bottom: 8px;
+}
+
+.btn-response .btn-text {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* Compliant - Green */
+.btn-response.compliant {
+    border-color: #28a745;
+    color: #28a745;
+}
+
+.btn-response.compliant:hover,
+.btn-response.compliant.active {
+    background: #28a745;
+    color: white;
+}
+
+/* Non-Compliant - Red */
+.btn-response.non-compliant {
+    border-color: #dc3545;
+    color: #dc3545;
+}
+
+.btn-response.non-compliant:hover,
+.btn-response.non-compliant.active {
+    background: #dc3545;
+    color: white;
+}
+
+/* Not Applicable - Blue */
+.btn-response.not-applicable {
+    border-color: #17a2b8;
+    color: #17a2b8;
+}
+
+.btn-response.not-applicable:hover,
+.btn-response.not-applicable.active {
+    background: #17a2b8;
+    color: white;
+}
+
+/* Not Audited - Yellow */
+.btn-response.not-audited {
+    border-color: #ffc107;
+    color: #856404;
+}
+
+.btn-response.not-audited:hover,
+.btn-response.not-audited.active {
+    background: #ffc107;
+    color: #333;
+}
+
+/* Report Finding Section */
+#reportFindingSection {
+    background: #fff3cd;
+    padding: 15px;
+    border-radius: 8px;
+    border-left: 4px solid #ffc107;
+}
+
+[dir="rtl"] #reportFindingSection {
+    border-left: none;
+    border-right: 4px solid #ffc107;
+}
+
+/* Pagination Section */
+.pagination-section {
+    border-top: 1px solid #e9ecef;
+    padding-top: 20px;
+}
+
+.pagination-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    font-size: 12px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.legend-color {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    display: inline-block;
+}
+
+.legend-color.compliant {
+    background: #28a745;
+}
+
+.legend-color.non-compliant {
+    background: #dc3545;
+}
+
+.legend-color.not-applicable {
+    background: #17a2b8;
+}
+
+.legend-color.not-audited {
+    background: #ffc107;
+}
+
+.legend-color.current {
+    background: #341F97;
+}
+
+.legend-color.unanswered {
+    background: #e9ecef;
+    border: 1px solid #dee2e6;
+}
+
+/* Pagination Controls */
+.pagination-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.pagination-controls .page-btn {
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13px;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pagination-controls .page-btn:hover {
+    transform: scale(1.1);
+}
+
+/* Page button colors */
+.page-btn.compliant {
+    background: #28a745;
+    color: white;
+}
+
+.page-btn.non-compliant {
+    background: #dc3545;
+    color: white;
+}
+
+.page-btn.not-applicable {
+    background: #17a2b8;
+    color: white;
+}
+
+.page-btn.not-audited {
+    background: #ffc107;
+    color: #333;
+}
+
+.page-btn.unanswered {
+    background: #e9ecef;
+    color: #6c757d;
+}
+
+.page-btn.current {
+    background: #341F97;
+    color: white;
+    box-shadow: 0 0 0 3px rgba(52, 31, 151, 0.3);
+    transform: scale(1.1);
+}
+
+/* Checklist Footer */
+.checklist-footer {
+    background: #f8f9fa;
+    padding: 20px 25px;
+    border-top: 1px solid #dee2e6;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .inspection-info {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .response-buttons {
+        flex-direction: column;
+    }
+
+    .btn-response {
+        flex-direction: row;
+        padding: 12px 20px;
+    }
+
+    .btn-response i {
+        margin-bottom: 0;
+        margin-right: 10px;
+    }
+
+    .pagination-controls .page-btn {
+        width: 32px;
+        height: 32px;
+        font-size: 12px;
+    }
+}
+
+/* RTL Support */
+[dir="rtl"] .btn-response i {
+    margin-right: 0;
+    margin-left: 10px;
+}
+
+/* Loading Overlay */
+.loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+}
+
+.loading-overlay i {
+    font-size: 32px;
+    color: #341F97;
+}

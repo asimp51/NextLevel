@@ -159,6 +159,10 @@
             var formData = new FormData();
             formData.append('file', file);
 
+            // Show file preview immediately (like MOC pattern)
+            var tempFileId = 'temp_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            displayPendingFile(file, tempFileId);
+
             abp.ui.setBusy('#inspectionUploadArea');
 
             $.ajax({
@@ -169,8 +173,12 @@
                 contentType: false,
                 success: function (response) {
                     abp.ui.clearBusy('#inspectionUploadArea');
+                    // Remove temp preview
+                    $('#' + tempFileId).remove();
+
                     if (response.success) {
                         abp.notify.success(app.localize('FileUploadedSuccessfully') || 'File uploaded successfully');
+                        // Refresh to get the actual file from server
                         refreshInspectionFiles(inspectionId);
                     } else {
                         abp.notify.error(response.message || app.localize('FileUploadFailed'));
@@ -178,9 +186,36 @@
                 },
                 error: function () {
                     abp.ui.clearBusy('#inspectionUploadArea');
+                    // Remove temp preview on error
+                    $('#' + tempFileId).remove();
                     abp.notify.error(app.localize('FileUploadFailed') || 'File upload failed');
                 }
             });
+        }
+
+        // Display a pending file preview (before upload completes)
+        function displayPendingFile(file, fileId) {
+            var $container = $('#inspectionFilesList');
+            var iconClass = getFileIconClass('.' + file.name.toLowerCase().split('.').pop());
+            var isImage = file.type.startsWith('image/');
+            var fileName = file.name;
+            var displayName = fileName.length > 20 ? fileName.substring(0, 17) + '...' : fileName;
+
+            var previewHtml = isImage
+                ? '<img src="' + URL.createObjectURL(file) + '" alt="' + fileName + '" />'
+                : '<i class="' + iconClass + '"></i>';
+
+            var fileHtml =
+                '<div class="file-item uploading" id="' + fileId + '">' +
+                    '<div class="upload-indicator"><i class="fas fa-spinner fa-spin"></i></div>' +
+                    '<div class="file-preview">' + previewHtml + '</div>' +
+                    '<span class="file-name" title="' + fileName + '">' + displayName + '</span>' +
+                '</div>';
+
+            // Hide no files message
+            $('#noFilesMessage').hide();
+
+            $container.append(fileHtml);
         }
 
         function isValidFileType(file) {
@@ -239,9 +274,15 @@
                 type: 'GET',
                 data: { inspectionId: inspectionId },
                 success: function (response) {
+                    console.log('GetInspectionFiles response:', response);
                     if (response.success) {
                         renderInspectionFiles(response.files);
+                    } else {
+                        console.error('Failed to get inspection files:', response.message);
                     }
+                },
+                error: function (xhr, status, error) {
+                    console.error('Error fetching inspection files:', error);
                 }
             });
         }
@@ -258,23 +299,26 @@
             $('#noFilesMessage').hide();
 
             files.forEach(function (file) {
-                var ext = (file.fileExtension || '').toLowerCase();
+                // Handle both camelCase and PascalCase property names
+                var ext = (file.fileExtension || file.FileExtension || '').toLowerCase();
+                var fileName = file.fileName || file.FileName || '';
+                var blobUrl = file.blobUrl || file.BlobUrl || '';
+
                 var isImage = ['.jpg', '.jpeg', '.png', '.gif', '.bmp', '.webp'].indexOf(ext) !== -1;
                 var iconClass = getFileIconClass(ext);
-                var fileName = file.fileName || '';
                 var displayName = fileName.length > 20 ? fileName.substring(0, 17) + '...' : fileName;
 
                 var previewHtml = isImage
-                    ? '<img src="' + file.blobUrl + '" alt="' + fileName + '" />'
+                    ? '<img src="' + blobUrl + '" alt="' + fileName + '" />'
                     : '<i class="' + iconClass + '"></i>';
 
                 var fileHtml =
-                    '<div class="file-item" data-url="' + file.blobUrl + '" data-filename="' + fileName + '">' +
+                    '<div class="file-item" data-url="' + blobUrl + '" data-filename="' + fileName + '">' +
                         '<div class="dropdown">' +
                             '<button class="btn dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">⋮</button>' +
                             '<div class="dropdown-menu dropdown-menu-right">' +
-                                '<a class="dropdown-item" href="' + file.blobUrl + '" target="_blank"><i class="fas fa-eye mr-2"></i>' + (app.localize('View') || 'View') + '</a>' +
-                                '<a class="dropdown-item" href="' + file.blobUrl + '" download><i class="fas fa-download mr-2"></i>' + (app.localize('Download') || 'Download') + '</a>' +
+                                '<a class="dropdown-item" href="' + blobUrl + '" target="_blank"><i class="fas fa-eye mr-2"></i>' + (app.localize('View') || 'View') + '</a>' +
+                                '<a class="dropdown-item" href="' + blobUrl + '" download><i class="fas fa-download mr-2"></i>' + (app.localize('Download') || 'Download') + '</a>' +
                                 '<div class="dropdown-divider"></div>' +
                                 '<a href="#" class="dropdown-item text-danger btn-delete-file" data-filename="' + fileName + '"><i class="fas fa-trash-alt mr-2"></i>' + (app.localize('Delete') || 'Delete') + '</a>' +
                             '</div>' +

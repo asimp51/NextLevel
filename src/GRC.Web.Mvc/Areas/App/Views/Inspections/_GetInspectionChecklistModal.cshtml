@@ -8,30 +8,62 @@
     <form id="SelectInspectionChecklistForm" role="form" novalidate class="form-horizontal">
         <input type="hidden" id="InspectionId" name="inspectionId" value="@Model.InspectionId" />
 
-        <div class="form-group">
-            <label>@L("Inspection"): <strong>@Model.InspectionTitle</strong></label>
+        <div class="form-group mb-4">
+            <div class="d-flex align-items-center">
+                <i class="fas fa-clipboard-check text-primary mr-2" style="font-size: 1.2rem;"></i>
+                <span>@L("Inspection"): <strong>@Model.InspectionTitle</strong></span>
+            </div>
         </div>
 
         @if (Model.AvailableChecklists != null && Model.AvailableChecklists.Count > 0)
         {
             <div class="form-group">
-                <label class="d-block mb-3">@L("SelectChecklist"):</label>
-                <div class="checklist-options" style="max-height: 400px; overflow-y: auto;">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <label class="font-weight-bold mb-0">@L("SelectChecklist"):</label>
+                    <span class="badge badge-secondary" id="checklistCount">@Model.AvailableChecklists.Count @L("Items")</span>
+                </div>
+
+                <!-- Search Box -->
+                <div class="input-group mb-3">
+                    <div class="input-group-prepend">
+                        <span class="input-group-text"><i class="fas fa-search"></i></span>
+                    </div>
+                    <input type="text" id="checklistSearch" class="form-control" placeholder="@L("SearchChecklists")..." />
+                    <div class="input-group-append">
+                        <button type="button" class="btn btn-outline-secondary" id="clearSearch" title="@L("Clear")">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- No Results Message -->
+                <div id="noSearchResults" class="alert alert-info text-center" style="display: none;">
+                    <i class="fas fa-search mr-2"></i>@L("NoChecklistsFound")
+                </div>
+
+                <div class="checklist-options" id="checklistContainer" style="max-height: 350px; overflow-y: auto;">
                     @foreach (var checklist in Model.AvailableChecklists)
                     {
-                        <div class="custom-control custom-radio mb-3 p-3 border rounded">
+                        <div class="checklist-card mb-3" data-name="@checklist.ChecklistDetail.ChecklistName.ToLower()" data-description="@(checklist.ChecklistDetail.Description?.ToLower() ?? "")">
                             <input type="radio"
                                    id="checklist_@checklist.ChecklistDetail.Id"
                                    name="selectedChecklistId"
                                    value="@checklist.ChecklistDetail.Id"
-                                   class="custom-control-input" />
-                            <label class="custom-control-label" for="checklist_@checklist.ChecklistDetail.Id">
-                                <strong>@checklist.ChecklistDetail.ChecklistName</strong>
-                                @if (!string.IsNullOrEmpty(checklist.ChecklistDetail.Description))
-                                {
-                                    <br />
-                                    <small class="text-muted">@checklist.ChecklistDetail.Description</small>
-                                }
+                                   class="checklist-radio" />
+                            <label class="checklist-label" for="checklist_@checklist.ChecklistDetail.Id">
+                                <div class="checklist-icon">
+                                    <i class="fas fa-tasks"></i>
+                                </div>
+                                <div class="checklist-content">
+                                    <div class="checklist-title">@checklist.ChecklistDetail.ChecklistName</div>
+                                    @if (!string.IsNullOrEmpty(checklist.ChecklistDetail.Description))
+                                    {
+                                        <div class="checklist-description">@checklist.ChecklistDetail.Description</div>
+                                    }
+                                </div>
+                                <div class="checklist-check">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
                             </label>
                         </div>
                     }
@@ -47,15 +79,128 @@
                 <small>@L("CreateChecklistInSetup")</small>
             </div>
         }
-
-        <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-dismiss="modal">@L("Cancel")</button>
-            @if (Model.AvailableChecklists != null && Model.AvailableChecklists.Count > 0)
-            {
-                <button type="submit" class="btn btn-primary">
-                    <i class="fas fa-link mr-1"></i> @L("AttachChecklist")
-                </button>
-            }
-        </div>
     </form>
 </div>
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-secondary close-button" data-dismiss="modal">@L("Cancel")</button>
+    @if (Model.AvailableChecklists != null && Model.AvailableChecklists.Count > 0)
+    {
+        <button type="button" class="btn btn-primary save-button">
+            <i class="fas fa-link mr-1"></i> @L("AttachChecklist")
+        </button>
+    }
+</div>
+
+<style>
+    /* Checklist Card Styles */
+    .checklist-card {
+        position: relative;
+    }
+
+    .checklist-radio {
+        position: absolute;
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .checklist-label {
+        display: flex;
+        align-items: center;
+        padding: 15px;
+        background: #fff;
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin: 0;
+    }
+
+    .checklist-label:hover {
+        border-color: #007bff;
+        background: #f8f9ff;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 123, 255, 0.15);
+    }
+
+    .checklist-radio:checked + .checklist-label {
+        border-color: #007bff;
+        background: linear-gradient(135deg, #f0f7ff 0%, #e8f4fd 100%);
+        box-shadow: 0 4px 15px rgba(0, 123, 255, 0.2);
+    }
+
+    .checklist-icon {
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 15px;
+        flex-shrink: 0;
+    }
+
+    .checklist-icon i {
+        color: #fff;
+        font-size: 1.3rem;
+    }
+
+    .checklist-content {
+        flex-grow: 1;
+    }
+
+    .checklist-title {
+        font-weight: 600;
+        font-size: 1rem;
+        color: #2d3748;
+        margin-bottom: 4px;
+    }
+
+    .checklist-description {
+        font-size: 0.85rem;
+        color: #718096;
+        line-height: 1.4;
+    }
+
+    .checklist-check {
+        width: 28px;
+        height: 28px;
+        border: 2px solid #dee2e6;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-left: 15px;
+        flex-shrink: 0;
+        transition: all 0.3s ease;
+    }
+
+    .checklist-check i {
+        color: transparent;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .checklist-radio:checked + .checklist-label .checklist-check {
+        border-color: #28a745;
+        background: #28a745;
+    }
+
+    .checklist-radio:checked + .checklist-label .checklist-check i {
+        color: #fff;
+    }
+
+    /* Animation for selection */
+    .checklist-radio:checked + .checklist-label .checklist-icon {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        animation: pulse 0.3s ease;
+    }
+
+    @@keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+        100% { transform: scale(1); }
+    }
+</style>

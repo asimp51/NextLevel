@@ -1951,5 +1951,384 @@ namespace GRC.Inpection
 
         #endregion
 
+        #region Checklist Question Pagination (Audit-style)
+
+        /// <summary>
+        /// Gets a single checklist question for edit with pagination info
+        /// </summary>
+        public async Task<GetChecklistQuestionForEditOutput> GetChecklistQuestionForEdit(GetChecklistQuestionInput input)
+        {
+            var inspection = await _inspectionRepository.FirstOrDefaultAsync(input.InspectionId);
+            if (inspection == null)
+            {
+                throw new UserFriendlyException(L("InspectionNotFound"));
+            }
+
+            if (string.IsNullOrEmpty(inspection.JsonData))
+            {
+                throw new UserFriendlyException(L("NoChecklistDataAvailable"));
+            }
+
+            var checklistData = Newtonsoft.Json.JsonConvert.DeserializeObject<InspectionChecklistJsonDto>(inspection.JsonData);
+            if (checklistData?.Titles == null || !checklistData.Titles.Any())
+            {
+                throw new UserFriendlyException(L("NoChecklistDataAvailable"));
+            }
+
+            // Flatten questions for pagination
+            var allQuestions = new List<(InspectionQuestionDto Question, string TitleName, string SubtitleName, int TitleIndex, int SubtitleIndex, int QuestionIndex)>();
+            for (int ti = 0; ti < checklistData.Titles.Count; ti++)
+            {
+                var title = checklistData.Titles[ti];
+                if (title.Subtitles != null)
+                {
+                    for (int si = 0; si < title.Subtitles.Count; si++)
+                    {
+                        var subtitle = title.Subtitles[si];
+                        if (subtitle.Questions != null)
+                        {
+                            for (int qi = 0; qi < subtitle.Questions.Count; qi++)
+                            {
+                                allQuestions.Add((subtitle.Questions[qi], title.Title, subtitle.Subtitle, ti, si, qi));
+                            }
+                        }
+                    }
+                }
+            }
+
+            var totalQuestions = allQuestions.Count;
+            if (totalQuestions == 0)
+            {
+                throw new UserFriendlyException(L("NoQuestionsInChecklist"));
+            }
+
+            // Validate page number
+            var pageNumber = Math.Max(1, Math.Min(input.PageNumber, totalQuestions));
+            var currentQuestion = allQuestions[pageNumber - 1];
+
+            // Get lookup data for inspection
+            var inspectionType = inspection.InspectionTypeId.HasValue
+                ? await _lookup_inspectionTypeRepository.FirstOrDefaultAsync(inspection.InspectionTypeId.Value)
+                : null;
+            var inspectionLocation = inspection.InspectionLocationId.HasValue
+                ? await _lookup_inspectionLocationRepository.FirstOrDefaultAsync(inspection.InspectionLocationId.Value)
+                : null;
+            var department = inspection.OrganizationUnitId.HasValue
+                ? await _lookup_organizationUnitRepository.FirstOrDefaultAsync(inspection.OrganizationUnitId.Value)
+                : null;
+
+            // Calculate answered count
+            var answeredCount = allQuestions.Count(q => q.Question.FindingId.HasValue && q.Question.FindingId.Value > 0);
+
+            // Get answered pages status
+            var answeredPagesStatus = GetAnsweredPagesStatusFromData(allQuestions);
+
+            return new GetChecklistQuestionForEditOutput
+            {
+                InspectionId = inspection.Id,
+                InspectionTitle = inspection.Title,
+                InspectionDate = inspection.Date,
+                InspectionType = inspectionType?.Title,
+                InspectionLocation = inspectionLocation?.Title,
+                Department = department?.DisplayName,
+                ChecklistName = inspection.ChecklistName,
+
+                QuestionId = currentQuestion.Question.Id,
+                QuestionGuid = currentQuestion.Question.Id,
+                Question = currentQuestion.Question.Question,
+                TitleName = currentQuestion.TitleName,
+                SubtitleName = currentQuestion.SubtitleName,
+                TitleIndex = currentQuestion.TitleIndex,
+                SubtitleIndex = currentQuestion.SubtitleIndex,
+                QuestionIndex = currentQuestion.QuestionIndex,
+
+                FindingId = currentQuestion.Question.FindingId,
+                Description = currentQuestion.Question.Description,
+                ReportFinding = currentQuestion.Question.NonConformity != null,
+                NcId = currentQuestion.Question.NonConformity?.NcId,
+
+                CurrentPage = pageNumber,
+                TotalPages = totalQuestions,
+                HasPrevious = pageNumber > 1,
+                HasNext = pageNumber < totalQuestions,
+
+                AnsweredCount = answeredCount,
+                TotalQuestions = totalQuestions,
+                CompletionPercent = totalQuestions > 0 ? Math.Round((decimal)answeredCount / totalQuestions * 100, 0) : 0,
+
+                AnsweredPagesStatus = answeredPagesStatus
+            };
+        }
+
+        /// <summary>
+        /// Helper to get answered pages status from flattened questions
+        /// </summary>
+        private AnsweredPagesStatusDto GetAnsweredPagesStatusFromData(
+            List<(InspectionQuestionDto Question, string TitleName, string SubtitleName, int TitleIndex, int SubtitleIndex, int QuestionIndex)> allQuestions)
+        {
+            var status = new AnsweredPagesStatusDto();
+
+            for (int i = 0; i < allQuestions.Count; i++)
+            {
+                var pageNumber = i + 1;
+                var findingId = allQuestions[i].Question.FindingId;
+
+                if (findingId.HasValue)
+                {
+                    switch (findingId.Value)
+                    {
+                        case 1: // Compliant - Green
+                            status.CompliantPages.Add(pageNumber);
+                            break;
+                        case 2: // Non-Compliant - Red
+                            status.NonCompliantPages.Add(pageNumber);
+                            break;
+                        case 3: // Not Audited - Yellow
+                            status.NotAuditedPages.Add(pageNumber);
+                            break;
+                        case 4: // Not Applicable - Blue
+                            status.NotApplicablePages.Add(pageNumber);
+                            break;
+                    }
+                }
+                // Unanswered pages are not added to any list (Gray)
+            }
+
+            return status;
+        }
+
+        /// <summary>
+        /// Saves checklist answer (auto-save on navigation/selection)
+        /// </summary>
+        [AbpAuthorize(AppPermissions.Pages_Inspections_Edit)]
+        public async Task<SaveChecklistAnswerOutput> SaveChecklistAnswer(SaveChecklistAnswerInput input)
+        {
+            var inspection = await _inspectionRepository.FirstOrDefaultAsync(input.InspectionId);
+            if (inspection == null)
+            {
+                throw new UserFriendlyException(L("InspectionNotFound"));
+            }
+
+            if (string.IsNullOrEmpty(inspection.JsonData))
+            {
+                throw new UserFriendlyException(L("NoChecklistDataAvailable"));
+            }
+
+            var checklistData = Newtonsoft.Json.JsonConvert.DeserializeObject<InspectionChecklistJsonDto>(inspection.JsonData);
+            var result = new SaveChecklistAnswerOutput { Success = false };
+
+            // Find and update the question
+            bool questionFound = false;
+            foreach (var title in checklistData.Titles)
+            {
+                if (title.Subtitles == null) continue;
+                foreach (var subtitle in title.Subtitles)
+                {
+                    if (subtitle.Questions == null) continue;
+                    foreach (var question in subtitle.Questions)
+                    {
+                        if (question.Id == input.QuestionId)
+                        {
+                            // Update finding
+                            question.FindingId = input.FindingId;
+                            question.Description = input.Description;
+                            question.InspectedBy = (await GetCurrentUserAsync())?.FullName;
+                            question.InspectedAt = Clock.Now;
+
+                            // Handle NC creation/removal
+                            if (input.FindingId == 2 && input.ReportFinding)
+                            {
+                                // Create NC if doesn't exist
+                                if (question.NonConformity == null)
+                                {
+                                    question.NonConformity = new NonConformityDto
+                                    {
+                                        NcId = Guid.NewGuid().ToString(),
+                                        Title = $"NC - {question.Question.Substring(0, Math.Min(50, question.Question.Length))}...",
+                                        Description = input.Description,
+                                        ReportedAt = Clock.Now,
+                                        ReportedBy = (await GetCurrentUserAsync())?.FullName,
+                                        ReportedByUserId = AbpSession.UserId,
+                                        Status = NcStatus.Open
+                                    };
+                                    result.NcCreated = true;
+                                    result.NcId = question.NonConformity.NcId;
+                                }
+                                else
+                                {
+                                    result.NcId = question.NonConformity.NcId;
+                                }
+                            }
+                            else if (input.FindingId != 2 || !input.ReportFinding)
+                            {
+                                // Remove NC if finding changed from Non-Compliant
+                                // Note: We keep the NC if it has communications/files
+                                if (question.NonConformity != null &&
+                                    (question.NonConformity.Communications == null || question.NonConformity.Communications.Count == 0) &&
+                                    (question.NonConformity.Files == null || question.NonConformity.Files.Count == 0))
+                                {
+                                    question.NonConformity = null;
+                                }
+                            }
+
+                            questionFound = true;
+                            break;
+                        }
+                    }
+                    if (questionFound) break;
+                }
+                if (questionFound) break;
+            }
+
+            if (!questionFound)
+            {
+                throw new UserFriendlyException(L("QuestionNotFound"));
+            }
+
+            // Save updated JSON
+            inspection.JsonData = Newtonsoft.Json.JsonConvert.SerializeObject(checklistData);
+            await _inspectionRepository.UpdateAsync(inspection);
+
+            result.Success = true;
+            result.Message = L("AnswerSavedSuccessfully");
+
+            return result;
+        }
+
+        /// <summary>
+        /// Gets answered pages grouped by finding status for color-coded pagination
+        /// </summary>
+        public async Task<AnsweredPagesStatusDto> GetAnsweredPagesByFindingStatus(int inspectionId)
+        {
+            var inspection = await _inspectionRepository.FirstOrDefaultAsync(inspectionId);
+            if (inspection == null || string.IsNullOrEmpty(inspection.JsonData))
+            {
+                return new AnsweredPagesStatusDto();
+            }
+
+            var checklistData = Newtonsoft.Json.JsonConvert.DeserializeObject<InspectionChecklistJsonDto>(inspection.JsonData);
+
+            // Flatten questions
+            var allQuestions = new List<(InspectionQuestionDto Question, string TitleName, string SubtitleName, int TitleIndex, int SubtitleIndex, int QuestionIndex)>();
+            for (int ti = 0; ti < checklistData.Titles.Count; ti++)
+            {
+                var title = checklistData.Titles[ti];
+                if (title.Subtitles != null)
+                {
+                    for (int si = 0; si < title.Subtitles.Count; si++)
+                    {
+                        var subtitle = title.Subtitles[si];
+                        if (subtitle.Questions != null)
+                        {
+                            for (int qi = 0; qi < subtitle.Questions.Count; qi++)
+                            {
+                                allQuestions.Add((subtitle.Questions[qi], title.Title, subtitle.Subtitle, ti, si, qi));
+                            }
+                        }
+                    }
+                }
+            }
+
+            return GetAnsweredPagesStatusFromData(allQuestions);
+        }
+
+        /// <summary>
+        /// Gets completion status for inspection (total, answered, unanswered)
+        /// </summary>
+        public async Task<InspectionCompletionStatusDto> GetCompletionStatus(int inspectionId)
+        {
+            var inspection = await _inspectionRepository.FirstOrDefaultAsync(inspectionId);
+            if (inspection == null)
+            {
+                throw new UserFriendlyException(L("InspectionNotFound"));
+            }
+
+            var result = new InspectionCompletionStatusDto
+            {
+                InspectionId = inspectionId,
+                TotalQuestions = 0,
+                AnsweredQuestions = 0,
+                UnansweredQuestions = 0,
+                CanComplete = true
+            };
+
+            if (string.IsNullOrEmpty(inspection.JsonData))
+            {
+                result.Message = L("NoChecklistDataAvailable");
+                return result;
+            }
+
+            var checklistData = Newtonsoft.Json.JsonConvert.DeserializeObject<InspectionChecklistJsonDto>(inspection.JsonData);
+
+            // Count questions
+            foreach (var title in checklistData.Titles ?? new List<InspectionTitleDto>())
+            {
+                foreach (var subtitle in title.Subtitles ?? new List<InspectionSubtitleDto>())
+                {
+                    foreach (var question in subtitle.Questions ?? new List<InspectionQuestionDto>())
+                    {
+                        result.TotalQuestions++;
+                        if (question.FindingId.HasValue && question.FindingId.Value > 0)
+                        {
+                            result.AnsweredQuestions++;
+                        }
+                    }
+                }
+            }
+
+            result.UnansweredQuestions = result.TotalQuestions - result.AnsweredQuestions;
+            result.CanComplete = true; // Allow completion even with unanswered
+
+            if (result.UnansweredQuestions > 0)
+            {
+                result.Message = string.Format(L("XOutOfYQuestionsNotAnswered"), result.UnansweredQuestions, result.TotalQuestions);
+            }
+            else
+            {
+                result.Message = L("AllQuestionsAnswered");
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Completes the inspection and updates status
+        /// </summary>
+        [AbpAuthorize(AppPermissions.Pages_Inspections_Edit)]
+        public async Task<CompleteInspectionOutput> CompleteInspection(CompleteInspectionInput input)
+        {
+            var inspection = await _inspectionRepository.FirstOrDefaultAsync(input.InspectionId);
+            if (inspection == null)
+            {
+                throw new UserFriendlyException(L("InspectionNotFound"));
+            }
+
+            // Get completion status
+            var completionStatus = await GetCompletionStatus(input.InspectionId);
+
+            // Check if can complete
+            if (completionStatus.UnansweredQuestions > 0 && !input.ForceComplete)
+            {
+                return new CompleteInspectionOutput
+                {
+                    Success = false,
+                    Message = completionStatus.Message
+                };
+            }
+
+            // Update status to Completed (3)
+            inspection.Status = 3;
+            await _inspectionRepository.UpdateAsync(inspection);
+
+            return new CompleteInspectionOutput
+            {
+                Success = true,
+                Message = L("InspectionCompletedSuccessfully"),
+                NewStatus = 3
+            };
+        }
+
+        #endregion
+
     }
 }

@@ -1685,6 +1685,7 @@
     <Content Include="Areas\App\Views\ProjectFiles\_RetentionFile.cshtml" />
     <Content Include="Areas\App\Views\ProjectFiles\_UpdateModal.cshtml" />
     <Content Include="Areas\App\Views\ProjectFiles\_ViewProjectFileModal.cshtml" />
+    <Content Include="Areas\App\Views\ProjectFiles\OnlyOfficeEditor.cshtml" />
     <Content Include="Areas\App\Views\ProjectGoals\CreateOrEdit.cshtml" />
     <Content Include="Areas\App\Views\ProjectGoals\Index.cshtml" />
     <Content Include="Areas\App\Views\ProjectGoals\ViewProjectGoal.cshtml" />

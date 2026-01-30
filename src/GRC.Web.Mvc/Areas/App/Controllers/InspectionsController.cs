@@ -150,8 +150,9 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
         [AbpMvcAuthorize(AppPermissions.Pages_Inspections_Edit)]
-        public async Task<ActionResult> ExecuteChecklist(int inspectionId)
+        public async Task<ActionResult> ExecuteChecklist(int inspectionId, int page = 1)
         {
+            // First check if checklist is attached
             var inspectionWithChecklist = await _inspectionsAppService.GetInspectionWithChecklist(inspectionId);
 
             if (inspectionWithChecklist.Inspection.ChecklistId == null)
@@ -160,7 +161,14 @@ namespace GRC.Web.Areas.App.Controllers
                 return RedirectToAction("Index");
             }
 
-            return View(inspectionWithChecklist);
+            // Get the checklist question for edit with pagination
+            var model = await _inspectionsAppService.GetChecklistQuestionForEdit(new GetChecklistQuestionInput
+            {
+                InspectionId = inspectionId,
+                PageNumber = page
+            });
+
+            return View(model);
         }
 
         [AbpMvcAuthorize(AppPermissions.Pages_Inspections)]

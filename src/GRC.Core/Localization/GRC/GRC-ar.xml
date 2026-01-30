@@ -2672,6 +2672,9 @@
 				<text name="FindingId">معرف النتيجة</text>
 				<text name="ReportFinding">الإبلاغ عن نتيجة</text>
 				<text name="NotReportFinding">عدم الإبلاغ عن نتيجة</text>
+				<text name="ViewNC">عرض عدم المطابقة</text>
+				<text name="EnterDescriptionOrNotes">أدخل الوصف أو الملاحظات...</text>
+				<text name="ReportFindingHint">حدد هذا لإنشاء عدم مطابقة لهذه النتيجة</text>
 				<text name="AuditQuestionsHeaderInfo">معلومات رأس أسئلة التدقيق</text>
 				<text name="CreateNewAuditQuestion">إنشاء سؤال تدقيق جديد</text>
 				<text name="EditAuditQuestion">تعديل سؤال التدقيق</text>
@@ -3367,6 +3370,11 @@
 				<text name="CreateChecklistInSetup">يرجى إنشاء قائمة مراجعة في صفحة إعداد الفحص أولاً.</text>
 				<text name="ChecklistAttachedSuccessfully">تم إرفاق قائمة المراجعة بنجاح</text>
 				<text name="PleaseSelectChecklist">يرجى اختيار قائمة مراجعة</text>
+				<text name="SearchChecklists">البحث في قوائم المراجعة</text>
+				<text name="NoChecklistsFound">لم يتم العثور على قوائم مراجعة مطابقة لبحثك</text>
+				<text name="Items">عناصر</text>
+				<text name="ChecklistAttached">قائمة المراجعة مرفقة</text>
+				<text name="NoChecklist">لا توجد قائمة مراجعة</text>
 				<text name="Other">آخر</text>
 
 				<text name="PleaseCompleteTheAudit">يرجى إكمال التدقيق</text>
@@ -8885,8 +8893,6 @@
 			<text name="AI_Query_IdentifyPostEventMitigations">أنشئ قائمة بأهم ستة إجراءات تخفيف (حواجز بعد الحدث الرئيسي) حيث يكون الخطر هو {0} والحدث الرئيسي هو {1}. عند اقتراح إجراءات التخفيف لا تتضمن {2}. يرجى تقديم ردك في قائمة مرقمة وعدم تقديم أي تعليقات إضافية (بما في ذلك الحدث الرئيسي) بخلاف القائمة المرقمة لإجراءات التخفيف (الحواجز بعد الحدث الرئيسي).</text>
 			<!--khubaib-->
 			<text name="AttachedDocuments">المستندات المرفقة</text>
-			<text name="DragDropOrClickToUpload">اسحب الملفات وأفلتها هنا أو انقر للتحميل</text>
-			<text name="SupportedFormats">الملفات المدعومة: PDF، Word، Excel، PowerPoint، الصور</text>
 </texts>
 
 			  <!-- Missing Sales Localizations -->

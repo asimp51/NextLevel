@@ -65,18 +65,21 @@
 
         // Status rendering helper
         function renderStatus(status) {
-            if (status == null) return '<span class="badge badge-secondary">-</span>';
+            // Handle null, undefined, 0, or empty values
+            if (status == null || status === 0 || status === '') {
+                return '<span class="badge1 badge-secondary">' + app.localize('New') + '</span>';
+            }
             switch (status) {
                 case 1:
-                    return '<span class="badge badge-info">' + app.localize('Scheduled') + '</span>';
+                    return '<span class="badge1 badge-warning">' + app.localize('Scheduled') + '</span>';
                 case 2:
-                    return '<span class="badge badge-warning">' + app.localize('InProgress') + '</span>';
+                    return '<span class="badge1 badge-info">' + app.localize('InProgress') + '</span>';
                 case 3:
-                    return '<span class="badge badge-success">' + app.localize('Completed') + '</span>';
+                    return '<span class="badge1 badge-success">' + app.localize('Completed') + '</span>';
                 case 4:
-                    return '<span class="badge badge-danger">' + app.localize('Cancelled') + '</span>';
+                    return '<span class="badge1 badge-danger">' + app.localize('Cancelled') + '</span>';
                 default:
-                    return '<span class="badge badge-secondary">' + status + '</span>';
+                    return '<span class="badge1 badge-secondary">' + app.localize('New') + '</span>';
             }
         }
 
@@ -192,8 +195,20 @@
                     }
                 },
                 {
-                    width: 120,
                     targets: 7,
+                    data: "inspection.checklistId",
+                    name: "checklistId",
+                    orderable: false,
+                    render: function (checklistId) {
+                        if (checklistId) {
+                            return '<span class="text-success" title="' + app.localize('ChecklistAttached') + '"><i class="fas fa-clipboard-check fa-lg"></i></span>';
+                        }
+                        return '<span class="text-muted" title="' + app.localize('NoChecklist') + '"><i class="fas fa-clipboard fa-lg"></i></span>';
+                    }
+                },
+                {
+                    width: 120,
+                    targets: 8,
                     data: null,
                     orderable: false,
                     autoWidth: false,

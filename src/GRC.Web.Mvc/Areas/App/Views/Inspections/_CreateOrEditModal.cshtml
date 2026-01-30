@@ -164,13 +164,11 @@
                                         }
                                     }
                                 </div>
-                                @if (Model.InspectionFiles == null || Model.InspectionFiles.Count == 0)
-                                {
-                                    <div id="noFilesMessage" class="text-center text-muted py-3">
-                                        <i class="fas fa-folder-open fa-2x mb-2"></i>
-                                        <p class="mb-0">@L("NoFilesUploaded")</p>
-                                    </div>
-                                }
+                                <!-- Always render noFilesMessage, but hide if there are files -->
+                                <div id="noFilesMessage" class="text-center text-muted py-3" style="@(Model.InspectionFiles != null && Model.InspectionFiles.Count > 0 ? "display:none;" : "")">
+                                    <i class="fas fa-folder-open fa-2x mb-2"></i>
+                                    <p class="mb-0">@L("NoFilesUploaded")</p>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -331,6 +329,20 @@
 
     .file-item:hover .delete-cross {
         opacity: 1;
+    }
+
+    /* Upload indicator for pending files */
+    .file-item.uploading {
+        opacity: 0.7;
+        border: 2px dashed #007bff;
+    }
+
+    .file-item .upload-indicator {
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        color: #007bff;
+        z-index: 10;
     }
 </style>
 
