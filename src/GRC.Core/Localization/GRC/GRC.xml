@@ -6259,8 +6259,9 @@
 	  <text name="AdditionalCommentsIfAny">Additional Comments (if any)</text>
 	  <text name="PrintReport">Print Report</text>
 	  <text name="AttachedDocuments">Attached Documents</text>
+	  <text name="DragDropOrClickToUpload">Drag and drop files here or click to upload</text>
 	  <text name="SupportedFormats">Supported file formats: PDF, Word, Excel, PowerPoint, Images</text>
-
+       
 	  <!-- MOC File Upload Messages -->
 	  <text name="SaveFailed">Save failed</text>
 	  <text name="MOCSavedButFileUploadFailed">MOC saved but file upload failed</text>
