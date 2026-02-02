@@ -317,4 +317,167 @@ namespace GRC.Inpection.Dtos
         public string NcId { get; set; } // Optional filter
         public List<AuditTrailEntryDto> Entries { get; set; } = new List<AuditTrailEntryDto>();
     }
+
+    #region Checklist Question Pagination DTOs
+
+    /// <summary>
+    /// Input for getting checklist question with pagination
+    /// </summary>
+    public class GetChecklistQuestionInput
+    {
+        public int InspectionId { get; set; }
+        public int PageNumber { get; set; } = 1;
+    }
+
+    /// <summary>
+    /// Output for checklist question with pagination info (like Audit)
+    /// </summary>
+    public class GetChecklistQuestionForEditOutput
+    {
+        public int InspectionId { get; set; }
+        public string InspectionTitle { get; set; }
+        public DateTime InspectionDate { get; set; }
+        public string InspectionType { get; set; }
+        public string InspectionLocation { get; set; }
+        public string Department { get; set; }
+        public string ChecklistName { get; set; }
+
+        // Question data
+        public string QuestionId { get; set; }
+        public string QuestionGuid { get; set; }
+        public string Question { get; set; }
+        public string TitleName { get; set; }
+        public string SubtitleName { get; set; }
+        public int TitleIndex { get; set; }
+        public int SubtitleIndex { get; set; }
+        public int QuestionIndex { get; set; }
+
+        // Answer data
+        public int? FindingId { get; set; }
+        public string Description { get; set; }
+        public bool ReportFinding { get; set; }
+        public string NcId { get; set; } // If NC exists for this question
+
+        // Pagination
+        public int CurrentPage { get; set; }
+        public int TotalPages { get; set; }
+        public bool HasPrevious { get; set; }
+        public bool HasNext { get; set; }
+
+        // Progress
+        public int AnsweredCount { get; set; }
+        public int TotalQuestions { get; set; }
+        public decimal CompletionPercent { get; set; }
+
+        // Color-coded pages status
+        public AnsweredPagesStatusDto AnsweredPagesStatus { get; set; }
+    }
+
+    /// <summary>
+    /// Input for saving checklist answer (auto-save on navigation)
+    /// </summary>
+    public class SaveChecklistAnswerInput
+    {
+        public int InspectionId { get; set; }
+        public string QuestionId { get; set; }
+        public int? FindingId { get; set; } // 1=Compliant, 2=NonCompliant, 3=NotAudited, 4=N/A
+        public string Description { get; set; }
+        public bool ReportFinding { get; set; } // Auto-create NC when true and FindingId=2
+    }
+
+    /// <summary>
+    /// Output for save answer result
+    /// </summary>
+    public class SaveChecklistAnswerOutput
+    {
+        public bool Success { get; set; }
+        public string NcId { get; set; } // NC ID if created
+        public bool NcCreated { get; set; }
+        public string Message { get; set; }
+    }
+
+    /// <summary>
+    /// Output for answered pages by finding status (for color-coded pagination)
+    /// </summary>
+    public class AnsweredPagesStatusDto
+    {
+        public List<int> CompliantPages { get; set; } = new List<int>(); // Green - FindingId = 1
+        public List<int> NonCompliantPages { get; set; } = new List<int>(); // Red - FindingId = 2
+        public List<int> NotApplicablePages { get; set; } = new List<int>(); // Blue - FindingId = 4
+        public List<int> NotAuditedPages { get; set; } = new List<int>(); // Yellow - FindingId = 3
+        // Unanswered pages = all pages not in any of the above lists (Gray)
+    }
+
+    /// <summary>
+    /// Output for inspection completion status (for completion warning)
+    /// </summary>
+    public class InspectionCompletionStatusDto
+    {
+        public int InspectionId { get; set; }
+        public int TotalQuestions { get; set; }
+        public int AnsweredQuestions { get; set; }
+        public int UnansweredQuestions { get; set; }
+        public bool CanComplete { get; set; }
+        public string Message { get; set; }
+    }
+
+    /// <summary>
+    /// Input for completing inspection
+    /// </summary>
+    public class CompleteInspectionInput
+    {
+        public int InspectionId { get; set; }
+        public bool ForceComplete { get; set; } // Complete even with unanswered questions
+    }
+
+    /// <summary>
+    /// Output for complete inspection result
+    /// </summary>
+    public class CompleteInspectionOutput
+    {
+        public bool Success { get; set; }
+        public string Message { get; set; }
+        public int? NewStatus { get; set; }
+    }
+
+    /// <summary>
+    /// Input for uploading general inspection file
+    /// </summary>
+    public class UploadInspectionFileInput
+    {
+        public int InspectionId { get; set; }
+        public string FileName { get; set; }
+        public string FileType { get; set; }
+        public string ContentType { get; set; }
+        public long FileSize { get; set; }
+        public byte[] FileContent { get; set; }
+        public string Base64Content { get; set; }
+    }
+
+    /// <summary>
+    /// Output for inspection file
+    /// </summary>
+    public class InspectionFileDto
+    {
+        public string Id { get; set; }
+        public string FileName { get; set; }
+        public string BlobUrl { get; set; }
+        public string FileType { get; set; }
+        public long FileSize { get; set; }
+        public string UploadedBy { get; set; }
+        public long? UploadedByUserId { get; set; }
+        public DateTime UploadedAt { get; set; }
+    }
+
+    /// <summary>
+    /// Input for deleting inspection file
+    /// </summary>
+    public class DeleteInspectionFileInput
+    {
+        public int InspectionId { get; set; }
+        public string FileId { get; set; }
+        public string FileName { get; set; }
+    }
+
+    #endregion
 }

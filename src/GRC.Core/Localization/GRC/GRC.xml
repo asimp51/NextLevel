@@ -1,7 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>
-    <text name="GRC.Inpection.Inspection">Inspection</text>
+  <texts>    <text name="GRC.Inpection.Inspection">Inspection</text>
     <text name="ChecklistId">Checklist id</text>
     <text name="ExternalUser">External user</text>
     <text name="InternalUser">Internal user</text>
@@ -2784,6 +2783,9 @@
     <text name="FindingId">Finding id</text>
     <text name="ReportFinding">Report finding</text>
     <text name="NotReportFinding">Not report finding</text>
+    <text name="ViewNC">View NC</text>
+    <text name="EnterDescriptionOrNotes">Enter description or notes...</text>
+    <text name="ReportFindingHint">Check this to create a Non-Conformity for this finding</text>
     <text name="AuditQuestionsHeaderInfo">Audit questions header info</text>
     <text name="CreateNewAuditQuestion">Create new audit question</text>
     <text name="EditAuditQuestion">Edit audit question</text>
@@ -3508,6 +3510,11 @@
     <text name="CreateChecklistInSetup">Please create a checklist in the Inspection Setup page first.</text>
     <text name="ChecklistAttachedSuccessfully">Checklist attached successfully</text>
     <text name="PleaseSelectChecklist">Please select a checklist</text>
+    <text name="SearchChecklists">Search checklists</text>
+    <text name="NoChecklistsFound">No checklists found matching your search</text>
+    <text name="Items">Items</text>
+    <text name="ChecklistAttached">Checklist Attached</text>
+    <text name="NoChecklist">No Checklist</text>
     <text name="Other">Other</text>
 
     <text name="PleaseCompleteTheAudit">Please complete the audit</text>
@@ -5526,7 +5533,6 @@
 	  <text name="MOCFormDescription">Complete the form below to submit a Management of Change request</text>
 	  <text name="NoApproversAssignedYet">No approvers assigned yet</text>
 	  <text name="SoftwareApplications">Software Applications</text>
-	  <!--<text name="SupportedFormats">Supported file formats: PDF, Word, Excel, PowerPoint, Images</text>-->
 	  <text name="ApprovalNotes">Approval Notes</text>
 	  <text name="DragDropOrClickToUpload">Drag and drop files here or click to upload</text>
 	  <text name="AllTasksRelatedToMOCWillBeListedHere">All tasks related to this MOC will be listed here</text>
@@ -6253,7 +6259,7 @@
 	  <text name="AdditionalCommentsIfAny">Additional Comments (if any)</text>
 	  <text name="PrintReport">Print Report</text>
 	  <text name="AttachedDocuments">Attached Documents</text>
-	  <!--<text name="DragDropOrClickToUpload">Drag and drop files here or click to upload</text>-->
+	  <text name="DragDropOrClickToUpload">Drag and drop files here or click to upload</text>
 	  <text name="SupportedFormats">Supported file formats: PDF, Word, Excel, PowerPoint, Images</text>
        
 	  <!-- MOC File Upload Messages -->

@@ -24,7 +24,8 @@
 
         // MOC Task Management Setup
         var _todolistsService = abp.services.app.todolists;
-        var _$mocTasksTable = $('#mocTasksTable');
+        var _$mocTasksTable = null;
+        var mocTasksDataTable = null;
         var _permissions = {
             create: abp.auth.hasPermission('Pages.Todolists.Create'),
             edit: abp.auth.hasPermission('Pages.Todolists.Edit'),
@@ -160,8 +161,12 @@
                 }
             }
 
-            // Initialize MOC Tasks DataTable
-            var mocTasksDataTable = _$mocTasksTable.DataTable({
+            // Initialize MOC Tasks DataTable only in edit mode (when MOC ID exists)
+            var mocId = $('#ManagementOfChange_Id').val();
+            _$mocTasksTable = _modalManager.getModal().find('#mocTasksTable');
+
+            if (mocId && _$mocTasksTable.length > 0) {
+                mocTasksDataTable = _$mocTasksTable.DataTable({
                 paging: true,
                 serverSide: true,
                 processing: true,
@@ -294,7 +299,8 @@
                         }
                     }
                 ]
-            });
+                });
+            } // End of DataTable initialization condition
 
             function deleteMOCTask(id) {
                 abp.message.confirm(

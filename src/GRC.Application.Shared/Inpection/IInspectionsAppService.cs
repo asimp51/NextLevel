@@ -198,5 +198,35 @@ namespace GRC.Inpection
 
         #endregion
 
+        #region Checklist Question Pagination (Audit-style)
+
+        /// <summary>
+        /// Gets a single checklist question for edit with pagination info
+        /// </summary>
+        Task<GetChecklistQuestionForEditOutput> GetChecklistQuestionForEdit(GetChecklistQuestionInput input);
+
+        /// <summary>
+        /// Saves checklist answer (auto-save on navigation/selection)
+        /// Auto-creates NC when FindingId=2 and ReportFinding=true
+        /// </summary>
+        Task<SaveChecklistAnswerOutput> SaveChecklistAnswer(SaveChecklistAnswerInput input);
+
+        /// <summary>
+        /// Gets answered pages grouped by finding status for color-coded pagination
+        /// </summary>
+        Task<AnsweredPagesStatusDto> GetAnsweredPagesByFindingStatus(int inspectionId);
+
+        /// <summary>
+        /// Gets completion status for inspection (total, answered, unanswered)
+        /// </summary>
+        Task<InspectionCompletionStatusDto> GetCompletionStatus(int inspectionId);
+
+        /// <summary>
+        /// Completes the inspection and updates status
+        /// </summary>
+        Task<CompleteInspectionOutput> CompleteInspection(CompleteInspectionInput input);
+
+        #endregion
+
     }
 }

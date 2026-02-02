@@ -4,15 +4,15 @@
     {
         public static class Common
         {
-            public const string Inspections = "Inpection.Inspections";
-             public const string InspectionsSetup = "InspectionsSetup";
-            public const string InspectionsDashboard = "InspectionsDashboard";
-            public const string InspectionLocations = "Inspection.InspectionLocations";
-            public const string InpectionTypes = "Inspection.InpectionTypes";
-            public const string KPIReportTemplates = "KPIManagement.KPIReportTemplates";
+            public const string Inspections = "Inspections";
+             public const string InspectionsSetup = "Inspections Setup";
+            public const string InspectionsDashboard = "Inspections Dashboard";
+            public const string InspectionLocations = "Inspection Locations";
+            public const string InpectionTypes = "Inpection Types";
+            public const string KPIReportTemplates = "KPI Report Templates";
             public const string BCExercises = "Business Continuity Exercises";
-            public const string DifficultyTypes = "BCN.DifficultyTypes";
-            public const string ExerciseTypes = "BCM.ExerciseTypes";
+            public const string DifficultyTypes = "Difficulty Types";
+            public const string ExerciseTypes = "Exercise Types";
             public const string BCPlans = "Business Continuity Plans";
 
             public const string BCRevoveryStrategies = "BCM.BCRevoveryStrategies";

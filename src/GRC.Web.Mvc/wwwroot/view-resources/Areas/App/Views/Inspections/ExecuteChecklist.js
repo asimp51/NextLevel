@@ -1,205 +1,293 @@
 (function () {
     $(function () {
         var _inspectionsService = abp.services.app.inspections;
-        var inspectionId = $('#InspectionId').val();
-        var checklistData = null;
+        var inspectionId = parseInt($('#InspectionId').val());
+        var currentPage = parseInt($('#CurrentPage').val());
+        var totalPages = parseInt($('#TotalPages').val());
+        var answeredPagesStatus = null;
+        var isSaving = false;
 
         // Initialize
         function init() {
-            loadChecklistData();
+            loadAnsweredPagesStatus();
             bindEvents();
-        }
-
-        // Load checklist data from hidden field
-        function loadChecklistData() {
-            try {
-                var jsonDataStr = $('#JsonData').val();
-                if (jsonDataStr && jsonDataStr !== '{}' && jsonDataStr !== '') {
-                    checklistData = JSON.parse(jsonDataStr);
-                    renderChecklist(checklistData);
-                } else {
-                    showNoChecklistMessage();
-                }
-            } catch (e) {
-                console.error('Error parsing checklist JSON:', e);
-                showNoChecklistMessage();
-            }
-        }
-
-        // Render checklist structure
-        function renderChecklist(data) {
-            var html = '';
-
-            if (!data || !data.titles || data.titles.length === 0) {
-                showNoChecklistMessage();
-                return;
-            }
-
-            data.titles.forEach(function (title, titleIndex) {
-                html += '<div class="title-section" data-title-index="' + titleIndex + '">';
-                html += '<div class="title-header"><i class="fas fa-folder-open mr-2"></i>' + escapeHtml(title.title) + '</div>';
-
-                if (title.subtitles && title.subtitles.length > 0) {
-                    title.subtitles.forEach(function (subtitle, subtitleIndex) {
-                        html += '<div class="subtitle-section" data-subtitle-index="' + subtitleIndex + '">';
-                        html += '<div class="subtitle-header"><i class="fas fa-list mr-2"></i>' + escapeHtml(subtitle.subtitle) + '</div>';
-
-                        if (subtitle.questions && subtitle.questions.length > 0) {
-                            subtitle.questions.forEach(function (question, questionIndex) {
-                                html += renderQuestion(question, titleIndex, subtitleIndex, questionIndex);
-                            });
-                        }
-
-                        html += '</div>';
-                    });
-                }
-
-                html += '</div>';
-            });
-
-            $('#checklistContent').html(html);
-        }
-
-        // Render individual question
-        function renderQuestion(question, titleIndex, subtitleIndex, questionIndex) {
-            var questionId = 'q_' + titleIndex + '_' + subtitleIndex + '_' + questionIndex;
-            var findingId = question.findingId || 0;
-            var description = question.description || '';
-
-            var html = '<div class="question-item" data-question-index="' + questionIndex + '" data-question-id="' + questionId + '">';
-            html += '<div class="question-text">';
-            html += '<span class="badge badge-secondary mr-2">' + (questionIndex + 1) + '</span>';
-            html += escapeHtml(question.question);
-            html += '</div>';
-
-            html += '<div class="response-section">';
-
-            // Finding buttons
-            html += '<div class="response-buttons">';
-            html += '<button class="btn-finding compliant ' + (findingId === 1 ? 'active' : '') + '" data-value="1" data-question-id="' + questionId + '">';
-            html += '<i class="fas fa-check mr-1"></i>' + app.localize('Compliant');
-            html += '</button>';
-            html += '<button class="btn-finding non-compliant ' + (findingId === 2 ? 'active' : '') + '" data-value="2" data-question-id="' + questionId + '">';
-            html += '<i class="fas fa-times mr-1"></i>' + app.localize('NonCompliant');
-            html += '</button>';
-            html += '<button class="btn-finding not-applicable ' + (findingId === 4 ? 'active' : '') + '" data-value="4" data-question-id="' + questionId + '">';
-            html += '<i class="fas fa-ban mr-1"></i>' + app.localize('NotApplicable');
-            html += '</button>';
-            html += '<button class="btn-finding not-audited ' + (findingId === 3 ? 'active' : '') + '" data-value="3" data-question-id="' + questionId + '">';
-            html += '<i class="fas fa-exclamation-triangle mr-1"></i>' + app.localize('NotAudited');
-            html += '</button>';
-            html += '</div>';
-
-            // Description textarea
-            html += '<div class="description-area">';
-            html += '<textarea class="form-control description-input" data-question-id="' + questionId + '" placeholder="' + app.localize('Description') + '">' + escapeHtml(description) + '</textarea>';
-            html += '</div>';
-
-            html += '</div>';
-            html += '</div>';
-
-            return html;
-        }
-
-        // Show no checklist message
-        function showNoChecklistMessage() {
-            var html = '<div class="no-checklist-data">';
-            html += '<i class="fas fa-clipboard-list text-muted"></i>';
-            html += '<h5>' + app.localize('NoChecklistDataAvailable') + '</h5>';
-            html += '<p>' + app.localize('ChecklistDataNotFound') + '</p>';
-            html += '</div>';
-            $('#checklistContent').html(html);
         }
 
         // Bind events
         function bindEvents() {
-            // Finding button click
-            $(document).on('click', '.btn-finding', function () {
+            // Finding button click - auto-save
+            $('.btn-response').on('click', function () {
                 var $btn = $(this);
-                var questionId = $btn.data('question-id');
-                var value = $btn.data('value');
+                var $input = $btn.find('input[type="radio"]');
+                var findingId = parseInt($input.val());
 
-                // Remove active from siblings
-                $btn.closest('.response-buttons').find('.btn-finding').removeClass('active');
-                // Add active to clicked button
+                // Update UI
+                $('.btn-response').removeClass('active');
                 $btn.addClass('active');
+                $input.prop('checked', true);
 
-                // Update data
-                updateQuestionData(questionId, 'findingId', value);
+                // Show/hide report finding section
+                if (findingId === 2) {
+                    $('#reportFindingSection').slideDown();
+                } else {
+                    $('#reportFindingSection').slideUp();
+                    $('#ReportFinding').prop('checked', false);
+                }
+
+                // Auto-save
+                saveCurrentAnswer();
             });
 
-            // Description change
-            $(document).on('change', '.description-input', function () {
-                var $input = $(this);
-                var questionId = $input.data('question-id');
-                var value = $input.val();
-
-                updateQuestionData(questionId, 'description', value);
+            // Report Finding checkbox change - auto-save
+            $('#ReportFinding').on('change', function () {
+                saveCurrentAnswer();
             });
 
-            // Save progress button
-            $('#btnSaveProgress').on('click', function () {
-                saveProgress(false);
+            // Description blur - auto-save
+            $('#Description').on('blur', function () {
+                saveCurrentAnswer();
             });
 
-            // Complete inspection button
+            // Complete Inspection button
             $('#btnComplete').on('click', function () {
-                saveProgress(true);
+                completeInspection();
             });
         }
 
-        // Update question data in checklistData
-        function updateQuestionData(questionId, field, value) {
-            if (!checklistData || !checklistData.titles) return;
-
-            var parts = questionId.replace('q_', '').split('_');
-            var titleIndex = parseInt(parts[0]);
-            var subtitleIndex = parseInt(parts[1]);
-            var questionIndex = parseInt(parts[2]);
-
-            if (checklistData.titles[titleIndex] &&
-                checklistData.titles[titleIndex].subtitles &&
-                checklistData.titles[titleIndex].subtitles[subtitleIndex] &&
-                checklistData.titles[titleIndex].subtitles[subtitleIndex].questions &&
-                checklistData.titles[titleIndex].subtitles[subtitleIndex].questions[questionIndex]) {
-
-                checklistData.titles[titleIndex].subtitles[subtitleIndex].questions[questionIndex][field] = value;
-            }
-        }
-
-        // Save progress
-        function saveProgress(isComplete) {
-            if (!checklistData) {
-                abp.message.warn(app.localize('NoDataToSave'));
-                return;
-            }
-
-            var jsonData = JSON.stringify(checklistData);
-
-            abp.ui.setBusy();
-
-            _inspectionsService.updateInspectionJsonData(inspectionId, jsonData)
-                .done(function () {
-                    if (isComplete) {
-                        // Update status to completed if completing inspection
-                        // This would require another service call to update status
-                        abp.notify.success(app.localize('InspectionCompletedSuccessfully'));
-                        window.location.href = abp.appPath + 'App/Inspections';
-                    } else {
-                        abp.notify.success(app.localize('ProgressSavedSuccessfully'));
-                    }
+        // Load answered pages status for color-coded pagination
+        function loadAnsweredPagesStatus() {
+            _inspectionsService.getAnsweredPagesByFindingStatus(inspectionId)
+                .done(function (result) {
+                    answeredPagesStatus = result;
+                    renderPaginationButtons();
                 })
-                .always(function () {
-                    abp.ui.clearBusy();
+                .fail(function () {
+                    // Fallback: render gray buttons
+                    renderPaginationButtons();
                 });
         }
 
-        // Escape HTML
-        function escapeHtml(text) {
-            if (!text) return '';
-            var div = document.createElement('div');
-            div.appendChild(document.createTextNode(text));
-            return div.innerHTML;
+        // Render pagination buttons with colors
+        function renderPaginationButtons() {
+            var html = '';
+
+            for (var i = 1; i <= totalPages; i++) {
+                var btnClass = getPageButtonClass(i);
+                html += '<button type="button" class="page-btn ' + btnClass + '" data-page="' + i + '">' + i + '</button>';
+            }
+
+            $('#PaginationButtons').html(html);
+
+            // Bind click events
+            $('.page-btn').on('click', function () {
+                var page = parseInt($(this).data('page'));
+                if (page !== currentPage) {
+                    navigateToPage(page);
+                }
+            });
+        }
+
+        // Get button class based on finding status
+        function getPageButtonClass(pageNumber) {
+            if (pageNumber === currentPage) {
+                return 'current';
+            }
+
+            if (answeredPagesStatus) {
+                if (answeredPagesStatus.compliantPages && answeredPagesStatus.compliantPages.indexOf(pageNumber) !== -1) {
+                    return 'compliant';
+                }
+                if (answeredPagesStatus.nonCompliantPages && answeredPagesStatus.nonCompliantPages.indexOf(pageNumber) !== -1) {
+                    return 'non-compliant';
+                }
+                if (answeredPagesStatus.notApplicablePages && answeredPagesStatus.notApplicablePages.indexOf(pageNumber) !== -1) {
+                    return 'not-applicable';
+                }
+                if (answeredPagesStatus.notAuditedPages && answeredPagesStatus.notAuditedPages.indexOf(pageNumber) !== -1) {
+                    return 'not-audited';
+                }
+            }
+
+            return 'unanswered';
+        }
+
+        // Navigate to page (save current first, then load new)
+        function navigateToPage(page) {
+            if (isSaving) return;
+
+            // Save current answer first
+            saveCurrentAnswer(function () {
+                // Then navigate
+                window.location.href = abp.appPath + 'App/Inspections/ExecuteChecklist?inspectionId=' + inspectionId + '&page=' + page;
+            });
+        }
+
+        // Save current answer (auto-save)
+        function saveCurrentAnswer(callback) {
+            if (isSaving) {
+                if (callback) callback();
+                return;
+            }
+
+            var questionId = $('#QuestionId').val();
+            var findingId = $('input[name="findingId"]:checked').val();
+            var description = $('#Description').val();
+            var reportFinding = $('#ReportFinding').is(':checked');
+
+            // If no finding selected, skip save
+            if (!findingId) {
+                if (callback) callback();
+                return;
+            }
+
+            isSaving = true;
+
+            _inspectionsService.saveChecklistAnswer({
+                inspectionId: inspectionId,
+                questionId: questionId,
+                findingId: parseInt(findingId),
+                description: description,
+                reportFinding: reportFinding
+            })
+            .done(function (result) {
+                if (result.success) {
+                    // Update pagination button color for current page
+                    updateCurrentPageButtonColor(parseInt(findingId));
+
+                    // Update progress
+                    updateProgress();
+
+                    // Show NC button if created
+                    if (result.ncCreated && result.ncId) {
+                        showViewNcButton(result.ncId);
+                    }
+                }
+            })
+            .always(function () {
+                isSaving = false;
+                if (callback) callback();
+            });
+        }
+
+        // Update current page button color
+        function updateCurrentPageButtonColor(findingId) {
+            if (!answeredPagesStatus) {
+                answeredPagesStatus = {
+                    compliantPages: [],
+                    nonCompliantPages: [],
+                    notApplicablePages: [],
+                    notAuditedPages: []
+                };
+            }
+
+            // Remove from all lists first
+            removeFromAllLists(currentPage);
+
+            // Add to appropriate list
+            switch (findingId) {
+                case 1:
+                    answeredPagesStatus.compliantPages.push(currentPage);
+                    break;
+                case 2:
+                    answeredPagesStatus.nonCompliantPages.push(currentPage);
+                    break;
+                case 3:
+                    answeredPagesStatus.notAuditedPages.push(currentPage);
+                    break;
+                case 4:
+                    answeredPagesStatus.notApplicablePages.push(currentPage);
+                    break;
+            }
+
+            // Re-render pagination
+            renderPaginationButtons();
+        }
+
+        // Remove page from all status lists
+        function removeFromAllLists(page) {
+            if (!answeredPagesStatus) return;
+
+            var lists = ['compliantPages', 'nonCompliantPages', 'notApplicablePages', 'notAuditedPages'];
+            lists.forEach(function (listName) {
+                if (answeredPagesStatus[listName]) {
+                    var idx = answeredPagesStatus[listName].indexOf(page);
+                    if (idx !== -1) {
+                        answeredPagesStatus[listName].splice(idx, 1);
+                    }
+                }
+            });
+        }
+
+        // Update progress bar and count
+        function updateProgress() {
+            if (!answeredPagesStatus) return;
+
+            var answeredCount =
+                (answeredPagesStatus.compliantPages ? answeredPagesStatus.compliantPages.length : 0) +
+                (answeredPagesStatus.nonCompliantPages ? answeredPagesStatus.nonCompliantPages.length : 0) +
+                (answeredPagesStatus.notApplicablePages ? answeredPagesStatus.notApplicablePages.length : 0) +
+                (answeredPagesStatus.notAuditedPages ? answeredPagesStatus.notAuditedPages.length : 0);
+
+            var percent = totalPages > 0 ? Math.round((answeredCount / totalPages) * 100) : 0;
+
+            $('#AnsweredCount').text(answeredCount);
+            $('#ChecklistProgress')
+                .css('width', percent + '%')
+                .attr('aria-valuenow', percent)
+                .text(percent + '%');
+        }
+
+        // Show View NC button
+        function showViewNcButton(ncId) {
+            var $section = $('#reportFindingSection');
+            var $existingBtn = $('#ViewNcButton');
+
+            if ($existingBtn.length === 0) {
+                var btnHtml = '<a href="' + abp.appPath + 'App/Inspections/NcDetails?inspectionId=' + inspectionId + '&ncId=' + ncId + '" ' +
+                    'class="btn btn-sm btn-outline-info ml-3" id="ViewNcButton">' +
+                    '<i class="fas fa-eye mr-1"></i>' + app.localize('ViewNC') + '</a>';
+
+                $section.find('.d-flex').append(btnHtml);
+            }
+        }
+
+        // Complete Inspection
+        function completeInspection() {
+            // First get completion status
+            _inspectionsService.getCompletionStatus(inspectionId)
+                .done(function (status) {
+                    var confirmMessage = app.localize('AreYouSureToFinish');
+
+                    if (status.unansweredQuestions > 0) {
+                        confirmMessage = status.unansweredQuestions + ' ' + app.localize('outof') + ' ' +
+                            status.totalQuestions + ' ' + app.localize('questionsarenotanswered');
+                    }
+
+                    abp.message.confirm(
+                        '',
+                        confirmMessage,
+                        function (isConfirmed) {
+                            if (isConfirmed) {
+                                // Save current answer first
+                                saveCurrentAnswer(function () {
+                                    // Then complete
+                                    _inspectionsService.completeInspection({
+                                        inspectionId: inspectionId,
+                                        forceComplete: true
+                                    })
+                                    .done(function (result) {
+                                        if (result.success) {
+                                            abp.notify.success(app.localize('InspectionCompletedSuccessfully'));
+                                            window.location.href = abp.appPath + 'App/Inspections';
+                                        } else {
+                                            abp.message.warn(result.message);
+                                        }
+                                    });
+                                });
+                            }
+                        }
+                    );
+                });
         }
 
         // Initialize on page load
