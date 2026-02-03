@@ -68,6 +68,11 @@ namespace GRC.Inpection
         Task CloseNc(CloseNcInput input);
 
         /// <summary>
+        /// Updates NC title and description
+        /// </summary>
+        Task UpdateNonConformity(UpdateNonConformityInput input);
+
+        /// <summary>
         /// Gets list of Non-Conformities for an inspection
         /// </summary>
         Task<List<NonConformityListItemDto>> GetNonConformitiesList(int inspectionId);
@@ -212,9 +217,14 @@ namespace GRC.Inpection
         Task<SaveChecklistAnswerOutput> SaveChecklistAnswer(SaveChecklistAnswerInput input);
 
         /// <summary>
-        /// Gets answered pages grouped by finding status for color-coded pagination
+        /// Gets answered pages grouped by finding status for color-coded pagination (all questions)
         /// </summary>
         Task<AnsweredPagesStatusDto> GetAnsweredPagesByFindingStatus(int inspectionId);
+
+        /// <summary>
+        /// Gets answered pages grouped by finding status for color-coded pagination (specific subtitle)
+        /// </summary>
+        Task<AnsweredPagesStatusDto> GetAnsweredPagesByFindingStatusForSubtitle(GetChecklistQuestionInput input);
 
         /// <summary>
         /// Gets completion status for inspection (total, answered, unanswered)
@@ -225,6 +235,20 @@ namespace GRC.Inpection
         /// Completes the inspection and updates status
         /// </summary>
         Task<CompleteInspectionOutput> CompleteInspection(CompleteInspectionInput input);
+
+        #endregion
+
+        #region Report Settings
+
+        /// <summary>
+        /// Saves report settings for an inspection
+        /// </summary>
+        Task SaveReportSettings(SaveReportSettingsInput input);
+
+        /// <summary>
+        /// Gets report settings for an inspection (falls back to checklist defaults if not set)
+        /// </summary>
+        Task<ReportSettingsDto> GetReportSettings(int inspectionId);
 
         #endregion
 

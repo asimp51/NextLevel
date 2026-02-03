@@ -8533,6 +8533,9 @@ namespace GRC.Migrations
                     b.Property<string>("Purpose")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("ReportSettings")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Shift")
                         .HasColumnType("nvarchar(max)");
 
@@ -15732,6 +15735,9 @@ namespace GRC.Migrations
 
                     b.Property<int?>("ParentId")
                         .HasColumnType("int");
+
+                    b.Property<string>("ReportSettings")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");

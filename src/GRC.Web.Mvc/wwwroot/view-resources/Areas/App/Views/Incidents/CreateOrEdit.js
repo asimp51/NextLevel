@@ -1595,6 +1595,14 @@
                 })
             })
 
+            // Capture map image only for new incidents (when id is empty or 0)
+            var incidentId = $('#id').val();
+            if (!incidentId || incidentId == '0' || incidentId == '') {
+                var mapImageBase64 = captureMapImage();
+                if (mapImageBase64) {
+                    Form.append('mapImageBase64', mapImageBase64);
+                }
+            }
 
             $.ajax({
                 method: 'POST',
@@ -2261,7 +2269,6 @@
         }
 
         function initMap() {
-            debugger
             setMapHeight();
             var longitude = parseFloat(document.getElementById('Incident_Longitude').value);
             var latitude = parseFloat(document.getElementById('Incident_Latitude').value);
@@ -2270,7 +2277,7 @@
                 getLocationName(position);
                 if (!map) {
                     map = new atlas.Map('map', {
-                        center: [longitude, latitude], // Longitude, Latitude  
+                        center: [longitude, latitude], // Longitude, Latitude
                         zoom: 10,
                         view: 'Auto',
                         language: 'en-US',
@@ -2278,7 +2285,8 @@
                             authType: 'subscriptionKey',
                             subscriptionKey: 'FjWU5dH8tg862xUMYOkiRpH7cceIy1XnV0lJFq0PC8AyTuy7R6l3JQQJ99AKAC5RqLJROXZFAAAgAZMP2FNA'
                         },
-                        interactive: true
+                        interactive: true,
+                        preserveDrawingBuffer: true // Required for map image capture
 
                     });
                     map.controls.add(new atlas.control.StyleControl(), {
@@ -2333,7 +2341,7 @@
                 document.getElementById('Incident_Longitude').value = position[0];
                 document.getElementById('Incident_Latitude').value = position[1];
                 getLocationName(position);
-                console.log('New Coordinates:', newCoordinates); // Handle the new coordinates (e.g., update UI or send to server)
+                console.log('New Coordinates:', position); // Handle the new coordinates (e.g., update UI or send to server)
             });
             //pin.addEventListener('dragend', function (e) {
             //    debugger;
@@ -2379,7 +2387,25 @@
 
         function setMapHeight() {
             var mapContainer = $('#map');
-            mapContainer.height($(window).height() * 0.5); // Set height to 50% of the viewport height       
+            mapContainer.height($(window).height() * 0.5); // Set height to 50% of the viewport height
+        }
+
+        // Function to capture the map as an image (exactly as user sees it)
+        function captureMapImage() {
+            if (map) {
+                try {
+                    // Azure Maps uses WebGL canvas - get it directly
+                    var canvas = map.getCanvas();
+                    if (canvas) {
+                        // Set preserveDrawingBuffer temporarily if needed
+                        var dataURL = canvas.toDataURL('image/png');
+                        return dataURL;
+                    }
+                } catch (e) {
+                    console.error('Error capturing map image:', e);
+                }
+            }
+            return null;
         }
 
         $(document).resize(function () {

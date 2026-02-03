@@ -70,7 +70,7 @@
         }
 
         this.save = function () {
-            var inspectionId = $('#InspectionId').val();
+            var inspectionId = $('#SelectChecklist_InspectionId').val();
             var selectedChecklistId = $('input[name="selectedChecklistId"]:checked').val();
 
             if (!selectedChecklistId) {

@@ -29,6 +29,11 @@ namespace GRC.QMS.App.InternalAudit.Dtos
 		/// </summary>
 		public string JsonData { get; set; }
 
+		/// <summary>
+		/// JSON containing default report settings for this checklist template
+		/// </summary>
+		public string ReportSettings { get; set; }
+
 		public List<OrganizationProcessDto> OrganizationProcesses { get; set; }
 
 		public List<ChecklistMasterDto> ChecklistMasters { get; set; }

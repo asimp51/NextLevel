@@ -8,6 +8,8 @@ using Castle.MicroKernel.Registration;
 using GRC.FileStorage;
 using Abp.Dependency;
 using GRC.Sessions;
+using GRC.Inspections.AI;
+using GRC.Inspections.AI.Providers;
 
 namespace GRC
 {

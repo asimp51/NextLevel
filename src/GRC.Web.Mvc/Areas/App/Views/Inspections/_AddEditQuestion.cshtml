@@ -1,0 +1,439 @@
+@using GRC.Inpection.Dtos
+@model GetChecklistQuestionForEditOutput
+
+<style>
+    /* Question Content - RTL compatible */
+    .question-content {
+        margin-bottom: 30px;
+    }
+
+    .question-text {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 6px;
+        border-left: 4px solid #341F97;
+        margin-bottom: 25px;
+    }
+
+    [dir="rtl"] .question-text {
+        border-left: none;
+        border-right: 4px solid #341F97;
+    }
+
+    .question-text p {
+        margin: 0;
+        color: #495057;
+        line-height: 1.6;
+    }
+
+    .question-text :last-child {
+        margin-bottom: 0;
+    }
+
+    /* Page Counter */
+    .page-counter {
+        background: #28a745;
+        color: white;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 14px;
+        font-weight: 500;
+        display: inline-block;
+    }
+
+    /* Response Area - Grid Layout */
+    .response-area {
+        display: grid;
+        grid-template-columns: 1fr 200px;
+        gap: 30px;
+        align-items: start;
+    }
+
+    [dir="rtl"] .response-area {
+        direction: rtl;
+    }
+
+    .evidence-area {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .evidence-area .cke {
+        border: 1px solid #ddd !important;
+        border-radius: 4px;
+    }
+
+    .evidence-area .cke_inner {
+        border-radius: 4px;
+    }
+
+    .evidence-area label {
+        color: #495057;
+        font-size: 14px;
+    }
+
+    /* Response Buttons */
+    .response-buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        width: 200px;
+    }
+
+    .btn-response {
+        padding: 8px 12px;
+        border: 2px solid #dee2e6;
+        background: white;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        text-align: left;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        width: 100%;
+        font-size: 13px;
+        min-height: 40px;
+        margin: 0;
+    }
+
+    [dir="rtl"] .btn-response {
+        text-align: right;
+        flex-direction: row-reverse;
+    }
+
+    .btn-response i {
+        font-size: 12px;
+        min-width: 16px;
+    }
+
+    .btn-text {
+        flex: 1;
+    }
+
+    /* Active states */
+    .btn-response.compliant.active {
+        background: #28a745;
+        color: white;
+        border-color: #28a745;
+    }
+
+    .btn-response.non-compliant.active {
+        background: #dc3545;
+        color: white;
+        border-color: #dc3545;
+    }
+
+    .btn-response.not-applicable.active {
+        background: #17a2b8;
+        color: white;
+        border-color: #17a2b8;
+    }
+
+    .btn-response.not-audited.active {
+        background: #ffc107;
+        color: #000;
+        border-color: #ffc107;
+    }
+
+    .btn-response.compliant:hover:not(.active) {
+        border-color: #28a745;
+        color: #28a745;
+    }
+
+    .btn-response.non-compliant:hover:not(.active) {
+        border-color: #dc3545;
+        color: #dc3545;
+    }
+
+    .btn-response.not-applicable:hover:not(.active) {
+        border-color: #17a2b8;
+        color: #17a2b8;
+    }
+
+    .btn-response.not-audited:hover:not(.active) {
+        border-color: #ffc107;
+        color: #ffc107;
+    }
+
+    /* Pagination Controls */
+    .pagination-controls-wrapper {
+        direction: ltr;
+        text-align: center;
+    }
+
+    [dir="rtl"] .pagination-controls-wrapper {
+        direction: rtl;
+    }
+
+    .pagination-controls {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 10px 0;
+        padding: 15px;
+        background: #f8f9fa;
+        border-radius: 5px;
+    }
+
+    .btn-pagination {
+        padding: 6px 12px;
+        border: 1px solid #dee2e6;
+        background: white;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        min-width: 40px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 3px;
+        font-size: 14px;
+    }
+
+    .btn-pagination.active {
+        background-color: #341F97 !important;
+        color: white !important;
+        border-color: #341F97 !important;
+        font-weight: bold;
+    }
+
+    .btn-pagination.btn-compliant {
+        background-color: #28a745 !important;
+        color: white !important;
+        border-color: #28a745 !important;
+    }
+
+    .btn-pagination.btn-noncompliant {
+        background-color: #dc3545 !important;
+        color: white !important;
+        border-color: #dc3545 !important;
+    }
+
+    .btn-pagination.btn-notapplicable {
+        background-color: #007bff !important;
+        color: white !important;
+        border-color: #007bff !important;
+    }
+
+    .btn-pagination.btn-notaudited {
+        background-color: #ffc107 !important;
+        color: #000 !important;
+        border-color: #ffc107 !important;
+    }
+
+    @@media (max-width: 768px) {
+        .response-area {
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .response-buttons {
+            width: 100%;
+        }
+    }
+</style>
+
+<div id="panel-question" class="">
+    <div id="chkqProg">
+        <!-- Progress Header -->
+        <div class="panel-hdr">
+            <h2></h2>
+            <div class="progress progress-md mr-3 width-sm rounded bg-warning-200">
+                <div id="ChecklistProgress" class="progress-bar progress-bar-striped bg-primary-500 progress-bar-animated"
+                     role="progressbar"
+                     style="width: @Model.CompletionPercent%;"
+                     aria-valuenow="@Model.CompletionPercent"
+                     aria-valuemin="0"
+                     aria-valuemax="100">
+                    @Model.CompletionPercent%
+                </div>
+            </div>
+            <div class="panel-toolbar">
+                <h5 class="m-0">
+                    <span class="page-counter paging">@Model.CurrentPage @L("of") @Model.TotalPages</span>
+                </h5>
+            </div>
+        </div>
+    </div>
+    <div class="panel-container show">
+        <div class="panel-content">
+            <!-- Question Text -->
+            <div class="question-text">
+                @Html.Raw(Model.Question)
+            </div>
+
+            <div class="row">
+                <div class="col-12 col-lg-12 m-auto">
+                    @if (!string.IsNullOrEmpty(Model.QuestionId))
+                    {
+                        <form class="form-validation inspection-question-form" name="InspectionQuestionForm" role="form" novalidate>
+                            <input type="hidden" id="Question_InspectionId" name="inspectionId" value="@Model.InspectionId" />
+                            <input type="hidden" id="QuestionId" name="questionId" value="@Model.QuestionId" />
+                            <input type="hidden" id="QuestionGuid" name="questionGuid" value="@Model.QuestionGuid" />
+                            <input type="hidden" id="TitleIndex" name="titleIndex" value="@Model.TitleIndex" />
+                            <input type="hidden" id="SubtitleIndex" name="subtitleIndex" value="@Model.SubtitleIndex" />
+                            <input type="hidden" id="CurrentPage" value="@Model.CurrentPage" />
+                            <input type="hidden" id="TotalPages" value="@Model.TotalPages" />
+                            <input type="hidden" id="HasPrevious" value="@(Model.HasPrevious ? "1" : "0")" />
+                            <input type="hidden" id="HasNext" value="@(Model.HasNext ? "1" : "0")" />
+
+                            <!-- Response Area (Grid Layout) -->
+                            <div class="response-area">
+                                <div class="evidence-area">
+                                    <label class="font-weight-bold mb-1">@L("ObjectiveEvidence")</label>
+                                    <textarea id="Description_@(Model.TitleIndex)_@(Model.SubtitleIndex)" name="description" class="form-control ckeditor-description">@Model.Description</textarea>
+                                </div>
+                                <div class="response-buttons">
+                                    <label class="btn-response compliant @(Model.FindingId == 1 ? "active" : "")">
+                                        <input required type="radio" data-label="@L("Compliant")" name="findingId" value="1" @Html.Raw(Model.FindingId == 1 ? "checked=\"checked\"" : "") style="display:none">
+                                        <i class="fas fa-check"></i>
+                                        <span class="btn-text">@L("Compliant")</span>
+                                    </label>
+                                    <label class="btn-response non-compliant @(Model.FindingId == 2 ? "active" : "")">
+                                        <input required type="radio" data-label="@L("NonCompliant")" name="findingId" value="2" @Html.Raw(Model.FindingId == 2 ? "checked=\"checked\"" : "") style="display:none">
+                                        <i class="fas fa-times"></i>
+                                        <span class="btn-text">@L("NonCompliant")</span>
+                                    </label>
+                                    <label class="btn-response not-applicable @(Model.FindingId == 4 ? "active" : "")">
+                                        <input required type="radio" data-label="@L("NotApplicable")" name="findingId" value="4" @Html.Raw(Model.FindingId == 4 ? "checked=\"checked\"" : "") style="display:none">
+                                        <i class="fas fa-ban"></i>
+                                        <span class="btn-text">@L("NotApplicable")</span>
+                                    </label>
+                                    <label class="btn-response not-audited @(Model.FindingId == 3 ? "active" : "")">
+                                        <input required type="radio" data-label="@L("NotAudited")" name="findingId" value="3" @Html.Raw(Model.FindingId == 3 ? "checked=\"checked\"" : "") style="display:none">
+                                        <i class="fas fa-exclamation-triangle"></i>
+                                        <span class="btn-text">@L("NotAudited")</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Report Finding Section -->
+                            <div class="form-row mt-3" id="isFinding" style="@((Model.FindingId == 1 || Model.FindingId == 2) ? "" : "display:none")">
+                                <div class="custom-control custom-switch">
+                                    <input type="checkbox" class="custom-control-input" value="true" name="reportFinding" id="ReportFinding" @Html.Raw(Model.ReportFinding ? "checked=\"checked\"" : "")>
+                                    <label class="custom-control-label fw-500" for="ReportFinding" style="color:red">@L("ReportFinding")</label>
+                                </div>
+                                <div class="form-group ml-4 isviewFinding" id="isviewFinding" data-nc-id="@Model.NcId" style="@(Model.ReportFinding && !string.IsNullOrEmpty(Model.NcId) ? "display:block" : "display:none")">
+                                    <button type="button" class="btn btn-outline-secondary btn-xs btn-icon waves-effect waves-themed btn-view-nc ml-2" data-nc-id="@Model.NcId" title="@L("ViewNC")"><i class="flaticon-eye"></i></button>
+                                </div>
+                            </div>
+
+                            <!-- Pagination Controls -->
+                            <div class="button-row d-flex mt-4 mb-2">
+                                <div class="pagination-controls-wrapper w-100">
+                                    <div id="paginationButtons@(Model.TitleIndex)_@(Model.SubtitleIndex)" class="pagination-controls">
+                                        <!-- Pagination buttons will be rendered here by JavaScript -->
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    }
+                    else
+                    {
+                        <p>@L("NoQuestionsFound")</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Initialize pagination data for this partial view
+    window.InspectionQuestionPaginationData = {
+        currentPage: @Model.CurrentPage,
+        totalPages: @Model.TotalPages,
+        hasPrevious: @(Model.HasPrevious ? "true" : "false"),
+        hasNext: @(Model.HasNext ? "true" : "false"),
+        inspectionId: @Model.InspectionId,
+        titleIndex: @Model.TitleIndex,
+        subtitleIndex: @Model.SubtitleIndex,
+        questionId: '@Model.QuestionId'
+    };
+
+    // Trigger event for JavaScript to initialize pagination
+    $(document).trigger('inspectionQuestionPartialLoaded', window.InspectionQuestionPaginationData);
+
+    // Handle response button clicks (use event delegation since partial view is loaded dynamically)
+    (function() {
+        var descriptionEditorId = 'Description_@(Model.TitleIndex)_@(Model.SubtitleIndex)';
+
+        // Destroy ALL existing CKEditor instances to prevent conflicts
+        if (window.CKEDITOR) {
+            for (var instanceName in CKEDITOR.instances) {
+                if (instanceName.indexOf('Description_') === 0) {
+                    CKEDITOR.instances[instanceName].destroy(true);
+                }
+            }
+        }
+
+        // Initialize CKEditor for Description field
+        if (window.CKEDITOR && document.getElementById(descriptionEditorId)) {
+            CKEDITOR.replace(descriptionEditorId, {
+                height: 150,
+                removePlugins: 'elementspath',
+                resize_enabled: false,
+                toolbar: [
+                    { name: 'basicstyles', items: ['Bold', 'Italic', 'Underline', 'Strike'] },
+                    { name: 'paragraph', items: ['NumberedList', 'BulletedList'] },
+                    { name: 'links', items: ['Link', 'Unlink'] },
+                    { name: 'tools', items: ['Maximize'] }
+                ],
+                on: {
+                    blur: function() {
+                        // Auto-save on editor blur
+                        if (typeof window.saveCurrentAnswer === 'function') {
+                            window.saveCurrentAnswer();
+                        }
+                    }
+                }
+            });
+
+            // Store current editor ID for save function reference
+            window.currentDescriptionEditorId = descriptionEditorId;
+        }
+
+        // Unbind previous handlers to avoid duplicates when partial is reloaded
+        $('.btn-response').off('click.inspectionQuestion');
+        $('#ReportFinding').off('change.inspectionQuestion');
+
+        // Response button clicks
+        $('.btn-response').on('click.inspectionQuestion', function() {
+            var $this = $(this);
+            var $buttons = $this.closest('.response-buttons');
+
+            // Remove active class from all buttons in this group
+            $buttons.find('.btn-response').removeClass('active');
+
+            // Add active class to clicked button
+            $this.addClass('active');
+
+            // Check the radio input
+            $this.find('input[type="radio"]').prop('checked', true);
+
+            // Show/hide Report Finding section
+            var findingId = parseInt($this.find('input[type="radio"]').val());
+            if (findingId === 1 || findingId === 2) {
+                $('#isFinding').show();
+            } else {
+                $('#isFinding').hide();
+            }
+
+            // Auto-save using global function
+            if (typeof window.saveCurrentAnswer === 'function') {
+                window.saveCurrentAnswer();
+            }
+        });
+
+        // Auto-save on Report Finding change
+        $('#ReportFinding').on('change.inspectionQuestion', function() {
+            if (typeof window.saveCurrentAnswer === 'function') {
+                window.saveCurrentAnswer();
+            }
+        });
+    })();
+</script>

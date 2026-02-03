@@ -191,6 +191,20 @@
                                 iconStyle: "fas fa-print pr-2"
                             },
                             {
+                                text: app.localize('ExportToWord'),
+                                action: function (data) {
+                                    window.location.href = abp.appPath + "App/Risks/ExportRiskAssessmentToWord?riskId=" + data.record.risk.id;
+                                },
+                                iconStyle: "fas fa-file-word pr-2"
+                            },
+                            {
+                                text: app.localize('ExportToPDF'),
+                                action: function (data) {
+                                    window.location.href = abp.appPath + "App/Risks/ExportRiskAssessmentToPdf?riskId=" + data.record.risk.id;
+                                },
+                                iconStyle: "fas fa-file-pdf pr-2"
+                            },
+                            {
                                 text: app.localize('RiskCorrelation'),
                                 action: function (data) {
                                     _viewTreeModal.open({ RiskId: data.record.risk.id, RiskCode: data.record.risk.autoCode, IsTree: true });

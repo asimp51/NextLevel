@@ -1,0 +1,512 @@
+@using GRC.Web.Areas.App.Models.Inspections
+@using GRC.Web.Areas.App.Models.Common.Modals
+@model NcDetailsViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("NonConformityDetails")))
+
+<div class="modal-body" style="max-height: 80vh; overflow-y: auto;">
+    <!-- Hidden Fields -->
+    <input type="hidden" id="NcModal_InspectionId" value="@Model.InspectionId" />
+    <input type="hidden" id="NcModal_NcId" value="@Model.NcId" />
+    <input type="hidden" id="NcModal_RequiresRootCause" value="@Model.RequiresRootCause.ToString().ToLower()" />
+    <input type="hidden" id="NcModal_CanReviewEvidence" value="@Model.CanReviewEvidence.ToString().ToLower()" />
+    <input type="hidden" id="NcModal_IsCurrentUserAssigned" value="@Model.IsCurrentUserAssigned.ToString().ToLower()" />
+
+    <!-- NC Header Card -->
+    <div class="nc-modal-header-card">
+        <div class="d-flex justify-content-between align-items-start">
+            <div class="flex-grow-1">
+                <div class="d-flex align-items-center mb-2">
+                    <span class="nc-id-badge mr-2">
+                        <i class="fas fa-hashtag"></i> NC-@Model.NcId.Substring(0, Math.Min(8, Model.NcId.Length)).ToUpper()
+                    </span>
+                    <span class="nc-status-badge @Model.NcStatusCssClass">
+                        <i class="fas fa-circle fa-xs mr-1"></i> @Model.NcStatusText
+                    </span>
+                </div>
+
+                <!-- View Mode (Default) -->
+                <div id="ncViewMode">
+                    <h5 class="mb-1" id="ncTitleDisplay">@Model.NcTitle</h5>
+                    <p class="text-muted mb-0" id="ncDescriptionDisplay">@(Model.NcDescription ?? "-")</p>
+                </div>
+
+                <!-- Edit Mode (Hidden by default) -->
+                <div id="ncEditMode" style="display: none;">
+                    <div class="form-group mb-2">
+                        <label class="font-weight-bold">@L("Title") <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="NcModal_Title" value="@Model.NcTitle" required />
+                    </div>
+                    <div class="form-group mb-2">
+                        <label class="font-weight-bold">@L("Description")</label>
+                        <textarea class="form-control" id="NcModal_Description" rows="3">@Model.NcDescription</textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="ml-3">
+                <!-- Edit/Save/Cancel Buttons -->
+                <div id="ncEditButtons">
+                    <button type="button" class="btn btn-sm btn-outline-primary" id="btnEditNc" title="@L("Edit")">
+                        <i class="fas fa-edit"></i> @L("Edit")
+                    </button>
+                </div>
+                <div id="ncSaveButtons" style="display: none;">
+                    <button type="button" class="btn btn-sm btn-success mr-1" id="btnSaveNc">
+                        <i class="fas fa-check"></i> @L("Save")
+                    </button>
+                    <button type="button" class="btn btn-sm btn-secondary" id="btnCancelEditNc">
+                        <i class="fas fa-times"></i> @L("Cancel")
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Info Cards Row -->
+    <div class="row mt-3">
+        <!-- Question Info -->
+        <div class="col-md-6 col-lg-3 mb-3">
+            <div class="nc-info-card">
+                <h6><i class="fas fa-question-circle text-primary"></i> @L("QuestionInfo")</h6>
+                <div class="info-item">
+                    <span class="info-label">@L("Question")</span>
+                    <span class="value text-truncate" title="@Model.QuestionText">@Model.QuestionText</span>
+                </div>
+                @if (!string.IsNullOrEmpty(Model.QuestionLocation))
+                {
+                    <div class="info-item">
+                        <span class="info-label">@L("Location")</span>
+                        <span class="value">@Model.QuestionLocation</span>
+                    </div>
+                }
+                <div class="info-item">
+                    <span class="info-label">@L("ReportedBy")</span>
+                    <span class="value">@Model.ReportedBy</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">@L("ReportedAt")</span>
+                    <span class="value">@Model.ReportedAt.ToString("MMM dd, yyyy HH:mm")</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- External Access Info -->
+        <div class="col-md-6 col-lg-3 mb-3">
+            <div class="nc-info-card">
+                <h6><i class="fas fa-external-link-alt text-info"></i> @L("ExternalAccess")</h6>
+                @if (Model.HasExternalAccess)
+                {
+                    <div class="info-item">
+                        <span class="info-label">@L("Vendor")</span>
+                        <span class="value">@Model.VendorName</span>
+                    </div>
+                    @if (Model.ExternalDueDate.HasValue)
+                    {
+                        <div class="info-item">
+                            <span class="info-label">@L("DueDate")</span>
+                            <span class="value">@Model.ExternalDueDate.Value.ToString("MMM dd, yyyy")</span>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p class="text-muted small mb-0">@L("NotSentToExternal")</p>
+                    <button type="button" class="btn btn-sm btn-outline-info mt-2 btn-send-external-modal">
+                        <i class="fas fa-paper-plane"></i> @L("SendToExternal")
+                    </button>
+                }
+            </div>
+        </div>
+
+        <!-- Internal Access Info -->
+        <div class="col-md-6 col-lg-3 mb-3">
+            <div class="nc-info-card">
+                <h6><i class="fas fa-users text-success"></i> @L("InternalAccess")</h6>
+                @if (Model.HasInternalAccess)
+                {
+                    @if (Model.AssignedUserNames.Any())
+                    {
+                        <div class="info-item">
+                            <span class="info-label">@L("AssignedTo")</span>
+                            <span class="value">@string.Join(", ", Model.AssignedUserNames)</span>
+                        </div>
+                    }
+                    @if (Model.InternalDueDate.HasValue)
+                    {
+                        <div class="info-item">
+                            <span class="info-label">@L("DueDate")</span>
+                            <span class="value">@Model.InternalDueDate.Value.ToString("MMM dd, yyyy")</span>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p class="text-muted small mb-0">@L("NotSentToInternal")</p>
+                    <button type="button" class="btn btn-sm btn-outline-success mt-2 btn-send-internal-modal">
+                        <i class="fas fa-user-plus"></i> @L("SendToInternal")
+                    </button>
+                }
+            </div>
+        </div>
+
+        <!-- Root Cause Status -->
+        <div class="col-md-6 col-lg-3 mb-3">
+            <div class="nc-info-card">
+                <h6><i class="fas fa-search-plus text-warning"></i> @L("RootCauseAnalysis")</h6>
+                @if (Model.RequiresRootCause)
+                {
+                    <div class="info-item">
+                        <span class="info-label">@L("Status")</span>
+                        <span class="value">
+                            <span class="badge badge-secondary">@Model.RootCauseStatus</span>
+                        </span>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted small mb-0">@L("NotRequired")</p>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Content Tabs -->
+    <ul class="nav nav-tabs mt-3" id="ncModalTabs" role="tablist">
+        <li class="nav-item">
+            <a class="nav-link active" id="ncModal-comm-tab" data-toggle="tab" href="#ncModal-comm" role="tab">
+                <i class="fas fa-comments"></i> @L("Communication")
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" id="ncModal-docs-tab" data-toggle="tab" href="#ncModal-docs" role="tab">
+                <i class="fas fa-folder-open"></i> @L("Documents")
+            </a>
+        </li>
+        @if (Model.RequiresRootCause)
+        {
+            <li class="nav-item">
+                <a class="nav-link" id="ncModal-rc-tab" data-toggle="tab" href="#ncModal-rc" role="tab">
+                    <i class="fas fa-search-plus"></i> @L("RootCause")
+                </a>
+            </li>
+        }
+        <li class="nav-item">
+            <a class="nav-link" id="ncModal-audit-tab" data-toggle="tab" href="#ncModal-audit" role="tab">
+                <i class="fas fa-history"></i> @L("AuditTrail")
+            </a>
+        </li>
+    </ul>
+
+    <div class="tab-content border border-top-0 p-3" id="ncModalTabsContent">
+        <!-- Communication Tab -->
+        <div class="tab-pane fade show active" id="ncModal-comm" role="tabpanel">
+            <div class="chat-container" id="ncModal_ChatContainer" style="max-height: 300px; overflow-y: auto;">
+                <div class="text-center py-3">
+                    <i class="fas fa-spinner fa-spin"></i> @L("Loading")...
+                </div>
+            </div>
+            <div class="mt-3">
+                <div class="input-group">
+                    <input type="text" class="form-control" id="ncModal_MessageInput" placeholder="@L("TypeYourMessage")..." />
+                    <div class="input-group-append">
+                        <button class="btn btn-primary" type="button" id="ncModal_SendMessageBtn">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Documents Tab -->
+        <div class="tab-pane fade" id="ncModal-docs" role="tabpanel">
+            <div id="ncModal_FileList" style="max-height: 300px; overflow-y: auto;">
+                <div class="text-center py-3">
+                    <i class="fas fa-spinner fa-spin"></i> @L("Loading")...
+                </div>
+            </div>
+        </div>
+
+        <!-- Root Cause Tab -->
+        @if (Model.RequiresRootCause)
+        {
+            <div class="tab-pane fade" id="ncModal-rc" role="tabpanel">
+                <div id="ncModal_RootCauseContent">
+                    <div class="text-center py-3">
+                        <i class="fas fa-spinner fa-spin"></i> @L("Loading")...
+                    </div>
+                </div>
+            </div>
+        }
+
+        <!-- Audit Trail Tab -->
+        <div class="tab-pane fade" id="ncModal-audit" role="tabpanel">
+            <div id="ncModal_AuditTrailContent" style="max-height: 300px; overflow-y: auto;">
+                <div class="text-center py-3">
+                    <i class="fas fa-spinner fa-spin"></i> @L("Loading")...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-footer mt-3">
+        @if (Model.NcStatus != 3)
+        {
+            <button type="button" class="btn btn-success btn-close-nc-modal" data-inspection-id="@Model.InspectionId" data-nc-id="@Model.NcId">
+                <i class="fas fa-check-circle"></i> @L("CloseNC")
+            </button>
+        }
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">@L("Close")</button>
+    </div>
+</div>
+
+<style>
+    /* NC Header Card */
+    .nc-modal-header-card {
+        background: linear-gradient(135deg, #1e3a5f 0%, #2c5282 100%);
+        color: #fff;
+        border-radius: 8px;
+        padding: 15px 20px;
+        margin-bottom: 5px;
+    }
+
+    .nc-modal-header-card .nc-id-badge {
+        background: rgba(255,255,255,0.2);
+        padding: 4px 10px;
+        border-radius: 15px;
+        font-size: 12px;
+        display: inline-block;
+    }
+
+    .nc-modal-header-card .nc-status-badge {
+        padding: 4px 12px;
+        border-radius: 15px;
+        font-size: 12px;
+        display: inline-block;
+    }
+
+    .nc-modal-header-card .nc-status-badge.warning { background: #ffc107; color: #856404; }
+    .nc-modal-header-card .nc-status-badge.info { background: #17a2b8; color: #fff; }
+    .nc-modal-header-card .nc-status-badge.success { background: #28a745; color: #fff; }
+
+    .nc-modal-header-card .form-control {
+        background: rgba(255,255,255,0.9);
+        color: #333;
+    }
+
+    /* Info Cards */
+    .nc-info-card {
+        background: #fff;
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        padding: 15px;
+        height: 100%;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    .nc-info-card h6 {
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #e9ecef;
+        font-size: 14px;
+        font-weight: 600;
+        color: #333;
+    }
+
+    .nc-info-card h6 i {
+        margin-right: 6px;
+    }
+
+    .nc-info-card .info-item {
+        margin-bottom: 10px;
+    }
+
+    .nc-info-card .info-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .nc-info-card .info-item .info-label {
+        display: block;
+        font-size: 11px;
+        color: #6c757d;
+        text-transform: uppercase;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        margin-bottom: 2px;
+    }
+
+    .nc-info-card .info-item .value {
+        display: block;
+        font-size: 13px;
+        color: #333;
+        word-break: break-word;
+    }
+
+    .nc-info-card .text-muted.small {
+        font-style: italic;
+    }
+
+    /* Tabs */
+    .NcDetailsModal .nav-tabs {
+        border-bottom: 2px solid #dee2e6;
+    }
+
+    .NcDetailsModal .nav-tabs .nav-link {
+        border: none;
+        border-bottom: 2px solid transparent;
+        margin-bottom: -2px;
+        color: #6c757d;
+        font-weight: 500;
+    }
+
+    .NcDetailsModal .nav-tabs .nav-link:hover {
+        border-color: transparent;
+        color: #495057;
+    }
+
+    .NcDetailsModal .nav-tabs .nav-link.active {
+        color: #007bff;
+        border-bottom-color: #007bff;
+        background: transparent;
+    }
+
+    .NcDetailsModal .tab-content {
+        background: #fff;
+        border: 1px solid #dee2e6;
+        border-top: none;
+        border-radius: 0 0 8px 8px;
+    }
+
+    /* Chat Messages */
+    .chat-container {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 15px;
+    }
+
+    .chat-message {
+        padding: 10px 15px;
+        margin-bottom: 10px;
+        border-radius: 12px;
+        max-width: 80%;
+    }
+
+    .chat-message.internal {
+        background: #e3f2fd;
+        margin-right: auto;
+        border-bottom-left-radius: 4px;
+    }
+
+    .chat-message.external {
+        background: #fff3e0;
+        margin-left: auto;
+        border-bottom-right-radius: 4px;
+    }
+
+    .chat-message .message-header {
+        font-size: 11px;
+        color: #666;
+        margin-bottom: 5px;
+    }
+
+    .chat-message .message-text {
+        font-size: 14px;
+    }
+
+    /* Message Input */
+    .NcDetailsModal .input-group {
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        border-radius: 25px;
+        overflow: hidden;
+    }
+
+    .NcDetailsModal .input-group .form-control {
+        border: none;
+        padding: 12px 20px;
+    }
+
+    .NcDetailsModal .input-group .form-control:focus {
+        box-shadow: none;
+    }
+
+    .NcDetailsModal .input-group-append .btn {
+        border-radius: 0 25px 25px 0;
+        padding: 12px 20px;
+    }
+
+    /* File Items */
+    .file-item {
+        display: flex;
+        align-items: center;
+        padding: 12px;
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        margin-bottom: 8px;
+        background: #fff;
+        transition: box-shadow 0.2s;
+    }
+
+    .file-item:hover {
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .file-item .file-icon {
+        font-size: 24px;
+        margin-right: 12px;
+        color: #6c757d;
+    }
+
+    .file-item .file-info {
+        flex-grow: 1;
+    }
+
+    .file-item .file-name {
+        font-weight: 500;
+        color: #333;
+    }
+
+    .file-item .file-meta {
+        font-size: 12px;
+        color: #6c757d;
+    }
+
+    /* Audit Trail */
+    .audit-item {
+        padding: 12px 0;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    .audit-item:last-child {
+        border-bottom: none;
+    }
+
+    .audit-item .audit-action {
+        font-weight: 500;
+        color: #333;
+    }
+
+    .audit-item .audit-meta {
+        font-size: 12px;
+        color: #6c757d;
+    }
+
+    /* Modal Footer */
+    .NcDetailsModal .modal-footer {
+        background: #f8f9fa;
+        border-top: 1px solid #dee2e6;
+        border-radius: 0 0 8px 8px;
+        padding: 15px 20px;
+    }
+
+    /* Empty States */
+    .empty-state {
+        text-align: center;
+        padding: 30px;
+        color: #6c757d;
+    }
+
+    .empty-state i {
+        font-size: 48px;
+        margin-bottom: 15px;
+        opacity: 0.5;
+    }
+</style>

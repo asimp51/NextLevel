@@ -15,6 +15,13 @@ using GRC.Inspections.Dtos;
 using Abp.Application.Services.Dto;
 using Abp.Extensions;
 using GRC.Inspection.Dtos;
+using GRC.Configuration;
+using Microsoft.Extensions.Configuration;
+using Azure;
+using Azure.AI.OpenAI;
+using OpenAI.Chat;
+using System.Text.Json;
+using GRC.Inspections.AI.Dtos;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -24,13 +31,16 @@ namespace GRC.Web.Areas.App.Controllers
     {
         private readonly IInspectionsAppService _inspectionsAppService;
         private readonly IChecklistDetailsAppService _checklistDetailsAppService;
+        private readonly IConfigurationRoot _appConfiguration;
 
         public InspectionsController(
             IInspectionsAppService inspectionsAppService,
-            IChecklistDetailsAppService checklistDetailsAppService)
+            IChecklistDetailsAppService checklistDetailsAppService,
+            IAppConfigurationAccessor configurationAccessor)
         {
             _inspectionsAppService = inspectionsAppService;
             _checklistDetailsAppService = checklistDetailsAppService;
+            _appConfiguration = configurationAccessor.Configuration;
         }
 
         public ActionResult Index()
@@ -97,6 +107,38 @@ namespace GRC.Web.Areas.App.Controllers
             return PartialView("_CreateOrEditModal", viewModel);
         }
 
+        /// <summary>
+        /// Visual Builder page for creating/editing inspection checklists (SafetyCulture-like UI)
+        /// </summary>
+        [AbpMvcAuthorize(AppPermissions.Pages_ChecklistDetails_Create, AppPermissions.Pages_ChecklistDetails_Edit)]
+        public async Task<ActionResult> ChecklistVisualBuilder(int? id)
+        {
+            CreateOrEditInspectionChecklistDto inspectionChecklist;
+
+            if (id.HasValue)
+            {
+                var checklistDetail = await _checklistDetailsAppService.GetChecklistDetailForEdit(new EntityDto { Id = id.Value });
+                inspectionChecklist = new CreateOrEditInspectionChecklistDto
+                {
+                    Id = checklistDetail.ChecklistDetail.Id,
+                    ChecklistName = checklistDetail.ChecklistDetail.ChecklistName,
+                    Description = checklistDetail.ChecklistDetail.Description,
+                    JsonData = checklistDetail.ChecklistDetail.JsonData
+                };
+            }
+            else
+            {
+                inspectionChecklist = new CreateOrEditInspectionChecklistDto();
+            }
+
+            var viewModel = new CreateOrEditInspectionChecklistViewModel
+            {
+                InspectionChecklist = inspectionChecklist
+            };
+
+            return View(viewModel);
+        }
+
         [AbpMvcAuthorize(AppPermissions.Pages_ChecklistDetails_Create, AppPermissions.Pages_ChecklistDetails_Edit)]
         public async Task<ActionResult> ChecklistCreateOrEdit(int? id)
         {
@@ -150,9 +192,9 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
         [AbpMvcAuthorize(AppPermissions.Pages_Inspections_Edit)]
-        public async Task<ActionResult> ExecuteChecklist(int inspectionId, int page = 1)
+        public async Task<ActionResult> ExecuteChecklist(int inspectionId)
         {
-            // First check if checklist is attached
+            // Get inspection with checklist data
             var inspectionWithChecklist = await _inspectionsAppService.GetInspectionWithChecklist(inspectionId);
 
             if (inspectionWithChecklist.Inspection.ChecklistId == null)
@@ -161,14 +203,131 @@ namespace GRC.Web.Areas.App.Controllers
                 return RedirectToAction("Index");
             }
 
-            // Get the checklist question for edit with pagination
+            // Parse JsonData to get the tab structure (Titles > Subtitles > Questions)
+            var tabData = new List<InspectionTitle>();
+            if (!string.IsNullOrEmpty(inspectionWithChecklist.Inspection.JsonData))
+            {
+                var checklistData = Newtonsoft.Json.JsonConvert.DeserializeObject<GRC.Inpection.Dtos.InspectionChecklistJsonDto>(inspectionWithChecklist.Inspection.JsonData);
+                if (checklistData?.Titles != null)
+                {
+                    for (int ti = 0; ti < checklistData.Titles.Count; ti++)
+                    {
+                        var title = checklistData.Titles[ti];
+                        var inspectionTitle = new InspectionTitle
+                        {
+                            TitleId = ti,
+                            TitleGuid = title.Id,
+                            TitleName = title.Title,
+                            Subtitles = new List<InspectionSubtitle>()
+                        };
+
+                        if (title.Subtitles != null)
+                        {
+                            for (int si = 0; si < title.Subtitles.Count; si++)
+                            {
+                                var subtitle = title.Subtitles[si];
+                                var inspectionSubtitle = new InspectionSubtitle
+                                {
+                                    SubtitleId = si,
+                                    SubtitleGuid = subtitle.Id,
+                                    SubtitleName = subtitle.Subtitle,
+                                    Questions = new List<InspectionQuestion>()
+                                };
+
+                                if (subtitle.Questions != null)
+                                {
+                                    for (int qi = 0; qi < subtitle.Questions.Count; qi++)
+                                    {
+                                        var question = subtitle.Questions[qi];
+                                        inspectionSubtitle.Questions.Add(new InspectionQuestion
+                                        {
+                                            QuestionId = qi,
+                                            QuestionGuid = question.Id,
+                                            Question = question.Question
+                                        });
+                                    }
+                                }
+
+                                inspectionTitle.Subtitles.Add(inspectionSubtitle);
+                            }
+                        }
+
+                        tabData.Add(inspectionTitle);
+                    }
+                }
+            }
+
+            ViewData["TabData"] = tabData;
+
+            var viewModel = new ExecuteChecklistViewModel
+            {
+                InspectionId = inspectionWithChecklist.Inspection.Id,
+                InspectionTitle = inspectionWithChecklist.Inspection.Title,
+                InspectionDate = inspectionWithChecklist.Inspection.Date,
+                InspectionType = inspectionWithChecklist.InspectionTypeTitle,
+                InspectionLocation = inspectionWithChecklist.InspectionLocationTitle,
+                Department = inspectionWithChecklist.OrganizationUnitDisplayName,
+                ChecklistName = inspectionWithChecklist.ChecklistName,
+                ChecklistId = inspectionWithChecklist.Inspection.ChecklistId
+            };
+
+            return View(viewModel);
+        }
+
+        /// <summary>
+        /// Execute Visual Checklist - for Visual Builder JSON format
+        /// Supports Finding system with Internal/External communication
+        /// </summary>
+        [AbpMvcAuthorize(AppPermissions.Pages_Inspections_Edit)]
+        public async Task<ActionResult> ExecuteVisualChecklist(int inspectionId)
+        {
+            var inspectionWithChecklist = await _inspectionsAppService.GetInspectionWithChecklist(inspectionId);
+
+            if (inspectionWithChecklist.Inspection.ChecklistId == null)
+            {
+                return RedirectToAction("Index");
+            }
+
+            // Get vendors for external communication
+            var vendors = await _inspectionsAppService.GetAllVendorsForDropdown();
+
+            var viewModel = new ExecuteVisualChecklistViewModel
+            {
+                InspectionId = inspectionWithChecklist.Inspection.Id,
+                InspectionTitle = inspectionWithChecklist.Inspection.Title,
+                InspectionDate = inspectionWithChecklist.Inspection.Date,
+                InspectionType = inspectionWithChecklist.InspectionTypeTitle,
+                InspectionLocation = inspectionWithChecklist.InspectionLocationTitle,
+                Department = inspectionWithChecklist.OrganizationUnitDisplayName,
+                ChecklistName = inspectionWithChecklist.ChecklistName,
+                ChecklistId = inspectionWithChecklist.Inspection.ChecklistId,
+                ChecklistJsonData = inspectionWithChecklist.Inspection.JsonData ?? "{}",
+                CurrentUserId = AbpSession.UserId ?? 0,
+                CurrentUserName = "", // Will be loaded via AJAX
+                InternalUsers = new List<UserLookupDto>(), // Will be loaded via AJAX
+                Vendors = vendors
+            };
+
+            return View(viewModel);
+        }
+
+
+        /// <summary>
+        /// Returns the question partial view for AJAX loading (like Audit's AddEditQuestion)
+        /// </summary>
+        [HttpPost]
+        [AbpMvcAuthorize(AppPermissions.Pages_Inspections_Edit)]
+        public async Task<PartialViewResult> AddEditQuestion(int inspectionId, int titleIndex, int subtitleIndex, int pageNumber = 1)
+        {
             var model = await _inspectionsAppService.GetChecklistQuestionForEdit(new GetChecklistQuestionInput
             {
                 InspectionId = inspectionId,
-                PageNumber = page
+                TitleIndex = titleIndex,
+                SubtitleIndex = subtitleIndex,
+                PageNumber = pageNumber
             });
 
-            return View(model);
+            return PartialView("_AddEditQuestion", model);
         }
 
         [AbpMvcAuthorize(AppPermissions.Pages_Inspections)]
@@ -179,6 +338,33 @@ namespace GRC.Web.Areas.App.Controllers
             // Get inspector name
             var inspection = await _inspectionsAppService.GetInspectionForEdit(new Abp.Application.Services.Dto.EntityDto { Id = inspectionId });
             ViewBag.InspectorName = inspection.Inspection.InternalUser ?? "-";
+
+            return View(inspectionWithChecklist);
+        }
+
+        /// <summary>
+        /// Opens the Report Builder modal for customizing report sections
+        /// </summary>
+        [AbpMvcAuthorize(AppPermissions.Pages_Inspections)]
+        public PartialViewResult ReportBuilderModal()
+        {
+            return PartialView("_ReportBuilderModal");
+        }
+
+        /// <summary>
+        /// Dynamic Report - renders report with selected sections only
+        /// </summary>
+        [AbpMvcAuthorize(AppPermissions.Pages_Inspections)]
+        public async Task<ActionResult> DynamicReport(int inspectionId, string sections = null)
+        {
+            var inspectionWithChecklist = await _inspectionsAppService.GetInspectionWithChecklist(inspectionId);
+
+            // Get inspector name
+            var inspection = await _inspectionsAppService.GetInspectionForEdit(new Abp.Application.Services.Dto.EntityDto { Id = inspectionId });
+            ViewBag.InspectorName = inspection.Inspection.InternalUser ?? "-";
+
+            // Pass sections JSON to view
+            ViewBag.Sections = sections ?? "{}";
 
             return View(inspectionWithChecklist);
         }
@@ -238,10 +424,12 @@ namespace GRC.Web.Areas.App.Controllers
                 InspectionId = inspectionId,
                 InspectionTitle = inspection.Inspection.Title,
                 NcId = ncId,
-                NcDescription = nc.Description,
+                NcTitle = nc.Title,  // NC Title (editable)
+                NcDescription = nc.Description,  // NC Description (editable)
                 NcStatus = nc.Status,
                 NcStatusText = GetNcStatusText(nc.Status),
-                QuestionText = nc.Title,
+                QuestionId = nc.QuestionId,
+                QuestionText = nc.QuestionText ?? nc.Title,  // Actual question text
                 QuestionLocation = nc.Location,
                 ReportedBy = nc.ReportedBy,
                 ReportedAt = nc.ReportedAt,
@@ -265,6 +453,62 @@ namespace GRC.Web.Areas.App.Controllers
             };
 
             return View(viewModel);
+        }
+
+        /// <summary>
+        /// Returns the NC Details modal partial view
+        /// </summary>
+        [AbpMvcAuthorize(AppPermissions.Pages_Inspections)]
+        public async Task<PartialViewResult> NcDetailsModal(int inspectionId, string ncId)
+        {
+            var inspection = await _inspectionsAppService.GetInspectionForEdit(new Abp.Application.Services.Dto.EntityDto { Id = inspectionId });
+            var ncList = await _inspectionsAppService.GetNonConformitiesList(inspectionId);
+            var nc = ncList?.FirstOrDefault(n => n.NcId == ncId);
+
+            if (nc == null)
+            {
+                throw new Abp.UI.UserFriendlyException(L("NonConformityNotFound"));
+            }
+
+            // Check if current user is assigned to this NC
+            var currentUserId = AbpSession.UserId?.ToString() ?? "";
+            var isCurrentUserAssigned = nc.AssignedUserIds?.Contains(currentUserId) == true;
+            var hasAdminPermission = await IsGrantedAsync(AppPermissions.Pages_Administration);
+
+            var viewModel = new NcDetailsViewModel
+            {
+                InspectionId = inspectionId,
+                InspectionTitle = inspection.Inspection.Title,
+                NcId = ncId,
+                NcTitle = nc.Title,  // NC Title (editable)
+                NcDescription = nc.Description,  // NC Description (editable)
+                NcStatus = nc.Status,
+                NcStatusText = GetNcStatusText(nc.Status),
+                QuestionId = nc.QuestionId,
+                QuestionText = nc.QuestionText ?? nc.Title,  // Actual question text
+                QuestionLocation = nc.Location,
+                ReportedBy = nc.ReportedBy,
+                ReportedAt = nc.ReportedAt,
+                // External Access
+                HasExternalAccess = nc.HasExternalAccess,
+                VendorName = nc.VendorName,
+                ExternalMessage = nc.ExternalMessage,
+                ExternalDueDate = nc.ExternalDueDate,
+                // Internal Access
+                HasInternalAccess = nc.HasInternalAccess,
+                AssignedUserIds = nc.AssignedUserIds ?? new List<string>(),
+                AssignedUserNames = nc.AssignedUserNames ?? new List<string>(),
+                InternalMessage = nc.InternalMessage,
+                InternalDueDate = nc.InternalDueDate,
+                // Current User Access
+                IsCurrentUserAssigned = isCurrentUserAssigned,
+                CanReviewEvidence = isCurrentUserAssigned || hasAdminPermission,
+                // Root Cause
+                RequiresRootCause = nc.RequiresRootCause,
+                RootCauseStatus = GetRootCauseStatusText(nc.RootCauseStatus)
+            };
+
+            return PartialView("_NcDetailsModal", viewModel);
         }
 
         private string GetNcStatusText(int status)
@@ -452,6 +696,435 @@ namespace GRC.Web.Areas.App.Controllers
                 return Json(new { success = false, message = ex.Message });
             }
         }
+
+        #endregion
+
+        #region AI Checklist Generation
+
+        /// <summary>
+        /// Show AI Generate Checklist Modal
+        /// </summary>
+        public PartialViewResult AIGenerateChecklistModal()
+        {
+            var model = new AIGenerateChecklistViewModel
+            {
+                Industries = GetIndustryList(),
+                Languages = GetLanguageList()
+            };
+            return PartialView("_AIGenerateChecklistModal", model);
+        }
+
+        /// <summary>
+        /// Generate checklist with AI
+        /// </summary>
+        [HttpPost]
+        public async Task<JsonResult> GenerateChecklistWithAI([FromBody] AIGenerateChecklistInput input)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(input?.Description) || input.Description.Length < 10)
+                {
+                    return Json(new { success = false, message = L("PleaseProvideDescription") });
+                }
+
+                string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
+                string key = _appConfiguration["AzureOpenAI:Key"];
+                string deploymentName = _appConfiguration["AzureOpenAI:DeploymentName"] ?? "MyNextLevelAIDeployment";
+
+                if (string.IsNullOrEmpty(endpoint) || string.IsNullOrEmpty(key))
+                {
+                    return Json(new { success = false, message = "Azure OpenAI is not configured" });
+                }
+
+                var azureClient = new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+                var chatClient = azureClient.GetChatClient(deploymentName);
+
+                var systemPrompt = BuildChecklistSystemPrompt();
+                var userPrompt = BuildChecklistUserPrompt(input);
+
+                var messages = new ChatMessage[]
+                {
+                    new SystemChatMessage(systemPrompt),
+                    new UserChatMessage(userPrompt)
+                };
+
+                // Simple API call without options (C# 8.0 compatibility)
+                ChatCompletion completion = await chatClient.CompleteChatAsync(messages);
+
+                if (completion?.Content == null || completion.Content.Count == 0)
+                {
+                    return Json(new { success = false, message = "No response from AI" });
+                }
+
+                var responseJson = completion.Content[0].Text;
+
+                // Log raw response for debugging
+                Logger.Debug($"AI Raw Response: {responseJson?.Substring(0, Math.Min(500, responseJson?.Length ?? 0))}...");
+
+                responseJson = ExtractJsonFromResponse(responseJson);
+
+                var result = JsonSerializer.Deserialize<AIGenerateChecklistOutput>(responseJson, new JsonSerializerOptions
+                {
+                    PropertyNameCaseInsensitive = true
+                });
+
+                // Post-process to ensure proper structure
+                result = PostProcessGeneratedChecklist(result);
+
+                return Json(new { success = true, result = result });
+            }
+            catch (JsonException jsonEx)
+            {
+                Logger.Error($"JSON Parse Error: {jsonEx.Message}");
+                return Json(new { success = false, message = $"Failed to parse AI response: {jsonEx.Message}" });
+            }
+            catch (RequestFailedException rfEx)
+            {
+                Logger.Error($"Azure OpenAI Error: {rfEx.Message}");
+                return Json(new { success = false, message = $"Azure OpenAI Error: {rfEx.Message}" });
+            }
+            catch (Exception ex)
+            {
+                Logger.Error($"AI Generation Error: {ex.Message}", ex);
+                return Json(new { success = false, message = $"Error: {ex.Message}" });
+            }
+        }
+
+        /// <summary>
+        /// Suggest questions with AI for a section
+        /// </summary>
+        [HttpPost]
+        public async Task<JsonResult> SuggestQuestionsWithAI([FromBody] AISuggestQuestionsInput input)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(input?.SectionTitle))
+                {
+                    return Json(new { success = false, message = L("SectionTitleRequired") });
+                }
+
+                string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
+                string key = _appConfiguration["AzureOpenAI:Key"];
+                string deploymentName = _appConfiguration["AzureOpenAI:DeploymentName"] ?? "MyNextLevelAIDeployment";
+
+                if (string.IsNullOrEmpty(endpoint) || string.IsNullOrEmpty(key))
+                {
+                    return Json(new { success = false, message = "Azure OpenAI is not configured" });
+                }
+
+                var azureClient = new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+                var chatClient = azureClient.GetChatClient(deploymentName);
+
+                var systemPrompt = BuildSuggestQuestionsSystemPrompt();
+                var userPrompt = BuildSuggestQuestionsUserPrompt(input);
+
+                var messages = new ChatMessage[]
+                {
+                    new SystemChatMessage(systemPrompt),
+                    new UserChatMessage(userPrompt)
+                };
+
+                // Simple API call without options (C# 8.0 compatibility)
+                ChatCompletion completion = await chatClient.CompleteChatAsync(messages);
+
+                if (completion?.Content == null || completion.Content.Count == 0)
+                {
+                    return Json(new { success = false, message = "No response from AI" });
+                }
+
+                var responseJson = completion.Content[0].Text;
+
+                // Log raw response for debugging
+                Logger.Debug($"AI Suggest Raw Response: {responseJson?.Substring(0, Math.Min(500, responseJson?.Length ?? 0))}...");
+
+                responseJson = ExtractJsonFromResponse(responseJson);
+
+                var result = JsonSerializer.Deserialize<AISuggestQuestionsOutput>(responseJson, new JsonSerializerOptions
+                {
+                    PropertyNameCaseInsensitive = true
+                });
+
+                return Json(new { success = true, result = result });
+            }
+            catch (JsonException jsonEx)
+            {
+                Logger.Error($"JSON Parse Error in SuggestQuestions: {jsonEx.Message}");
+                return Json(new { success = false, message = $"Failed to parse AI response: {jsonEx.Message}" });
+            }
+            catch (RequestFailedException rfEx)
+            {
+                Logger.Error($"Azure OpenAI Error in SuggestQuestions: {rfEx.Message}");
+                return Json(new { success = false, message = $"Azure OpenAI Error: {rfEx.Message}" });
+            }
+            catch (Exception ex)
+            {
+                Logger.Error($"AI Suggest Error: {ex.Message}", ex);
+                return Json(new { success = false, message = $"Error: {ex.Message}" });
+            }
+        }
+
+        #region AI Helper Methods
+
+        private string BuildChecklistSystemPrompt()
+        {
+            return @"You are an expert safety and compliance checklist creator. Generate comprehensive inspection checklists based on user requirements.
+
+RESPONSE TYPES (use appropriate type for each question):
+- 'yesnona' for Yes/No/N/A questions (most common)
+- 'safeunsafe' for safety assessments
+- 'passfail' for equipment checks
+- 'compliant' for compliance questions
+- 'text' for open-ended observations
+- 'number' for measurements (include unit, min, max)
+- 'media' for photo/video capture
+- 'signature' for sign-offs
+- 'location' for GPS
+- 'datetime' for date/time
+
+STRUCTURE:
+- Start with Title Page (isTitlePage: true) with fields: site, inspectiondate, person
+- Group questions into logical sections
+- Order from most critical to least critical
+
+OPTIONS FORMAT (for multiple choice):
+- Positive: {""text"": ""Yes"", ""color"": ""#28a745"", ""score"": 1, ""flagged"": false}
+- Negative: {""text"": ""No"", ""color"": ""#dc3545"", ""score"": 0, ""flagged"": true}
+- Neutral: {""text"": ""N/A"", ""color"": ""#6c757d"", ""score"": null, ""flagged"": false}
+
+Return ONLY valid JSON:
+{
+  ""checklistName"": ""string"",
+  ""description"": ""string"",
+  ""pages"": [{
+    ""title"": ""string"",
+    ""description"": ""string"",
+    ""isTitlePage"": boolean,
+    ""items"": [{
+      ""type"": ""section"",
+      ""subtitle"": ""string"",
+      ""isRepeat"": false,
+      ""questions"": [{
+        ""question"": ""string"",
+        ""responseType"": ""string"",
+        ""required"": boolean,
+        ""isTitleField"": boolean,
+        ""options"": [],
+        ""settings"": {},
+        ""rationale"": ""string"",
+        ""complianceReference"": ""string""
+      }]
+    }]
+  }],
+  ""metadata"": {
+    ""totalPages"": number,
+    ""totalSections"": number,
+    ""totalQuestions"": number,
+    ""complianceStandards"": []
+  }
+}";
+        }
+
+        private string BuildChecklistUserPrompt(AIGenerateChecklistInput input)
+        {
+            var prompt = $"Create inspection checklist for: {input.Description}\n";
+
+            if (!string.IsNullOrEmpty(input.Industry))
+                prompt += $"Industry: {input.Industry}\n";
+
+            if (!string.IsNullOrEmpty(input.Language) && input.Language != "en")
+                prompt += $"Generate in: {GetLanguageName(input.Language)}\n";
+
+            if (input.IncludeComplianceStandards)
+                prompt += "Include compliance standards (OSHA, ISO, etc.)\n";
+
+            if (input.IncludeScoring)
+                prompt += "Add scoring to questions\n";
+
+            if (input.IncludeMediaCapture)
+                prompt += "Include photo requirements where appropriate\n";
+
+            if (input.TargetQuestionCount.HasValue)
+                prompt += $"Target ~{input.TargetQuestionCount} questions\n";
+
+            prompt += "\nReturn ONLY valid JSON.";
+            return prompt;
+        }
+
+        private string BuildSuggestQuestionsSystemPrompt()
+        {
+            return @"Suggest inspection questions for a section. Return unique, actionable questions.
+
+Return ONLY this JSON:
+{
+  ""suggestions"": [{
+    ""question"": ""string"",
+    ""responseType"": ""yesnona"",
+    ""required"": true,
+    ""options"": [
+      {""text"": ""Yes"", ""color"": ""#28a745"", ""score"": 1, ""flagged"": false},
+      {""text"": ""No"", ""color"": ""#dc3545"", ""score"": 0, ""flagged"": true},
+      {""text"": ""N/A"", ""color"": ""#6c757d"", ""score"": null, ""flagged"": false}
+    ],
+    ""rationale"": ""string"",
+    ""complianceReference"": ""string""
+  }]
+}";
+        }
+
+        private string BuildSuggestQuestionsUserPrompt(AISuggestQuestionsInput input)
+        {
+            var prompt = $"Section: {input.SectionTitle}\n";
+
+            if (!string.IsNullOrEmpty(input.ChecklistContext))
+                prompt += $"Context: {input.ChecklistContext}\n";
+
+            if (!string.IsNullOrEmpty(input.Industry))
+                prompt += $"Industry: {input.Industry}\n";
+
+            if (input.ExistingQuestions?.Any() == true)
+            {
+                prompt += "Existing questions (don't duplicate):\n";
+                foreach (var q in input.ExistingQuestions)
+                    prompt += $"- {q}\n";
+            }
+
+            prompt += $"\nSuggest {input.SuggestionCount} new questions. Return ONLY JSON.";
+            return prompt;
+        }
+
+        private string ExtractJsonFromResponse(string response)
+        {
+            if (string.IsNullOrEmpty(response)) return response;
+
+            var trimmed = response.Trim();
+
+            if (trimmed.StartsWith("```json"))
+            {
+                var endIndex = trimmed.LastIndexOf("```");
+                if (endIndex > 7)
+                    return trimmed.Substring(7, endIndex - 7).Trim();
+            }
+            else if (trimmed.StartsWith("```"))
+            {
+                var firstNewline = trimmed.IndexOf('\n');
+                var endIndex = trimmed.LastIndexOf("```");
+                if (firstNewline > 0 && endIndex > firstNewline)
+                    return trimmed.Substring(firstNewline + 1, endIndex - firstNewline - 1).Trim();
+            }
+
+            return trimmed;
+        }
+
+        private AIGenerateChecklistOutput PostProcessGeneratedChecklist(AIGenerateChecklistOutput result)
+        {
+            if (result == null) return new AIGenerateChecklistOutput();
+
+            result.Pages ??= new List<AIGeneratedPage>();
+
+            foreach (var page in result.Pages)
+            {
+                page.Items ??= new List<AIGeneratedItem>();
+                foreach (var item in page.Items)
+                {
+                    if (item.Type == "section" && item.Questions != null)
+                    {
+                        foreach (var q in item.Questions)
+                        {
+                            EnsureOptionColors(q.Options);
+                            if (page.IsTitlePage && IsTitleFieldType(q.ResponseType))
+                                q.IsTitleField = true;
+                        }
+                    }
+                }
+            }
+
+            // Calculate metadata
+            result.Metadata ??= new AIGenerationMetadata();
+            result.Metadata.TotalPages = result.Pages.Count;
+            result.Metadata.TotalSections = result.Pages.SelectMany(p => p.Items ?? new List<AIGeneratedItem>()).Count(i => i.Type == "section");
+            result.Metadata.TotalQuestions = result.Pages
+                .SelectMany(p => p.Items ?? new List<AIGeneratedItem>())
+                .Where(i => i.Type == "section")
+                .SelectMany(i => i.Questions ?? new List<AIGeneratedQuestion>())
+                .Count();
+            result.Metadata.GeneratedAt = DateTime.UtcNow;
+
+            return result;
+        }
+
+        private bool IsTitleFieldType(string responseType)
+        {
+            var types = new[] { "site", "inspectiondate", "person", "inspectionlocation", "documentnumber", "asset", "company" };
+            return types.Contains(responseType?.ToLower());
+        }
+
+        private void EnsureOptionColors(List<AIGeneratedOption> options)
+        {
+            if (options == null) return;
+
+            foreach (var opt in options)
+            {
+                if (!string.IsNullOrEmpty(opt.Color) && opt.Color.StartsWith("#")) continue;
+
+                var text = opt.Text?.ToLower() ?? "";
+                if (text == "yes" || text == "pass" || text == "safe" || text == "compliant")
+                {
+                    opt.Color = "#28a745";
+                    opt.Score = opt.Score ?? 1;
+                }
+                else if (text == "no" || text == "fail" || text == "unsafe" || text.Contains("non-compliant"))
+                {
+                    opt.Color = "#dc3545";
+                    opt.Score = opt.Score ?? 0;
+                    opt.Flagged = true;
+                }
+                else
+                {
+                    opt.Color = "#6c757d";
+                }
+            }
+        }
+
+        private string GetLanguageName(string code)
+        {
+            return code?.ToLower() switch
+            {
+                "ar" => "Arabic",
+                "es" => "Spanish",
+                "fr" => "French",
+                "de" => "German",
+                _ => "English"
+            };
+        }
+
+        private List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> GetIndustryList()
+        {
+            return new List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>
+            {
+                new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem { Value = "", Text = L("SelectIndustry") },
+                new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem { Value = "Manufacturing", Text = L("Manufacturing") },
+                new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem { Value = "Construction", Text = L("Construction") },
+                new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem { Value = "Healthcare", Text = L("Healthcare") },
+                new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem { Value = "Oil & Gas", Text = L("OilAndGas") },
+                new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem { Value = "Food & Beverage", Text = L("FoodAndBeverage") },
+                new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem { Value = "Retail", Text = L("Retail") },
+                new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem { Value = "Transportation", Text = L("Transportation") },
+                new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem { Value = "Hospitality", Text = L("Hospitality") },
+                new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem { Value = "Education", Text = L("Education") },
+                new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem { Value = "Other", Text = L("Other") }
+            };
+        }
+
+        private List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> GetLanguageList()
+        {
+            return new List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>
+            {
+                new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem { Value = "en", Text = "English" },
+                new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem { Value = "ar", Text = "العربية" }
+            };
+        }
+
+        #endregion
 
         #endregion
 

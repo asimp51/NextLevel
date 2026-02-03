@@ -29,6 +29,7 @@ using GRC.BCM;
 using Abp.BackgroundJobs;
 using GRC.Chat;
 using Abp.RealTime;
+using Abp.Timing;
 
 namespace GRC.Inpection
 {
@@ -933,6 +934,55 @@ namespace GRC.Inpection
             await _inspectionRepository.UpdateAsync(inspection);
         }
 
+        /// <summary>
+        /// Updates NC title and description
+        /// </summary>
+        [AbpAuthorize(AppPermissions.Pages_Inspections_Edit)]
+        public async Task UpdateNonConformity(UpdateNonConformityInput input)
+        {
+            var inspection = await _inspectionRepository.FirstOrDefaultAsync(input.InspectionId);
+            if (inspection == null)
+            {
+                throw new UserFriendlyException(L("InspectionNotFound"));
+            }
+
+            var data = ParseJsonData(inspection.JsonData);
+            var (question, nc) = FindNonConformity(data, input.NcId);
+
+            if (nc == null)
+            {
+                throw new UserFriendlyException(L("NonConformityNotFound"));
+            }
+
+            // Store old values for audit trail
+            var oldTitle = nc.Title;
+            var oldDescription = nc.Description;
+
+            // Update NC
+            nc.Title = input.Title;
+            nc.Description = input.Description;
+
+            // Add audit trail entry
+            var changes = new List<string>();
+            if (oldTitle != input.Title)
+            {
+                changes.Add($"Title changed from '{oldTitle}' to '{input.Title}'");
+            }
+            if (oldDescription != input.Description)
+            {
+                changes.Add($"Description updated");
+            }
+
+            if (changes.Any())
+            {
+                AddAuditTrailEntry(data, AuditTrailActions.NC_UPDATED, input.NcId, question.Id, null,
+                    string.Join("; ", changes));
+            }
+
+            inspection.JsonData = SerializeJsonData(data);
+            await _inspectionRepository.UpdateAsync(inspection);
+        }
+
         [AbpAuthorize(AppPermissions.Pages_Inspections)]
         public async Task<List<NonConformityListItemDto>> GetNonConformitiesList(int inspectionId)
         {
@@ -963,6 +1013,7 @@ namespace GRC.Inpection
                             {
                                 NcId = nc.NcId,
                                 QuestionId = question.Id,
+                                QuestionText = question.Question,  // The actual question text
                                 Title = nc.Title,
                                 Description = nc.Description,
                                 Location = nc.Location,
@@ -1955,6 +2006,7 @@ namespace GRC.Inpection
 
         /// <summary>
         /// Gets a single checklist question for edit with pagination info
+        /// Supports filtering by TitleIndex and SubtitleIndex for tab-based navigation
         /// </summary>
         public async Task<GetChecklistQuestionForEditOutput> GetChecklistQuestionForEdit(GetChecklistQuestionInput input)
         {
@@ -1975,36 +2027,35 @@ namespace GRC.Inpection
                 throw new UserFriendlyException(L("NoChecklistDataAvailable"));
             }
 
-            // Flatten questions for pagination
-            var allQuestions = new List<(InspectionQuestionDto Question, string TitleName, string SubtitleName, int TitleIndex, int SubtitleIndex, int QuestionIndex)>();
-            for (int ti = 0; ti < checklistData.Titles.Count; ti++)
+            // Validate TitleIndex and SubtitleIndex
+            var titleIndex = Math.Max(0, Math.Min(input.TitleIndex, checklistData.Titles.Count - 1));
+            var title = checklistData.Titles[titleIndex];
+
+            if (title.Subtitles == null || !title.Subtitles.Any())
             {
-                var title = checklistData.Titles[ti];
-                if (title.Subtitles != null)
-                {
-                    for (int si = 0; si < title.Subtitles.Count; si++)
-                    {
-                        var subtitle = title.Subtitles[si];
-                        if (subtitle.Questions != null)
-                        {
-                            for (int qi = 0; qi < subtitle.Questions.Count; qi++)
-                            {
-                                allQuestions.Add((subtitle.Questions[qi], title.Title, subtitle.Subtitle, ti, si, qi));
-                            }
-                        }
-                    }
-                }
+                throw new UserFriendlyException(L("NoSubtitlesInTitle"));
             }
 
-            var totalQuestions = allQuestions.Count;
-            if (totalQuestions == 0)
+            var subtitleIndex = Math.Max(0, Math.Min(input.SubtitleIndex, title.Subtitles.Count - 1));
+            var subtitle = title.Subtitles[subtitleIndex];
+
+            if (subtitle.Questions == null || !subtitle.Questions.Any())
             {
-                throw new UserFriendlyException(L("NoQuestionsInChecklist"));
+                throw new UserFriendlyException(L("NoQuestionsInSubtitle"));
             }
+
+            // Get questions for this specific subtitle
+            var subtitleQuestions = new List<(InspectionQuestionDto Question, int QuestionIndex)>();
+            for (int qi = 0; qi < subtitle.Questions.Count; qi++)
+            {
+                subtitleQuestions.Add((subtitle.Questions[qi], qi));
+            }
+
+            var totalQuestions = subtitleQuestions.Count;
 
             // Validate page number
             var pageNumber = Math.Max(1, Math.Min(input.PageNumber, totalQuestions));
-            var currentQuestion = allQuestions[pageNumber - 1];
+            var currentQuestion = subtitleQuestions[pageNumber - 1];
 
             // Get lookup data for inspection
             var inspectionType = inspection.InspectionTypeId.HasValue
@@ -2017,11 +2068,19 @@ namespace GRC.Inpection
                 ? await _lookup_organizationUnitRepository.FirstOrDefaultAsync(inspection.OrganizationUnitId.Value)
                 : null;
 
-            // Calculate answered count
-            var answeredCount = allQuestions.Count(q => q.Question.FindingId.HasValue && q.Question.FindingId.Value > 0);
+            // Get checklist name from ChecklistDetail
+            string checklistName = null;
+            if (inspection.ChecklistId.HasValue)
+            {
+                var checklist = await _checklistDetailRepository.FirstOrDefaultAsync(inspection.ChecklistId.Value);
+                checklistName = checklist?.ChecklistName;
+            }
 
-            // Get answered pages status
-            var answeredPagesStatus = GetAnsweredPagesStatusFromData(allQuestions);
+            // Calculate answered count for this subtitle
+            var answeredCount = subtitleQuestions.Count(q => q.Question.FindingId.HasValue && q.Question.FindingId.Value > 0);
+
+            // Get answered pages status for this subtitle
+            var answeredPagesStatus = GetAnsweredPagesStatusFromSubtitleData(subtitleQuestions);
 
             return new GetChecklistQuestionForEditOutput
             {
@@ -2031,15 +2090,15 @@ namespace GRC.Inpection
                 InspectionType = inspectionType?.Title,
                 InspectionLocation = inspectionLocation?.Title,
                 Department = department?.DisplayName,
-                ChecklistName = inspection.ChecklistName,
+                ChecklistName = checklistName,
 
                 QuestionId = currentQuestion.Question.Id,
                 QuestionGuid = currentQuestion.Question.Id,
                 Question = currentQuestion.Question.Question,
-                TitleName = currentQuestion.TitleName,
-                SubtitleName = currentQuestion.SubtitleName,
-                TitleIndex = currentQuestion.TitleIndex,
-                SubtitleIndex = currentQuestion.SubtitleIndex,
+                TitleName = title.Title,
+                SubtitleName = subtitle.Subtitle,
+                TitleIndex = titleIndex,
+                SubtitleIndex = subtitleIndex,
                 QuestionIndex = currentQuestion.QuestionIndex,
 
                 FindingId = currentQuestion.Question.FindingId,
@@ -2058,6 +2117,43 @@ namespace GRC.Inpection
 
                 AnsweredPagesStatus = answeredPagesStatus
             };
+        }
+
+        /// <summary>
+        /// Helper to get answered pages status from subtitle questions
+        /// </summary>
+        private AnsweredPagesStatusDto GetAnsweredPagesStatusFromSubtitleData(
+            List<(InspectionQuestionDto Question, int QuestionIndex)> questions)
+        {
+            var status = new AnsweredPagesStatusDto();
+
+            for (int i = 0; i < questions.Count; i++)
+            {
+                var pageNumber = i + 1;
+                var findingId = questions[i].Question.FindingId;
+
+                if (findingId.HasValue)
+                {
+                    switch (findingId.Value)
+                    {
+                        case 1: // Compliant - Green
+                            status.CompliantPages.Add(pageNumber);
+                            break;
+                        case 2: // Non-Compliant - Red
+                            status.NonCompliantPages.Add(pageNumber);
+                            break;
+                        case 3: // Not Audited - Yellow
+                            status.NotAuditedPages.Add(pageNumber);
+                            break;
+                        case 4: // Not Applicable - Blue
+                            status.NotApplicablePages.Add(pageNumber);
+                            break;
+                    }
+                }
+                // Unanswered pages are not added to any list (Gray)
+            }
+
+            return status;
         }
 
         /// <summary>
@@ -2233,6 +2329,50 @@ namespace GRC.Inpection
         }
 
         /// <summary>
+        /// Gets answered pages by finding status for a specific subtitle (used for tab-based navigation)
+        /// </summary>
+        public async Task<AnsweredPagesStatusDto> GetAnsweredPagesByFindingStatusForSubtitle(GetChecklistQuestionInput input)
+        {
+            var inspection = await _inspectionRepository.FirstOrDefaultAsync(input.InspectionId);
+            if (inspection == null || string.IsNullOrEmpty(inspection.JsonData))
+            {
+                return new AnsweredPagesStatusDto();
+            }
+
+            var checklistData = Newtonsoft.Json.JsonConvert.DeserializeObject<InspectionChecklistJsonDto>(inspection.JsonData);
+            if (checklistData?.Titles == null || !checklistData.Titles.Any())
+            {
+                return new AnsweredPagesStatusDto();
+            }
+
+            // Validate TitleIndex and SubtitleIndex
+            var titleIndex = Math.Max(0, Math.Min(input.TitleIndex, checklistData.Titles.Count - 1));
+            var title = checklistData.Titles[titleIndex];
+
+            if (title.Subtitles == null || !title.Subtitles.Any())
+            {
+                return new AnsweredPagesStatusDto();
+            }
+
+            var subtitleIndex = Math.Max(0, Math.Min(input.SubtitleIndex, title.Subtitles.Count - 1));
+            var subtitle = title.Subtitles[subtitleIndex];
+
+            if (subtitle.Questions == null || !subtitle.Questions.Any())
+            {
+                return new AnsweredPagesStatusDto();
+            }
+
+            // Get questions for this specific subtitle
+            var subtitleQuestions = new List<(InspectionQuestionDto Question, int QuestionIndex)>();
+            for (int qi = 0; qi < subtitle.Questions.Count; qi++)
+            {
+                subtitleQuestions.Add((subtitle.Questions[qi], qi));
+            }
+
+            return GetAnsweredPagesStatusFromSubtitleData(subtitleQuestions);
+        }
+
+        /// <summary>
         /// Gets completion status for inspection (total, answered, unanswered)
         /// </summary>
         public async Task<InspectionCompletionStatusDto> GetCompletionStatus(int inspectionId)
@@ -2326,6 +2466,87 @@ namespace GRC.Inpection
                 Message = L("InspectionCompletedSuccessfully"),
                 NewStatus = 3
             };
+        }
+
+        #endregion
+
+        #region Report Settings
+
+        /// <summary>
+        /// Saves report settings for an inspection
+        /// </summary>
+        public async Task SaveReportSettings(SaveReportSettingsInput input)
+        {
+            var inspection = await _inspectionRepository.FirstOrDefaultAsync(input.InspectionId);
+            if (inspection == null)
+            {
+                throw new UserFriendlyException(L("InspectionNotFound"));
+            }
+
+            inspection.ReportSettings = input.ReportSettings;
+            await _inspectionRepository.UpdateAsync(inspection);
+        }
+
+        /// <summary>
+        /// Gets report settings for an inspection (falls back to checklist defaults if not set)
+        /// </summary>
+        public async Task<ReportSettingsDto> GetReportSettings(int inspectionId)
+        {
+            var inspection = await _inspectionRepository.FirstOrDefaultAsync(inspectionId);
+            if (inspection == null)
+            {
+                throw new UserFriendlyException(L("InspectionNotFound"));
+            }
+
+            var result = new ReportSettingsDto
+            {
+                InspectionId = inspectionId
+            };
+
+            // Check if inspection has its own settings
+            if (!string.IsNullOrEmpty(inspection.ReportSettings))
+            {
+                result.ReportSettings = inspection.ReportSettings;
+                result.IsDefault = false;
+            }
+            // Fall back to checklist default settings
+            else if (inspection.ChecklistId.HasValue)
+            {
+                var checklist = await _checklistDetailRepository.FirstOrDefaultAsync(inspection.ChecklistId.Value);
+                if (checklist != null && !string.IsNullOrEmpty(checklist.ReportSettings))
+                {
+                    result.ReportSettings = checklist.ReportSettings;
+                    result.IsDefault = true;
+                }
+            }
+
+            // If still no settings, use default (all sections enabled)
+            if (string.IsNullOrEmpty(result.ReportSettings))
+            {
+                result.ReportSettings = "{\"header\":true,\"details\":true,\"summary\":true,\"questions\":true,\"notes\":true,\"media\":true,\"actions\":true,\"signatures\":true,\"footer\":true}";
+                result.IsDefault = true;
+            }
+
+            // Parse the JSON to set individual flags
+            try
+            {
+                var settings = Newtonsoft.Json.JsonConvert.DeserializeObject<dynamic>(result.ReportSettings);
+                result.Header = settings?.header ?? true;
+                result.Details = settings?.details ?? true;
+                result.Summary = settings?.summary ?? true;
+                result.Questions = settings?.questions ?? true;
+                result.Notes = settings?.notes ?? true;
+                result.Media = settings?.media ?? true;
+                result.Actions = settings?.actions ?? true;
+                result.Signatures = settings?.signatures ?? true;
+                result.Footer = settings?.footer ?? true;
+            }
+            catch
+            {
+                // If JSON parsing fails, use defaults
+            }
+
+            return result;
         }
 
         #endregion

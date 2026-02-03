@@ -146,6 +146,12 @@
                 $(document).off('focusin.modal');
             });
 
+            // Handle file input label update for resubmit
+            modal.find('#ResubmitFile').on('change', function () {
+                var fileName = $(this).val().split('\\').pop();
+                $(this).next('.custom-file-label').html(fileName || app.localize('ChooseFile'));
+            });
+
             modal.find("input[name='moveAfter']").on('change', function (event, state) {
                 debugger;
                 if (event.target.checked) {
@@ -784,14 +790,21 @@
             if (!_$projectFileInformationForm.valid()) {
                 return;
             }
-            debugger;
-
 
             var projectFile = _$projectFileInformationForm.serializeFormToObject();
+            var isResubmit = $('#isResubmit').val() === 'true';
+
+            // Check if this is a resubmit and validate file upload
+            if (isResubmit) {
+                var fileInput = document.getElementById('ResubmitFile');
+                if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
+                    abp.message.warn(app.localize('PleaseSelectFile'));
+                    return;
+                }
+            }
+
             var Approvers = [];
             var elements = document.getElementsByClassName('aprrover');
-
-            // Initialize an array to hold the DropDownTree instances
 
             // Iterate through the elements and get each DropDownTree instance
             for (var i = 0; i < elements.length; i++) {
@@ -804,17 +817,6 @@
                     }
                 }
             }
-            //  var dropDownTreeInstance = ej.base.getComponent(document.getElementsByClassName('aprrover'), 'dropdowntree');
-
-            //$(".aprrover").each(function () {
-            //    debugger;
-
-            //});
-            //$.each(projectFile.Repeated, function (i, val) {
-
-            //    console.log(val.Approvees);
-            //    Approvers.push(val.Approvees);
-            //});
 
             projectFile.Approvers = Approvers;
             projectFile.FlowType = parseInt($('input[name="flowType"]:checked').val());
@@ -832,35 +834,83 @@
             if (projectFile.FlowType === 3 || Approvers.length > 0 || projectFile.isApproved == "true") {
                 abp.ui.setBusy("#" + modalId);
 
-                _projectFilesService.update(
-                    projectFile
-                ).done(function () {
-                    abp.notify.info(app.localize('SavedSuccessfully'));
-                    $(".approval").text(app.localize('ViewApprovalWorkflow'))
-                    $("#start").hide()
-                    $("#startAndcancel").show()
-                    debugger;
+                // Handle resubmit with file upload
+                if (isResubmit) {
+                    var formData = new FormData();
+                    var fileInput = document.getElementById('ResubmitFile');
+                    formData.append('File', fileInput.files[0]);
+                    formData.append('DocumentName', projectFile.documentName || '');
+                    formData.append('Version', projectFile.version || '1.0');
+                    formData.append('Resolution', projectFile.resolution || '');
+                    formData.append('FlowType', projectFile.FlowType);
+                    formData.append('ParentId', projectFile.parentId || '');
+                    formData.append('ProjectId', projectFile.projectId || '');
+                    formData.append('ModuleId', projectFile.moduleId || '');
+                    formData.append('RecordId', projectFile.recordId || '');
+                    formData.append('MoveAfter', projectFile.moveAfter || 'false');
+                    formData.append('MoveAfterId', projectFile.moveAfterId || '');
+                    formData.append('MoveAfterName', projectFile.moveAfterName || '');
 
-                    var href = document.location.href;
-                    var lastPathSegment = href.substr(href.lastIndexOf('/') + 1);
-                    if (lastPathSegment == "DocumentManagements" || lastPathSegment == "DocumentManagements#") {
-                        abp.event.trigger('app.createOrEditDocumentManagementModalSaved');
-                        abp.event.trigger('app.ReloadProjectFileApproverModel', { Id: $("#id").val() });
-
+                    // Add approvers
+                    for (var k = 0; k < Approvers.length; k++) {
+                        formData.append('Approvers[' + k + ']', Approvers[k]);
                     }
-                    else
-                        abp.event.trigger('app.OpenWorkflow', { isClose: true });
-                    _modalManager.close();
 
-                }).always(function () {
-                    abp.ui.clearBusy("#" + modalId);
-                    _modalManager.close();
+                    // Add custom workflow definition if FlowType=3
+                    if (projectFile.FlowType === 3 && customWorkflowDefinition) {
+                        formData.append('WorkflowDefinition', JSON.stringify(customWorkflowDefinition));
+                        formData.append('WorkflowType', customWorkflowDefinition.workflowType);
+                    }
 
-                });
+                    $.ajax({
+                        url: abp.appPath + 'App/ProjectFiles/ResubmitDocument',
+                        type: 'POST',
+                        data: formData,
+                        processData: false,
+                        contentType: false,
+                        success: function (result) {
+                            abp.ui.clearBusy("#" + modalId);
+                            abp.notify.success(app.localize('DocumentResubmittedSuccessfully'));
+                            abp.event.trigger('app.createOrEditDocumentManagementModalSaved');
+                            abp.event.trigger('app.viewProjectFileModalSaved');
+                            _modalManager.close();
+                        },
+                        error: function (error) {
+                            abp.ui.clearBusy("#" + modalId);
+                            abp.notify.error(app.localize('ErrorResubmittingDocument'));
+                            console.error('Error resubmitting document:', error);
+                        }
+                    });
+                } else {
+                    // Normal update (not resubmit)
+                    _projectFilesService.update(
+                        projectFile
+                    ).done(function () {
+                        abp.notify.info(app.localize('SavedSuccessfully'));
+                        $(".approval").text(app.localize('ViewApprovalWorkflow'))
+                        $("#start").hide()
+                        $("#startAndcancel").show()
+
+                        var href = document.location.href;
+                        var lastPathSegment = href.substr(href.lastIndexOf('/') + 1);
+                        if (lastPathSegment == "DocumentManagements" || lastPathSegment == "DocumentManagements#") {
+                            abp.event.trigger('app.createOrEditDocumentManagementModalSaved');
+                            abp.event.trigger('app.ReloadProjectFileApproverModel', { Id: $("#id").val() });
+
+                        }
+                        else
+                            abp.event.trigger('app.OpenWorkflow', { isClose: true });
+                        _modalManager.close();
+
+                    }).always(function () {
+                        abp.ui.clearBusy("#" + modalId);
+                        _modalManager.close();
+
+                    });
+                }
             }
             else {
-                abp.notify.warn("Select the atleast one approver");
-
+                abp.notify.warn(app.localize('SelectAtLeastOneApprover'));
             }
         };
 

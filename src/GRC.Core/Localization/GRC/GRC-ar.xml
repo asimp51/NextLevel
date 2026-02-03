@@ -12,6 +12,96 @@
 		<text name="DeleteKPIReportTemplate">حذف نموذج تقرير مؤشرات الأداء</text>
 		<text name="KPIReportTemplates">نماذج تقارير مؤشرات الأداء</text>
 
+		<!-- Visual Checklist Builder -->
+		<text name="TitlePage">صفحة العنوان</text>
+		<text name="UntitledPage">صفحة بدون عنوان</text>
+		<text name="Build">بناء</text>
+		<text name="AddQuestion">إضافة سؤال</text>
+		<text name="AddSection">إضافة قسم</text>
+		<text name="TitlePageFields">حقول صفحة العنوان</text>
+		<text name="InspectionDate">تاريخ التفتيش</text>
+		<text name="DocumentNumber">رقم المستند</text>
+		<text name="ResponseTypes">أنواع الإجابات</text>
+		<text name="MultipleChoice">اختيار متعدد</text>
+		<text name="TextAnswer">إجابة نصية</text>
+		<text name="Slider">شريط التمرير</text>
+		<text name="Annotation">تعليق توضيحي</text>
+		<text name="MobilePreview">معاينة الجوال</text>
+		<text name="HidePreview">إخفاء المعاينة</text>
+		<text name="ShowPreview">إظهار المعاينة</text>
+		<text name="PageTitle">عنوان الصفحة</text>
+		<text name="MoveUp">تحريك لأعلى</text>
+		<text name="MoveDown">تحريك لأسفل</text>
+		<text name="PageDescriptionHint">أضف وصف أو تعليمات الصفحة</text>
+		<text name="RepeatSection">قسم متكرر</text>
+		<text name="ToggleRepeat">تبديل التكرار</text>
+		<text name="SectionTitle">عنوان القسم</text>
+		<text name="TypeQuestion">اكتب سؤالك</text>
+		<text name="AddLogic">إضافة منطق</text>
+		<text name="CustomResponses">إجابات مخصصة</text>
+		<text name="YesNoNA">نعم / لا / غير متاح</text>
+		<text name="SafeUnsafe">آمن / غير آمن / غير متاح</text>
+		<text name="PassFail">ناجح / راسب / غير متاح</text>
+		<text name="CompliantNonCompliant">متوافق / غير متوافق / غير متاح</text>
+		<text name="PhotoVideo">صورة / فيديو</text>
+		<text name="AddResponse">إضافة إجابة</text>
+		<text name="UploadAnnotationImage">ارفع صورة للتعليق عليها</text>
+		<text name="EnterInstructionText">أدخل نص التعليمات</text>
+		<text name="LogicConditions">شروط المنطق</text>
+		<text name="AddCondition">إضافة شرط</text>
+		<text name="If">إذا</text>
+		<text name="SelectQuestion">اختر سؤال</text>
+		<text name="NotEquals">لا يساوي</text>
+		<text name="GreaterThan">أكبر من</text>
+		<text name="LessThan">أقل من</text>
+		<text name="ShowQuestion">إظهار السؤال</text>
+		<text name="HideQuestion">إخفاء السؤال</text>
+		<text name="MakeRequired">جعله إلزامي</text>
+		<text name="SkipToPage">الانتقال إلى صفحة</text>
+		<text name="ResponseScoring">تقييم الإجابات</text>
+		<text name="AddNote">إضافة ملاحظة</text>
+		<text name="ResponseColor">لون الإجابة</text>
+		<text name="ResponseText">نص الإجابة</text>
+		<text name="FlagResponse">تمييز الإجابة</text>
+		<text name="ResponseScore">درجة الإجابة</text>
+		<text name="EnterTemplateName">أدخل اسم القالب</text>
+		<text name="AddDescription">أضف وصف (اختياري)</text>
+		<text name="Repeat">تكرار</text>
+		<text name="PageOf">صفحة {0} من {1}</text>
+		<text name="SiteHint">اختر الموقع المراد تفتيشه</text>
+		<text name="InspectionDateHint">تاريخ التفتيش</text>
+		<text name="Person">شخص</text>
+		<text name="PersonHint">الشخص الذي يجري التفتيش</text>
+		<text name="InspectionLocationHint">الموقع المراد تفتيشه</text>
+		<text name="DocumentNumberHint">رقم المستند تلقائي أو يدوي</text>
+		<text name="AssetHint">الأصل المراد تفتيشه</text>
+		<text name="CompanyHint">الشركة أو المنظمة</text>
+		<text name="SelectSite">اختر الموقع</text>
+		<text name="SelectPerson">اختر الشخص</text>
+		<text name="SelectLocation">اختر الموقع</text>
+		<text name="SelectAsset">اختر الأصل</text>
+		<text name="SelectCompany">اختر الشركة</text>
+		<text name="ScoringNotAvailable">التقييم متاح فقط لأسئلة الاختيار المتعدد</text>
+		<text name="PleaseEnterChecklistName">الرجاء إدخال اسم قائمة التحقق</text>
+		<text name="LastSaved">آخر حفظ</text>
+		<text name="DeletePageConfirmation">هل أنت متأكد من حذف هذه الصفحة؟</text>
+		<text name="NoteEnabled">ستكون الملاحظة مطلوبة لهذا السؤال</text>
+		<text name="MediaEnabled">سيكون التقاط الوسائط مطلوباً لهذا السؤال</text>
+		<text name="ActionEnabled">سيكون الإجراء مطلوباً للإجابات المميزة</text>
+		<text name="ReportSettingsComingSoon">إعدادات التقرير قريباً</text>
+		<text name="AccessSettingsComingSoon">إعدادات الوصول قريباً</text>
+		<text name="BulkEditComingSoon">ميزة التحرير المجمع قريباً</text>
+		<text name="Safe">آمن</text>
+		<text name="Unsafe">غير آمن</text>
+		<text name="Pass">ناجح</text>
+		<text name="Fail">راسب</text>
+		<text name="VisualBuilder">المصمم المرئي</text>
+		<text name="Preview">معاينة</text>
+		<text name="Mobile">الجوال</text>
+		<text name="Tablet">الجهاز اللوحي</text>
+		<text name="Desktop">سطح المكتب</text>
+		<text name="NoContentToPreview">لا يوجد محتوى للمعاينة</text>
+
 		<text name="Exercises">تمارين</text>
 		<text name="GRC.BCM.BCExercise">تمرين استمرارية الأعمال</text>
 		<text name="ScheduledDate">التاريخ المقرر</text>
@@ -1311,7 +1401,6 @@
 		<text name="EquipSpecified">محدد؟</text>
 		<text name="EquipAvailable">متوفر؟</text>
 		<text name="EquipUsed">يتم استخدامه؟</text>
-		<text name="NA">غير مطبق</text>
 		<text name="ActiveAuditor">مدققون نشطون</text>
 
 		<text name="AffectedBodyPart">أجزاء الجسم المتأثرة</text>
@@ -1633,7 +1722,6 @@
 		<text name="CARList">قائمة الإجراءات التصحيحية</text>
 
 		<text name="GRC.CAR.5Why">5 لماذا</text>
-		<text name="Questions">الأسئلة</text>
 		<text name="5WhiesHeaderInfo">معلومات رأس 5 لماذا</text>
 		<text name="CreateNew5Why">إنشاء 5 لماذا جديد</text>
 		<text name="Edit5Why">تحرير 5 لماذا</text>
@@ -2516,7 +2604,6 @@
 				<text name="MasterRecordId">معرف السجل الرئيسي</text>
 				<text name="KeyResult">النتيجة الرئيسية</text>
 				<text name="GRC.ObjectiveManagement.KeyResult">النتيجة الرئيسية</text>
-				<text name="Score">النتيجة</text>
 				<text name="Taskslist">قائمة مهامي</text>
 
 				<text name="AddKeyResult">إضافة نتيجة رئيسية جديدة</text>
@@ -2581,7 +2668,48 @@
 				<text name="ChecklistDataNotFound">تعذر العثور على بيانات قائمة المراجعة أو أنها فارغة.</text>
 				<text name="InspectionCompletedSuccessfully">تم إكمال الفحص بنجاح</text>
 				<text name="ProgressSavedSuccessfully">تم حفظ التقدم بنجاح</text>
+				<text name="QuestionActions">إجراءات السؤال</text>
+				<text name="AddAnotherResponse">إضافة استجابة أخرى</text>
+				<text name="CompleteInspectionConfirmation">هل أنت متأكد من إكمال هذا الفحص؟ لا يمكن التراجع عن هذا الإجراء.</text>
+				<text name="RequiredQuestionsNotAnswered">الأسئلة المطلوبة لم تتم الإجابة عليها</text>
+				<text name="PleaseAnswerRequiredQuestions">يرجى الإجابة على الأسئلة المطلوبة التالية</text>
+				<text name="AndMore">و {0} أخرى</text>
+				<text name="ErrorCompletingInspection">خطأ في إكمال الفحص</text>
+				<text name="ErrorSendingMessage">خطأ في إرسال الرسالة</text>
+				<text name="EnterYourAnswer">أدخل إجابتك</text>
+				<text name="EnterNumber">أدخل الرقم</text>
+				<text name="AddPhoto">إضافة صورة</text>
+				<text name="TapToSign">انقر للتوقيع</text>
+				<text name="AddAnnotation">إضافة تعليق توضيحي</text>
+				<text name="SelectImageToAnnotate">اختر صورة للتعليق التوضيحي</text>
+				<text name="TypeHere">اكتب هنا</text>
+				<text name="GetCurrentLocation">الحصول على الموقع الحالي</text>
+				<text name="GettingLocation">جاري الحصول على الموقع</text>
+				<text name="UpdateLocation">تحديث الموقع</text>
+				<text name="YourLocation">موقعك</text>
+				<text name="GeolocationNotSupported">تحديد الموقع الجغرافي غير مدعوم في متصفحك</text>
+				<text name="LocationError">خطأ في الحصول على الموقع</text>
+				<text name="LocationPermissionDenied">تم رفض إذن الموقع. يرجى السماح بالوصول إلى الموقع.</text>
+				<text name="LocationUnavailable">معلومات الموقع غير متوفرة</text>
+				<text name="LocationTimeout">انتهت مهلة طلب الموقع</text>
+				<text name="SelectUsers">اختر المستخدمين</text>
+				<text name="EnterMessageForUsers">أدخل رسالة للمستخدمين المحددين</text>
+				<text name="SendToInternalFeatureComingSoon">ميزة الإرسال الداخلي قيد التنفيذ</text>
+				<text name="AttachMedia">إرفاق وسائط</text>
+				<text name="AddMedia">إضافة وسائط</text>
+				<text name="CreateAction">إنشاء إجراء</text>
+				<text name="EnterNoteHere">أدخل ملاحظتك هنا...</text>
+				<text name="NoteSaved">تم حفظ الملاحظة</text>
 				<text name="NoDataToSave">لا توجد بيانات للحفظ</text>
+				<text name="TapToCheck">انقر للتحديد</text>
+				<text name="TapToAddMedia">انقر لإضافة صورة/فيديو</text>
+				<text name="TapToAnnotate">انقر للتعليق على الصورة</text>
+				<text name="AddPageToStart">أضف صفحة للبدء في البناء</text>
+				<text name="Complete">مكتمل</text>
+				<text name="SelectDateTime">اختر التاريخ والوقت</text>
+				<text name="SelectTime">اختر الوقت</text>
+				<text name="InstructionPlaceholder">معلومات للمفتش...</text>
+				<text name="UntitledChecklist">قائمة تحقق بدون عنوان</text>
 				<text name="PleaseAddAtLeastOneQuestion">يرجى إضافة سؤال واحد على الأقل</text>
 				<text name="ActionPlanTitle">عنوان خطة العمل</text>
 				<text name="HighLevelPlan">الخطة عالية المستوى</text>
@@ -3192,7 +3320,6 @@
 				<text name="EditDay">تعديل اليوم</text>
 				<text name="New">جديد</text>
 				<text name="GeneralInformation">معلومات عامة</text>
-				<text name="Summary">الملخص</text>
 				<text name="RiskTaxonomyScan">مسح تصنيف المخاطر</text>
 				<text name="StrategicGoals">الأهداف الاستراتيجية</text>
 				<text name="DepartmentalObjectives">الأهداف القسمية</text>
@@ -3370,6 +3497,11 @@
 				<text name="CreateChecklistInSetup">يرجى إنشاء قائمة مراجعة في صفحة إعداد الفحص أولاً.</text>
 				<text name="ChecklistAttachedSuccessfully">تم إرفاق قائمة المراجعة بنجاح</text>
 				<text name="PleaseSelectChecklist">يرجى اختيار قائمة مراجعة</text>
+				<text name="SelectProcesses">اختر العمليات</text>
+				<text name="NoProcessesAvailable">لا توجد عمليات متاحة</text>
+				<text name="ProcessesSelected">عمليات محددة</text>
+				<text name="PleaseSelectChecklistType">يرجى اختيار نوع قائمة التحقق (حسب البند أو حسب العملية)</text>
+				<text name="PleaseSelectAtLeastOneProcess">يرجى اختيار عملية واحدة على الأقل قبل الحفظ</text>
 				<text name="SearchChecklists">البحث في قوائم المراجعة</text>
 				<text name="NoChecklistsFound">لم يتم العثور على قوائم مراجعة مطابقة لبحثك</text>
 				<text name="Items">عناصر</text>
@@ -3431,6 +3563,12 @@
 				<text name="ExpandAll">توسيع الكل</text>
 				<text name="CollapseAll">طي الكل</text>
 				<text name="ObjectivesComprehensiveReport">التقرير الشامل للأهداف</text>
+				<text name="SelectObjectiveTypeToViewReport">اختر نوع الهدف لعرض التقرير</text>
+				<text name="SelectFromDropdownAbove">اختر من القائمة أعلاه</text>
+				<text name="KeyResultsAndProgress">النتائج الرئيسية والتقدم</text>
+				<text name="NoObjectivesFound">لم يتم العثور على أهداف</text>
+				<text name="PdfDownloadedSuccessfully">تم تحميل PDF بنجاح</text>
+				<text name="ErrorDownloadingPdf">خطأ في تحميل PDF</text>
 
 				<text name="MeetingMinutes">محضر الاجتماع</text>
 
@@ -3562,7 +3700,6 @@
 				<text name="ForgotPassword">نسيت كلمة المرور؟</text>
 				<text name="DontYouHaveAnAccount">أليس لديك حساب؟</text>
 				<text name="CreateAnAccount">إنشاء حساب</text>
-				<text name="Pages">الصفحات</text>
 				<text name="RoleName">اسم الدور</text>
 				<text name="EditRole">تعديل الدور</text>
 				<text name="CreateNewRole">إنشاء دور جديد</text>
@@ -3906,6 +4043,7 @@
 				<text name="LoginForUsers">تسجيل الدخول للمستخدمين</text>
 				<text name="LoginAsThisUser">تسجيل الدخول كهذا المستخدم</text>
 				<text name="BackToMyAccount">العودة إلى حسابي</text>
+				<text name="BackToObjectives">العودة إلى الأهداف</text>
 				<text name="LoginForTenants">تسجيل الدخول للمستأجرين</text>
 				<text name="LoginAsThisTenant">تسجيل الدخول كهذا المستأجر</text>
 				<text name="AuditLogImpersonatedOperationInfo">ملاحظة: يتم تنفيذ هذه العملية بواسطة مستخدم آخر نيابة عن هذا المستخدم.</text>
@@ -4041,6 +4179,19 @@
 				<text name="ResubmitForApproval">إعادة التقديم للموافقة</text>
 				<text name="ResubmitForApprovalConfirmMessage">هل أنت متأكد من إعادة تقديم هذا المستند للموافقة؟ سيتم إنشاء نسخة جديدة.</text>
 				<text name="DocumentResubmittedSuccessfully">تم إعادة تقديم المستند للموافقة بنجاح.</text>
+				<text name="ResubmittingRejectedDocument">إعادة تقديم المستند المرفوض</text>
+				<text name="ResubmitInstructions">يرجى تحميل نسخة معدلة من المستند تتناول الملاحظات المقدمة خلال عملية المراجعة.</text>
+				<text name="UploadRevisedFile">تحميل الملف المعدل</text>
+				<text name="UploadRevisedFileHint">حدد النسخة المعدلة من المستند لتحميلها</text>
+				<text name="ErrorResubmittingDocument">حدث خطأ أثناء إعادة تقديم المستند. يرجى المحاولة مرة أخرى.</text>
+				<text name="OriginalRejectionReason">سبب الرفض الأصلي</text>
+				<text name="RestoreVersion">استعادة الإصدار</text>
+				<text name="RestoreVersionConfirmMessage">هل أنت متأكد من استعادة هذا الإصدار؟ سيصبح الإصدار النشط.</text>
+				<text name="VersionRestoredSuccessfully">تمت استعادة الإصدار بنجاح.</text>
+				<text name="ErrorRestoringVersion">خطأ في استعادة الإصدار.</text>
+				<text name="DeleteVersion">حذف الإصدار</text>
+				<text name="DeleteVersionConfirmMessage">هل أنت متأكد من حذف هذا الإصدار؟ لا يمكن التراجع عن هذا الإجراء.</text>
+				<text name="ErrorDeletingVersion">خطأ في حذف الإصدار.</text>
 				<text name="NoWorkflowFoundForThisDocument">لم يتم العثور على سير عمل لهذا المستند.</text>
 				<text name="NoWorkflowUsersFound">لم يتم العثور على مستخدمين في سير العمل لهذا المستند.</text>
 				<text name="TargetUserNotFoundProbablyDeleted">تعذر العثور على المستخدم المستهدف. ربما تم حذفه.</text>
@@ -8423,7 +8574,6 @@
 			<text name="EditDay">تحرير اليوم</text>
 			<text name="New">جديد</text>
 			<text name="GeneralInformation">معلومات عامة</text>
-			<text name="Summary">الملخص</text>
 			<text name="RiskTaxonomyScan">فحص تصنيف المخاطر</text>
 			<text name="StrategicGoals">الأهداف الاستراتيجية</text>
 			<text name="DepartmentalObjectives">الأهداف الإدارية</text>
@@ -9116,7 +9266,6 @@
 		<text name="NeedsImprovement">يحتاج تحسين</text>
 		<text name="SelectManager">اختر المدير</text>
 		<text name="AllManagers">جميع المديرين</text>
-		<text name="SelectCompany">اختر الشركة</text>
 		<text name="LastModifiedDate">تاريخ آخر تعديل</text>
 		<text name="Performance">الأداء</text>
 		<text name="PerformanceByArea">الأداء حسب المنطقة</text>
@@ -9490,6 +9639,7 @@
 		<text name="GenerateReport">إنشاء تقرير</text>
 		<text name="ExportToPDF">تصدير إلى PDF</text>
 		<text name="ExportToExcel">تصدير إلى إكسل - Excel</text>
+		<text name="ExportToWord">تصدير إلى وورد - Word</text>
 		<text name="EmailReport">تقرير البريد الإلكتروني</text>
 		<text name="ReportPreview">معاينة التقرير</text>
 		<text name="GeneratingReport">جارٍ إنشاء تقريرك...</text>
@@ -9698,6 +9848,10 @@
 		<text name="UploadedFiles">الملفات المرفوعة</text>
 		<text name="LoadingCommunications">جاري تحميل المراسلات...</text>
 		<text name="NoCommunicationsYet">لا توجد مراسلات بعد</text>
+		<text name="AddCommunication">إضافة مراسلة</text>
+		<text name="SelectNonConformity">اختر عدم المطابقة</text>
+		<text name="EnterYourMessage">أدخل رسالتك...</text>
+		<text name="PleaseSelectNonConformity">الرجاء اختيار عدم المطابقة</text>
 		<text name="StartCommunicationFromAuditTab">ابدأ التواصل من تبويب تواصل التدقيق للتعاون مع المدققين.</text>
 		<text name="TypeYourReplyHere">اكتب ردك هنا...</text>
 		<text name="AttachFiles">إرفاق ملفات</text>
@@ -9747,7 +9901,6 @@
 		<text name="SelectDueDate">اختر تاريخ الاستحقاق</text>
 		<text name="EmployeeList">قائمة الموظفين</text>
 		<text name="SearchUser">البحث عن مستخدم</text>
-		<text name="SelectUsers">اختر المستخدمين</text>
 		<text name="PleaseSelectAtLeastOneUser">يرجى اختيار مستخدم واحد على الأقل</text>
 
 		<!-- NC Details Page -->
@@ -9840,6 +9993,12 @@
 		<text name="EnterClosureComment">أدخل تعليق الإغلاق</text>
 		<text name="ClosureComment">تعليق الإغلاق</text>
 		<text name="NcClosedSuccessfully">تم إغلاق عدم المطابقة بنجاح</text>
+		<text name="TitleRequired">العنوان مطلوب</text>
+		<text name="NotSentToExternal">لم يتم الإرسال إلى المورد الخارجي بعد</text>
+		<text name="NotSentToInternal">لم يتم الإرسال إلى المستخدم الداخلي بعد</text>
+		<text name="NotRequired">غير مطلوب</text>
+		<text name="CloseNC">إغلاق عدم المطابقة</text>
+		<text name="RootCauseNotSubmitted">لم يتم تقديم تحليل السبب الجذري بعد</text>
 		<text name="PendingExternalResponses">ردود خارجية معلقة</text>
 		<text name="EvidencePendingReview">ملفات أدلة بانتظار المراجعة</text>
 		<text name="ExternalFeedbackReceived">تم استلام ملاحظات خارجية</text>
@@ -9866,6 +10025,9 @@
 		<text name="ControlledDocument">مستند مُحكم</text>
 		<!--<text name="NoChecklistDataAvailable">لا تتوفر بيانات قائمة التحقق</text>-->
 		<text name="ErrorLoadingChecklist">خطأ في تحميل بيانات قائمة التحقق</text>
+		<text name="ErrorLoadingQuestion">خطأ في تحميل السؤال</text>
+		<text name="NoSubtitlesInTitle">لا توجد عناوين فرعية في هذا العنوان</text>
+		<text name="NoQuestionsInSubtitle">لا توجد أسئلة في هذا العنوان الفرعي</text>
 		<text name="AdditionalCommentsIfAny">ملاحظات إضافية (إن وجدت)</text>
 		<text name="PrintReport">طباعة التقرير</text>
 
@@ -9875,6 +10037,166 @@
 		<text name="AttachedDocuments">المستندات المرفقة</text>
 		<text name="DragDropOrClickToUpload">اسحب وأسقط الملفات هنا أو انقر للرفع</text>
 		<text name="SupportedFormats">تنسيقات الملفات المدعومة: PDF، Word، Excel، PowerPoint، الصور</text>
+
+		<!-- Dynamic Report Builder -->
+		<text name="ReportBuilder">منشئ التقارير</text>
+		<text name="ReportSections">أقسام التقرير</text>
+		<text name="SelectSectionsToInclude">حدد الأقسام التي تريد تضمينها في التقرير</text>
+		<text name="ReportHeader">رأس التقرير</text>
+		<text name="LogoTitleDocInfo">الشعار والعنوان ومعلومات المستند</text>
+		<text name="InspectionDetails">تفاصيل التفتيش</text>
+		<text name="DateLocationInspectorEtc">التاريخ والموقع والمفتش وغيرها</text>
+		<text name="SummaryStatistics">إحصاءات ملخصة</text>
+		<text name="CompliantNonCompliantCounts">عدد المطابق وغير المطابق</text>
+		<text name="QuestionsAnswers">الأسئلة والإجابات</text>
+		<text name="AllChecklistItemsResponses">جميع عناصر قائمة التحقق والردود</text>
+		<text name="AdditionalNotesOnQuestions">ملاحظات إضافية على الأسئلة</text>
+		<text name="MediaAttachments">المرفقات الإعلامية</text>
+		<text name="PhotosDocuments">الصور والمستندات</text>
+		<text name="ActionsFindings">الإجراءات والنتائج</text>
+		<text name="CreatedActionsDuringInspection">الإجراءات التي تم إنشاؤها أثناء التفتيش</text>
+		<text name="SignatureFields">حقول التوقيع</text>
+		<text name="ReportFooter">تذييل التقرير</text>
+		<text name="PageNumbersTimestamp">أرقام الصفحات والطابع الزمني</text>
+		<text name="SelectAll">تحديد الكل</text>
+		<text name="DeselectAll">إلغاء تحديد الكل</text>
+		<text name="ChecklistItems">عناصر قائمة التحقق</text>
+		<text name="CustomizeSections">تخصيص الأقسام</text>
+
+		<!-- Checklist Visual Builder Enhancements -->
+		<text name="AddPageDescription">أضف وصف الصفحة (اختياري)</text>
+		<text name="ResponseOptions">خيارات الإجابة</text>
+		<text name="InsertHere">أدرج هنا</text>
+		<text name="SectionsOnlyAtPageLevel">يمكن إضافة الأقسام فقط على مستوى الصفحة</text>
+		<text name="ReportSettingsInfo">يمكن تخصيص أقسام التقرير عند إنشاء تقرير من فحص مكتمل. استخدم زر منشئ التقارير في تفاصيل الفحص.</text>
+
+		<!-- Report Builder Configuration -->
+		<text name="ReportConfiguration">تكوين التقرير</text>
+		<text name="ConfigureDefaultReportSections">تكوين أقسام التقرير الافتراضية للفحوصات المُنشأة من هذا القالب</text>
+		<text name="LivePreview">معاينة مباشرة</text>
+		<text name="RealTime">فوري</text>
+		<text name="DefaultTemplate">القالب الافتراضي</text>
+		<text name="Header">الرأس</text>
+		<text name="HeaderDescription">شعار الشركة وعنوان الفحص والتاريخ</text>
+		<text name="TitlePageInfo">معلومات صفحة العنوان</text>
+		<text name="TitlePageInfoDescription">الموقع والشخص والمكان وحقول العنوان الأخرى</text>
+		<text name="Summary">الملخص</text>
+		<text name="SummaryDescription">نظرة عامة على نتائج الفحص والإحصائيات</text>
+		<text name="QuestionsAndAnswers">الأسئلة والإجابات</text>
+		<text name="QuestionsAndAnswersDescription">جميع الأسئلة مع إجاباتها</text>
+		<text name="FlaggedItems">العناصر المُعلَّمة</text>
+		<text name="FlaggedItemsDescription">العناصر التي تم وضع علامة عليها أثناء الفحص</text>
+		<text name="ActionsDescription">الإجراءات التصحيحية والمهام المُنشأة</text>
+		<text name="MediaGallery">معرض الوسائط</text>
+		<text name="MediaGalleryDescription">الصور والمرفقات من الفحص</text>
+		<text name="SignaturesDescription">التوقيعات المأخوذة من الفحص</text>
+		<text name="ScoreDescription">درجة الفحص ونسبة الامتثال</text>
+		<text name="Branding">العلامة التجارية</text>
+		<text name="UploadLogo">رفع الشعار</text>
+		<text name="PrimaryColor">اللون الأساسي</text>
+		<text name="SecondaryColor">اللون الثانوي</text>
+		<text name="FormatOptions">خيارات التنسيق</text>
+		<text name="PageSize">حجم الصفحة</text>
+		<text name="Orientation">الاتجاه</text>
+		<text name="Portrait">عمودي</text>
+		<text name="Landscape">أفقي</text>
+		<text name="IncludePageNumbers">تضمين أرقام الصفحات</text>
+		<text name="IncludeFooter">تضمين التذييل</text>
+		<text name="InspectionLevelOverride">تجاوز مستوى الفحص</text>
+		<text name="InspectionLevelOverrideDescription">عند إنشاء تقرير من فحص مكتمل، يمكنك تجاوز هذه الإعدادات الافتراضية. تعمل الإعدادات هنا كقيم افتراضية لجميع الفحوصات باستخدام هذا القالب.</text>
+		<text name="UsingTemplateDefaults">استخدام الإعدادات الافتراضية للقالب. يمكنك تخصيص هذه الإعدادات لهذا الفحص.</text>
+
+		<!-- AI Checklist Generation -->
+		<text name="DescribeYourChecklist">صف قائمة التحقق الخاصة بك</text>
+		<text name="AIDescriptionPlaceholder">صف نوع قائمة التحقق التي تحتاجها. على سبيل المثال: "قائمة تحقق فحص السلامة لمواقع البناء مع التركيز على حماية السقوط والسقالات والامتثال لمعدات الحماية الشخصية"</text>
+		<text name="AIDescriptionHint">كن محدداً قدر الإمكان بشأن الصناعة والغرض والمجالات الرئيسية التي يجب تغطيتها. كلما قدمت المزيد من التفاصيل، كان بإمكان الذكاء الاصطناعي إنشاء أسئلة أكثر صلة.</text>
+		<text name="IncludeComplianceStandards">تضمين معايير الامتثال</text>
+		<text name="AddScoringToQuestions">إضافة تقييم للأسئلة</text>
+		<text name="IncludePhotoRequirements">تضمين متطلبات الصور</text>
+		<text name="ApproximateQuestions">الأسئلة التقريبية</text>
+		<text name="GeneratingChecklist">جاري إنشاء قائمة التحقق...</text>
+		<text name="AIGenerationFailed">فشل في إنشاء قائمة التحقق. يرجى المحاولة مرة أخرى.</text>
+		<text name="Regenerate">إعادة الإنشاء</text>
+		<text name="ApplyToBuilder">تطبيق على المنشئ</text>
+		<text name="AIChecklistApplied">تم تطبيق قائمة التحقق المُنشأة بالذكاء الاصطناعي بنجاح!</text>
+		<text name="AISuggestionFailed">فشل في الحصول على اقتراحات الذكاء الاصطناعي. يرجى المحاولة مرة أخرى.</text>
+		<text name="AddSelected">إضافة المحدد</text>
+		<text name="QuestionsAdded">تمت إضافة الأسئلة</text>
+		<text name="AISuggestQuestions">اقتراحات أسئلة الذكاء الاصطناعي</text>
+		<text name="ChecklistGenerated">تم إنشاء قائمة التحقق بنجاح!</text>
+		<text name="PleaseProvideDescription">يرجى تقديم وصف من 10 أحرف على الأقل.</text>
+		<text name="SuggestQuestionsForSection">اقتراح أسئلة لهذا القسم باستخدام الذكاء الاصطناعي</text>
+		<text name="GeneratingQuestions">جاري إنشاء الأسئلة...</text>
+		<text name="NoSuggestionsGenerated">لم يتم إنشاء أي اقتراحات. يرجى المحاولة مرة أخرى.</text>
+		<text name="SelectQuestionsToAdd">حدد الأسئلة المراد إضافتها</text>
+		<text name="questions">أسئلة</text>
+
+		<!-- AI Checklist Industries -->
+		<text name="SelectIndustry">اختر الصناعة</text>
+		<text name="GeneralPurpose">الغرض العام</text>
+		<text name="Manufacturing">التصنيع</text>
+		<text name="Construction">البناء</text>
+		<text name="Healthcare">الرعاية الصحية</text>
+		<text name="OilAndGas">النفط والغاز</text>
+		<text name="FoodAndBeverage">الأغذية والمشروبات</text>
+		<text name="Transportation">النقل</text>
+		<text name="Hospitality">الضيافة</text>
+		<text name="Retail">التجزئة</text>
+		<text name="Education">التعليم</text>
+		<text name="Utilities">المرافق</text>
+		<text name="Agriculture">الزراعة</text>
+		<text name="Mining">التعدين</text>
+		<text name="Pharmaceutical">الصيدلة</text>
+		<text name="Telecommunications">الاتصالات</text>
+		<text name="Aerospace">الفضاء</text>
+		<text name="Maritime">البحرية</text>
+		<text name="WasteManagement">إدارة النفايات</text>
+
+		<!-- AI Loading Steps -->
+		<text name="AIAnalyzing">تحليل</text>
+		<text name="AIProcessing">معالجة</text>
+		<text name="AIGenerating">إنشاء</text>
+		<text name="AIFinishing">إنهاء</text>
+		<text name="AIAnalyzingRequirements">جاري تحليل متطلباتك...</text>
+		<text name="AIProcessingIndustry">جاري معالجة معايير الصناعة...</text>
+		<text name="AIGeneratingQuestions">جاري إنشاء الأسئلة والأقسام...</text>
+		<text name="AIFinalizingChecklist">جاري إنهاء قائمة التحقق الخاصة بك...</text>
+		<text name="AITipAnalyzing">الذكاء الاصطناعي يحلل متطلباتك...</text>
+		<text name="AITipCreating">إنشاء أسئلة مخصصة لصناعتك...</text>
+		<text name="AITipStructuring">هيكلة أقسام قائمة التحقق...</text>
+		<text name="AITipCompliance">إضافة مراجع الامتثال...</text>
+		<text name="AITipOptimizing">تحسين تدفق الأسئلة...</text>
+		<text name="AITipFinalizing">إنهاء هيكل قائمة التحقق...</text>
+		<text name="AITipAlmostThere">أوشكنا على الانتهاء...</text>
+
+		<!-- Template Settings Panel -->
+		<text name="UnpublishedChanges">تغييرات غير منشورة</text>
+		<text name="QuestionDefaults">إعدادات الأسئلة الافتراضية</text>
+		<text name="OnAllQuestionsUsersCanOptionally">في جميع الأسئلة، يمكن للمستخدمين اختيارياً:</text>
+		<text name="AddANote">إضافة ملاحظة</text>
+		<text name="AddANoteDescription">يمكن للمستخدمين إضافة ملاحظات لإجاباتهم</text>
+		<text name="AttachMediaDescription">يمكن للمستخدمين إرفاق صور ومقاطع فيديو</text>
+		<text name="CreateAnAction">إنشاء إجراء</text>
+		<text name="CreateAnActionDescription">يمكن للمستخدمين إنشاء مهام أثناء الفحص</text>
+		<text name="AllNewQuestionsMarkedAs">جميع الأسئلة الجديدة تُعلّم كـ:</text>
+		<text name="ApplyToAllQuestions">تطبيق على جميع الأسئلة</text>
+		<text name="CompletionAndScoring">الإكمال والتقييم</text>
+		<text name="InspectionCompletionScreen">شاشة إكمال الفحص</text>
+		<text name="InspectionCompletionScreenDescription">عرض خيار عرض وتصدير التقرير بعد الفحص</text>
+		<text name="TemplateScoring">تقييم القالب</text>
+		<text name="TemplateScoringDescription">تتبع أداء فريقك في التحليلات</text>
+		<text name="TurnOnScoring">تشغيل التقييم</text>
+		<text name="ScoringEnabled">التقييم مُفعّل</text>
+		<text name="VersionControl">التحكم بالإصدارات</text>
+		<text name="RevertToLastPublished">العودة لآخر إصدار منشور</text>
+		<text name="LastPublished">آخر نشر</text>
+		<text name="RevertTemplate">استعادة القالب</text>
+		<text name="RevertTemplateConfirmation">هل أنت متأكد من الرجوع إلى آخر إصدار منشور؟ سيتم فقدان جميع التغييرات غير المحفوظة.</text>
+		<text name="TemplateReverted">تم استعادة القالب إلى آخر إصدار منشور.</text>
+		<text name="RevertFailed">فشل في استعادة القالب.</text>
+		<text name="NoPublishedVersion">لا يوجد إصدار منشور متاح.</text>
+		<text name="AllQuestionsMarkedRequired">تم تحديد {0} سؤال كإلزامي</text>
+		<text name="AllQuestionsMarkedOptional">تم تحديد {0} سؤال كاختياري</text>
 
 	</texts>
 </localizationDictionary>

@@ -40,6 +40,24 @@
             modalClass: 'SendToInternalModal'
         });
 
+        var _ncDetailsModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/Inspections/NcDetailsModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Inspections/_NcDetailsModal.js',
+            modalClass: 'NcDetailsModal',
+            modalSize: 'modal-xl'
+        });
+
+        var _reportBuilderModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/Inspections/ReportBuilderModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/Inspections/_ReportBuilderModal.js',
+            modalClass: 'ReportBuilderModal',
+            modalSize: 'modal-lg'
+        });
+
+        // Expose modals globally for use from NC Details Modal
+        window._sendToExternalModal = _sendToExternalModal;
+        window._sendToInternalModal = _sendToInternalModal;
+
         var _entityTypeHistoryModal = app.modals.EntityTypeHistoryModal.create();
 
         function entityHistoryIsEnabled() {
@@ -257,6 +275,19 @@
                                     var inspectionId = data.record.inspection.id;
                                     // Open print report in new window
                                     window.open(abp.appPath + 'App/Inspections/PrintReport?inspectionId=' + inspectionId, '_blank');
+                                }
+                            },
+                            {
+                                text: app.localize('ReportBuilder'),
+                                iconStyle: 'fas fa-cogs mr-2',
+                                visible: function (data) {
+                                    // Only show if inspection has a checklist attached
+                                    return data.record.inspection.checklistId != null;
+                                },
+                                action: function (data) {
+                                    var inspectionId = data.record.inspection.id;
+                                    var checklistId = data.record.inspection.checklistId;
+                                    _reportBuilderModal.open({ inspectionId: inspectionId, checklistId: checklistId });
                                 }
                             },
                             {
@@ -505,30 +536,47 @@
                     }
                 });
 
-                // Bind button events
-                $('#ncTab_' + inspectionId + ' .btn-send-external').on('click', function () {
-                    var ncId = $(this).data('nc-id');
-                    _sendToExternalModal.open({ inspectionId: inspectionId, ncId: ncId });
-                });
-
-                $('#ncTab_' + inspectionId + ' .btn-send-internal').on('click', function () {
-                    var ncId = $(this).data('nc-id');
-                    _sendToInternalModal.open({ inspectionId: inspectionId, ncId: ncId });
-                });
-
-                $('#ncTab_' + inspectionId + ' .btn-view-nc').on('click', function () {
-                    var ncId = $(this).data('nc-id');
-                    window.location.href = abp.appPath + 'App/Inspections/NcDetails?inspectionId=' + inspectionId + '&ncId=' + ncId;
-                });
-
-                $('#ncTab_' + inspectionId + ' .btn-close-nc').on('click', function () {
-                    var ncId = $(this).data('nc-id');
-                    closeNonConformity(inspectionId, ncId);
-                });
             }).fail(function () {
                 $('#ncTab_' + inspectionId).html('<div class="alert alert-danger">' + app.localize('ErrorLoadingData') + '</div>');
             });
         }
+
+        // Use event delegation for NC tab buttons (fixes closure issues with dynamic content)
+        $(document).on('click', '.btn-send-external', function (e) {
+            e.preventDefault();
+            var inspectionId = $(this).data('inspection-id');
+            var ncId = $(this).data('nc-id');
+            if (inspectionId && ncId) {
+                _sendToExternalModal.open({ inspectionId: inspectionId, ncId: ncId });
+            }
+        });
+
+        $(document).on('click', '.btn-send-internal', function (e) {
+            e.preventDefault();
+            var inspectionId = $(this).data('inspection-id');
+            var ncId = $(this).data('nc-id');
+            if (inspectionId && ncId) {
+                _sendToInternalModal.open({ inspectionId: inspectionId, ncId: ncId });
+            }
+        });
+
+        $(document).on('click', '.nc-card-actions .btn-view-nc', function (e) {
+            e.preventDefault();
+            var inspectionId = $(this).data('inspection-id');
+            var ncId = $(this).data('nc-id');
+            if (inspectionId && ncId) {
+                _ncDetailsModal.open({ inspectionId: inspectionId, ncId: ncId });
+            }
+        });
+
+        $(document).on('click', '.btn-close-nc', function (e) {
+            e.preventDefault();
+            var inspectionId = $(this).data('inspection-id');
+            var ncId = $(this).data('nc-id');
+            if (inspectionId && ncId) {
+                closeNonConformity(inspectionId, ncId);
+            }
+        });
 
         // Close Non-Conformity
         function closeNonConformity(inspectionId, ncId) {
@@ -560,43 +608,118 @@
 
         // Load Communications Tab
         function loadCommunicationsTab(inspectionId) {
-            _inspectionsService.getAllCommunications(inspectionId).done(function (data) {
-                if (!data || data.length === 0) {
-                    $('#commTab_' + inspectionId).html('<div class="text-center text-muted py-4">' +
-                        '<i class="fas fa-comments fa-3x mb-3"></i><br>' +
-                        app.localize('NoCommunicationsYet') + '</div>');
-                    return;
-                }
+            // First get NC list for the dropdown
+            _inspectionsService.getNonConformitiesList(inspectionId).done(function (ncList) {
+                // Then get communications
+                _inspectionsService.getAllCommunications(inspectionId).done(function (data) {
+                    var html = '';
 
-                var html = '';
-                data.forEach(function (ncComm) {
-                    html += '<div class="mb-4">' +
-                        '<h6 class="border-bottom pb-2"><i class="fas fa-exclamation-triangle text-danger"></i> ' + ncComm.ncTitle + '</h6>';
+                    // Message Input Section (always show if there are NCs)
+                    if (ncList && ncList.length > 0) {
+                        html += '<div class="comm-input-section">' +
+                            '<h6><i class="fas fa-plus-circle"></i> ' + app.localize('AddCommunication') + '</h6>' +
+                            '<div class="row">' +
+                            '<div class="col-md-4">' +
+                            '<div class="form-group">' +
+                            '<label>' + app.localize('SelectNonConformity') + '</label>' +
+                            '<select id="commNcSelect_' + inspectionId + '" class="form-control comm-nc-select">' +
+                            '<option value="">' + app.localize('SelectNonConformity') + '</option>';
 
-                    ncComm.communications.forEach(function (comm) {
-                        var isExternal = comm.isExternal;
-                        html += '<div class="comm-message ' + (isExternal ? 'external' : 'internal') + '">' +
-                            '<div class="d-flex justify-content-between">' +
-                            '<strong>' + comm.userName + (isExternal ? ' <span class="badge badge-secondary">' + app.localize('External') + '</span>' : '') + '</strong>' +
-                            '<small class="text-muted">' + moment(comm.timestamp).format('L LT') + '</small>' +
+                        ncList.forEach(function (nc) {
+                            html += '<option value="' + nc.ncId + '">' + nc.title + '</option>';
+                        });
+
+                        html += '</select>' +
                             '</div>' +
-                            '<div class="mt-1">' + comm.message + '</div>';
+                            '</div>' +
+                            '<div class="col-md-8">' +
+                            '<div class="form-group">' +
+                            '<label>' + app.localize('Message') + '</label>' +
+                            '<textarea id="commMessage_' + inspectionId + '" class="form-control" rows="3" placeholder="' + app.localize('EnterYourMessage') + '"></textarea>' +
+                            '</div>' +
+                            '</div>' +
+                            '</div>' +
+                            '<div class="text-right">' +
+                            '<button type="button" class="btn btn-primary btn-send-communication" data-inspection-id="' + inspectionId + '">' +
+                            '<i class="fas fa-paper-plane"></i> ' + app.localize('Send') + '</button>' +
+                            '</div>' +
+                            '</div>';
+                    }
 
-                        if (comm.attachmentIds && comm.attachmentIds.length > 0) {
-                            html += '<div class="mt-1"><small><i class="fas fa-paperclip"></i> ' + comm.attachmentIds.length + ' ' + app.localize('Attachments') + '</small></div>';
-                        }
+                    // Communications List
+                    if (!data || data.length === 0) {
+                        html += '<div class="text-center text-muted py-4">' +
+                            '<i class="fas fa-comments fa-3x mb-3"></i><br>' +
+                            app.localize('NoCommunicationsYet') + '</div>';
+                    } else {
+                        data.forEach(function (ncComm) {
+                            html += '<div class="comm-thread">' +
+                                '<div class="comm-thread-header"><i class="fas fa-exclamation-triangle text-danger"></i> ' + ncComm.ncTitle + '</div>' +
+                                '<div class="comm-thread-messages">';
 
-                        html += '</div>';
-                    });
+                            ncComm.communications.forEach(function (comm) {
+                                var isExternal = comm.isExternal;
+                                html += '<div class="comm-message ' + (isExternal ? 'external' : 'internal') + '">' +
+                                    '<div class="d-flex justify-content-between">' +
+                                    '<strong>' + comm.userName + (isExternal ? ' <span class="badge badge-secondary">' + app.localize('External') + '</span>' : '') + '</strong>' +
+                                    '<small class="text-muted">' + moment(comm.timestamp).format('L LT') + '</small>' +
+                                    '</div>' +
+                                    '<div class="mt-1">' + comm.message + '</div>';
 
-                    html += '</div>';
+                                if (comm.attachmentIds && comm.attachmentIds.length > 0) {
+                                    html += '<div class="mt-1"><small><i class="fas fa-paperclip"></i> ' + comm.attachmentIds.length + ' ' + app.localize('Attachments') + '</small></div>';
+                                }
+
+                                html += '</div>';
+                            });
+
+                            html += '</div></div>';
+                        });
+                    }
+
+                    $('#commTab_' + inspectionId).html(html);
+                }).fail(function () {
+                    $('#commTab_' + inspectionId).html('<div class="alert alert-danger">' + app.localize('ErrorLoadingData') + '</div>');
                 });
-
-                $('#commTab_' + inspectionId).html(html);
             }).fail(function () {
                 $('#commTab_' + inspectionId).html('<div class="alert alert-danger">' + app.localize('ErrorLoadingData') + '</div>');
             });
         }
+
+        // Send Communication button handler
+        $(document).on('click', '.btn-send-communication', function (e) {
+            e.preventDefault();
+            var inspectionId = $(this).data('inspection-id');
+            var ncId = $('#commNcSelect_' + inspectionId).val();
+            var message = $('#commMessage_' + inspectionId).val();
+
+            if (!ncId) {
+                abp.notify.warn(app.localize('PleaseSelectNonConformity'));
+                return;
+            }
+
+            if (!message || message.trim() === '') {
+                abp.notify.warn(app.localize('PleaseEnterMessage'));
+                return;
+            }
+
+            abp.ui.setBusy();
+            _inspectionsService.addCommunication({
+                inspectionId: inspectionId,
+                ncId: ncId,
+                message: message
+            }).done(function () {
+                abp.ui.clearBusy();
+                abp.notify.success(app.localize('MessageSentSuccessfully'));
+                // Clear the form
+                $('#commNcSelect_' + inspectionId).val('');
+                $('#commMessage_' + inspectionId).val('');
+                // Reload communications
+                loadCommunicationsTab(inspectionId);
+            }).fail(function () {
+                abp.ui.clearBusy();
+            });
+        });
 
         // Load Files Tab
         function loadFilesTab(inspectionId) {
@@ -733,6 +856,21 @@
         });
 
         abp.event.on('app.sendToInternalSaved', function (data) {
+            if (data && data.inspectionId) {
+                loadNonConformitiesTab(data.inspectionId);
+            }
+        });
+
+        // NC closed event from modal
+        $(document).on('ncClosed', function (e, data) {
+            if (data && data.inspectionId) {
+                loadNonConformitiesTab(data.inspectionId);
+                loadDashboardTab(data.inspectionId);
+            }
+        });
+
+        // NC updated event from modal
+        $(document).on('ncUpdated', function (e, data) {
             if (data && data.inspectionId) {
                 loadNonConformitiesTab(data.inspectionId);
             }

@@ -32,6 +32,12 @@ namespace GRC.QMS.App.InternalAudit
 		/// </summary>
 		public virtual string JsonData { get; set; }
 
+		/// <summary>
+		/// JSON data containing default report settings (which sections to include/exclude in reports)
+		/// Example: {"header":true,"details":true,"summary":true,"questions":true,"notes":true,"media":true,"actions":true,"signatures":true,"footer":true}
+		/// </summary>
+		public virtual string ReportSettings { get; set; }
+
 		public virtual List<ChecklistMaster> ChecklistMasters { get; set; }
 
 	}

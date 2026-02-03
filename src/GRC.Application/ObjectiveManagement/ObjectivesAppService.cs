@@ -1683,7 +1683,10 @@ namespace GRC.ObjectiveManagement
 
         public static List<DashboardStrategyDto> BuildHierarchy(List<DashboardStrategyDto> employees)
         {
-            var employeeLookup = employees.ToDictionary(e => e.Id);
+            // Use GroupBy to handle duplicate IDs - take first occurrence of each ID
+            var employeeLookup = employees
+                .GroupBy(e => e.Id)
+                .ToDictionary(g => g.Key, g => g.First());
             List<DashboardStrategyDto> hierarchy = new List<DashboardStrategyDto>();
 
             foreach (var employee in employees)

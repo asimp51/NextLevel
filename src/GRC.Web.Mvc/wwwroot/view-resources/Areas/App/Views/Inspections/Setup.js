@@ -295,6 +295,15 @@
                                 }
                             },
                             {
+                                text: '<i class="fas fa-magic mr-1"></i>' + app.localize('VisualBuilder'),
+                                visible: function () {
+                                    return _checklistPermissions.edit;
+                                },
+                                action: function (data) {
+                                    window.location = "/App/Inspections/ChecklistVisualBuilder/" + data.record.checklistDetail.id;
+                                }
+                            },
+                            {
                                 text: app.localize('Clone'),
                                 visible: function () {
                                     return _checklistPermissions.create;

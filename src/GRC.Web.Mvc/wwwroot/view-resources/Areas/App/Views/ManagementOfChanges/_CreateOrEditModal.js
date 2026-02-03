@@ -161,11 +161,12 @@
                 }
             }
 
-            // Initialize MOC Tasks DataTable only in edit mode (when MOC ID exists)
+            // Initialize MOC Tasks DataTable only in edit mode (when MOC ID exists and is valid)
             var mocId = $('#ManagementOfChange_Id').val();
+            var isEditMode = mocId && mocId !== '' && mocId !== '0' && parseInt(mocId) > 0;
             _$mocTasksTable = _modalManager.getModal().find('#mocTasksTable');
 
-            if (mocId && _$mocTasksTable.length > 0) {
+            if (isEditMode && _$mocTasksTable.length > 0) {
                 mocTasksDataTable = _$mocTasksTable.DataTable({
                 paging: true,
                 serverSide: true,

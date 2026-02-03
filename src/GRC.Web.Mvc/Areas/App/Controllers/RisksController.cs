@@ -41,6 +41,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using GRC.Storage;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -58,6 +59,7 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IRiskControlsAppService _riskControlsAppService;
         private readonly IRiskMitigationsAppService _riskMitigationsAppService;
         private readonly ITodolistsAppService _todolistsAppService;
+        private readonly ITempFileCacheManager _tempFileCacheManager;
 
         public RisksController(
             ICacheManager cacheManager,
@@ -70,7 +72,8 @@ namespace GRC.Web.Areas.App.Controllers
             IRiskMatrixesAppService riskMatrixesAppService,
             IRiskControlsAppService riskControlsAppService,
             IRiskMitigationsAppService riskMitigationsAppService,
-            ITodolistsAppService todolistsAppService)
+            ITodolistsAppService todolistsAppService,
+            ITempFileCacheManager tempFileCacheManager)
         {
             _risksAppService = risksAppService;
             _riskHazardsAppService = riskHazardsAppService;
@@ -82,6 +85,7 @@ namespace GRC.Web.Areas.App.Controllers
             _riskControlsAppService = riskControlsAppService;
             _riskMitigationsAppService = riskMitigationsAppService;
             _todolistsAppService = todolistsAppService;
+            _tempFileCacheManager = tempFileCacheManager;
         }
 
         public async Task<ActionResult> Index()
@@ -1065,6 +1069,26 @@ namespace GRC.Web.Areas.App.Controllers
                 default:
                     return "Unknown Category";
             }
+        }
+
+        /// <summary>
+        /// Export Risk Assessment to Word document
+        /// </summary>
+        [HttpGet]
+        public async Task<ActionResult> ExportRiskAssessmentToWord(int riskId)
+        {
+            var file = await _risksAppService.ExportRiskAssessmentToWord(riskId);
+            return File(_tempFileCacheManager.GetFile(file.FileToken), file.FileType, file.FileName);
+        }
+
+        /// <summary>
+        /// Export Risk Assessment to PDF document
+        /// </summary>
+        [HttpGet]
+        public async Task<ActionResult> ExportRiskAssessmentToPdf(int riskId)
+        {
+            var file = await _risksAppService.ExportRiskAssessmentToPdf(riskId);
+            return File(_tempFileCacheManager.GetFile(file.FileToken), file.FileType, file.FileName);
         }
 
     }

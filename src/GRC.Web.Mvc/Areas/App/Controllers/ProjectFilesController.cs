@@ -17,6 +17,7 @@ using GRC.MultiTenancy;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Hosting;
 using Chilkat;
+using Newtonsoft.Json;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -345,10 +346,10 @@ namespace GRC.Web.Areas.App.Controllers
         {
             var serverUrl = _configuration["OnlyOffice:ServerUrl"];
 
-            // Return configured URL or default fallback
+            // Return configured URL or default fallback (using reverse proxy path)
             if (string.IsNullOrEmpty(serverUrl))
             {
-                serverUrl = "http://localhost:8080";
+                serverUrl = $"{Request.Scheme}://{Request.Host}/onlyoffice";
             }
 
             return System.Threading.Tasks.Task.FromResult(serverUrl);
@@ -395,6 +396,92 @@ namespace GRC.Web.Areas.App.Controllers
 
             var result = await _projectFilesAppService.GenerateWorkflowSummaryPdf(input);
             return File(result.PdfBytes, result.ContentType, result.FileName);
+        }
+
+        /// <summary>
+        /// Resubmit a rejected document with a new file version
+        /// </summary>
+        [HttpPost]
+        public async Task<IActionResult> ResubmitDocument(
+            Microsoft.AspNetCore.Http.IFormFile file,
+            string documentName,
+            string version,
+            string resolution,
+            int flowType,
+            int? parentId,
+            int? projectId,
+            int? moduleId,
+            int? recordId,
+            bool moveAfter,
+            int? moveAfterId,
+            string moveAfterName,
+            [FromForm] long[] approvers,
+            string workflowDefinition,
+            int? workflowType)
+        {
+            try
+            {
+                if (file == null || file.Length == 0)
+                {
+                    return BadRequest(new { success = false, message = L("PleaseSelectFile") });
+                }
+
+                // Read file bytes
+                byte[] fileBytes;
+                using (var memoryStream = new MemoryStream())
+                {
+                    await file.CopyToAsync(memoryStream);
+                    fileBytes = memoryStream.ToArray();
+                }
+
+                // Get file extension
+                var fileExtension = Path.GetExtension(file.FileName);
+                var fileName = Path.GetFileNameWithoutExtension(file.FileName);
+
+                // Create the DTO for the new document version
+                var createDto = new CreateProjectFileDto
+                {
+                    DocumentName = documentName,
+                    FileName = fileName,
+                    FileExtension = fileExtension,
+                    ContentType = file.ContentType,
+                    FileSize = file.Length,
+                    Bytes = fileBytes,
+                    Version = version ?? "1.0",
+                    Resolution = resolution,
+                    FlowType = flowType,
+                    ParentId = parentId,
+                    ProjectId = projectId,
+                    ModuleId = moduleId,
+                    RecordId = recordId,
+                    MoveAfter = moveAfter,
+                    MoveAfterId = moveAfterId,
+                    MoveAfterName = moveAfterName,
+                    Approvers = approvers,
+                    IsApproval = true,
+                    ResolutionStatus = 1, // Pending
+                    ActiveFile = true,
+                    CurrentFile = false,
+                    IsLastest = true
+                };
+
+                // Handle custom workflow definition if FlowType = 3
+                if (flowType == 3 && !string.IsNullOrEmpty(workflowDefinition))
+                {
+                    createDto.WorkflowDefinition = Newtonsoft.Json.JsonConvert.DeserializeObject<WorkflowDefinitionDto>(workflowDefinition);
+                    createDto.WorkflowType = workflowType;
+                }
+
+                // Create the new document version
+                await _projectFilesAppService.Create(createDto);
+
+                return Json(new { success = true, message = L("DocumentResubmittedSuccessfully") });
+            }
+            catch (Exception ex)
+            {
+                Logger.Error($"Error resubmitting document: {ex.Message}", ex);
+                return BadRequest(new { success = false, message = L("ErrorResubmittingDocument") });
+            }
         }
 
 

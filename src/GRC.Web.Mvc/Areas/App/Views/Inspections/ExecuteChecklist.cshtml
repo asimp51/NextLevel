@@ -1,23 +1,23 @@
-@using GRC.Inpection.Dtos
+@using GRC.Web.Areas.App.Models.Inspections
 @using GRC.Web.Areas.App.Startup
-@model GetChecklistQuestionForEditOutput
-
+@model ExecuteChecklistViewModel
 @{
     ViewBag.Title = L("ExecuteInspectionChecklist");
     ViewBag.CurrentPageName = AppPageNames.Common.Inspections;
+    var tabData = ViewData["TabData"] as List<InspectionTitle> ?? new List<InspectionTitle>();
 }
 
 @section Styles
 {
+    <link rel="stylesheet" href="/view-resources/Areas/App/Views/InternalAuditPlans/audit-checklist-tabs.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/view-resources/Areas/App/Views/Inspections/ExecuteChecklist.css" asp-append-version="true" />
 }
 
 <!-- Hidden fields for JavaScript -->
 <input type="hidden" id="InspectionId" value="@Model.InspectionId" />
-<input type="hidden" id="CurrentPage" value="@Model.CurrentPage" />
-<input type="hidden" id="TotalPages" value="@Model.TotalPages" />
-<input type="hidden" id="HasPrevious" value="@(Model.HasPrevious ? "1" : "0")" />
-<input type="hidden" id="HasNext" value="@(Model.HasNext ? "1" : "0")" />
+<input type="hidden" id="CurrentTitleIndex" value="0" />
+<input type="hidden" id="CurrentSubtitleIndex" value="0" />
+<input type="hidden" id="OldSubtitleIndex" value="0" />
 
 <div class="content d-flex flex-column flex-column-fluid">
     <div class="d-flex flex-column-fluid">
@@ -25,16 +25,21 @@
             <div class="card card-custom gutter-b">
                 <div class="card-body p-0">
 
-                    <!-- Inspection Header (KEEP) -->
+                    <!-- Inspection Header -->
                     <div class="inspection-header">
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <h4 class="mb-0">
                                 <i class="fas fa-clipboard-check text-primary mr-2"></i>
                                 @Model.InspectionTitle
                             </h4>
-                            <a href="@Url.Action("Index")" class="btn btn-outline-secondary btn-sm">
-                                <i class="fas fa-arrow-left mr-1"></i> @L("BackToList")
-                            </a>
+                            <div>
+                                <button type="button" id="btnComplete" class="btn btn-success btn-xs mr-2">
+                                    <i class="fas fa-check-circle mr-1"></i> @L("CompleteInspection")
+                                </button>
+                                <a href="@Url.Action("Index")" class="btn btn-outline-secondary btn-xs">
+                                    <i class="fas fa-arrow-left mr-1"></i> @L("BackToList")
+                                </a>
+                            </div>
                         </div>
                         <div class="inspection-info">
                             <div class="inspection-info-item">
@@ -60,144 +65,96 @@
                         </div>
                     </div>
 
-                    <!-- Checklist Container (Audit Style) -->
-                    <div class="checklist-container">
-                        <!-- Progress Header -->
-                        <div class="checklist-progress-header">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <div class="d-flex align-items-center">
-                                    <div class="progress-info mr-4">
-                                        <div class="progress" style="width: 200px; height: 20px;">
-                                            <div id="ChecklistProgress"
-                                                 class="progress-bar progress-bar-striped bg-primary progress-bar-animated"
-                                                 role="progressbar"
-                                                 style="width: @Model.CompletionPercent%;"
-                                                 aria-valuenow="@Model.CompletionPercent"
-                                                 aria-valuemin="0"
-                                                 aria-valuemax="100">
-                                                @Model.CompletionPercent%
+                    @if (tabData.Any())
+                    {
+                        <!-- Custom Tabs System (Like Audit) -->
+                        <div class="custom-tabs-system">
+                            <!-- Horizontal Tabs Header (Titles) -->
+                            <div class="horizontal-tabs-header">
+                                <div class="nav horizontal-nav" role="tablist">
+                                    @for (int i = 0; i < tabData.Count; i++)
+                                    {
+                                        <button class="nav-link @(i == 0 ? "active" : "")"
+                                                data-tab-target="#title_@tabData[i].TitleId"
+                                                data-title-index="@i">
+                                            @tabData[i].TitleName
+                                        </button>
+                                    }
+                                </div>
+                            </div>
+
+                            <!-- Horizontal Tab Content -->
+                            <div class="horizontal-tab-content">
+                                @for (int i = 0; i < tabData.Count; i++)
+                                {
+                                    <!-- Mobile: Title Accordion Header -->
+                                    <h2 class="resp-accordion title-accordion @(i == 0 ? "resp-tab-active" : "")"
+                                        data-title-index="@i"
+                                        data-tab-target="#title_@tabData[i].TitleId">
+                                        @tabData[i].TitleName
+                                        <span class="resp-arrow"></span>
+                                    </h2>
+
+                                    <div class="tab-pane @(i == 0 ? "active resp-tab-content-active" : "resp-accordion-closed")" id="title_@tabData[i].TitleId">
+                                        <div class="vertical-tabs-container">
+                                            <!-- Vertical Tabs Navigation (Subtitles) -->
+                                            <div class="vertical-tabs-nav">
+                                                <div class="nav vertical-nav" role="tablist">
+                                                    @for (int j = 0; j < tabData[i].Subtitles.Count; j++)
+                                                    {
+                                                        <button class="nav-link @(i == 0 && j == 0 ? "active" : "")"
+                                                                data-tab-target="#subtitle_@(tabData[i].TitleId)_@(tabData[i].Subtitles[j].SubtitleId)"
+                                                                data-title-index="@i"
+                                                                data-subtitle-index="@j"
+                                                                data-subtitle-name="@tabData[i].Subtitles[j].SubtitleName">
+                                                            @tabData[i].Subtitles[j].SubtitleName
+                                                        </button>
+                                                    }
+                                                </div>
+                                            </div>
+
+                                            <!-- Vertical Tab Content -->
+                                            <div class="vertical-tab-content">
+                                                @for (int j = 0; j < tabData[i].Subtitles.Count; j++)
+                                                {
+                                                    <!-- Mobile: Subtitle Accordion Header -->
+                                                    <h2 class="resp-accordion subtitle-accordion @(i == 0 && j == 0 ? "resp-tab-active" : "")"
+                                                        data-title-index="@i"
+                                                        data-subtitle-index="@j"
+                                                        data-subtitle-name="@tabData[i].Subtitles[j].SubtitleName"
+                                                        data-tab-target="#subtitle_@(tabData[i].TitleId)_@(tabData[i].Subtitles[j].SubtitleId)">
+                                                        @tabData[i].Subtitles[j].SubtitleName
+                                                        <span class="resp-arrow"></span>
+                                                    </h2>
+
+                                                    <div class="tab-pane subtitle-content @(i == 0 && j == 0 ? "active resp-tab-content-active" : "resp-accordion-closed")"
+                                                         id="subtitle_@(tabData[i].TitleId)_@(tabData[i].Subtitles[j].SubtitleId)"
+                                                         data-title-index="@i"
+                                                         data-subtitle-index="@j">
+                                                        <!-- Question partial will be loaded here via AJAX -->
+                                                        <div id="Qpartial_@(i)_@(j)">
+                                                            <!-- Loading placeholder -->
+                                                            <div class="text-center py-5">
+                                                                <i class="fas fa-spinner fa-spin fa-2x text-primary"></i>
+                                                                <p class="mt-2 text-muted">@L("Loading")...</p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                }
                                             </div>
                                         </div>
                                     </div>
-                                    <span class="text-muted">
-                                        <strong id="AnsweredCount">@Model.AnsweredCount</strong> / @Model.TotalQuestions @L("Answered")
-                                    </span>
-                                </div>
-                                <div class="page-counter">
-                                    <span class="badge badge-secondary">
-                                        @L("Question") <strong id="CurrentPageDisplay">@Model.CurrentPage</strong> @L("of") @Model.TotalPages
-                                    </span>
-                                </div>
+                                }
                             </div>
                         </div>
-
-                        <!-- Question Content -->
-                        <div class="checklist-body" id="questionContent">
-                            <!-- Title/Subtitle Info -->
-                            <div class="question-context mb-3">
-                                <span class="badge badge-primary mr-2">@Model.TitleName</span>
-                                <span class="badge badge-info">@Model.SubtitleName</span>
-                            </div>
-
-                            <!-- Question Text -->
-                            <div class="question-text">
-                                <span class="question-number">Q@Model.CurrentPage</span>
-                                <span id="QuestionText">@Model.Question</span>
-                            </div>
-
-                            <!-- Question Form -->
-                            <form id="QuestionForm" class="mt-4">
-                                <input type="hidden" id="QuestionId" name="questionId" value="@Model.QuestionId" />
-
-                                <!-- Description/Evidence Textarea -->
-                                <div class="form-group">
-                                    <label class="form-label">
-                                        <i class="fas fa-edit mr-1"></i>@L("Description") / @L("Notes")
-                                    </label>
-                                    <textarea id="Description"
-                                              name="description"
-                                              class="form-control description-textarea"
-                                              rows="3"
-                                              placeholder="@L("EnterDescriptionOrNotes")">@Model.Description</textarea>
-                                </div>
-
-                                <!-- Finding Buttons -->
-                                <div class="form-group">
-                                    <label class="form-label">@L("Finding")</label>
-                                    <div class="response-buttons">
-                                        <label class="btn-response compliant @(Model.FindingId == 1 ? "active" : "")">
-                                            <input type="radio" name="findingId" value="1" @(Model.FindingId == 1 ? "checked" : "") style="display:none">
-                                            <i class="fas fa-check"></i>
-                                            <span class="btn-text">@L("Compliant")</span>
-                                        </label>
-                                        <label class="btn-response non-compliant @(Model.FindingId == 2 ? "active" : "")">
-                                            <input type="radio" name="findingId" value="2" @(Model.FindingId == 2 ? "checked" : "") style="display:none">
-                                            <i class="fas fa-times"></i>
-                                            <span class="btn-text">@L("NonCompliant")</span>
-                                        </label>
-                                        <label class="btn-response not-applicable @(Model.FindingId == 4 ? "active" : "")">
-                                            <input type="radio" name="findingId" value="4" @(Model.FindingId == 4 ? "checked" : "") style="display:none">
-                                            <i class="fas fa-ban"></i>
-                                            <span class="btn-text">@L("NotApplicable")</span>
-                                        </label>
-                                        <label class="btn-response not-audited @(Model.FindingId == 3 ? "active" : "")">
-                                            <input type="radio" name="findingId" value="3" @(Model.FindingId == 3 ? "checked" : "") style="display:none">
-                                            <i class="fas fa-exclamation-triangle"></i>
-                                            <span class="btn-text">@L("NotAudited")</span>
-                                        </label>
-                                    </div>
-                                </div>
-
-                                <!-- Report Finding (shows when Non-Compliant) -->
-                                <div class="form-group" id="reportFindingSection" style="@(Model.FindingId == 2 ? "" : "display:none")">
-                                    <div class="d-flex align-items-center">
-                                        <div class="custom-control custom-switch">
-                                            <input type="checkbox" class="custom-control-input" id="ReportFinding" name="reportFinding" @(Model.ReportFinding ? "checked" : "")>
-                                            <label class="custom-control-label text-danger fw-bold" for="ReportFinding">
-                                                <i class="fas fa-flag mr-1"></i>@L("ReportFinding")
-                                            </label>
-                                        </div>
-                                        @if (!string.IsNullOrEmpty(Model.NcId))
-                                        {
-                                            <a href="@Url.Action("NcDetails", new { inspectionId = Model.InspectionId, ncId = Model.NcId })"
-                                               class="btn btn-sm btn-outline-info ml-3"
-                                               id="ViewNcButton">
-                                                <i class="fas fa-eye mr-1"></i>@L("ViewNC")
-                                            </a>
-                                        }
-                                    </div>
-                                    <small class="text-muted">@L("ReportFindingHint")</small>
-                                </div>
-                            </form>
-
-                            <!-- Pagination Controls -->
-                            <div class="pagination-section mt-4">
-                                <div class="pagination-legend mb-2">
-                                    <span class="legend-item"><span class="legend-color compliant"></span> @L("Compliant")</span>
-                                    <span class="legend-item"><span class="legend-color non-compliant"></span> @L("NonCompliant")</span>
-                                    <span class="legend-item"><span class="legend-color not-applicable"></span> @L("NotApplicable")</span>
-                                    <span class="legend-item"><span class="legend-color not-audited"></span> @L("NotAudited")</span>
-                                    <span class="legend-item"><span class="legend-color current"></span> @L("Current")</span>
-                                    <span class="legend-item"><span class="legend-color unanswered"></span> @L("NotAnswered")</span>
-                                </div>
-                                <div id="PaginationButtons" class="pagination-controls">
-                                    <!-- Pagination buttons will be rendered by JavaScript -->
-                                </div>
-                            </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning m-4">
+                            <i class="fas fa-exclamation-triangle mr-2"></i>
+                            @L("NoChecklistDataAvailable")
                         </div>
-
-                        <!-- Action Buttons (KEEP) -->
-                        <div class="checklist-footer">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <a href="@Url.Action("Index")" class="btn btn-secondary">
-                                    <i class="fas fa-arrow-left mr-1"></i> @L("Back")
-                                </a>
-                                <button type="button" id="btnComplete" class="btn btn-success btn-lg">
-                                    <i class="fas fa-check-circle mr-1"></i> @L("CompleteInspection")
-                                </button>
-                            </div>
-                        </div>
-                    </div>
+                    }
 
                 </div>
             </div>

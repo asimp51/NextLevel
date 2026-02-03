@@ -8,11 +8,13 @@ namespace GRC.Web.Areas.App.Models.Inspections
         public int InspectionId { get; set; }
         public string InspectionTitle { get; set; }
         public string NcId { get; set; }
-        public string NcDescription { get; set; }
+        public string NcTitle { get; set; }  // NC Title (editable)
+        public string NcDescription { get; set; }  // NC Description (editable)
         public int NcStatus { get; set; }
         public string NcStatusText { get; set; }
 
-        // Question Info
+        // Question Info (read-only)
+        public string QuestionId { get; set; }
         public string QuestionText { get; set; }
         public string QuestionLocation { get; set; }
 

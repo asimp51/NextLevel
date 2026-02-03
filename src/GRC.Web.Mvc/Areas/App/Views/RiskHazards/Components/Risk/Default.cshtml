@@ -3159,13 +3159,11 @@ else
                             modalClass: 'ControlEffectivenessDashboardModal'
                         });
 
-                        // Store row reference globally for save function
-                        var currentEffectivenessRow = null;
+                        // Store row reference globally for save function (use window object for modal access)
+                        window.currentEffectivenessRow = null;
 
                         // EFFECTIVENESS EVALUATION - Evaluate Button Handlers
                         $(document).on('click', '.evaluate-control-btn', function (e) {
-                            debugger
-
                             e.stopImmediatePropagation();
                             var controlId = $(this).data('control-id');
                             var isMitigation = $(this).data('is-mitigation');
@@ -3177,21 +3175,16 @@ else
 
                             if ($textarea.length > 0) {
                                 description = $textarea.val() || '';
-                                console.log('Found textarea:', $textarea);
-                                console.log('Description value:', description);
                             } else {
-                                console.warn('Textarea not found in row');
                                 // Try alternative selectors
                                 $textarea = row.find('#description');
                                 if ($textarea.length > 0) {
                                     description = $textarea.val() || '';
-                                    console.log('Found textarea by ID:', $textarea);
-                                    console.log('Description value:', description);
                                 }
                             }
 
-                            // Store row reference for save function
-                            currentEffectivenessRow = row;
+                            // Store row reference globally for modal save function
+                            window.currentEffectivenessRow = row;
 
                             // Open modal using ModalManager
                             _controlEffectivenessModal.open({

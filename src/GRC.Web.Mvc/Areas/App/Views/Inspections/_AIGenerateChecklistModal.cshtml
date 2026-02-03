@@ -1,0 +1,423 @@
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.Inspections
+@model AIGenerateChecklistViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("GenerateWithAI")))
+
+<div class="modal-body position-relative">
+    <!-- Modern AI Loading Overlay -->
+    <div id="AILoadingOverlay" class="ai-loading-overlay" style="display:none;">
+        <div class="ai-loading-content">
+            <div class="ai-brain-container">
+                <div class="ai-brain-pulse"></div>
+                <div class="ai-brain-icon">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <div class="ai-particles">
+                    <span></span><span></span><span></span>
+                    <span></span><span></span><span></span>
+                </div>
+            </div>
+            <div class="ai-loading-text">
+                <h5 id="AILoadingTitle">@L("GeneratingChecklist")</h5>
+                <p id="AILoadingStatus" class="text-muted mb-3">@L("AIAnalyzingRequirements")</p>
+            </div>
+            <div class="ai-progress-container">
+                <div class="ai-progress-bar">
+                    <div class="ai-progress-fill" id="AIProgressFill"></div>
+                </div>
+                <div class="ai-progress-steps">
+                    <div class="ai-step active" data-step="1">
+                        <i class="fas fa-search"></i>
+                        <span>@L("AIAnalyzing")</span>
+                    </div>
+                    <div class="ai-step" data-step="2">
+                        <i class="fas fa-cogs"></i>
+                        <span>@L("AIProcessing")</span>
+                    </div>
+                    <div class="ai-step" data-step="3">
+                        <i class="fas fa-magic"></i>
+                        <span>@L("AIGenerating")</span>
+                    </div>
+                    <div class="ai-step" data-step="4">
+                        <i class="fas fa-check-circle"></i>
+                        <span>@L("AIFinishing")</span>
+                    </div>
+                </div>
+            </div>
+            <div class="ai-loading-tips mt-4">
+                <small class="text-muted"><i class="fas fa-lightbulb text-warning mr-1"></i> <span id="AITipText">@L("AITipAnalyzing")</span></small>
+            </div>
+        </div>
+    </div>
+
+    <form id="AIGenerateChecklistForm" role="form" novalidate>
+        <!-- Description -->
+        <div class="form-group">
+            <label for="AIDescription" class="required">@L("DescribeYourChecklist")</label>
+            <textarea id="AIDescription"
+                      class="form-control"
+                      rows="4"
+                      maxlength="2000"
+                      placeholder="@L("AIDescriptionPlaceholder")"
+                      required></textarea>
+            <small class="text-muted">@L("AIDescriptionHint")</small>
+        </div>
+
+        <div class="row">
+            <!-- Industry -->
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label for="AIIndustry">@L("Industry")</label>
+                    <select id="AIIndustry" class="form-control">
+                        @foreach (var industry in Model.Industries)
+                        {
+                            <option value="@industry.Value">@industry.Text</option>
+                        }
+                    </select>
+                </div>
+            </div>
+
+            <!-- Language -->
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label for="AILanguage">@L("Language")</label>
+                    <select id="AILanguage" class="form-control">
+                        @foreach (var lang in Model.Languages)
+                        {
+                            <option value="@lang.Value">@lang.Text</option>
+                        }
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Options -->
+        <div class="ai-options">
+            <h6>@L("Options")</h6>
+            <div class="custom-control custom-checkbox mb-2">
+                <input type="checkbox" class="custom-control-input" id="IncludeComplianceStandards">
+                <label class="custom-control-label" for="IncludeComplianceStandards">
+                    <i class="fas fa-certificate text-warning mr-1"></i> @L("IncludeComplianceStandards")
+                </label>
+            </div>
+            <div class="custom-control custom-checkbox mb-2">
+                <input type="checkbox" class="custom-control-input" id="IncludeScoring" checked>
+                <label class="custom-control-label" for="IncludeScoring">
+                    <i class="fas fa-star text-info mr-1"></i> @L("AddScoringToQuestions")
+                </label>
+            </div>
+            <div class="custom-control custom-checkbox">
+                <input type="checkbox" class="custom-control-input" id="IncludeMediaCapture">
+                <label class="custom-control-label" for="IncludeMediaCapture">
+                    <i class="fas fa-camera text-success mr-1"></i> @L("IncludePhotoRequirements")
+                </label>
+            </div>
+        </div>
+
+        <!-- Question Count Slider -->
+        <div class="form-group mt-3">
+            <label>@L("ApproximateQuestions"): <span id="QuestionCountDisplay" class="badge badge-primary">20</span></label>
+            <input type="range" class="custom-range" id="TargetQuestionCount" min="10" max="50" value="20" step="5">
+        </div>
+
+        <!-- AI Generation Preview -->
+        <div id="AIGenerationPreview" class="ai-preview" style="display:none;">
+            <div class="preview-header">
+                <h6><i class="fas fa-eye mr-2"></i>@L("Preview")</h6>
+            </div>
+            <div class="preview-content">
+                <!-- Will be populated by JavaScript -->
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-secondary" data-dismiss="modal">@L("Cancel")</button>
+    <button type="button" class="btn btn-primary" id="GenerateWithAIBtn">
+        <i class="fas fa-magic mr-1"></i>@L("Generate")
+    </button>
+    <button type="button" class="btn btn-success" id="ApplyGeneratedBtn" style="display:none;">
+        <i class="fas fa-check mr-1"></i>@L("ApplyToBuilder")
+    </button>
+</div>
+
+<style>
+    .ai-options {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+        margin-top: 15px;
+    }
+
+    .ai-preview {
+        margin-top: 20px;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .ai-preview .preview-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 10px 15px;
+    }
+
+    .ai-preview .preview-header h6 {
+        margin: 0;
+    }
+
+    .ai-preview .preview-content {
+        padding: 15px;
+        max-height: 300px;
+        overflow-y: auto;
+    }
+
+    .generated-checklist-preview h5 {
+        color: #333;
+        margin-bottom: 5px;
+    }
+
+    .preview-stats {
+        margin: 10px 0;
+    }
+
+    .preview-stats .badge {
+        margin-right: 5px;
+    }
+
+    .pages-summary {
+        background: #f8f9fa;
+        border-radius: 6px;
+        padding: 10px;
+    }
+
+    .page-summary-item {
+        padding: 5px 0;
+        border-bottom: 1px dashed #dee2e6;
+    }
+
+    .page-summary-item:last-child {
+        border-bottom: none;
+    }
+
+    /* Modern AI Loading Overlay */
+    .ai-loading-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(255, 255, 255, 0.97);
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 0 0 8px 8px;
+    }
+
+    .ai-loading-content {
+        text-align: center;
+        padding: 40px;
+        max-width: 400px;
+    }
+
+    /* Brain Container */
+    .ai-brain-container {
+        position: relative;
+        width: 120px;
+        height: 120px;
+        margin: 0 auto 30px;
+    }
+
+    .ai-brain-icon {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 2;
+        box-shadow: 0 10px 40px rgba(102, 126, 234, 0.4);
+    }
+
+    .ai-brain-icon i {
+        font-size: 36px;
+        color: white;
+        animation: brainPulse 2s ease-in-out infinite;
+    }
+
+    @@keyframes brainPulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+    }
+
+    .ai-brain-pulse {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 50%;
+        animation: pulse 2s ease-out infinite;
+        z-index: 1;
+    }
+
+    @@keyframes pulse {
+        0% {
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 0.8;
+        }
+        100% {
+            transform: translate(-50%, -50%) scale(1.8);
+            opacity: 0;
+        }
+    }
+
+    /* Floating Particles */
+    .ai-particles {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+    }
+
+    .ai-particles span {
+        position: absolute;
+        width: 8px;
+        height: 8px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 50%;
+        animation: float 3s ease-in-out infinite;
+    }
+
+    .ai-particles span:nth-child(1) { top: 10%; left: 20%; animation-delay: 0s; }
+    .ai-particles span:nth-child(2) { top: 20%; right: 15%; animation-delay: 0.5s; }
+    .ai-particles span:nth-child(3) { bottom: 25%; left: 10%; animation-delay: 1s; }
+    .ai-particles span:nth-child(4) { bottom: 15%; right: 20%; animation-delay: 1.5s; }
+    .ai-particles span:nth-child(5) { top: 50%; left: 5%; animation-delay: 2s; }
+    .ai-particles span:nth-child(6) { top: 40%; right: 5%; animation-delay: 2.5s; }
+
+    @@keyframes float {
+        0%, 100% {
+            transform: translateY(0) scale(1);
+            opacity: 0.6;
+        }
+        50% {
+            transform: translateY(-15px) scale(1.2);
+            opacity: 1;
+        }
+    }
+
+    /* Loading Text */
+    .ai-loading-text h5 {
+        color: #333;
+        margin-bottom: 5px;
+        font-weight: 600;
+    }
+
+    .ai-loading-text p {
+        font-size: 14px;
+    }
+
+    /* Progress Container */
+    .ai-progress-container {
+        margin-top: 20px;
+    }
+
+    .ai-progress-bar {
+        height: 4px;
+        background: #e9ecef;
+        border-radius: 4px;
+        overflow: hidden;
+        margin-bottom: 20px;
+    }
+
+    .ai-progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        border-radius: 4px;
+        width: 0%;
+        transition: width 0.5s ease;
+    }
+
+    /* Progress Steps */
+    .ai-progress-steps {
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .ai-step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        opacity: 0.4;
+        transition: all 0.3s ease;
+    }
+
+    .ai-step.active {
+        opacity: 1;
+    }
+
+    .ai-step.completed {
+        opacity: 1;
+        color: #28a745;
+    }
+
+    .ai-step i {
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: #f8f9fa;
+        margin-bottom: 8px;
+        font-size: 14px;
+        transition: all 0.3s ease;
+    }
+
+    .ai-step.active i {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        animation: stepPulse 1.5s ease-in-out infinite;
+    }
+
+    .ai-step.completed i {
+        background: #28a745;
+        color: white;
+    }
+
+    @@keyframes stepPulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+    }
+
+    .ai-step span {
+        font-size: 11px;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    /* Loading Tips */
+    .ai-loading-tips {
+        padding: 15px;
+        background: #f8f9fa;
+        border-radius: 8px;
+    }
+
+    .ai-loading-tips small {
+        font-size: 13px;
+    }
+</style>

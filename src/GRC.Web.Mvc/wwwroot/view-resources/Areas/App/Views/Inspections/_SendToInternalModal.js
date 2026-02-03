@@ -113,8 +113,8 @@
             }
 
             var input = {
-                inspectionId: parseInt($('#InspectionId').val()),
-                ncId: $('#NcId').val(),
+                inspectionId: parseInt($('#SendInternal_InspectionId').val()) || window._inspectionId || 0,
+                ncId: $('#SendInternal_NcId').val(),
                 assignedUserIds: assignedUserIds,
                 assignedUserNames: assignedUserNames,
                 message: $('#Message').val(),

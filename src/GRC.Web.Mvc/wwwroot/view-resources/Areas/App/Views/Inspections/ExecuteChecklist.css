@@ -1,56 +1,59 @@
-/* Inspection Header */
+/* ExecuteChecklist.css - Audit Style Design */
+
+/* Inspection Header (KEEP) */
 .inspection-header {
-    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
     padding: 20px 25px;
-    border-bottom: 1px solid #dee2e6;
+    border-radius: 8px 8px 0 0;
+}
+
+.inspection-header h4 {
+    color: white;
 }
 
 .inspection-info {
     display: flex;
     flex-wrap: wrap;
     gap: 20px;
+    margin-top: 15px;
 }
 
 .inspection-info-item {
-    flex: 1;
-    min-width: 150px;
+    display: flex;
+    flex-direction: column;
 }
 
 .inspection-info-item label {
-    font-weight: 600;
-    color: #6c757d;
-    font-size: 11px;
-    text-transform: uppercase;
-    margin-bottom: 4px;
-    display: block;
+    font-size: 12px;
+    opacity: 0.8;
+    margin-bottom: 2px;
 }
 
 .inspection-info-item span {
-    font-size: 14px;
-    color: #333;
     font-weight: 500;
 }
 
 /* Checklist Container */
 .checklist-container {
-    background: white;
+    padding: 0;
 }
 
 /* Progress Header */
 .checklist-progress-header {
-    background: #341F97;
-    color: white;
+    background: #f8f9fa;
     padding: 15px 25px;
+    border-bottom: 1px solid #e9ecef;
 }
 
 .checklist-progress-header .progress {
-    background: rgba(255, 255, 255, 0.3);
+    height: 20px;
     border-radius: 10px;
 }
 
 .checklist-progress-header .progress-bar {
-    border-radius: 10px;
-    font-weight: bold;
+    font-size: 12px;
+    font-weight: 500;
 }
 
 .page-counter .badge {
@@ -63,304 +66,284 @@
     padding: 25px;
 }
 
-/* Question Context */
-.question-context .badge {
-    font-size: 12px;
-    padding: 6px 12px;
-}
-
-/* Question Text */
+/* Question Text - Audit Style */
 .question-text {
     background: #f8f9fa;
     padding: 20px;
-    border-radius: 8px;
-    border-left: 5px solid #341F97;
-    margin-bottom: 20px;
-    font-size: 16px;
-    line-height: 1.6;
+    border-radius: 6px;
+    border-left: 4px solid #341F97;
+    margin-bottom: 25px;
 }
 
 [dir="rtl"] .question-text {
     border-left: none;
-    border-right: 5px solid #341F97;
+    border-right: 4px solid #341F97;
 }
 
-.question-number {
-    display: inline-block;
-    background: #341F97;
-    color: white;
-    padding: 4px 10px;
+.question-text p {
+    margin: 0;
+    color: #495057;
+    line-height: 1.6;
+}
+
+.question-text p:first-child {
+    color: #6c757d;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.question-text :last-child {
+    margin-bottom: 0;
+}
+
+/* Response Area - Audit Style Grid */
+.response-area {
+    display: grid;
+    grid-template-columns: 1fr 200px;
+    gap: 30px;
+    align-items: start;
+}
+
+[dir="rtl"] .response-area {
+    direction: rtl;
+}
+
+.evidence-area {
+    display: flex;
+    flex-direction: column;
+}
+
+.evidence-textarea {
+    border: 1px solid #ddd;
     border-radius: 4px;
-    font-weight: bold;
-    margin-right: 10px;
-    font-size: 14px;
-}
-
-[dir="rtl"] .question-number {
-    margin-right: 0;
-    margin-left: 10px;
-}
-
-/* Description Textarea */
-.description-textarea {
-    border: 2px solid #e9ecef;
-    border-radius: 8px;
+    resize: vertical;
+    min-height: 120px;
+    width: 100%;
+    text-align: left;
     padding: 12px;
-    font-size: 14px;
-    transition: border-color 0.3s ease;
 }
 
-.description-textarea:focus {
+[dir="rtl"] .evidence-textarea {
+    text-align: right;
+}
+
+.evidence-textarea:focus {
     border-color: #341F97;
-    box-shadow: 0 0 0 3px rgba(52, 31, 151, 0.1);
+    box-shadow: 0 0 0 0.2rem rgba(52, 31, 151, 0.1);
 }
 
-/* Response Buttons */
+/* Response Buttons - Audit Style */
 .response-buttons {
     display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
+    flex-direction: column;
+    gap: 8px;
+    width: 200px;
 }
 
 .btn-response {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 15px 25px;
+    padding: 8px 12px;
     border: 2px solid #dee2e6;
-    border-radius: 10px;
-    cursor: pointer;
-    transition: all 0.3s ease;
     background: white;
-    min-width: 120px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: left;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    font-size: 13px;
+    min-height: 40px;
+    margin: 0;
 }
 
-.btn-response:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+[dir="rtl"] .btn-response {
+    text-align: right;
+    flex-direction: row-reverse;
 }
 
 .btn-response i {
-    font-size: 24px;
-    margin-bottom: 8px;
+    font-size: 12px;
+    min-width: 16px;
 }
 
-.btn-response .btn-text {
-    font-size: 13px;
-    font-weight: 600;
+.btn-text {
+    flex: 1;
 }
 
-/* Compliant - Green */
-.btn-response.compliant {
+/* Active states */
+.btn-response.compliant.active {
+    background: #28a745;
+    color: white;
+    border-color: #28a745;
+}
+
+.btn-response.non-compliant.active {
+    background: #dc3545;
+    color: white;
+    border-color: #dc3545;
+}
+
+.btn-response.not-applicable.active {
+    background: #17a2b8;
+    color: white;
+    border-color: #17a2b8;
+}
+
+.btn-response.not-audited.active {
+    background: #ffc107;
+    color: #000;
+    border-color: #ffc107;
+}
+
+/* Hover states */
+.btn-response.compliant:hover:not(.active) {
     border-color: #28a745;
     color: #28a745;
 }
 
-.btn-response.compliant:hover,
-.btn-response.compliant.active {
-    background: #28a745;
-    color: white;
-}
-
-/* Non-Compliant - Red */
-.btn-response.non-compliant {
+.btn-response.non-compliant:hover:not(.active) {
     border-color: #dc3545;
     color: #dc3545;
 }
 
-.btn-response.non-compliant:hover,
-.btn-response.non-compliant.active {
-    background: #dc3545;
-    color: white;
-}
-
-/* Not Applicable - Blue */
-.btn-response.not-applicable {
+.btn-response.not-applicable:hover:not(.active) {
     border-color: #17a2b8;
     color: #17a2b8;
 }
 
-.btn-response.not-applicable:hover,
-.btn-response.not-applicable.active {
-    background: #17a2b8;
-    color: white;
-}
-
-/* Not Audited - Yellow */
-.btn-response.not-audited {
+.btn-response.not-audited:hover:not(.active) {
     border-color: #ffc107;
-    color: #856404;
+    color: #ffc107;
 }
 
-.btn-response.not-audited:hover,
-.btn-response.not-audited.active {
-    background: #ffc107;
-    color: #333;
+/* Pagination Controls - Audit Style */
+.pagination-controls-wrapper {
+    direction: ltr;
+    text-align: center;
 }
 
-/* Report Finding Section */
-#reportFindingSection {
-    background: #fff3cd;
-    padding: 15px;
-    border-radius: 8px;
-    border-left: 4px solid #ffc107;
+[dir="rtl"] .pagination-controls-wrapper,
+html[lang="ar"] .pagination-controls-wrapper,
+html[lang="ar-SA"] .pagination-controls-wrapper {
+    direction: rtl;
 }
 
-[dir="rtl"] #reportFindingSection {
-    border-left: none;
-    border-right: 4px solid #ffc107;
-}
-
-/* Pagination Section */
-.pagination-section {
-    border-top: 1px solid #e9ecef;
-    padding-top: 20px;
-}
-
-.pagination-legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 15px;
-    font-size: 12px;
-}
-
-.legend-item {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-}
-
-.legend-color {
-    width: 16px;
-    height: 16px;
-    border-radius: 4px;
-    display: inline-block;
-}
-
-.legend-color.compliant {
-    background: #28a745;
-}
-
-.legend-color.non-compliant {
-    background: #dc3545;
-}
-
-.legend-color.not-applicable {
-    background: #17a2b8;
-}
-
-.legend-color.not-audited {
-    background: #ffc107;
-}
-
-.legend-color.current {
-    background: #341F97;
-}
-
-.legend-color.unanswered {
-    background: #e9ecef;
-    border: 1px solid #dee2e6;
-}
-
-/* Pagination Controls */
 .pagination-controls {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 10px;
-}
-
-.pagination-controls .page-btn {
-    width: 36px;
-    height: 36px;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-weight: 600;
-    font-size: 13px;
-    transition: all 0.2s ease;
     display: flex;
     align-items: center;
     justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 10px 0;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 5px;
 }
 
-.pagination-controls .page-btn:hover {
-    transform: scale(1.1);
+.btn-pagination {
+    padding: 6px 12px;
+    border: 1px solid #dee2e6;
+    background: white;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    min-width: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    margin: 0 3px;
+    font-size: 14px;
 }
 
-/* Page button colors */
-.page-btn.compliant {
-    background: #28a745;
-    color: white;
-}
-
-.page-btn.non-compliant {
-    background: #dc3545;
-    color: white;
-}
-
-.page-btn.not-applicable {
-    background: #17a2b8;
-    color: white;
-}
-
-.page-btn.not-audited {
-    background: #ffc107;
-    color: #333;
-}
-
-.page-btn.unanswered {
+.btn-pagination:hover {
     background: #e9ecef;
-    color: #6c757d;
 }
 
-.page-btn.current {
-    background: #341F97;
-    color: white;
-    box-shadow: 0 0 0 3px rgba(52, 31, 151, 0.3);
-    transform: scale(1.1);
+/* Current page - Purple */
+.btn-pagination.active {
+    background-color: #341F97 !important;
+    color: white !important;
+    border-color: #341F97 !important;
+    font-weight: bold;
+}
+
+/* Compliant - Green */
+.btn-pagination.btn-compliant {
+    background-color: #28a745 !important;
+    color: white !important;
+    border-color: #28a745 !important;
+}
+
+/* Non-Compliant - Red */
+.btn-pagination.btn-noncompliant {
+    background-color: #dc3545 !important;
+    color: white !important;
+    border-color: #dc3545 !important;
+}
+
+/* Not Applicable - Blue */
+.btn-pagination.btn-notapplicable {
+    background-color: #007bff !important;
+    color: white !important;
+    border-color: #007bff !important;
+}
+
+/* Not Audited - Yellow */
+.btn-pagination.btn-notaudited {
+    background-color: #ffc107 !important;
+    color: #000 !important;
+    border-color: #ffc107 !important;
+}
+
+/* Unanswered - Gray (default) */
+.btn-pagination.btn-unanswered {
+    background-color: white;
+    color: #6c757d;
+    border-color: #dee2e6;
 }
 
 /* Checklist Footer */
 .checklist-footer {
     background: #f8f9fa;
-    padding: 20px 25px;
-    border-top: 1px solid #dee2e6;
+    padding: 15px 25px;
+    border-top: 1px solid #e9ecef;
 }
 
-/* Responsive */
+/* Responsive Design */
 @media (max-width: 768px) {
-    .inspection-info {
-        flex-direction: column;
-        gap: 10px;
+    .response-area {
+        grid-template-columns: 1fr;
+        gap: 20px;
     }
 
     .response-buttons {
-        flex-direction: column;
+        width: 100%;
+        flex-direction: row;
+        flex-wrap: wrap;
     }
 
     .btn-response {
-        flex-direction: row;
-        padding: 12px 20px;
+        flex: 1 1 45%;
+        min-width: 140px;
     }
 
-    .btn-response i {
-        margin-bottom: 0;
-        margin-right: 10px;
+    .inspection-info {
+        gap: 10px;
     }
 
-    .pagination-controls .page-btn {
-        width: 32px;
-        height: 32px;
-        font-size: 12px;
+    .inspection-info-item {
+        flex: 1 1 45%;
     }
 }
 
 /* RTL Support */
-[dir="rtl"] .btn-response i {
+[dir="rtl"] .inspection-header h4 i,
+[dir="rtl"] .checklist-footer .btn i {
     margin-right: 0;
-    margin-left: 10px;
+    margin-left: 0.25rem;
 }
 
 /* Loading Overlay */

@@ -72,11 +72,11 @@
                 removeDuplicates(this);
             });
 
-            // Initialize file upload area (only in edit mode)
-            if (typeof inspectionId !== 'undefined' && inspectionId !== null) {
-                setupInspectionFileUpload(inspectionId);
-                initializeDeleteFileButtons(inspectionId);
-            }
+            // File upload disabled - commented out
+            // if (typeof inspectionId !== 'undefined' && inspectionId !== null) {
+            //     setupInspectionFileUpload(inspectionId);
+            //     initializeDeleteFileButtons(inspectionId);
+            // }
         };
 
         function removeDuplicates(selectElement) {
@@ -89,6 +89,7 @@
             });
         }
 
+        /* File upload functions - Hidden
         function setupInspectionFileUpload(inspectionId) {
             var $area = $('#inspectionUploadArea');
             var $input = $('#inspectionFileInput');
@@ -352,6 +353,7 @@
                 default: return 'fas fa-file text-secondary';
             }
         }
+        */
 
         this.save = function () {
             if (!_$inspectionInformationForm.valid()) {

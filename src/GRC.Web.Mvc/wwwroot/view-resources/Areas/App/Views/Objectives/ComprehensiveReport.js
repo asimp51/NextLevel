@@ -1,114 +1,447 @@
 (function () {
     'use strict';
 
-    // Store original hierarchy data for filtering
     var originalHierarchyData = null;
+    var departmentChart = null;
+    var statusChart = null;
 
-    // Initialize when document is ready
     $(document).ready(function () {
         // Store original data
-        originalHierarchyData = hierarchyData ? JSON.parse(JSON.stringify(hierarchyData)) : [];
+        if (typeof hierarchyData !== 'undefined' && hierarchyData !== null) {
+            originalHierarchyData = JSON.parse(JSON.stringify(hierarchyData));
+            console.log('Hierarchy data loaded:', originalHierarchyData.length, 'items');
+        } else {
+            originalHierarchyData = [];
+            console.log('No hierarchy data available');
+        }
 
-        initObjectiveTypeFilter();
-        initDepartmentChart();
-        initLevelChart();
-        initStatusChart();
-        initHierarchyTree();
-        initTableSearch();
+        initDatePickers();
+        initCharts();
         initEventHandlers();
+
+        // Auto-load objectives on page load
+        setTimeout(function() {
+            filterAndRenderReport();
+        }, 300);
     });
 
-    // Initialize Objective Type Multi-Select Filter
-    function initObjectiveTypeFilter() {
-        $('#objectiveTypeFilter').multiselect({
-            includeSelectAllOption: true,
-            selectAllText: 'Select All',
-            nonSelectedText: 'Select Objective Types',
-            nSelectedText: ' types selected',
-            allSelectedText: 'All Types',
-            buttonClass: 'btn btn-sm btn-outline-secondary',
-            buttonWidth: '220px',
-            enableFiltering: false,
-            enableCaseInsensitiveFiltering: false,
-            onChange: function (option, checked, select) {
-                filterHierarchyTree();
-            },
-            onSelectAll: function () {
-                filterHierarchyTree();
-            },
-            onDeselectAll: function () {
-                filterHierarchyTree();
-            }
+    // Helper to get property value (handles both camelCase and PascalCase)
+    function getProp(obj, propName) {
+        if (!obj) return null;
+        var camelCase = propName.charAt(0).toLowerCase() + propName.slice(1);
+        var pascalCase = propName.charAt(0).toUpperCase() + propName.slice(1);
+        return obj[camelCase] !== undefined ? obj[camelCase] : obj[pascalCase];
+    }
+
+    // Initialize Date Pickers
+    function initDatePickers() {
+        var locale = abp.localization.currentLanguage.name || 'en';
+
+        $('#fromDatePicker').datetimepicker({
+            locale: locale,
+            format: 'L',
+            useCurrent: false
+        });
+
+        $('#toDatePicker').datetimepicker({
+            locale: locale,
+            format: 'L',
+            useCurrent: false
+        });
+
+        $("#fromDatePicker").on("change.datetimepicker", function (e) {
+            $('#toDatePicker').datetimepicker('minDate', e.date);
+        });
+        $("#toDatePicker").on("change.datetimepicker", function (e) {
+            $('#fromDatePicker').datetimepicker('maxDate', e.date);
         });
     }
 
-    // Filter hierarchy tree based on selected objective types
-    function filterHierarchyTree() {
-        var selectedTypes = $('#objectiveTypeFilter').val() || [];
+    function getDateFilter(element) {
+        var dateVal = element.data("DateTimePicker");
+        if (!dateVal || !dateVal.date()) {
+            return null;
+        }
+        return dateVal.date().toDate();
+    }
 
-        if (selectedTypes.length === 0) {
-            // If nothing selected, show empty
-            $('#hierarchyTree').html('<div class="text-center text-muted py-5"><i class="fas fa-filter fa-3x mb-3"></i><p>Please select at least one objective type</p></div>');
+    // Initialize Charts
+    function initCharts() {
+        initDepartmentChart();
+        initStatusChart();
+    }
+
+    function initDepartmentChart() {
+        if (typeof departmentCounts === 'undefined' || !departmentCounts || departmentCounts.length === 0) {
+            $('#chartDepartment').html('<div class="text-center text-muted py-5"><i class="fas fa-chart-pie fa-3x mb-3 d-block"></i>No data available</div>');
             return;
         }
 
-        // Convert to integers for comparison
-        selectedTypes = selectedTypes.map(function (t) { return parseInt(t); });
+        var options = {
+            series: departmentCounts,
+            chart: { type: 'pie', height: 260 },
+            labels: departmentLabels,
+            colors: ['#000080', '#4169E1', '#6495ED', '#00CED1', '#20B2AA', '#3CB371', '#9370DB', '#FF6347'],
+            legend: { position: 'bottom', fontSize: '11px' },
+            dataLabels: {
+                enabled: true,
+                formatter: function (val) { return val.toFixed(1) + '%'; },
+                style: { fontSize: '11px' }
+            }
+        };
 
-        // Filter the hierarchy data
-        var filteredData = filterNodes(originalHierarchyData, selectedTypes);
-
-        // Rebuild tree
-        var $container = $('#hierarchyTree');
-        if (filteredData.length === 0) {
-            $container.html('<div class="text-center text-muted py-5"><i class="fas fa-search fa-3x mb-3"></i><p>No objectives match the selected filters</p></div>');
-        } else {
-            var html = buildTreeHtml(filteredData, 0, selectedTypes);
-            $container.html('<div class="tree-wrapper">' + html + '</div>');
-        }
+        departmentChart = new ApexCharts(document.querySelector("#chartDepartment"), options);
+        departmentChart.render();
     }
 
-    // Recursive filter function for hierarchy nodes
-    function filterNodes(nodes, selectedTypes) {
+    function initStatusChart() {
+        var total = parseInt($('#kpiTotal').text()) || 0;
+        var completed = parseInt($('#kpiCompleted').text()) || 0;
+        var onTrack = parseInt($('#kpiOnTrack').text()) || 0;
+        var atRisk = parseInt($('#kpiAtRisk').text()) || 0;
+        var overdue = parseInt($('#kpiOverdue').text()) || 0;
+
+        if (total === 0) {
+            $('#chartStatus').html('<div class="text-center text-muted py-5"><i class="fas fa-chart-bar fa-3x mb-3 d-block"></i>No data available</div>');
+            return;
+        }
+
+        var options = {
+            series: [{ data: [completed, onTrack, atRisk, overdue] }],
+            chart: { type: 'bar', height: 260, toolbar: { show: false } },
+            plotOptions: {
+                bar: { horizontal: true, borderRadius: 4, distributed: true, barHeight: '65%' }
+            },
+            colors: ['#28a745', '#17a2b8', '#ffc107', '#dc3545'],
+            dataLabels: {
+                enabled: true,
+                formatter: function (val) { return val; },
+                style: { fontSize: '12px', colors: ['#fff'] }
+            },
+            xaxis: { categories: [app.localize('Completed'), app.localize('OnTrack'), app.localize('AtRisk'), app.localize('Overdue')] },
+            legend: { show: false }
+        };
+
+        statusChart = new ApexCharts(document.querySelector("#chartStatus"), options);
+        statusChart.render();
+    }
+
+    // Filter and render report - Auto loads Objectives
+    function filterAndRenderReport() {
+        var fromDate = getDateFilter($('#fromDatePicker'));
+        var toDate = getDateFilter($('#toDatePicker'));
+
+        // Filter for Objectives only (and their KeyResults as children)
+        var filteredData = filterObjectivesWithKeyResults(originalHierarchyData, fromDate, toDate);
+        console.log('Filtered objectives:', filteredData.length, 'items');
+
+        if (filteredData.length === 0) {
+            $('#reportContent').html('<div class="text-center text-muted py-4"><i class="fas fa-inbox fa-3x mb-3 d-block text-secondary"></i><p class="h6">' + app.localize('NoObjectivesFound') + '</p><p class="small text-muted">Try adjusting the date range</p></div>');
+            updateKPIs({ total: 0, completed: 0, onTrack: 0, atRisk: 0, overdue: 0, avgProgress: 0 });
+            return;
+        }
+
+        // Calculate stats and update KPIs
+        var stats = calculateStats(filteredData);
+        updateKPIs(stats);
+
+        // Update header info from first item
+        updateReportHeader(filteredData);
+
+        // Render report content
+        var html = renderReportContent(filteredData);
+        $('#reportContent').html(html);
+
+        // Update charts
+        updateStatusChart(stats);
+    }
+
+    // Filter to get only Objectives with their KeyResults
+    function filterObjectivesWithKeyResults(nodes, fromDate, toDate) {
         if (!nodes || nodes.length === 0) return [];
 
         var result = [];
-        for (var i = 0; i < nodes.length; i++) {
-            var node = nodes[i];
-            var nodeType = getNodeTypeNumber(node.type || node.levelName);
 
-            // Check if this node type is selected
-            var isNodeSelected = selectedTypes.indexOf(nodeType) >= 0;
+        function traverse(items) {
+            for (var i = 0; i < items.length; i++) {
+                var node = items[i];
+                var nodeType = getProp(node, 'Type') || '';
+                var children = getProp(node, 'SubStrategy') || [];
 
-            // Recursively filter children
-            var filteredChildren = [];
-            if (node.subStrategy && node.subStrategy.length > 0) {
-                filteredChildren = filterNodes(node.subStrategy, selectedTypes);
-            }
+                // If this is an Objective, include it with its KeyResults
+                if (nodeType === 'Objective') {
+                    if (passesDateFilter(node, fromDate, toDate)) {
+                        var nodeCopy = JSON.parse(JSON.stringify(node));
+                        // Filter children to only include KeyResults
+                        var keyResults = [];
+                        var nodeChildren = getProp(nodeCopy, 'SubStrategy') || [];
+                        for (var j = 0; j < nodeChildren.length; j++) {
+                            var child = nodeChildren[j];
+                            if (getProp(child, 'Type') === 'KeyResult') {
+                                keyResults.push(child);
+                            }
+                        }
+                        // Set filtered children
+                        if (nodeCopy.subStrategy !== undefined) {
+                            nodeCopy.subStrategy = keyResults;
+                        } else {
+                            nodeCopy.SubStrategy = keyResults;
+                        }
+                        result.push(nodeCopy);
+                    }
+                }
 
-            // Include node if it's selected OR if it has filtered children (to maintain hierarchy)
-            if (isNodeSelected || filteredChildren.length > 0) {
-                var nodeCopy = Object.assign({}, node);
-                nodeCopy.subStrategy = filteredChildren;
-                nodeCopy._isFiltered = !isNodeSelected; // Mark if node is shown just for hierarchy
-                result.push(nodeCopy);
+                // Continue traversing children
+                if (children.length > 0) {
+                    traverse(children);
+                }
             }
         }
+
+        traverse(nodes);
         return result;
     }
 
-    // Get numeric type from string
-    function getNodeTypeNumber(type) {
-        if (!type) return 3; // Default to objective
-        type = (type + '').toLowerCase();
-        if (type === '1' || type.indexOf('strategy') >= 0 || type.indexOf('vision') >= 0) return 1;
-        if (type === '2' || type.indexOf('perspective') >= 0) return 2;
-        if (type === '4' || type.indexOf('project') >= 0) return 4;
-        if (type === '5' || type.indexOf('keyresult') >= 0 || type.indexOf('key result') >= 0 || type.indexOf('kr') >= 0) return 5;
-        return 3; // Default: Strategic Objective
+    function passesDateFilter(node, fromDate, toDate) {
+        if (!fromDate && !toDate) return true;
+        var nodeFromDate = getProp(node, 'FromDate') ? new Date(getProp(node, 'FromDate')) : null;
+        var nodeToDate = getProp(node, 'ToDate') ? new Date(getProp(node, 'ToDate')) : null;
+
+        if (fromDate && nodeToDate && nodeToDate < fromDate) return false;
+        if (toDate && nodeFromDate && nodeFromDate > toDate) return false;
+        return true;
     }
 
-    // Get metric symbol for Key Results
+    // Calculate stats
+    function calculateStats(nodes) {
+        var stats = { total: 0, completed: 0, onTrack: 0, atRisk: 0, overdue: 0, progressSum: 0 };
+
+        for (var i = 0; i < nodes.length; i++) {
+            var node = nodes[i];
+            stats.total++;
+
+            var progress = getProp(node, 'Progress') || 0;
+            var toDate = getProp(node, 'ToDate');
+
+            stats.progressSum += progress;
+
+            if (progress >= 100) {
+                stats.completed++;
+            } else if (toDate && new Date(toDate) < new Date()) {
+                stats.overdue++;
+            } else if (progress > 0) {
+                stats.onTrack++;
+            } else {
+                stats.atRisk++;
+            }
+
+            // Count KeyResults
+            var children = getProp(node, 'SubStrategy') || [];
+            for (var j = 0; j < children.length; j++) {
+                var kr = children[j];
+                var krProgress = getProp(kr, 'Progress') || 0;
+                var krToDate = getProp(kr, 'ToDate');
+
+                stats.total++;
+                stats.progressSum += krProgress;
+
+                if (krProgress >= 100) {
+                    stats.completed++;
+                } else if (krToDate && new Date(krToDate) < new Date()) {
+                    stats.overdue++;
+                } else if (krProgress > 0) {
+                    stats.onTrack++;
+                } else {
+                    stats.atRisk++;
+                }
+            }
+        }
+
+        stats.avgProgress = stats.total > 0 ? Math.round(stats.progressSum / stats.total) : 0;
+        return stats;
+    }
+
+    // Update KPI cards
+    function updateKPIs(stats) {
+        $('#kpiTotal').text(stats.total);
+        $('#kpiCompleted').text(stats.completed);
+        $('#kpiOnTrack').text(stats.onTrack);
+        $('#kpiAtRisk').text(stats.atRisk);
+        $('#kpiOverdue').text(stats.overdue);
+        $('#kpiAvgProgress').text(stats.avgProgress + '%');
+    }
+
+    // Update report header
+    function updateReportHeader(items) {
+        if (!items || items.length === 0) {
+            $('#reportDepartment').text('-');
+            $('#reportPeriod').text('-');
+            $('#reportTargetDate').text('-');
+            return;
+        }
+
+        // Get unique departments
+        var departments = [];
+        for (var i = 0; i < items.length; i++) {
+            var dept = getProp(items[i], 'Department');
+            if (dept && departments.indexOf(dept) === -1) {
+                departments.push(dept);
+            }
+        }
+        $('#reportDepartment').text(departments.length > 0 ? departments.join(', ') : '-');
+
+        // Get date range from all items
+        var minDate = null, maxDate = null;
+        for (var i = 0; i < items.length; i++) {
+            var fromDate = getProp(items[i], 'FromDate');
+            var toDate = getProp(items[i], 'ToDate');
+            if (fromDate) {
+                var fd = new Date(fromDate);
+                if (!minDate || fd < minDate) minDate = fd;
+            }
+            if (toDate) {
+                var td = new Date(toDate);
+                if (!maxDate || td > maxDate) maxDate = td;
+            }
+        }
+
+        var period = '-';
+        if (minDate || maxDate) {
+            var from = minDate ? moment(minDate).format('MMM YYYY') : '';
+            var to = maxDate ? moment(maxDate).format('MMM YYYY') : '';
+            period = from + (from && to ? ' - ' : '') + to;
+        }
+        $('#reportPeriod').text(period);
+        $('#reportTargetDate').text(maxDate ? moment(maxDate).format('DD-MMM-YYYY') : '-');
+    }
+
+    // Render report content
+    function renderReportContent(items) {
+        var html = '';
+
+        for (var i = 0; i < items.length; i++) {
+            var item = items[i];
+            html += renderObjectiveSection(item, i + 1);
+        }
+
+        return html;
+    }
+
+    // Render single objective section with nested Key Results
+    function renderObjectiveSection(item, index) {
+        var description = getProp(item, 'Description') || 'Untitled';
+        var department = getProp(item, 'Department') || '-';
+        var responsibility = getProp(item, 'Responsibility') || '-';
+        var fromDate = getProp(item, 'FromDate');
+        var toDate = getProp(item, 'ToDate');
+        var progress = getProp(item, 'Progress') || 0;
+        var children = getProp(item, 'SubStrategy') || [];
+
+        var period = formatPeriod(fromDate, toDate);
+
+        var html = '';
+
+        // Objective Card Container
+        html += '<div class="objective-card">';
+
+        // Objective Header (Navy Blue)
+        html += '<div class="objective-header"><i class="fas fa-bullseye"></i>' + app.localize('Objective') + ' ' + index + '</div>';
+
+        // Objective Body
+        html += '<div class="objective-body">';
+
+        // Objective Title first (prominent)
+        html += '<div class="objective-title">' + description + '</div>';
+
+        // Meta info row (Department, Responsibility, Period, Progress)
+        html += '<div class="objective-meta">';
+        html += '<div class="objective-meta-item"><i class="fas fa-building"></i><strong>' + department + '</strong></div>';
+        html += '<div class="objective-meta-item"><i class="fas fa-user"></i>' + responsibility + '</div>';
+        html += '<div class="objective-meta-item"><i class="fas fa-calendar-alt"></i>' + period + '</div>';
+        html += '<div class="objective-meta-item"><i class="fas fa-chart-line"></i>' + progress + '%</div>';
+        html += '</div>';
+
+        // Key Results Section - NESTED inside Objective
+        if (children.length > 0) {
+            html += '<div class="kr-section">';
+            html += '<div class="kr-section-header"><i class="fas fa-key"></i>' + app.localize('KeyResults') + ' (' + children.length + ')</div>';
+            html += '<div class="kr-section-body">';
+            html += '<div class="kr-list">';
+
+            for (var j = 0; j < children.length; j++) {
+                var kr = children[j];
+                var krDesc = getProp(kr, 'Description') || 'Untitled';
+                var krProgress = getProp(kr, 'Progress') || 0;
+                var krTarget = getProp(kr, 'TargetValue') || '';
+                var krStart = getProp(kr, 'StartValue') || '0';
+                var krResponsibility = getProp(kr, 'Responsibility') || '-';
+                var krResultType = getProp(kr, 'ResultType') || getProp(kr, 'Metric') || 0;
+                var krResultTypeName = getProp(kr, 'ResultTypeName') || getProp(kr, 'MetricName') || '';
+                var krToDate = getProp(kr, 'ToDate');
+
+                // Get metric symbol
+                var metric = getMetricSymbol(krResultType, krResultTypeName);
+
+                // Format values with metric
+                var startDisplay = formatValueWithMetric(krStart, metric, krResultType);
+                var targetDisplay = formatValueWithMetric(krTarget, metric, krResultType);
+
+                // Determine progress bar color class
+                var progressClass = '';
+                if (krProgress >= 100) {
+                    progressClass = 'completed';
+                } else if (krToDate && new Date(krToDate) < new Date()) {
+                    progressClass = 'overdue';
+                } else if (krProgress < 30) {
+                    progressClass = 'at-risk';
+                }
+
+                html += '<div class="key-result-item">';
+                html += '<div class="kr-number">' + (j + 1) + '</div>';
+                html += '<div class="kr-content">';
+                html += '<div class="kr-title">' + krDesc + '</div>';
+
+                // Key Result details (Start → Target with Metric, Responsibility)
+                html += '<div class="kr-details">';
+                html += '<div class="kr-detail-item"><i class="fas fa-play-circle"></i><span>' + app.localize('Start') + ': <strong>' + startDisplay + '</strong></span></div>';
+                if (krTarget) {
+                    html += '<div class="kr-detail-item"><i class="fas fa-bullseye"></i><span>' + app.localize('Target') + ': <strong>' + targetDisplay + '</strong></span></div>';
+                }
+                if (metric) {
+                    html += '<div class="kr-detail-item"><i class="fas fa-ruler"></i><span>' + app.localize('Metric') + ': <strong>' + metric + '</strong></span></div>';
+                }
+                html += '<div class="kr-detail-item"><i class="fas fa-user"></i><span>' + krResponsibility + '</span></div>';
+                html += '</div>';
+
+                // Progress bar
+                html += '<div class="kr-progress-row">';
+                html += '<div class="kr-progress-bar"><div class="kr-progress-fill ' + progressClass + '" style="width: ' + krProgress + '%;"></div></div>';
+                html += '<div class="kr-progress-text">' + krProgress + '%</div>';
+                html += '</div>';
+
+                html += '</div>'; // End kr-content
+                html += '</div>'; // End key-result-item
+            }
+
+            html += '</div>'; // End kr-list
+            html += '</div>'; // End kr-section-body
+            html += '</div>'; // End kr-section
+        }
+
+        html += '</div>'; // End objective-body
+        html += '</div>'; // End objective-card
+
+        return html;
+    }
+
+    function formatPeriod(fromDate, toDate) {
+        if (!fromDate && !toDate) return '-';
+        var from = fromDate ? moment(fromDate).format('MMM YYYY') : '';
+        var to = toDate ? moment(toDate).format('MMM YYYY') : '';
+        return from + (from && to ? ' - ' : '') + to;
+    }
+
+    // Get metric symbol based on ResultType
     function getMetricSymbol(resultType, customName) {
         if (!resultType) return '';
         switch (resultType) {
@@ -141,386 +474,193 @@
         }
     }
 
-    // Department Pie Chart
-    function initDepartmentChart() {
-        if (typeof departmentCounts === 'undefined' || !departmentCounts || departmentCounts.length === 0) {
-            $('#chartDepartment').html('<div class="text-center text-muted py-5"><i class="fas fa-chart-pie fa-3x mb-3"></i><p>No department data available</p></div>');
+    // Format value with metric symbol (prefix for currency, suffix for units)
+    function formatValueWithMetric(value, metric, resultType) {
+        if (!value && value !== 0) return '-';
+        if (!metric) return value;
+
+        // Currency symbols go before the value
+        var prefixSymbols = ['$', '€', '£', '¥'];
+        if (prefixSymbols.indexOf(metric) !== -1) {
+            return metric + ' ' + value;
+        }
+
+        // Percentage goes after with no space
+        if (resultType === 1 || metric === '%') {
+            return value + '%';
+        }
+
+        // Currency codes and units go after with space
+        return value + ' ' + metric;
+    }
+
+    // Update status chart
+    function updateStatusChart(stats) {
+        if (statusChart) {
+            statusChart.updateSeries([{
+                data: [stats.completed, stats.onTrack, stats.atRisk, stats.overdue]
+            }]);
+        }
+    }
+
+    // Download PDF - Server-side (primary) with frontend backup
+    function downloadPdf() {
+        var fromDate = getDateFilter($('#fromDatePicker'));
+        var toDate = getDateFilter($('#toDatePicker'));
+
+        // Get filtered objectives
+        var filteredData = filterObjectivesWithKeyResults(originalHierarchyData, fromDate, toDate);
+
+        if (filteredData.length === 0) {
+            abp.notify.warn(app.localize('NoObjectivesFound'));
             return;
         }
 
-        var options = {
-            series: departmentCounts,
-            chart: {
-                type: 'pie',
-                height: 320,
-                toolbar: {
-                    show: true
-                }
-            },
-            labels: departmentLabels,
-            colors: ['#1e3c72', '#2a5298', '#28a745', '#17a2b8', '#ffc107', '#dc3545', '#6c757d', '#6610f2', '#e83e8c', '#20c997'],
-            legend: {
-                position: 'bottom',
-                horizontalAlign: 'center'
-            },
-            responsive: [{
-                breakpoint: 480,
-                options: {
-                    chart: {
-                        width: 280
-                    },
-                    legend: {
-                        position: 'bottom'
-                    }
-                }
-            }],
-            dataLabels: {
-                enabled: true,
-                formatter: function (val) {
-                    return val.toFixed(1) + '%';
-                }
-            },
-            tooltip: {
-                y: {
-                    formatter: function (val) {
-                        return val + ' objectives';
-                    }
-                }
-            }
-        };
-
-        var chart = new ApexCharts(document.querySelector("#chartDepartment"), options);
-        chart.render();
-    }
-
-    // Level Donut Chart
-    function initLevelChart() {
-        if (typeof levelCounts === 'undefined' || !levelCounts || levelCounts.length === 0) {
-            $('#chartLevel').html('<div class="text-center text-muted py-5"><i class="fas fa-chart-pie fa-3x mb-3"></i><p>No level data available</p></div>');
-            return;
-        }
-
-        var options = {
-            series: levelCounts,
-            chart: {
-                type: 'donut',
-                height: 320,
-                toolbar: {
-                    show: true
-                }
-            },
-            labels: levelLabels,
-            colors: ['#1e3c72', '#28a745', '#17a2b8', '#ffc107', '#dc3545', '#6c757d'],
-            legend: {
-                position: 'bottom',
-                horizontalAlign: 'center'
-            },
-            plotOptions: {
-                pie: {
-                    donut: {
-                        size: '55%',
-                        labels: {
-                            show: true,
-                            total: {
-                                show: true,
-                                label: 'Total',
-                                formatter: function (w) {
-                                    return w.globals.seriesTotals.reduce((a, b) => a + b, 0);
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-            responsive: [{
-                breakpoint: 480,
-                options: {
-                    chart: {
-                        width: 280
-                    },
-                    legend: {
-                        position: 'bottom'
-                    }
-                }
-            }],
-            dataLabels: {
-                enabled: true,
-                formatter: function (val) {
-                    return val.toFixed(1) + '%';
-                }
-            }
-        };
-
-        var chart = new ApexCharts(document.querySelector("#chartLevel"), options);
-        chart.render();
-    }
-
-    // Status Horizontal Bar Chart
-    function initStatusChart() {
-        var completedCount = parseInt($('.text-success h3').text()) || 0;
-        var onTrackCount = parseInt($('.text-info h3').text()) || 0;
-        var atRiskCount = parseInt($('.text-warning h3').text()) || 0;
-        var overdueCount = parseInt($('.text-danger h3').text()) || 0;
-        var total = completedCount + onTrackCount + atRiskCount + overdueCount;
-
-        if (total === 0) {
-            $('#chartStatus').html('<div class="text-center text-muted py-3"><p>No status data available</p></div>');
-            return;
-        }
-
-        var options = {
-            series: [{
-                data: [completedCount, onTrackCount, atRiskCount, overdueCount]
-            }],
-            chart: {
-                type: 'bar',
-                height: 180,
-                toolbar: {
-                    show: false
-                }
-            },
-            plotOptions: {
-                bar: {
-                    horizontal: true,
-                    borderRadius: 4,
-                    distributed: true,
-                    barHeight: '70%'
-                }
-            },
-            colors: ['#28a745', '#17a2b8', '#ffc107', '#dc3545'],
-            dataLabels: {
-                enabled: true,
-                formatter: function (val, opt) {
-                    var percent = total > 0 ? ((val / total) * 100).toFixed(0) : 0;
-                    return val + ' (' + percent + '%)';
-                },
-                style: {
-                    fontSize: '12px',
-                    colors: ['#fff']
-                }
-            },
-            xaxis: {
-                categories: ['Completed', 'On Track', 'At Risk', 'Overdue']
-            },
-            legend: {
-                show: false
-            },
-            tooltip: {
-                y: {
-                    formatter: function (val) {
-                        var percent = total > 0 ? ((val / total) * 100).toFixed(1) : 0;
-                        return val + ' objectives (' + percent + '%)';
-                    }
-                }
-            }
-        };
-
-        var chart = new ApexCharts(document.querySelector("#chartStatus"), options);
-        chart.render();
-    }
-
-    // Hierarchy Tree
-    function initHierarchyTree() {
-        var $container = $('#hierarchyTree');
-
-        if (typeof hierarchyData === 'undefined' || !hierarchyData || hierarchyData.length === 0) {
-            $container.html('<div class="text-center text-muted py-5"><i class="fas fa-sitemap fa-3x mb-3"></i><p>No hierarchy data available</p></div>');
-            return;
-        }
-
-        // Get selected types
-        var selectedTypes = ($('#objectiveTypeFilter').val() || ['1', '2', '3', '4', '5']).map(function (t) { return parseInt(t); });
-
-        // Build tree HTML
-        var html = buildTreeHtml(hierarchyData, 0, selectedTypes);
-        $container.html('<div class="tree-wrapper">' + html + '</div>');
-
-        // Style tree with CSS
-        addTreeStyles();
-    }
-
-    function buildTreeHtml(nodes, level, selectedTypes) {
-        if (!nodes || nodes.length === 0) return '';
-
-        selectedTypes = selectedTypes || [1, 2, 3, 4, 5];
-
-        var html = '<ul class="tree-list level-' + level + '">';
-        for (var i = 0; i < nodes.length; i++) {
-            var node = nodes[i];
-            var nodeType = getNodeTypeNumber(node.type || node.levelName);
-            var nodeClass = getNodeClass(node.type || node.levelName);
-            var progress = node.progress || 0;
-            var progressColor = progress >= 100 ? '#28a745' : (progress > 50 ? '#17a2b8' : (progress > 0 ? '#ffc107' : '#6c757d'));
-
-            // Apply opacity for nodes shown only for hierarchy context
-            var opacityStyle = node._isFiltered ? 'opacity: 0.5;' : '';
-
-            html += '<li class="tree-item" data-type="' + nodeType + '">';
-            html += '<div class="tree-node ' + nodeClass + '" style="' + opacityStyle + '">';
-            html += '<div class="tree-node-type"><span class="badge badge-' + getBadgeClass(nodeType) + ' badge-sm">' + getTypeName(nodeType) + '</span></div>';
-            html += '<div class="tree-node-title">' + (node.description || node.title || 'Untitled') + '</div>';
-
-            // Key Result specific display: Start → Target with metric
-            if (nodeType === 5 && (node.startValue || node.targetValue)) {
-                var startVal = node.startValue || '0';
-                var targetVal = node.targetValue || '0';
-                var metric = getMetricSymbol(node.resultType, node.resultTypeName);
-                html += '<div class="tree-node-kr-values">';
-                html += '<i class="fas fa-bullseye mr-1"></i>' + startVal + ' → ' + targetVal + ' ' + metric;
-                html += '</div>';
-            }
-
-            html += '<div class="tree-node-progress">';
-            html += '<div class="progress progress-mini mt-2">';
-            html += '<div class="progress-bar" style="width: ' + progress + '%; background-color: ' + progressColor + ';"></div>';
-            html += '</div>';
-            html += '<small class="text-muted">' + progress + '%</small>';
-            html += '</div>';
-            if (node.responsibility) {
-                html += '<div class="tree-node-owner mt-1"><small class="text-muted"><i class="fas fa-user mr-1"></i>' + node.responsibility + '</small></div>';
-            }
-            html += '</div>';
-
-            // Recursive children
-            if (node.subStrategy && node.subStrategy.length > 0) {
-                html += buildTreeHtml(node.subStrategy, level + 1, selectedTypes);
-            }
-            html += '</li>';
-        }
-        html += '</ul>';
-        return html;
-    }
-
-    function getNodeClass(type) {
-        if (!type) return 'objective';
-        type = (type + '').toLowerCase();
-        if (type === '1' || type.indexOf('strategy') >= 0 || type.indexOf('vision') >= 0) return 'strategy';
-        if (type === '2' || type.indexOf('perspective') >= 0) return 'perspective';
-        if (type === '4' || type.indexOf('project') >= 0) return 'project';
-        if (type === '5' || type.indexOf('keyresult') >= 0 || type.indexOf('key result') >= 0 || type.indexOf('kr') >= 0) return 'keyresult';
-        return 'objective';
-    }
-
-    function getTypeName(typeNum) {
-        switch (typeNum) {
-            case 1: return 'Strategy';
-            case 2: return 'Perspective';
-            case 3: return 'Objective';
-            case 4: return 'Project';
-            case 5: return 'Key Result';
-            default: return 'Objective';
-        }
-    }
-
-    function getBadgeClass(typeNum) {
-        switch (typeNum) {
-            case 1: return 'primary';
-            case 2: return 'success';
-            case 3: return 'info';
-            case 4: return 'warning';
-            case 5: return 'purple';
-            default: return 'secondary';
-        }
-    }
-
-    function addTreeStyles() {
-        if ($('#treeStyles').length > 0) return;
-
-        var styles = `
-            <style id="treeStyles">
-                .tree-wrapper { padding: 20px; overflow-x: auto; }
-                .tree-list { list-style: none; padding-left: 30px; margin: 0; }
-                .tree-list.level-0 { padding-left: 0; display: flex; flex-wrap: wrap; justify-content: center; }
-                .tree-item { position: relative; margin: 10px 5px; }
-                .level-0 > .tree-item { margin: 10px 20px; }
-                .tree-node {
-                    background: white;
-                    border: 2px solid #e9ecef;
-                    border-radius: 8px;
-                    padding: 15px 20px;
-                    min-width: 200px;
-                    max-width: 280px;
-                    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-                    transition: all 0.3s;
-                }
-                .tree-node:hover {
-                    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-                    transform: translateY(-2px);
-                }
-                .tree-node.strategy { border-left: 5px solid #1e3c72; background: linear-gradient(135deg, #fff 0%, #f8f9ff 100%); }
-                .tree-node.perspective { border-left: 5px solid #28a745; background: linear-gradient(135deg, #fff 0%, #f8fff8 100%); }
-                .tree-node.objective { border-left: 5px solid #17a2b8; background: linear-gradient(135deg, #fff 0%, #f8ffff 100%); }
-                .tree-node.project { border-left: 5px solid #ffc107; background: linear-gradient(135deg, #fff 0%, #fffef8 100%); }
-                .tree-node.keyresult { border-left: 5px solid #6f42c1; background: linear-gradient(135deg, #fff 0%, #f8f5ff 100%); }
-                .badge-purple { background-color: #6f42c1; color: white; }
-                .tree-node-kr-values { font-size: 0.8rem; color: #6c757d; margin-top: 5px; padding: 3px 8px; background: #f8f9fa; border-radius: 4px; }
-                .tree-node-title { font-weight: 600; font-size: 0.9rem; color: #333; margin-bottom: 8px; }
-                .tree-node-type { margin-bottom: 5px; }
-                .tree-node-type .badge { font-size: 0.65rem; font-weight: 500; }
-                .progress-mini { height: 6px; border-radius: 3px; background: #e9ecef; }
-
-                /* Connecting lines */
-                .tree-list:not(.level-0)::before {
-                    content: '';
-                    position: absolute;
-                    left: 15px;
-                    top: -10px;
-                    height: calc(100% + 20px);
-                    width: 2px;
-                    background: #dee2e6;
-                }
-                .tree-item:not(:last-child)::after {
-                    content: '';
-                    position: absolute;
-                    left: -15px;
-                    top: 30px;
-                    width: 15px;
-                    height: 2px;
-                    background: #dee2e6;
-                }
-            </style>
-        `;
-        $('head').append(styles);
-    }
-
-    // Table Search
-    function initTableSearch() {
-        $('#tableSearch').on('keyup', function () {
-            var value = $(this).val().toLowerCase();
-            $('#objectivesTable tbody tr').filter(function () {
-                $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+        // Transform data for server-side PDF generation
+        var objectives = filteredData.map(function(obj) {
+            var keyResults = (getProp(obj, 'SubStrategy') || []).map(function(kr) {
+                var krResultType = getProp(kr, 'ResultType') || getProp(kr, 'Metric') || 0;
+                var krResultTypeName = getProp(kr, 'ResultTypeName') || getProp(kr, 'MetricName') || '';
+                return {
+                    id: getProp(kr, 'Id') || 0,
+                    description: getProp(kr, 'Description') || '',
+                    startValue: (getProp(kr, 'StartValue') || '0').toString(),
+                    targetValue: (getProp(kr, 'TargetValue') || '').toString(),
+                    actualValue: (getProp(kr, 'ActualValue') || getProp(kr, 'CurrentValue') || '').toString(),
+                    metric: getMetricSymbol(krResultType, krResultTypeName),
+                    responsibility: getProp(kr, 'Responsibility') || '-',
+                    progress: getProp(kr, 'Progress') || 0,
+                    toDate: getProp(kr, 'ToDate') || null
+                };
             });
+
+            return {
+                id: getProp(obj, 'Id') || 0,
+                description: getProp(obj, 'Description') || 'Untitled',
+                department: getProp(obj, 'Department') || '-',
+                responsibility: getProp(obj, 'Responsibility') || '-',
+                fromDate: getProp(obj, 'FromDate') || null,
+                toDate: getProp(obj, 'ToDate') || null,
+                progress: getProp(obj, 'Progress') || 0,
+                keyResults: keyResults
+            };
+        });
+
+        var input = {
+            objectives: objectives,
+            fromDate: fromDate ? moment(fromDate).format('DD-MMM-YYYY') : null,
+            toDate: toDate ? moment(toDate).format('DD-MMM-YYYY') : null
+        };
+
+        // Show loading
+        abp.ui.setBusy();
+
+        // Server-side PDF generation
+        $.ajax({
+            url: abp.appPath + 'App/Objectives/ExportComprehensiveReportPdf',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(input),
+            xhrFields: {
+                responseType: 'blob'
+            },
+            success: function(data) {
+                abp.ui.clearBusy();
+                // Create download link
+                var blob = new Blob([data], { type: 'application/pdf' });
+                var link = document.createElement('a');
+                link.href = window.URL.createObjectURL(blob);
+                link.download = 'Objectives_Report_' + moment().format('YYYY-MM-DD') + '.pdf';
+                link.click();
+                window.URL.revokeObjectURL(link.href);
+                abp.notify.success(app.localize('PdfDownloadedSuccessfully'));
+            },
+            error: function(xhr, status, error) {
+                console.error('Server PDF failed, falling back to client-side:', error);
+                abp.ui.clearBusy();
+                // Fallback to client-side PDF generation
+                downloadPdfClientSide();
+            }
+        });
+    }
+
+    // Backup: Client-side PDF generation using html2pdf.js
+    function downloadPdfClientSide() {
+        var logoUrl = $('#companyLogoUrl').val() || '';
+        var reportTitle = app.localize('ObjectivesComprehensiveReport');
+        var reportDate = moment().format('DD-MMM-YYYY');
+
+        // Clone the report container
+        var reportContent = document.getElementById('reportContainer').cloneNode(true);
+
+        // Create PDF wrapper with header
+        var pdfWrapper = document.createElement('div');
+        pdfWrapper.id = 'pdfWrapper';
+        pdfWrapper.style.cssText = 'background: #fff; padding: 0;';
+
+        // PDF Header with Logo
+        var headerHtml = '<div style="display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; border-bottom: 3px solid #000080; margin-bottom: 20px;">';
+        if (logoUrl) {
+            headerHtml += '<div><img src="' + logoUrl + '" style="max-height: 60px; max-width: 180px;" alt="Company Logo" crossorigin="anonymous"></div>';
+        } else {
+            headerHtml += '<div></div>';
+        }
+        headerHtml += '<div style="text-align: right;">';
+        headerHtml += '<h2 style="margin: 0; color: #000080; font-size: 18px;">' + reportTitle + '</h2>';
+        headerHtml += '<p style="margin: 5px 0 0; color: #666; font-size: 12px;">' + app.localize('GeneratedOn') + ': ' + reportDate + '</p>';
+        headerHtml += '</div>';
+        headerHtml += '</div>';
+
+        pdfWrapper.innerHTML = headerHtml;
+        pdfWrapper.appendChild(reportContent);
+
+        // Temporarily add to document (hidden)
+        pdfWrapper.style.position = 'absolute';
+        pdfWrapper.style.left = '-9999px';
+        document.body.appendChild(pdfWrapper);
+
+        var opt = {
+            margin: [10, 10, 10, 10],
+            filename: 'Objectives_Report_' + moment().format('YYYY-MM-DD') + '.pdf',
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2, useCORS: true, logging: false, allowTaint: true },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+            pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+        };
+
+        // Show loading
+        abp.ui.setBusy();
+
+        html2pdf().set(opt).from(pdfWrapper).save().then(function() {
+            // Remove temporary wrapper
+            document.body.removeChild(pdfWrapper);
+            abp.ui.clearBusy();
+            abp.notify.success(app.localize('PdfDownloadedSuccessfully'));
+        }).catch(function(err) {
+            // Remove temporary wrapper on error
+            if (document.body.contains(pdfWrapper)) {
+                document.body.removeChild(pdfWrapper);
+            }
+            abp.ui.clearBusy();
+            abp.notify.error(app.localize('ErrorDownloadingPdf'));
+            console.error('PDF Error:', err);
         });
     }
 
     // Event Handlers
     function initEventHandlers() {
-        // Expand All
-        $('#btnExpandAll').on('click', function () {
-            $('.tree-list').show();
-            $('.tree-item').removeClass('collapsed');
+        $('#btnApplyFilter').on('click', function () {
+            filterAndRenderReport();
         });
 
-        // Collapse All
-        $('#btnCollapseAll').on('click', function () {
-            $('.tree-list:not(.level-0)').hide();
-            $('.tree-item').addClass('collapsed');
+        $('#btnClearFilter').on('click', function () {
+            $('#fromDatePicker').datetimepicker('clear');
+            $('#toDatePicker').datetimepicker('clear');
+            filterAndRenderReport();
         });
 
-        // Export button (simple print for now)
-        $('#btnExport').on('click', function () {
-            window.print();
-        });
-
-        // Tree node click to toggle children
-        $(document).on('click', '.tree-node', function (e) {
-            e.stopPropagation();
-            var $item = $(this).closest('.tree-item');
-            var $children = $item.children('.tree-list');
-            if ($children.length > 0) {
-                $children.slideToggle(200);
-                $item.toggleClass('collapsed');
-            }
+        $('#btnDownloadPdf').on('click', function () {
+            downloadPdf();
         });
     }
 

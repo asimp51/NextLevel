@@ -62,8 +62,51 @@
 *@            <input type="hidden" id="flowType" name="flowType" value="@Model.ProjectFile.FlowType" />
             <input type="hidden" id="moveAfterId" name="moveAfterId" value="@Model.ProjectFile.MoveAfterId" />
             <input type="hidden" id="moveAfterName" name="moveAfterName" value="@Model.ProjectFile.MoveAfterName" />
+            <input type="hidden" id="isResubmit" name="isResubmit" value="@(Model.IsResubmit ? "true" : "false")" />
 
+            @* Resubmit Section - Shows when resubmitting a rejected document *@
+            @if (Model.IsResubmit)
+            {
+                <div class="row mb-4">
+                    <div class="col-md-12">
+                        <div class="alert alert-warning">
+                            <h5 class="alert-heading"><i class="fas fa-exclamation-triangle mr-2"></i>@L("ResubmittingRejectedDocument")</h5>
+                            <p class="mb-2">@L("ResubmitInstructions")</p>
+                            @if (!string.IsNullOrEmpty(Model.ProjectFile.Notes) && Model.ProjectFile.Notes.Contains("Original rejection reason:"))
+                            {
+                                <hr>
+                                <p class="mb-0"><strong>@L("OriginalRejectionReason"):</strong></p>
+                                <p class="text-muted mb-0">@Html.Raw(Model.ProjectFile.Notes.Replace("\n", "<br/>"))</p>
+                            }
+                        </div>
+                    </div>
 
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <label class="form-label" for="ResubmitFile"><i class="fas fa-upload mr-1"></i>@L("UploadRevisedFile")*</label>
+                            <div class="custom-file">
+                                <input type="file" class="custom-file-input" id="ResubmitFile" name="resubmitFile" required>
+                                <label class="custom-file-label" for="ResubmitFile">@L("ChooseFile")</label>
+                            </div>
+                            <small class="form-text text-muted">@L("UploadRevisedFileHint")</small>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label" for="ResubmitDocumentName">@L("DocumentName")</label>
+                            <input type="text" class="form-control" id="ResubmitDocumentName" name="documentName" value="@Model.ProjectFile.DocumentName" />
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label" for="ResubmitVersion">@L("Version")</label>
+                            <input type="text" class="form-control" id="ResubmitVersion" name="version" value="@(string.IsNullOrEmpty(Model.ProjectFile.Version) ? "1.0" : Model.ProjectFile.Version)" />
+                        </div>
+                    </div>
+                </div>
+            }
 
             @{
                 var defaultMessage = "This document is ready for your review. I need your input to finalize it—please give it a look and let me know if you approve or if some changes are required";

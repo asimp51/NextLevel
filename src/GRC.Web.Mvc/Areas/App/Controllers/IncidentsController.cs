@@ -297,7 +297,7 @@ namespace GRC.Web.Areas.App.Controllers
             }
         }
             [AbpMvcAuthorize(AppPermissions.Pages_Incidents_Create, AppPermissions.Pages_Incidents_Edit)]
-        public async Task<ActionResult> AddFile(CreateOrEditIncidentDto1 obj)
+        public async Task<ActionResult> AddFile(CreateOrEditIncidentDto1 obj, string mapImageBase64 = null)
         {
 
             var incident = ObjectMapper.Map<CreateOrEditIncidentDto>(await _incidentsAppService.CreateOrEdit(obj));
@@ -326,60 +326,28 @@ namespace GRC.Web.Areas.App.Controllers
                
             }
 
-            if (!obj.Id.HasValue)
+            // Save map image only for new incidents and when mapImageBase64 is provided
+            if (!obj.Id.HasValue && !string.IsNullOrEmpty(mapImageBase64))
             {
-                double latitude = Convert.ToDouble(obj.Latitude);  // Example latitude  
-                double longitude = Convert.ToDouble(obj.Longitude); // Example longitude  
-                                                                    // GetStaticMapImage(longitude, latitude, category,incident.AutoCode,incident.Id,projectId);
-                var centerCoordinate = new GeoPosition(longitude, latitude); // Longitude, Latitude  
-
-                // Optionally, define image pushpins and paths (empty lists for this example)  
-                var pushpinPosition = new PushpinPosition(longitude, latitude);
-                var imagePushpinStyles = new List<ImagePushpinStyle>
-        {
-            new ImagePushpinStyle(new List<PushpinPosition> { pushpinPosition })
-        };
-                var imagePathStyles = new List<ImagePathStyle>
-        {
-            new ImagePathStyle(new List<GeoPosition>
-            {
-                new GeoPosition(longitude - 0.01, latitude - 0.01), // Point A  
-                new GeoPosition(longitude + 0.01, latitude + 0.01)  // Point B  
-            })
-        }; var container = await _blobMethods.SetUpContainer();
-
-                // Set up the options for the static image  
-                var options = new GetMapStaticImageOptions(centerCoordinate, 800, 600, imagePushpinStyles, imagePathStyles)
+                try
                 {
-                    ZoomLevel = 15,
-                    Language = RenderingLanguage.EnglishUsa,
-                    LocalizedMapView = Azure.Maps.LocalizedMapView.Unified
-                };
+                    var container = await _blobMethods.SetUpContainer();
 
-                // Get the static map image  
-                Response<Stream> response = _mapsRenderingClient.GetMapStaticImage(options);
-                using (var memoryStream = new MemoryStream())
-                {
-                    response.Value.CopyTo(memoryStream);
+                    // Remove the data URL prefix (e.g., "data:image/png;base64,")
+                    var base64Data = mapImageBase64;
+                    if (base64Data.Contains(","))
+                    {
+                        base64Data = base64Data.Substring(base64Data.IndexOf(",") + 1);
+                    }
+
+                    // Convert base64 to byte array
+                    byte[] imageBytes = Convert.FromBase64String(base64Data);
 
                     string fileName = "Incident/" + category + "/" + incident.AutoCode + "/" + "map.png";
                     string contentType = "image/png";
 
-                    //    IFormFile formFile = ConvertByteArrayToFormFile(memoryStream.ToArray(), fileName, contentType);
-
                     ProjectFile Pf = new ProjectFile();
-                    //var file = formFile;
 
-                    ////Check input
-                    //if (file == null)
-                    //{
-                    //    throw new UserFriendlyException(L("File_Empty_Error"));
-                    //}
-
-                    //if (file.Length > 10000000) //10MB
-                    //{
-                    //    throw new UserFriendlyException(L("File_SizeLimit_Error"));
-                    //}
                     var DisplayString = L("DocumentUploadedBy", _userManager.GetUserById((long)_session.UserId).FullName, Clock.Now.ToLocalTime().ToString("ddd d MMM yyyy H:mm"));
 
                     var metaData = new Dictionary<string, string>();
@@ -387,28 +355,22 @@ namespace GRC.Web.Areas.App.Controllers
                     metaData.Add("TenantId", _session.TenantId.ToString());
                     metaData.Add("UserId", _session.UserId.ToString());
                     metaData.Add("DisplayString", DisplayString);
-                    metaData.Add("DocumentFolder", "Incident/" + category + "/" +incident.AutoCode);
-                    byte[] fileData = memoryStream.ToArray();
-                    long fileSizeInBytes = fileData.Length;
-                    var blob = await _blobMethods.UploadFromByteArray(memoryStream.ToArray(), fileName, contentType, metaData, "no-cache");
+                    metaData.Add("DocumentFolder", "Incident/" + category + "/" + incident.AutoCode);
 
-                    // Get a reference to a blob  
+                    long fileSizeInBytes = imageBytes.Length;
+                    var blob = await _blobMethods.UploadFromByteArray(imageBytes, fileName, contentType, metaData, "no-cache");
+
+                    // Get a reference to a blob
                     CloudBlockBlob blockBlob = container.GetBlockBlobReference(fileName);
                     var URL = blob.Uri.ToString();
-                    //_blobMethods.UploadFromByteArray(memoryStream.ToArray(), "Incident/" + category + "/" + AutoCode);
-                    //      var URL = await _incidentsAppService.UploadDocument(file, "Incident/" + category + "/" + AutoCode);
 
-                    Pf.FileExtension = Path.GetExtension(".png");
-                    Pf.FilePath = SimpleStringCipher.Instance.Encrypt(URL); ;
+                    Pf.FileExtension = ".png";
+                    Pf.FilePath = SimpleStringCipher.Instance.Encrypt(URL);
                     Pf.ContentType = contentType;
-                    Pf.FileName = Path.GetFileNameWithoutExtension("map.png");
-                    Pf.DocumentName = Path.GetFileNameWithoutExtension("map.png");
+                    Pf.FileName = "map";
+                    Pf.DocumentName = "Location Map";
                     Pf.FileSize = fileSizeInBytes;
-                    Pf.RecordId = (int)incident.Id; //subfolders.FirstOrDefault().Project.Id;
-                                                    //Pf.DocumentTemplateType = obj.DocumentTemplateType;
-                                                    //Pf.OrganizationUnitId = obj.OrganizationUnitId;
-                                                    //Pf.DocumentCategoryId = obj.DocumentCategoryId;
-                                                    //Pf.DocumentTypeId = obj.DocumentTypeId;
+                    Pf.RecordId = (int)incident.Id;
                     Pf.ProjectId = projectId;
                     Pf.OldProjectId = projectId;
                     Pf.Hierarchy = "Incident >" + category;
@@ -416,8 +378,6 @@ namespace GRC.Web.Areas.App.Controllers
                     Pf.CurrentFile = false;
                     Pf.RetentionType = 1;
                     Pf.ResolutionStatus = 4;
-                    //    Pf.DocumentNo = obj.DocumentNo;
-                    //  Pf.Version = "1";
                     Pf.ModuleId = (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Incident;
                     if (_session.TenantId != null)
                     {
@@ -426,7 +386,11 @@ namespace GRC.Web.Areas.App.Controllers
                     await _projectFileRepository.InsertAsync(Pf);
                     await CurrentUnitOfWork.SaveChangesAsync();
                 }
-
+                catch (Exception ex)
+                {
+                    // Log the error but don't fail the entire save operation
+                    Logger.Error("Error saving map image: " + ex.Message, ex);
+                }
             }
             if (Request.Form.Files.Count > 0)
             {

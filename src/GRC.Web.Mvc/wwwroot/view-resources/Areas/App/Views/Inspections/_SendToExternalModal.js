@@ -27,7 +27,7 @@
                     $('#VendorInfoPanel').slideDown();
 
                     // Fill read-only fields
-                    $('#VendorId').val(vendorId);
+                    $('#SendExternal_VendorId').val(vendorId);
                     $('#VendorName').val(selectedOption.data('name') || '');
                     $('#VendorEmail').val(selectedOption.data('email') || '');
 
@@ -39,7 +39,7 @@
                 } else {
                     // Hide vendor info panel and clear fields
                     $('#VendorInfoPanel').slideUp();
-                    $('#VendorId').val('');
+                    $('#SendExternal_VendorId').val('');
                     $('#VendorName').val('');
                     $('#VendorEmail').val('');
                     $('#VendorContactPerson').text('-');
@@ -55,7 +55,7 @@
                 return;
             }
 
-            var vendorId = $('#VendorId').val();
+            var vendorId = $('#SendExternal_VendorId').val();
             if (!vendorId) {
                 abp.message.warn(app.localize('PleaseSelectVendor'));
                 return;
@@ -75,8 +75,8 @@
             var dueDate = dueDateVal ? moment(dueDateVal, 'L').toISOString() : null;
 
             var input = {
-                inspectionId: parseInt($('#InspectionId').val()),
-                ncId: $('#NcId').val(),
+                inspectionId: parseInt($('#SendExternal_InspectionId').val()) || window._inspectionId || 0,
+                ncId: $('#SendExternal_NcId').val(),
                 vendorId: parseInt(vendorId),
                 vendorName: $('#VendorName').val(),
                 vendorEmail: $('#VendorEmail').val(),

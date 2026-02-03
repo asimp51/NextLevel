@@ -1,0 +1,1136 @@
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Models.Inspections
+@using GRC.Web.Areas.App.Startup
+@model CreateOrEditInspectionChecklistViewModel
+
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.InspectionsSetup;
+}
+
+@section Scripts
+{
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+    <script abp-src="/view-resources/Areas/App/Views/Inspections/ChecklistVisualBuilder.js" asp-append-version="true"></script>
+}
+
+@section Styles
+{
+    <link rel="stylesheet" href="/view-resources/Areas/App/Views/Inspections/ChecklistVisualBuilder.css" asp-append-version="true" />
+}
+
+<!-- Top Navigation Bar -->
+<div class="visual-builder-topbar">
+    <div class="topbar-left">
+        <a href="/App/Inspections/Setup" class="btn btn-link text-white">
+            <i class="fas fa-arrow-left mr-2"></i>@L("Back")
+        </a>
+    </div>
+    <div class="topbar-center">
+        <div class="step-indicator">
+            <span class="step active" data-step="1"><span class="step-number">1</span> @L("Build")</span>
+            <span class="step" data-step="2"><span class="step-number">2</span> @L("Report")</span>
+            <span class="step" data-step="3"><span class="step-number">3</span> @L("Access")</span>
+        </div>
+    </div>
+    <div class="topbar-right">
+        <!-- Unpublished Changes Indicator -->
+        <div class="unpublished-indicator mr-3" id="unpublishedIndicator" style="display: none;">
+            <span class="indicator-dot"></span>
+            <span class="indicator-text">@L("UnpublishedChanges")</span>
+        </div>
+        <button type="button" id="aiGenerateBtn" class="btn btn-sm ai-generate-btn mr-2" title="@L("GenerateWithAI")">
+            <i class="fas fa-robot"></i> @L("AI")
+        </button>
+        <button type="button" id="bulkEditBtn" class="btn btn-sm btn-outline-light mr-2" title="@L("BulkEdit")">
+            <i class="fas fa-list-check"></i> @L("BulkEdit")
+        </button>
+        <button type="button" id="undoBtn" class="btn btn-sm btn-outline-light mr-1" disabled title="@L("Undo")">
+            <i class="fas fa-undo"></i>
+        </button>
+        <button type="button" id="redoBtn" class="btn btn-sm btn-outline-light mr-2" disabled title="@L("Redo")">
+            <i class="fas fa-redo"></i>
+        </button>
+        <button type="button" id="settingsBtn" class="btn btn-sm btn-outline-light mr-3" title="@L("Settings")">
+            <i class="fas fa-cog"></i>
+        </button>
+        <span class="text-white-50 mr-3" id="lastSavedText"></span>
+        <button type="button" id="previewBtn" class="btn btn-outline-light mr-2" title="@L("Preview")">
+            <i class="fas fa-eye mr-1"></i>@L("Preview")
+        </button>
+        <button type="button" id="saveBtn" class="btn btn-primary">
+            <i class="fas fa-cloud-upload-alt mr-1"></i>@L("Publish")
+        </button>
+    </div>
+</div>
+
+<div class="visual-builder-container">
+    <!-- Left Sidebar - Toolbox -->
+    <div class="builder-sidebar">
+        <div class="sidebar-tools">
+            <button type="button" id="addQuestionBtn" class="tool-btn" title="@L("AddQuestion")">
+                <i class="fas fa-plus"></i>
+                <span>@L("Question")</span>
+            </button>
+            <button type="button" id="addSectionBtn" class="tool-btn" title="@L("AddSection")">
+                <i class="fas fa-layer-group"></i>
+                <span>@L("Section")</span>
+            </button>
+        </div>
+
+        <!-- Title Page Response Types -->
+        <div class="sidebar-response-types">
+            <h6 class="sidebar-heading">@L("TitlePageFields")</h6>
+            <div class="response-type-list title-page-types">
+                <div class="response-type-item" data-type="site" data-title-only="true" draggable="true">
+                    <i class="fas fa-building text-primary"></i>
+                    <span>@L("Site")</span>
+                </div>
+                <div class="response-type-item" data-type="inspectiondate" data-title-only="true" draggable="true">
+                    <i class="fas fa-calendar-check text-success"></i>
+                    <span>@L("InspectionDate")</span>
+                </div>
+                <div class="response-type-item" data-type="person" data-title-only="true" draggable="true">
+                    <i class="fas fa-user text-info"></i>
+                    <span>@L("Person")</span>
+                </div>
+                <div class="response-type-item" data-type="inspectionlocation" data-title-only="true" draggable="true">
+                    <i class="fas fa-map-marker-alt text-danger"></i>
+                    <span>@L("InspectionLocation")</span>
+                </div>
+                <div class="response-type-item" data-type="documentnumber" data-title-only="true" draggable="true">
+                    <i class="fas fa-hashtag text-secondary"></i>
+                    <span>@L("DocumentNumber")</span>
+                </div>
+                <div class="response-type-item" data-type="asset" data-title-only="true" draggable="true">
+                    <i class="fas fa-box text-warning"></i>
+                    <span>@L("Asset")</span>
+                </div>
+                <div class="response-type-item" data-type="company" data-title-only="true" draggable="true">
+                    <i class="fas fa-briefcase text-dark"></i>
+                    <span>@L("Company")</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Inspection Page Response Types -->
+        <div class="sidebar-response-types">
+            <h6 class="sidebar-heading">@L("ResponseTypes")</h6>
+            <div class="response-type-list">
+                <div class="response-type-item" data-type="multiplechoice" draggable="true">
+                    <i class="fas fa-check-circle text-success"></i>
+                    <span>@L("MultipleChoice")</span>
+                </div>
+                <div class="response-type-item" data-type="text" draggable="true">
+                    <i class="fas fa-font text-info"></i>
+                    <span>@L("TextAnswer")</span>
+                </div>
+                <div class="response-type-item" data-type="number" draggable="true">
+                    <i class="fas fa-calculator text-warning"></i>
+                    <span>@L("Number")</span>
+                </div>
+                <div class="response-type-item" data-type="checkbox" draggable="true">
+                    <i class="fas fa-check-square text-primary"></i>
+                    <span>@L("Checkbox")</span>
+                </div>
+                <div class="response-type-item" data-type="datetime" draggable="true">
+                    <i class="fas fa-clock text-danger"></i>
+                    <span>@L("DateTime")</span>
+                </div>
+                <div class="response-type-item" data-type="media" draggable="true">
+                    <i class="fas fa-camera text-secondary"></i>
+                    <span>@L("Media")</span>
+                </div>
+                <div class="response-type-item" data-type="slider" draggable="true">
+                    <i class="fas fa-sliders-h text-info"></i>
+                    <span>@L("Slider")</span>
+                </div>
+                <div class="response-type-item" data-type="annotation" draggable="true">
+                    <i class="fas fa-pencil-alt text-warning"></i>
+                    <span>@L("Annotation")</span>
+                </div>
+                <div class="response-type-item" data-type="signature" draggable="true">
+                    <i class="fas fa-signature text-dark"></i>
+                    <span>@L("Signature")</span>
+                </div>
+                <div class="response-type-item" data-type="location" draggable="true">
+                    <i class="fas fa-location-arrow text-danger"></i>
+                    <span>@L("Location")</span>
+                </div>
+                <div class="response-type-item" data-type="instruction" draggable="true">
+                    <i class="fas fa-info-circle text-muted"></i>
+                    <span>@L("Instruction")</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Builder Area -->
+    <div class="builder-main">
+        <form id="ChecklistVisualBuilderForm" role="form" novalidate>
+            @if (Model.IsEditMode)
+            {
+                <input type="hidden" id="ChecklistId" name="id" value="@Model.InspectionChecklist.Id" />
+            }
+            <input type="hidden" id="ExistingJsonData" value="@(Model.InspectionChecklist.JsonData ?? "")" />
+
+            <!-- Template Header -->
+            <div class="template-header">
+                <div class="template-image-upload">
+                    <div class="image-placeholder" id="templateImagePlaceholder">
+                        <i class="fas fa-image"></i>
+                        <span>+</span>
+                    </div>
+                    <input type="file" id="templateImage" accept="image/*" style="display:none" />
+                </div>
+                <div class="template-info">
+                    <input type="text" id="ChecklistName" name="ChecklistName"
+                           class="template-title-input"
+                           placeholder="@L("EnterTemplateName")"
+                           value="@(Model.InspectionChecklist.ChecklistName ?? "")"
+                           required maxlength="256" />
+                    <input type="text" id="Description" name="Description"
+                           class="template-description-input"
+                           placeholder="@L("AddDescription")"
+                           value="@(Model.InspectionChecklist.Description ?? "")"
+                           maxlength="500" />
+                </div>
+            </div>
+
+            <!-- Pages Container -->
+            <div id="pagesContainer" class="pages-container">
+                <!-- Pages will be dynamically added here -->
+            </div>
+
+            <!-- Add Page Button -->
+            <div class="add-page-section">
+                <button type="button" id="addPageBtn" class="btn btn-link">
+                    <i class="fas fa-plus mr-1"></i>@L("AddPage")
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Floating Show Preview Button (visible when preview is hidden) -->
+    <button type="button" id="showPreviewBtn" class="btn btn-primary show-preview-btn" style="display: none;" title="@L("ShowPreview")">
+        <i class="fas fa-mobile-alt"></i>
+    </button>
+
+    <!-- Right Panel - Mobile Preview -->
+    <div class="builder-preview">
+        <div class="preview-header">
+            <span>@L("MobilePreview")</span>
+            <button type="button" id="togglePreviewBtn" class="btn btn-sm btn-link">
+                @L("HidePreview") <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+        <div class="preview-device">
+            <div class="device-frame">
+                <div class="device-notch"></div>
+                <div class="device-screen">
+                    <div class="preview-content" id="previewContent">
+                        <!-- Preview content will be rendered here -->
+                    </div>
+                </div>
+                <div class="device-home-indicator"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Panel (Slides from Right) -->
+    <div class="settings-panel" id="settingsPanel">
+        <div class="settings-panel-header">
+            <h5><i class="fas fa-cog mr-2"></i>@L("Settings")</h5>
+            <button type="button" class="btn btn-link settings-close-btn" id="closeSettingsBtn">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="settings-panel-body">
+            <!-- Question Defaults Section -->
+            <div class="settings-section">
+                <h6 class="settings-section-title">
+                    <i class="fas fa-question-circle mr-2"></i>@L("QuestionDefaults")
+                </h6>
+                <p class="settings-section-desc">@L("OnAllQuestionsUsersCanOptionally")</p>
+
+                <div class="settings-option-group">
+                    <div class="settings-option">
+                        <div class="option-info">
+                            <i class="fas fa-sticky-note text-warning"></i>
+                            <div>
+                                <span class="option-label">@L("AddANote")</span>
+                                <small class="option-desc">@L("AddANoteDescription")</small>
+                            </div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="settingAddNote" checked>
+                            <span class="slider round"></span>
+                        </label>
+                    </div>
+                    <div class="settings-option">
+                        <div class="option-info">
+                            <i class="fas fa-paperclip text-info"></i>
+                            <div>
+                                <span class="option-label">@L("AttachMedia")</span>
+                                <small class="option-desc">@L("AttachMediaDescription")</small>
+                            </div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="settingAttachMedia" checked>
+                            <span class="slider round"></span>
+                        </label>
+                    </div>
+                    <div class="settings-option">
+                        <div class="option-info">
+                            <i class="fas fa-bolt text-primary"></i>
+                            <div>
+                                <span class="option-label">@L("CreateAnAction")</span>
+                                <small class="option-desc">@L("CreateAnActionDescription")</small>
+                            </div>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="settingCreateAction" checked>
+                            <span class="slider round"></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Required/Optional Section -->
+            <div class="settings-section">
+                <h6 class="settings-section-title">@L("AllNewQuestionsMarkedAs")</h6>
+                <div class="settings-radio-group">
+                    <label class="settings-radio">
+                        <input type="radio" name="questionRequirement" value="optional" checked>
+                        <span class="radio-mark"></span>
+                        <span class="radio-label">@L("Optional")</span>
+                    </label>
+                    <label class="settings-radio">
+                        <input type="radio" name="questionRequirement" value="required">
+                        <span class="radio-mark"></span>
+                        <span class="radio-label">@L("Required")</span>
+                    </label>
+                </div>
+                <button type="button" class="btn btn-outline-primary btn-sm mt-2" id="applyToAllQuestionsBtn">
+                    @L("ApplyToAllQuestions")
+                </button>
+            </div>
+
+            <!-- Completion & Scoring Section -->
+            <div class="settings-section">
+                <h6 class="settings-section-title">
+                    <i class="fas fa-chart-bar mr-2"></i>@L("CompletionAndScoring")
+                </h6>
+
+                <div class="settings-option">
+                    <div class="option-info">
+                        <i class="fas fa-flag-checkered text-success"></i>
+                        <div>
+                            <span class="option-label">@L("InspectionCompletionScreen")</span>
+                            <small class="option-desc">@L("InspectionCompletionScreenDescription")</small>
+                        </div>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="settingCompletionScreen" checked>
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+
+                <div class="settings-scoring-box mt-3">
+                    <div class="scoring-header">
+                        <i class="fas fa-star text-warning"></i>
+                        <div>
+                            <span class="option-label">@L("TemplateScoring")</span>
+                            <small class="option-desc">@L("TemplateScoringDescription")</small>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-outline-primary btn-sm mt-2" id="toggleScoringBtn">
+                        <span class="scoring-off">@L("TurnOnScoring")</span>
+                        <span class="scoring-on" style="display:none;"><i class="fas fa-check mr-1"></i>@L("ScoringEnabled")</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Version Control Section -->
+            <div class="settings-section">
+                <h6 class="settings-section-title">
+                    <i class="fas fa-history mr-2"></i>@L("VersionControl")
+                </h6>
+
+                <div class="version-info">
+                    <span class="version-label">@L("RevertToLastPublished")</span>
+                    <small class="version-date" id="lastPublishedDate">@L("LastPublished"): @(Model.InspectionChecklist.LastModificationTime?.ToString("MMM d, yyyy h:mm tt") ?? L("Never"))</small>
+                </div>
+                <button type="button" class="btn btn-outline-danger btn-sm mt-2" id="revertTemplateBtn" @(Model.IsEditMode ? "" : "disabled")>
+                    <i class="fas fa-undo mr-1"></i>@L("RevertTemplate")
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- Settings Panel Overlay -->
+    <div class="settings-overlay" id="settingsOverlay"></div>
+
+    <!-- Report Builder Content (Hidden by default, shown when Report step is active) -->
+    <div class="report-builder-content" id="reportBuilderContent" style="display: none;">
+        <div class="report-builder-two-column">
+            <!-- Left Column: Configuration -->
+            <div class="report-config-column">
+                <!-- Report Builder Header -->
+                <div class="report-builder-header">
+                    <h4><i class="fas fa-file-alt mr-2"></i>@L("ReportConfiguration")</h4>
+                    <p class="text-muted">@L("ConfigureDefaultReportSections")</p>
+                </div>
+
+                <!-- Report Sections Configuration -->
+                <div class="report-config-card">
+                <div class="config-card-header">
+                    <h5><i class="fas fa-list-alt mr-2"></i>@L("ReportSections")</h5>
+                    <span class="badge badge-info">@L("DefaultTemplate")</span>
+                </div>
+                <div class="config-card-body">
+                    <p class="config-desc">@L("SelectSectionsToInclude")</p>
+
+                    <div class="report-section-list">
+                        <!-- Header Section -->
+                        <div class="report-section-item" data-section="header">
+                            <div class="section-drag-handle"><i class="fas fa-grip-vertical"></i></div>
+                            <div class="section-info">
+                                <i class="fas fa-heading text-primary"></i>
+                                <div>
+                                    <span class="section-name">@L("Header")</span>
+                                    <small class="section-desc">@L("HeaderDescription")</small>
+                                </div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="reportSectionHeader" checked>
+                                <span class="slider round"></span>
+                            </label>
+                        </div>
+
+                        <!-- Title Page Info -->
+                        <div class="report-section-item" data-section="titlePageInfo">
+                            <div class="section-drag-handle"><i class="fas fa-grip-vertical"></i></div>
+                            <div class="section-info">
+                                <i class="fas fa-info-circle text-info"></i>
+                                <div>
+                                    <span class="section-name">@L("TitlePageInfo")</span>
+                                    <small class="section-desc">@L("TitlePageInfoDescription")</small>
+                                </div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="reportSectionTitlePage" checked>
+                                <span class="slider round"></span>
+                            </label>
+                        </div>
+
+                        <!-- Summary Section -->
+                        <div class="report-section-item" data-section="summary">
+                            <div class="section-drag-handle"><i class="fas fa-grip-vertical"></i></div>
+                            <div class="section-info">
+                                <i class="fas fa-chart-pie text-success"></i>
+                                <div>
+                                    <span class="section-name">@L("Summary")</span>
+                                    <small class="section-desc">@L("SummaryDescription")</small>
+                                </div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="reportSectionSummary" checked>
+                                <span class="slider round"></span>
+                            </label>
+                        </div>
+
+                        <!-- Questions & Answers -->
+                        <div class="report-section-item" data-section="questionsAnswers">
+                            <div class="section-drag-handle"><i class="fas fa-grip-vertical"></i></div>
+                            <div class="section-info">
+                                <i class="fas fa-question-circle text-warning"></i>
+                                <div>
+                                    <span class="section-name">@L("QuestionsAndAnswers")</span>
+                                    <small class="section-desc">@L("QuestionsAndAnswersDescription")</small>
+                                </div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="reportSectionQA" checked>
+                                <span class="slider round"></span>
+                            </label>
+                        </div>
+
+                        <!-- Flagged Items -->
+                        <div class="report-section-item" data-section="flaggedItems">
+                            <div class="section-drag-handle"><i class="fas fa-grip-vertical"></i></div>
+                            <div class="section-info">
+                                <i class="fas fa-flag text-danger"></i>
+                                <div>
+                                    <span class="section-name">@L("FlaggedItems")</span>
+                                    <small class="section-desc">@L("FlaggedItemsDescription")</small>
+                                </div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="reportSectionFlagged" checked>
+                                <span class="slider round"></span>
+                            </label>
+                        </div>
+
+                        <!-- Actions Section -->
+                        <div class="report-section-item" data-section="actions">
+                            <div class="section-drag-handle"><i class="fas fa-grip-vertical"></i></div>
+                            <div class="section-info">
+                                <i class="fas fa-bolt text-purple"></i>
+                                <div>
+                                    <span class="section-name">@L("Actions")</span>
+                                    <small class="section-desc">@L("ActionsDescription")</small>
+                                </div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="reportSectionActions" checked>
+                                <span class="slider round"></span>
+                            </label>
+                        </div>
+
+                        <!-- Media Gallery -->
+                        <div class="report-section-item" data-section="mediaGallery">
+                            <div class="section-drag-handle"><i class="fas fa-grip-vertical"></i></div>
+                            <div class="section-info">
+                                <i class="fas fa-images text-secondary"></i>
+                                <div>
+                                    <span class="section-name">@L("MediaGallery")</span>
+                                    <small class="section-desc">@L("MediaGalleryDescription")</small>
+                                </div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="reportSectionMedia" checked>
+                                <span class="slider round"></span>
+                            </label>
+                        </div>
+
+                        <!-- Signatures -->
+                        <div class="report-section-item" data-section="signatures">
+                            <div class="section-drag-handle"><i class="fas fa-grip-vertical"></i></div>
+                            <div class="section-info">
+                                <i class="fas fa-signature text-dark"></i>
+                                <div>
+                                    <span class="section-name">@L("Signatures")</span>
+                                    <small class="section-desc">@L("SignaturesDescription")</small>
+                                </div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="reportSectionSignatures" checked>
+                                <span class="slider round"></span>
+                            </label>
+                        </div>
+
+                        <!-- Score Section -->
+                        <div class="report-section-item" data-section="score">
+                            <div class="section-drag-handle"><i class="fas fa-grip-vertical"></i></div>
+                            <div class="section-info">
+                                <i class="fas fa-star text-warning"></i>
+                                <div>
+                                    <span class="section-name">@L("Score")</span>
+                                    <small class="section-desc">@L("ScoreDescription")</small>
+                                </div>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="reportSectionScore" checked>
+                                <span class="slider round"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Branding Options -->
+            <div class="report-config-card">
+                <div class="config-card-header">
+                    <h5><i class="fas fa-palette mr-2"></i>@L("Branding")</h5>
+                </div>
+                <div class="config-card-body">
+                    <div class="branding-options">
+                        <div class="branding-item">
+                            <label>@L("CompanyLogo")</label>
+                            <div class="logo-upload-area" id="reportLogoUpload">
+                                <div class="logo-placeholder" id="reportLogoPlaceholder">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                    <span>@L("UploadLogo")</span>
+                                </div>
+                                <input type="file" id="reportLogoInput" accept="image/*" style="display:none" />
+                            </div>
+                        </div>
+                        <div class="branding-item">
+                            <label>@L("PrimaryColor")</label>
+                            <div class="color-picker-wrap">
+                                <input type="color" id="reportPrimaryColor" value="#6366f1" />
+                                <input type="text" id="reportPrimaryColorText" value="#6366f1" class="form-control form-control-sm" />
+                            </div>
+                        </div>
+                        <div class="branding-item">
+                            <label>@L("SecondaryColor")</label>
+                            <div class="color-picker-wrap">
+                                <input type="color" id="reportSecondaryColor" value="#1e293b" />
+                                <input type="text" id="reportSecondaryColorText" value="#1e293b" class="form-control form-control-sm" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Format Options -->
+            <div class="report-config-card">
+                <div class="config-card-header">
+                    <h5><i class="fas fa-file-pdf mr-2"></i>@L("FormatOptions")</h5>
+                </div>
+                <div class="config-card-body">
+                    <div class="format-options">
+                        <div class="format-item">
+                            <label>@L("PageSize")</label>
+                            <select id="reportPageSize" class="form-control form-control-sm">
+                                <option value="A4" selected>A4</option>
+                                <option value="Letter">Letter</option>
+                                <option value="Legal">Legal</option>
+                            </select>
+                        </div>
+                        <div class="format-item">
+                            <label>@L("Orientation")</label>
+                            <div class="btn-group btn-group-sm orientation-toggle" role="group">
+                                <button type="button" class="btn btn-outline-primary active" data-orientation="portrait">
+                                    <i class="fas fa-file mr-1"></i>@L("Portrait")
+                                </button>
+                                <button type="button" class="btn btn-outline-primary" data-orientation="landscape">
+                                    <i class="fas fa-file fa-rotate-90 mr-1"></i>@L("Landscape")
+                                </button>
+                            </div>
+                        </div>
+                        <div class="format-item">
+                            <label>@L("IncludePageNumbers")</label>
+                            <label class="switch">
+                                <input type="checkbox" id="reportPageNumbers" checked>
+                                <span class="slider round"></span>
+                            </label>
+                        </div>
+                        <div class="format-item">
+                            <label>@L("IncludeFooter")</label>
+                            <label class="switch">
+                                <input type="checkbox" id="reportFooter" checked>
+                                <span class="slider round"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- End of Report Config Column -->
+            </div>
+
+            <!-- Right Column: Live Preview -->
+            <div class="report-preview-column">
+                <div class="preview-panel-header">
+                    <h5><i class="fas fa-eye mr-2"></i>@L("LivePreview")</h5>
+                    <span class="badge badge-success">@L("RealTime")</span>
+                </div>
+                <div class="preview-document-container" id="reportPreviewDocument">
+                    <div class="preview-document">
+                        <!-- Header Preview -->
+                        <div class="preview-section" id="previewSectionHeader">
+                            <div class="preview-header-bar"></div>
+                            <div class="preview-header-content">
+                                <div class="preview-logo"></div>
+                                <div class="preview-title-area">
+                                    <div class="preview-title"></div>
+                                    <div class="preview-subtitle"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Title Page Info Preview -->
+                        <div class="preview-section" id="previewSectionTitlePage">
+                            <div class="preview-info-cards">
+                                <div class="preview-info-card"></div>
+                                <div class="preview-info-card"></div>
+                                <div class="preview-info-card"></div>
+                                <div class="preview-info-card"></div>
+                            </div>
+                        </div>
+
+                        <!-- Summary Preview -->
+                        <div class="preview-section" id="previewSectionSummary">
+                            <div class="preview-stats">
+                                <div class="preview-stat green"></div>
+                                <div class="preview-stat red"></div>
+                                <div class="preview-stat gray"></div>
+                            </div>
+                            <div class="preview-chart"></div>
+                        </div>
+
+                        <!-- Questions & Answers Preview -->
+                        <div class="preview-section" id="previewSectionQA">
+                            <div class="preview-section-title"></div>
+                            <div class="preview-table">
+                                <div class="preview-table-header"></div>
+                                <div class="preview-table-row"></div>
+                                <div class="preview-table-row"></div>
+                                <div class="preview-table-row"></div>
+                            </div>
+                        </div>
+
+                        <!-- Flagged Items Preview -->
+                        <div class="preview-section" id="previewSectionFlagged">
+                            <div class="preview-section-title flagged"></div>
+                            <div class="preview-flagged-item"></div>
+                            <div class="preview-flagged-item"></div>
+                        </div>
+
+                        <!-- Actions Preview -->
+                        <div class="preview-section" id="previewSectionActions">
+                            <div class="preview-section-title actions"></div>
+                            <div class="preview-action-item"></div>
+                            <div class="preview-action-item"></div>
+                        </div>
+
+                        <!-- Media Gallery Preview -->
+                        <div class="preview-section" id="previewSectionMedia">
+                            <div class="preview-section-title media"></div>
+                            <div class="preview-media-grid">
+                                <div class="preview-media-thumb"></div>
+                                <div class="preview-media-thumb"></div>
+                                <div class="preview-media-thumb"></div>
+                            </div>
+                        </div>
+
+                        <!-- Signatures Preview -->
+                        <div class="preview-section" id="previewSectionSignatures">
+                            <div class="preview-section-title signatures"></div>
+                            <div class="preview-signature-boxes">
+                                <div class="preview-sig-box"></div>
+                                <div class="preview-sig-box"></div>
+                            </div>
+                        </div>
+
+                        <!-- Score Preview -->
+                        <div class="preview-section" id="previewSectionScore">
+                            <div class="preview-score-badge"></div>
+                        </div>
+
+                        <!-- Footer Preview -->
+                        <div class="preview-section" id="previewSectionFooter">
+                            <div class="preview-footer-bar"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Info Banner -->
+        <div class="report-info-banner">
+            <i class="fas fa-info-circle"></i>
+            <div>
+                <strong>@L("InspectionLevelOverride")</strong>
+                <p>@L("InspectionLevelOverrideDescription")</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Page Template (Hidden) -->
+<template id="pageTemplate">
+    <div class="checklist-page" data-page-index="" data-is-title-page="false">
+        <div class="page-header">
+            <button type="button" class="btn btn-link page-collapse-btn">
+                <i class="fas fa-chevron-down"></i>
+            </button>
+            <input type="text" class="page-title-input" placeholder="@L("PageTitle")" value="" />
+            <button type="button" class="btn btn-link page-edit-btn" title="@L("Edit")">
+                <i class="fas fa-pen"></i>
+            </button>
+            <div class="page-actions dropdown">
+                <button type="button" class="btn btn-link page-menu-btn" data-toggle="dropdown">
+                    <i class="fas fa-ellipsis-v"></i>
+                </button>
+                <div class="dropdown-menu dropdown-menu-right">
+                    <a class="dropdown-item page-duplicate-btn" href="#"><i class="fas fa-copy mr-2"></i>@L("Duplicate")</a>
+                    <a class="dropdown-item page-move-up-btn" href="#"><i class="fas fa-arrow-up mr-2"></i>@L("MoveUp")</a>
+                    <a class="dropdown-item page-move-down-btn" href="#"><i class="fas fa-arrow-down mr-2"></i>@L("MoveDown")</a>
+                    <div class="dropdown-divider"></div>
+                    <a class="dropdown-item page-delete-btn text-danger" href="#"><i class="fas fa-trash mr-2"></i>@L("Delete")</a>
+                </div>
+            </div>
+        </div>
+        <div class="page-description">
+            <textarea class="page-description-input" placeholder="@L("AddPageDescription")" rows="1"></textarea>
+        </div>
+        <div class="page-content">
+            <!-- Items Container (can hold both questions and sections) -->
+            <div class="page-items-container">
+                <!-- Questions and Sections will be added here -->
+            </div>
+            <!-- Page Footer Actions -->
+            <div class="page-footer-actions">
+                <button type="button" class="btn btn-outline-primary btn-sm add-question-to-page">
+                    <i class="fas fa-plus mr-1"></i>@L("AddQuestion")
+                </button>
+                <button type="button" class="btn btn-outline-secondary btn-sm add-section-to-page">
+                    <i class="fas fa-layer-group mr-1"></i>@L("AddSection")
+                </button>
+                <button type="button" class="btn btn-outline-info btn-sm add-repeat-section-to-page">
+                    <i class="fas fa-redo mr-1"></i>@L("RepeatSection")
+                </button>
+            </div>
+        </div>
+    </div>
+</template>
+
+<!-- Section Template (Hidden) -->
+<template id="sectionTemplate">
+    <div class="checklist-section" data-section-index="" data-is-repeat="false">
+        <div class="section-header">
+            <span class="drag-handle section-drag-handle"><i class="fas fa-grip-vertical"></i></span>
+            <input type="text" class="section-title-input" placeholder="@L("SectionTitle")" value="" />
+            <div class="section-badges">
+                <span class="badge badge-info repeat-badge" style="display:none;">
+                    <i class="fas fa-redo mr-1"></i>@L("Repeat")
+                </span>
+            </div>
+            <button type="button" class="btn btn-link ai-suggest-btn" title="@L("AISuggestQuestions")">
+                <i class="fas fa-lightbulb text-warning"></i>
+            </button>
+            <div class="section-actions dropdown">
+                <button type="button" class="btn btn-link" data-toggle="dropdown">
+                    <i class="fas fa-ellipsis-v"></i>
+                </button>
+                <div class="dropdown-menu dropdown-menu-right">
+                    <a class="dropdown-item section-duplicate-btn" href="#"><i class="fas fa-copy mr-2"></i>@L("Duplicate")</a>
+                    <a class="dropdown-item section-toggle-repeat-btn" href="#"><i class="fas fa-redo mr-2"></i>@L("ToggleRepeat")</a>
+                    <div class="dropdown-divider"></div>
+                    <a class="dropdown-item section-delete-btn text-danger" href="#"><i class="fas fa-trash mr-2"></i>@L("Delete")</a>
+                </div>
+            </div>
+        </div>
+        <div class="section-questions">
+            <!-- Questions will be added here -->
+        </div>
+    </div>
+</template>
+
+<!-- Question Template (Hidden) -->
+<template id="questionTemplate">
+    <div class="checklist-question" data-question-index="">
+        <div class="question-row">
+            <span class="drag-handle question-drag-handle"><i class="fas fa-grip-vertical"></i></span>
+            <div class="question-content">
+                <input type="text" class="question-text-input" placeholder="@L("TypeQuestion")" value="" />
+                <div class="question-settings">
+                    <label class="setting-item required-checkbox" title="@L("Required")">
+                        <input type="checkbox" class="question-required" />
+                        <span><i class="fas fa-asterisk"></i></span>
+                    </label>
+                    <button type="button" class="setting-item logic-btn" title="@L("AddLogic")">
+                        <i class="fas fa-code-branch"></i>
+                    </button>
+                    <button type="button" class="setting-item scoring-btn" title="@L("Scoring")">
+                        <i class="fas fa-star"></i>
+                    </button>
+                    <button type="button" class="setting-item settings-btn" title="@L("Settings")">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="question-response-type">
+                <select class="response-type-select">
+                    <optgroup label="@L("MultipleChoice")">
+                        <option value="multiplechoice">@L("CustomResponses")</option>
+                        <option value="yesno">@L("YesNo")</option>
+                        <option value="yesnona">@L("YesNoNA")</option>
+                        <option value="safeunsafe">@L("SafeUnsafe")</option>
+                        <option value="passfail">@L("PassFail")</option>
+                        <option value="compliant">@L("CompliantNonCompliant")</option>
+                    </optgroup>
+                    <optgroup label="@L("Input")">
+                        <option value="text">@L("TextAnswer")</option>
+                        <option value="number">@L("Number")</option>
+                        <option value="checkbox">@L("Checkbox")</option>
+                        <option value="datetime">@L("DateTime")</option>
+                        <option value="slider">@L("Slider")</option>
+                    </optgroup>
+                    <optgroup label="@L("Media")">
+                        <option value="media">@L("PhotoVideo")</option>
+                        <option value="annotation">@L("Annotation")</option>
+                        <option value="signature">@L("Signature")</option>
+                    </optgroup>
+                    <optgroup label="@L("Other")">
+                        <option value="location">@L("Location")</option>
+                        <option value="instruction">@L("Instruction")</option>
+                    </optgroup>
+                </select>
+                <div class="response-type-icon"></div>
+            </div>
+            <button type="button" class="btn btn-link question-delete-btn text-danger" title="@L("Delete")">
+                <i class="fas fa-trash"></i>
+            </button>
+        </div>
+
+        <!-- Response Options Container (for multiple choice) - Collapsible -->
+        <div class="response-options-container" style="display:none;">
+            <div class="response-options-header collapsed" data-toggle="collapse">
+                <i class="fas fa-chevron-right toggle-icon"></i>
+                <span class="response-options-label">@L("ResponseOptions")</span>
+                <span class="response-options-count badge badge-secondary">0</span>
+            </div>
+            <div class="response-options-body" style="display:none;">
+                <div class="options-list">
+                    <!-- Options will be added here -->
+                </div>
+                <button type="button" class="btn btn-link btn-sm add-option-btn">
+                    <i class="fas fa-plus mr-1"></i>@L("AddResponse")
+                </button>
+            </div>
+        </div>
+
+        <!-- Number Settings (for number type) -->
+        <div class="number-settings-container" style="display:none;">
+            <div class="row">
+                <div class="col-md-4">
+                    <label>@L("Unit")</label>
+                    <input type="text" class="form-control form-control-sm number-unit" placeholder="e.g., kg, °C, %" />
+                </div>
+                <div class="col-md-4">
+                    <label>@L("Min")</label>
+                    <input type="number" class="form-control form-control-sm number-min" placeholder="@L("Minimum")" />
+                </div>
+                <div class="col-md-4">
+                    <label>@L("Max")</label>
+                    <input type="number" class="form-control form-control-sm number-max" placeholder="@L("Maximum")" />
+                </div>
+            </div>
+        </div>
+
+        <!-- Slider Settings -->
+        <div class="slider-settings-container" style="display:none;">
+            <div class="row">
+                <div class="col-md-3">
+                    <label>@L("Min")</label>
+                    <input type="number" class="form-control form-control-sm slider-min" value="0" />
+                </div>
+                <div class="col-md-3">
+                    <label>@L("Max")</label>
+                    <input type="number" class="form-control form-control-sm slider-max" value="100" />
+                </div>
+                <div class="col-md-3">
+                    <label>@L("Step")</label>
+                    <input type="number" class="form-control form-control-sm slider-step" value="1" />
+                </div>
+                <div class="col-md-3">
+                    <label>@L("Unit")</label>
+                    <input type="text" class="form-control form-control-sm slider-unit" placeholder="%" />
+                </div>
+            </div>
+        </div>
+
+        <!-- Annotation Settings -->
+        <div class="annotation-settings-container" style="display:none;">
+            <div class="annotation-image-upload">
+                <div class="annotation-placeholder">
+                    <i class="fas fa-image fa-2x text-muted"></i>
+                    <p>@L("UploadAnnotationImage")</p>
+                    <button type="button" class="btn btn-sm btn-outline-primary upload-annotation-btn">
+                        <i class="fas fa-upload mr-1"></i>@L("Upload")
+                    </button>
+                </div>
+                <input type="file" class="annotation-file-input" accept="image/*" style="display:none" />
+            </div>
+        </div>
+
+        <!-- Instruction Content -->
+        <div class="instruction-settings-container" style="display:none;">
+            <textarea class="form-control instruction-text" rows="3" placeholder="@L("EnterInstructionText")"></textarea>
+            <div class="instruction-media mt-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary upload-instruction-media-btn">
+                    <i class="fas fa-paperclip mr-1"></i>@L("AttachFile")
+                </button>
+            </div>
+        </div>
+
+        <!-- Logic Settings Panel -->
+        <div class="logic-settings-panel" style="display:none;">
+            <div class="logic-header">
+                <h6><i class="fas fa-code-branch mr-2"></i>@L("LogicConditions")</h6>
+                <button type="button" class="btn btn-sm btn-link close-logic-btn"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="logic-conditions">
+                <!-- Logic conditions will be added here -->
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-primary add-logic-condition-btn">
+                <i class="fas fa-plus mr-1"></i>@L("AddCondition")
+            </button>
+        </div>
+
+        <!-- Scoring Settings Panel -->
+        <div class="scoring-settings-panel" style="display:none;">
+            <div class="scoring-header">
+                <h6><i class="fas fa-star mr-2"></i>@L("ResponseScoring")</h6>
+                <button type="button" class="btn btn-sm btn-link close-scoring-btn"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="scoring-options">
+                <!-- Scoring per option will be shown here -->
+            </div>
+        </div>
+
+        <!-- Question Footer (Note, Media, Action) -->
+        <div class="question-footer">
+            <button type="button" class="btn btn-sm btn-link add-note-btn" title="@L("AddNote")">
+                <i class="fas fa-sticky-note"></i>
+            </button>
+            <button type="button" class="btn btn-sm btn-link add-media-btn" title="@L("AddMedia")">
+                <i class="fas fa-camera"></i>
+            </button>
+            <button type="button" class="btn btn-sm btn-link add-action-btn" title="@L("AddAction")">
+                <i class="fas fa-bolt"></i>
+            </button>
+        </div>
+    </div>
+</template>
+
+<!-- Multiple Choice Option Template -->
+<template id="optionTemplate">
+    <div class="choice-option" data-option-index="">
+        <span class="drag-handle option-drag-handle"><i class="fas fa-grip-vertical"></i></span>
+        <input type="color" class="option-color" value="#28a745" title="@L("ResponseColor")" />
+        <input type="text" class="option-text-input" placeholder="@L("ResponseText")" />
+        <label class="option-flag" title="@L("FlagResponse")">
+            <input type="checkbox" class="option-flagged" />
+            <i class="fas fa-flag"></i>
+        </label>
+        <input type="number" class="option-score" placeholder="@L("Score")" title="@L("ResponseScore")" />
+        <button type="button" class="btn btn-link option-delete-btn text-danger">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+</template>
+
+<!-- Logic Condition Template -->
+<template id="logicConditionTemplate">
+    <div class="logic-condition" data-condition-index="">
+        <div class="condition-row">
+            <span class="condition-label">@L("If")</span>
+            <select class="condition-question-select form-control form-control-sm">
+                <option value="">@L("SelectQuestion")</option>
+            </select>
+            <select class="condition-operator-select form-control form-control-sm">
+                <option value="equals">@L("Equals")</option>
+                <option value="notequals">@L("NotEquals")</option>
+                <option value="contains">@L("Contains")</option>
+                <option value="greaterthan">@L("GreaterThan")</option>
+                <option value="lessthan">@L("LessThan")</option>
+            </select>
+            <input type="text" class="condition-value form-control form-control-sm" placeholder="@L("Value")" />
+            <button type="button" class="btn btn-link condition-delete-btn text-danger">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="condition-action">
+            <span>@L("Then")</span>
+            <select class="condition-action-select form-control form-control-sm">
+                <option value="show">@L("ShowQuestion")</option>
+                <option value="hide">@L("HideQuestion")</option>
+                <option value="require">@L("MakeRequired")</option>
+                <option value="skip">@L("SkipToPage")</option>
+            </select>
+        </div>
+    </div>
+</template>
+
+<!-- Title Page Question Template -->
+<template id="titlePageQuestionTemplate">
+    <div class="checklist-question title-page-question" data-question-index="" data-response-type="">
+        <div class="question-row">
+            <span class="drag-handle question-drag-handle"><i class="fas fa-grip-vertical"></i></span>
+            <div class="question-content">
+                <div class="title-field-info">
+                    <span class="title-field-icon"></span>
+                    <input type="text" class="question-text-input" placeholder="" value="" />
+                </div>
+                <div class="title-field-hint text-muted small"></div>
+            </div>
+            <div class="question-settings">
+                <label class="setting-item required-checkbox" title="@L("Required")">
+                    <input type="checkbox" class="question-required" />
+                    <span><i class="fas fa-asterisk"></i></span>
+                </label>
+            </div>
+            <button type="button" class="btn btn-link question-delete-btn text-danger" title="@L("Delete")">
+                <i class="fas fa-trash"></i>
+            </button>
+        </div>
+    </div>
+</template>
+
+<!-- Insert Line Template (for inserting items between existing items) -->
+<template id="insertLineTemplate">
+    <div class="insert-line" data-insert-position="">
+        <div class="insert-line-content">
+            <div class="insert-line-bar"></div>
+            <div class="insert-line-buttons">
+                <button type="button" class="btn btn-sm btn-primary insert-question-btn" title="@L("AddQuestion")">
+                    <i class="fas fa-plus"></i> @L("Question")
+                </button>
+                <button type="button" class="btn btn-sm btn-secondary insert-section-btn" title="@L("AddSection")">
+                    <i class="fas fa-layer-group"></i> @L("Section")
+                </button>
+            </div>
+        </div>
+    </div>
+</template>
+
+<!-- Full-Screen Preview Modal -->
+<div class="modal fade" id="fullscreenPreviewModal" tabindex="-1" role="dialog" aria-labelledby="fullscreenPreviewModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-fullscreen" role="document">
+        <div class="modal-content preview-modal-content">
+            <div class="modal-header preview-modal-header">
+                <div class="preview-header-left">
+                    <h5 class="modal-title" id="fullscreenPreviewModalLabel">
+                        <i class="fas fa-mobile-alt mr-2"></i>@L("Preview")
+                    </h5>
+                </div>
+                <div class="preview-header-center">
+                    <div class="btn-group device-toggle" role="group">
+                        <button type="button" class="btn btn-outline-light active" data-device="mobile" title="@L("Mobile")">
+                            <i class="fas fa-mobile-alt"></i>
+                        </button>
+                        <button type="button" class="btn btn-outline-light" data-device="tablet" title="@L("Tablet")">
+                            <i class="fas fa-tablet-alt"></i>
+                        </button>
+                        <button type="button" class="btn btn-outline-light" data-device="desktop" title="@L("Desktop")">
+                            <i class="fas fa-desktop"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="preview-header-right">
+                    <button type="button" class="btn btn-outline-light" data-dismiss="modal" aria-label="Close">
+                        <i class="fas fa-times mr-1"></i>@L("Close")
+                    </button>
+                </div>
+            </div>
+            <div class="modal-body preview-modal-body">
+                <div class="preview-device-container">
+                    <div class="preview-device-frame mobile-frame">
+                        <div class="preview-device-notch"></div>
+                        <div class="preview-device-screen">
+                            <div id="fullscreenPreviewContent" class="preview-screen-content">
+                                <!-- Preview content will be rendered here -->
+                            </div>
+                        </div>
+                        <div class="preview-device-home"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer preview-modal-footer">
+                <div class="preview-navigation">
+                    <button type="button" class="btn btn-outline-secondary" id="previewPrevPage" disabled>
+                        <i class="fas fa-chevron-left mr-1"></i>@L("Previous")
+                    </button>
+                    <span class="preview-page-indicator">
+                        <span id="currentPreviewPage">1</span> / <span id="totalPreviewPages">1</span>
+                    </span>
+                    <button type="button" class="btn btn-outline-secondary" id="previewNextPage">
+                        @L("Next")<i class="fas fa-chevron-right ml-1"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -32,6 +32,12 @@ namespace GRC.Inpection
         /// </summary>
         public virtual string JsonData { get; set; }
 
+        /// <summary>
+        /// JSON data containing report settings for this inspection (overrides checklist defaults).
+        /// Example: {"header":true,"details":true,"summary":true,"questions":true,"notes":true,"media":true,"actions":true,"signatures":true,"footer":true}
+        /// </summary>
+        public virtual string ReportSettings { get; set; }
+
         public virtual string Shift { get; set; }
 
         public virtual string ExternalUser { get; set; }

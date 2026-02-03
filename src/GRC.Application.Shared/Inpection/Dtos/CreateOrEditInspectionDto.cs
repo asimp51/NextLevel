@@ -20,6 +20,11 @@ namespace GRC.Inpection.Dtos
 
         public string JsonData { get; set; }
 
+        /// <summary>
+        /// JSON containing report settings (which sections to include/exclude)
+        /// </summary>
+        public string ReportSettings { get; set; }
+
         public string Shift { get; set; }
 
         public string ExternalUser { get; set; }

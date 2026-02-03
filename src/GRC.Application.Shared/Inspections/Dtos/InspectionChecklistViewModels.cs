@@ -1,6 +1,7 @@
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using GRC.Inpection.Dtos;
 
 namespace GRC.Inspections.Dtos
 {
@@ -148,45 +149,6 @@ namespace GRC.Inspections.Dtos
     }
 
     /// <summary>
-    /// File DTO for question-level files in Inspection Checklists
-    /// </summary>
-    public class InspectionFileDto
-    {
-        [JsonProperty("id")]
-        public string Id { get; set; }
-
-        [JsonProperty("fileGuid")]
-        public string FileGuid { get; set; }
-
-        [JsonProperty("fileName")]
-        public string FileName { get; set; }
-
-        [JsonProperty("filePath")]
-        public string FilePath { get; set; }
-
-        [JsonProperty("fileExtension")]
-        public string FileExtension { get; set; }
-
-        [JsonProperty("fileType")]
-        public string FileType { get; set; }
-
-        [JsonProperty("contentType")]
-        public string ContentType { get; set; }
-
-        [JsonProperty("fileSize")]
-        public int? FileSize { get; set; }
-
-        [JsonProperty("uploadDate")]
-        public DateTime? UploadedDate { get; set; }
-
-        [JsonProperty("uploadedBy")]
-        public long? UploadedBy { get; set; }
-
-        [JsonProperty("uploadedByName")]
-        public string UploadedByName { get; set; }
-    }
-
-    /// <summary>
     /// Communication DTO for question-level discussions in Inspection Checklists
     /// </summary>
     public class InspectionCommunicationDto
@@ -272,6 +234,11 @@ namespace GRC.Inspections.Dtos
         /// JSON data containing the complete checklist structure (titles > subtitles > questions)
         /// </summary>
         public string JsonData { get; set; }
+
+        /// <summary>
+        /// Last modification time for version control
+        /// </summary>
+        public DateTime? LastModificationTime { get; set; }
     }
 
     /// <summary>

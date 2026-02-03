@@ -133,13 +133,22 @@
                     // File upload mode - use FormData like CorrectiveActions
                     var formData = new FormData($('form[name=InternalAuditPlanInformationsForm]')[0]);
 
-                    // Add auditor and team selections
-                    $("#MemberedAuditor :selected").each(function () {
-                        formData.append('MemberedAuditor', this.value);
-                    });
-                    $("#MemberedAuditTeam :selected").each(function () {
-                        formData.append('MemberedAuditTeam', this.value);
-                    });
+                    // Add auditor and team selections using Select2's .val() method
+                    var auditorVal = $('#MemberedAuditor').val();
+                    if (auditorVal) {
+                        var auditorArr = Array.isArray(auditorVal) ? auditorVal : [auditorVal];
+                        auditorArr.forEach(function(val) {
+                            formData.append('MemberedAuditor', val);
+                        });
+                    }
+
+                    var teamVal = $('#MemberedAuditTeam').val();
+                    if (teamVal) {
+                        var teamArr = Array.isArray(teamVal) ? teamVal : [teamVal];
+                        teamArr.forEach(function(val) {
+                            formData.append('MemberedAuditTeam', val);
+                        });
+                    }
 
                     // Submit with FormData
                     $.ajax({
@@ -253,6 +262,9 @@
         // Flag to track if we're doing initial date load (to prevent regeneration message)
         var isInitialDateLoad = true;
 
+        // Flag to track if we're doing initial user dropdown load (to prevent auto-save on Select2 init)
+        var isInitialUserLoad = true;
+
         // Initialize date range picker using Flatpickr
         // Flatpickr will automatically use the value from the input field for edit mode
         app.initFlatpickr('.date-range-picker', {
@@ -277,9 +289,10 @@
             }
         });
 
-        // After a short delay, allow regeneration for future manual changes
+        // After a short delay, allow regeneration and auto-save for future manual changes
         setTimeout(function () {
             isInitialDateLoad = false;
+            isInitialUserLoad = false;
         }, 500);
         $('#kt_repeater_1').repeater({
             initEmpty: false,
@@ -399,13 +412,22 @@
                     formData.set('endDate', parseDate(endDate));
                 }
 
-                // Add auditor and team selections
-                $("#MemberedAuditor :selected").each(function () {
-                    formData.append('MemberedAuditor', this.value);
-                });
-                $("#MemberedAuditTeam :selected").each(function () {
-                    formData.append('MemberedAuditTeam', this.value);
-                });
+                // Add auditor and team selections using Select2's .val() method
+                var auditorVal = $('#MemberedAuditor').val();
+                if (auditorVal) {
+                    var auditorArr = Array.isArray(auditorVal) ? auditorVal : [auditorVal];
+                    auditorArr.forEach(function(val) {
+                        formData.append('MemberedAuditor', val);
+                    });
+                }
+
+                var teamVal = $('#MemberedAuditTeam').val();
+                if (teamVal) {
+                    var teamArr = Array.isArray(teamVal) ? teamVal : [teamVal];
+                    teamArr.forEach(function(val) {
+                        formData.append('MemberedAuditTeam', val);
+                    });
+                }
 
                 // Submit with FormData
                 $.ajax({
@@ -449,15 +471,20 @@
                 });
             } else {
                 // Normal mode - no file upload
+                // Use Select2's .val() method for reliable value retrieval
+                var auditorVal = $('#MemberedAuditor').val();
                 var MemberedAuditor = [];
-                var MemberedAuditTeam = [];
+                if (auditorVal) {
+                    // Ensure it's an array (single select returns single value)
+                    MemberedAuditor = Array.isArray(auditorVal) ? auditorVal : [auditorVal];
+                }
 
-                $("#MemberedAuditor :selected").each(function () {
-                    MemberedAuditor.push(this.value);
-                });
-                $("#MemberedAuditTeam :selected").each(function () {
-                    MemberedAuditTeam.push(this.value);
-                });
+                var teamVal = $('#MemberedAuditTeam').val();
+                var MemberedAuditTeam = [];
+                if (teamVal) {
+                    // Ensure it's an array
+                    MemberedAuditTeam = Array.isArray(teamVal) ? teamVal : [teamVal];
+                }
 
                 var internalAuditPlan = _$internalAuditPlanInformationForm.serializeFormToObject();
 
@@ -695,6 +722,11 @@
             //});
         }
         $('#MemberedAuditor').change(function () {
+            // Skip auto-save during initialization (Select2 setup can trigger change)
+            if (isInitialUserLoad) {
+                return;
+            }
+
             var startdate = $('#InternalAuditPlan_StartDate').val()
             var enddate = $('#InternalAuditPlan_EndDate').val()
             // Convert dates from dd/MM/yyyy to ISO DateTime format (yyyy-MM-ddTHH:mm:ss) for proper server parsing
@@ -745,6 +777,11 @@
 
         });
         $('#MemberedAuditTeam').change(function () {
+            // Skip auto-save during initialization (Select2 setup can trigger change)
+            if (isInitialUserLoad) {
+                return;
+            }
+
             var startdate = $('#InternalAuditPlan_StartDate').val()
             var enddate = $('#InternalAuditPlan_EndDate').val()
             if (!_$internalAuditPlanInformationForm.valid()) {

@@ -1,0 +1,719 @@
+@using GRC.Web.Areas.App.Startup
+@{
+    Layout = null;
+}
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new GRC.Web.Areas.App.Models.Common.Modals.ModalHeaderViewModel(L("ReportBuilder")))
+
+<div class="modal-body">
+    <form id="ReportBuilderForm" role="form" novalidate class="form-horizontal">
+        <input type="hidden" id="InspectionId" name="inspectionId" />
+
+        <div class="report-builder-container">
+            <!-- Report Preview Section -->
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="report-sections-panel">
+                        <h5 class="panel-title"><i class="fas fa-cogs"></i> @L("ReportSections")</h5>
+                        <p class="text-muted small">@L("SelectSectionsToInclude")</p>
+
+                        <div class="sections-list">
+                            <!-- Header Section -->
+                            <div class="section-toggle">
+                                <label class="custom-toggle">
+                                    <input type="checkbox" id="includeHeader" name="includeHeader" checked />
+                                    <span class="toggle-slider"></span>
+                                </label>
+                                <div class="section-info">
+                                    <span class="section-name"><i class="fas fa-heading text-primary"></i> @L("ReportHeader")</span>
+                                    <small class="section-desc">@L("LogoTitleDocInfo")</small>
+                                </div>
+                            </div>
+
+                            <!-- Inspection Details -->
+                            <div class="section-toggle">
+                                <label class="custom-toggle">
+                                    <input type="checkbox" id="includeDetails" name="includeDetails" checked />
+                                    <span class="toggle-slider"></span>
+                                </label>
+                                <div class="section-info">
+                                    <span class="section-name"><i class="fas fa-info-circle text-info"></i> @L("InspectionDetails")</span>
+                                    <small class="section-desc">@L("DateLocationInspectorEtc")</small>
+                                </div>
+                            </div>
+
+                            <!-- Summary Statistics -->
+                            <div class="section-toggle">
+                                <label class="custom-toggle">
+                                    <input type="checkbox" id="includeSummary" name="includeSummary" checked />
+                                    <span class="toggle-slider"></span>
+                                </label>
+                                <div class="section-info">
+                                    <span class="section-name"><i class="fas fa-chart-pie text-success"></i> @L("SummaryStatistics")</span>
+                                    <small class="section-desc">@L("CompliantNonCompliantCounts")</small>
+                                </div>
+                            </div>
+
+                            <!-- Questions & Answers -->
+                            <div class="section-toggle">
+                                <label class="custom-toggle">
+                                    <input type="checkbox" id="includeQuestions" name="includeQuestions" checked />
+                                    <span class="toggle-slider"></span>
+                                </label>
+                                <div class="section-info">
+                                    <span class="section-name"><i class="fas fa-clipboard-list text-warning"></i> @L("QuestionsAnswers")</span>
+                                    <small class="section-desc">@L("AllChecklistItemsResponses")</small>
+                                </div>
+                            </div>
+
+                            <!-- Notes -->
+                            <div class="section-toggle">
+                                <label class="custom-toggle">
+                                    <input type="checkbox" id="includeNotes" name="includeNotes" checked />
+                                    <span class="toggle-slider"></span>
+                                </label>
+                                <div class="section-info">
+                                    <span class="section-name"><i class="far fa-sticky-note text-secondary"></i> @L("Notes")</span>
+                                    <small class="section-desc">@L("AdditionalNotesOnQuestions")</small>
+                                </div>
+                            </div>
+
+                            <!-- Media Attachments -->
+                            <div class="section-toggle">
+                                <label class="custom-toggle">
+                                    <input type="checkbox" id="includeMedia" name="includeMedia" checked />
+                                    <span class="toggle-slider"></span>
+                                </label>
+                                <div class="section-info">
+                                    <span class="section-name"><i class="far fa-image text-danger"></i> @L("MediaAttachments")</span>
+                                    <small class="section-desc">@L("PhotosDocuments")</small>
+                                </div>
+                            </div>
+
+                            <!-- Actions/Findings -->
+                            <div class="section-toggle">
+                                <label class="custom-toggle">
+                                    <input type="checkbox" id="includeActions" name="includeActions" checked />
+                                    <span class="toggle-slider"></span>
+                                </label>
+                                <div class="section-info">
+                                    <span class="section-name"><i class="fas fa-tasks text-purple"></i> @L("ActionsFindings")</span>
+                                    <small class="section-desc">@L("CreatedActionsDuringInspection")</small>
+                                </div>
+                            </div>
+
+                            <!-- Signatures -->
+                            <div class="section-toggle">
+                                <label class="custom-toggle">
+                                    <input type="checkbox" id="includeSignatures" name="includeSignatures" checked />
+                                    <span class="toggle-slider"></span>
+                                </label>
+                                <div class="section-info">
+                                    <span class="section-name"><i class="fas fa-signature text-dark"></i> @L("Signatures")</span>
+                                    <small class="section-desc">@L("SignatureFields")</small>
+                                </div>
+                            </div>
+
+                            <!-- Footer -->
+                            <div class="section-toggle">
+                                <label class="custom-toggle">
+                                    <input type="checkbox" id="includeFooter" name="includeFooter" checked />
+                                    <span class="toggle-slider"></span>
+                                </label>
+                                <div class="section-info">
+                                    <span class="section-name"><i class="fas fa-shoe-prints text-muted"></i> @L("ReportFooter")</span>
+                                    <small class="section-desc">@L("PageNumbersTimestamp")</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr />
+
+                        <!-- Quick Actions -->
+                        <div class="quick-actions">
+                            <button type="button" class="btn btn-sm btn-outline-primary" id="selectAllSections">
+                                <i class="fas fa-check-double"></i> @L("SelectAll")
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" id="deselectAllSections">
+                                <i class="fas fa-times"></i> @L("DeselectAll")
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-8">
+                    <div class="report-preview-panel">
+                        <h5 class="panel-title"><i class="fas fa-eye"></i> @L("ReportPreview")</h5>
+                        <div class="preview-container" id="reportPreviewContainer">
+                            <div class="preview-document">
+                                <!-- Header Preview -->
+                                <div class="preview-section" id="previewHeader">
+                                    <div class="preview-header-bar"></div>
+                                    <div class="preview-header-content">
+                                        <div class="preview-logo"></div>
+                                        <div class="preview-title-area">
+                                            <div class="preview-title"></div>
+                                            <div class="preview-subtitle"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Details Preview -->
+                                <div class="preview-section" id="previewDetails">
+                                    <div class="preview-cards">
+                                        <div class="preview-card"></div>
+                                        <div class="preview-card"></div>
+                                        <div class="preview-card"></div>
+                                        <div class="preview-card"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Summary Preview -->
+                                <div class="preview-section" id="previewSummary">
+                                    <div class="preview-stats">
+                                        <div class="preview-stat green"></div>
+                                        <div class="preview-stat red"></div>
+                                        <div class="preview-stat blue"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Questions Preview -->
+                                <div class="preview-section" id="previewQuestions">
+                                    <div class="preview-table">
+                                        <div class="preview-table-header"></div>
+                                        <div class="preview-table-row"></div>
+                                        <div class="preview-table-row"></div>
+                                        <div class="preview-table-row"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Notes Preview -->
+                                <div class="preview-section" id="previewNotes">
+                                    <div class="preview-note-box"></div>
+                                </div>
+
+                                <!-- Media Preview -->
+                                <div class="preview-section" id="previewMedia">
+                                    <div class="preview-media-grid">
+                                        <div class="preview-media-item"></div>
+                                        <div class="preview-media-item"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Actions Preview -->
+                                <div class="preview-section" id="previewActions">
+                                    <div class="preview-action-item"></div>
+                                    <div class="preview-action-item"></div>
+                                </div>
+
+                                <!-- Signatures Preview -->
+                                <div class="preview-section" id="previewSignatures">
+                                    <div class="preview-signature-boxes">
+                                        <div class="preview-sig-box"></div>
+                                        <div class="preview-sig-box"></div>
+                                        <div class="preview-sig-box"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Footer Preview -->
+                                <div class="preview-section" id="previewFooter">
+                                    <div class="preview-footer-bar"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">@L("Cancel")</button>
+            <button type="button" class="btn btn-info" id="previewReportBtn">
+                <i class="fas fa-eye"></i> @L("PreviewReport")
+            </button>
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-file-pdf"></i> @L("GenerateReport")
+            </button>
+        </div>
+    </form>
+</div>
+
+<style>
+    .report-builder-container {
+        min-height: 500px;
+    }
+
+    .report-sections-panel,
+    .report-preview-panel {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 15px;
+        height: 100%;
+    }
+
+    .panel-title {
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 10px;
+        color: #333;
+    }
+
+    .sections-list {
+        max-height: 400px;
+        overflow-y: auto;
+    }
+
+    .section-toggle {
+        display: flex;
+        align-items: center;
+        padding: 10px 12px;
+        background: white;
+        border-radius: 6px;
+        margin-bottom: 8px;
+        transition: all 0.2s ease;
+        border: 1px solid #e0e0e0;
+    }
+
+    .section-toggle:hover {
+        border-color: #4e73df;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+
+    .section-toggle.disabled {
+        opacity: 0.6;
+        background: #f5f5f5;
+    }
+
+    .section-toggle.disabled .section-name {
+        text-decoration: line-through;
+        color: #999;
+    }
+
+    .section-toggle.disabled .section-desc {
+        text-decoration: line-through;
+    }
+
+    .section-info {
+        margin-left: 12px;
+        flex: 1;
+    }
+
+    .section-name {
+        display: block;
+        font-weight: 500;
+        font-size: 13px;
+    }
+
+    .section-name i {
+        margin-right: 6px;
+        width: 16px;
+    }
+
+    .section-desc {
+        color: #888;
+        font-size: 11px;
+    }
+
+    /* Custom Toggle Switch */
+    .custom-toggle {
+        position: relative;
+        display: inline-block;
+        width: 44px;
+        height: 24px;
+        margin: 0;
+    }
+
+    .custom-toggle input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .toggle-slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #ccc;
+        transition: 0.3s;
+        border-radius: 24px;
+    }
+
+    .toggle-slider:before {
+        position: absolute;
+        content: "";
+        height: 18px;
+        width: 18px;
+        left: 3px;
+        bottom: 3px;
+        background-color: white;
+        transition: 0.3s;
+        border-radius: 50%;
+    }
+
+    .custom-toggle input:checked + .toggle-slider {
+        background-color: #28a745;
+    }
+
+    .custom-toggle input:checked + .toggle-slider:before {
+        transform: translateX(20px);
+    }
+
+    /* Quick Actions */
+    .quick-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 10px;
+    }
+
+    /* Preview Panel */
+    .preview-container {
+        background: #e9ecef;
+        border-radius: 6px;
+        padding: 20px;
+        min-height: 450px;
+        display: flex;
+        justify-content: center;
+        overflow-y: auto;
+    }
+
+    .preview-document {
+        background: white;
+        width: 200px;
+        min-height: 280px;
+        border-radius: 4px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+        overflow: hidden;
+        font-size: 6px;
+    }
+
+    .preview-section {
+        padding: 6px;
+        transition: all 0.3s ease;
+        opacity: 1;
+        max-height: 200px;
+        overflow: hidden;
+        transform: scaleY(1);
+        transform-origin: top;
+    }
+
+    .preview-section.hidden {
+        opacity: 0;
+        max-height: 0;
+        padding: 0;
+        margin: 0;
+        transform: scaleY(0);
+    }
+
+    /* Preview Elements */
+    .preview-header-bar {
+        height: 20px;
+        background: linear-gradient(135deg, #1e3c72, #2a5298);
+        border-radius: 2px;
+        margin-bottom: 4px;
+    }
+
+    .preview-header-content {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .preview-logo {
+        width: 15px;
+        height: 15px;
+        background: #ddd;
+        border-radius: 2px;
+    }
+
+    .preview-title-area {
+        flex: 1;
+    }
+
+    .preview-title {
+        height: 6px;
+        background: #333;
+        border-radius: 1px;
+        margin-bottom: 3px;
+    }
+
+    .preview-subtitle {
+        height: 4px;
+        width: 60%;
+        background: #666;
+        border-radius: 1px;
+    }
+
+    .preview-cards {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 3px;
+    }
+
+    .preview-card {
+        height: 15px;
+        background: #f0f0f0;
+        border-left: 2px solid #2a5298;
+        border-radius: 2px;
+    }
+
+    .preview-stats {
+        display: flex;
+        justify-content: center;
+        gap: 6px;
+    }
+
+    .preview-stat {
+        width: 25px;
+        height: 20px;
+        border-radius: 3px;
+    }
+
+    .preview-stat.green { background: #d4edda; }
+    .preview-stat.red { background: #f8d7da; }
+    .preview-stat.blue { background: #cce5ff; }
+
+    .preview-table {
+        background: #f8f9fa;
+        border-radius: 2px;
+        padding: 3px;
+    }
+
+    .preview-table-header {
+        height: 8px;
+        background: #343a40;
+        border-radius: 1px;
+        margin-bottom: 3px;
+    }
+
+    .preview-table-row {
+        height: 6px;
+        background: #e9ecef;
+        margin-bottom: 2px;
+        border-radius: 1px;
+    }
+
+    .preview-table-row:nth-child(odd) {
+        background: #f8f9fa;
+    }
+
+    .preview-note-box {
+        height: 20px;
+        background: #fff3cd;
+        border-radius: 2px;
+        border-left: 2px solid #ffc107;
+    }
+
+    .preview-media-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 4px;
+    }
+
+    .preview-media-item {
+        height: 25px;
+        background: #e9ecef;
+        border-radius: 2px;
+        position: relative;
+    }
+
+    .preview-media-item::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 10px;
+        height: 8px;
+        background: #adb5bd;
+        border-radius: 1px;
+    }
+
+    .preview-action-item {
+        height: 12px;
+        background: #e2e3e5;
+        border-left: 2px solid #6c757d;
+        border-radius: 2px;
+        margin-bottom: 3px;
+    }
+
+    .preview-signature-boxes {
+        display: flex;
+        justify-content: space-between;
+        gap: 4px;
+    }
+
+    .preview-sig-box {
+        flex: 1;
+        height: 20px;
+        border-bottom: 1px solid #333;
+    }
+
+    .preview-footer-bar {
+        height: 12px;
+        background: #343a40;
+        border-radius: 2px;
+    }
+
+    /* Text Purple */
+    .text-purple {
+        color: #6f42c1;
+    }
+</style>
+
+<script>
+    (function () {
+        app.modals.ReportBuilderModal = function () {
+            var _modalManager;
+            var _$form;
+            var _inspectionId;
+            var _checklistDetailsService = abp.services.app.checklistDetails;
+            var _inspectionsService = abp.services.app.inspections;
+
+            this.init = function (modalManager) {
+                _modalManager = modalManager;
+                _$form = _modalManager.getModal().find('form');
+
+                _inspectionId = _modalManager.getArgs().inspectionId;
+                var checklistId = _modalManager.getArgs().checklistId;
+                $('#InspectionId').val(_inspectionId);
+
+                initToggleHandlers();
+                initQuickActions();
+                initPreviewButton();
+
+                // Load template defaults first, then inspection overrides
+                loadTemplateDefaults(checklistId);
+            };
+
+            function loadTemplateDefaults(checklistId) {
+                if (!checklistId) {
+                    return;
+                }
+
+                abp.ui.setBusy(_modalManager.getModal());
+
+                // Get checklist template to load default reportSettings
+                _checklistDetailsService.getForEdit({ id: checklistId })
+                    .done(function (result) {
+                        if (result && result.checklistDetail && result.checklistDetail.jsonData) {
+                            try {
+                                var templateData = JSON.parse(result.checklistDetail.jsonData);
+                                if (templateData.reportSettings && templateData.reportSettings.sections) {
+                                    applyReportSettings(templateData.reportSettings.sections);
+                                    // Show info that using template defaults
+                                    showDefaultsInfo();
+                                }
+                            } catch (e) {
+                                console.error('Error parsing template JSON:', e);
+                            }
+                        }
+                    })
+                    .always(function () {
+                        abp.ui.clearBusy(_modalManager.getModal());
+                    });
+            }
+
+            function applyReportSettings(sections) {
+                // Map template reportSettings to modal checkboxes
+                // Template: header, titlePageInfo, summary, questionsAnswers, flaggedItems, actions, mediaGallery, signatures, score
+                // Modal: header, details, summary, questions, notes, media, actions, signatures, footer
+
+                $('#includeHeader').prop('checked', sections.header !== false).trigger('change');
+                $('#includeDetails').prop('checked', sections.titlePageInfo !== false).trigger('change');
+                $('#includeSummary').prop('checked', sections.summary !== false).trigger('change');
+                $('#includeQuestions').prop('checked', sections.questionsAnswers !== false).trigger('change');
+                // Notes maps to flaggedItems (both are additional info)
+                $('#includeNotes').prop('checked', sections.flaggedItems !== false).trigger('change');
+                $('#includeMedia').prop('checked', sections.mediaGallery !== false).trigger('change');
+                $('#includeActions').prop('checked', sections.actions !== false).trigger('change');
+                $('#includeSignatures').prop('checked', sections.signatures !== false).trigger('change');
+                // Footer uses score setting (both are bottom sections)
+                $('#includeFooter').prop('checked', sections.score !== false).trigger('change');
+            }
+
+            function showDefaultsInfo() {
+                // Add info banner if not already present
+                if ($('#templateDefaultsInfo').length === 0) {
+                    var infoHtml = '<div id="templateDefaultsInfo" class="alert alert-info alert-sm mb-3" style="font-size: 12px;">' +
+                        '<i class="fas fa-info-circle mr-2"></i>' +
+                        '@L("UsingTemplateDefaults")' +
+                        '</div>';
+                    $('.sections-list').before(infoHtml);
+                }
+            }
+
+            function initToggleHandlers() {
+                // Update preview when toggles change
+                var $modal = _modalManager.getModal();
+
+                $modal.find('.section-toggle input[type="checkbox"]').each(function() {
+                    var $checkbox = $(this);
+                    var checkboxId = $checkbox.attr('id');
+                    var sectionId = checkboxId.replace('include', 'preview');
+
+                    console.log('Binding toggle for:', checkboxId, '-> preview:', sectionId);
+
+                    $checkbox.on('change', function () {
+                        var $section = $('#' + sectionId);
+                        console.log('Toggle changed:', checkboxId, 'checked:', $(this).is(':checked'), 'preview element found:', $section.length > 0);
+
+                        if ($(this).is(':checked')) {
+                            $section.removeClass('hidden');
+                            $(this).closest('.section-toggle').removeClass('disabled');
+                        } else {
+                            $section.addClass('hidden');
+                            $(this).closest('.section-toggle').addClass('disabled');
+                        }
+                    });
+                });
+            }
+
+            function initQuickActions() {
+                $('#selectAllSections').on('click', function () {
+                    $('.section-toggle input[type="checkbox"]').prop('checked', true).trigger('change');
+                });
+
+                $('#deselectAllSections').on('click', function () {
+                    $('.section-toggle input[type="checkbox"]').prop('checked', false).trigger('change');
+                });
+            }
+
+            function initPreviewButton() {
+                $('#previewReportBtn').on('click', function () {
+                    var sections = getSelectedSections();
+                    var url = abp.appPath + 'App/Inspections/DynamicReport?inspectionId=' + _inspectionId +
+                        '&sections=' + encodeURIComponent(JSON.stringify(sections));
+                    window.open(url, '_blank');
+                });
+            }
+
+            function getSelectedSections() {
+                return {
+                    header: $('#includeHeader').is(':checked'),
+                    details: $('#includeDetails').is(':checked'),
+                    summary: $('#includeSummary').is(':checked'),
+                    questions: $('#includeQuestions').is(':checked'),
+                    notes: $('#includeNotes').is(':checked'),
+                    media: $('#includeMedia').is(':checked'),
+                    actions: $('#includeActions').is(':checked'),
+                    signatures: $('#includeSignatures').is(':checked'),
+                    footer: $('#includeFooter').is(':checked')
+                };
+            }
+
+            this.save = function () {
+                var sections = getSelectedSections();
+
+                // Navigate to dynamic report page with selected sections
+                var url = abp.appPath + 'App/Inspections/DynamicReport?inspectionId=' + _inspectionId +
+                    '&sections=' + encodeURIComponent(JSON.stringify(sections));
+                window.open(url, '_blank');
+
+                _modalManager.close();
+            };
+        };
+    })();
+</script>

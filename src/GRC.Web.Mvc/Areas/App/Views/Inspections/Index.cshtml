@@ -67,6 +67,121 @@
         .file-status-pending { background: #fff3cd; color: #856404; }
         .file-status-accepted { background: #d4edda; color: #155724; }
         .file-status-rejected { background: #f8d7da; color: #721c24; }
+
+        /* NC Filter Tabs */
+        .nc-filter-tabs { margin-bottom: 15px; }
+        .nc-filter-btn {
+            margin-right: 5px;
+            border: 1px solid #dee2e6;
+            background: #fff;
+            color: #495057;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .nc-filter-btn:hover { background: #e9ecef; }
+        .nc-filter-btn.active {
+            background: #007bff;
+            color: #fff;
+            border-color: #007bff;
+        }
+
+        /* NC List */
+        .nc-list { display: flex; flex-direction: column; gap: 15px; }
+
+        /* NC Card Item */
+        .nc-card-item {
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            transition: box-shadow 0.2s;
+        }
+        .nc-card-item:hover { box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+
+        .nc-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .nc-card-title {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+        .nc-status-badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .nc-status-badge.badge-open { background: #f8d7da; color: #721c24; }
+        .nc-status-badge.badge-inprogress { background: #fff3cd; color: #856404; }
+        .nc-status-badge.badge-closed { background: #d4edda; color: #155724; }
+
+        .nc-card-description {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        .nc-card-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 12px;
+        }
+        .nc-card-meta span { display: flex; align-items: center; gap: 5px; }
+        .nc-card-meta i { color: #aaa; }
+
+        .nc-external-feedback {
+            background: #fff8e1;
+            border-left: 3px solid #ffc107;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+            border-radius: 0 4px 4px 0;
+            font-size: 13px;
+            color: #856404;
+        }
+
+        .nc-card-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding-top: 10px;
+            border-top: 1px solid #eee;
+        }
+
+        /* Communication Input Box */
+        .comm-input-section {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .comm-input-section .form-group { margin-bottom: 10px; }
+        .comm-input-section textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        .comm-nc-select { max-width: 300px; }
+
+        /* Communication Messages */
+        .comm-thread { margin-bottom: 20px; }
+        .comm-thread-header {
+            background: #e9ecef;
+            padding: 10px 15px;
+            border-radius: 6px 6px 0 0;
+            font-weight: 600;
+            border-bottom: 1px solid #dee2e6;
+        }
+        .comm-thread-messages { padding: 10px; }
     </style>
 }
 

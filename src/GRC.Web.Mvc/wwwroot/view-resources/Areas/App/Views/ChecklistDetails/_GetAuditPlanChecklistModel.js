@@ -224,27 +224,39 @@
                 var checkedRadio = modal.find("input[name='chkName']:checked");
                 checklistId = checkedRadio.length > 0 ? checkedRadio.val() : undefined;
                 clType = $("#clType").val()
-                debugger;
-                if(checklistId!=undefined)
-                {
-                  if (clType == "1") {
 
-                 link = "/App/InternalAuditPlans/InternalAuditPlanChecklist/?auditPlanId=" + auditPlanId + "&checklistId=" + checklistId + "&auditscheduleId=" + auditscheduleId;
-                   }
-                  else {
-                      var Processes = $('input[type=checkbox][name=ProcessN]:checked').map(function () {
-                          return this.value;
-                      }).get().join(",");
-                      link = "/App/InternalAuditPlans/InternalAuditPlanChecklistByProcess/?auditPlanId=" + auditPlanId + "&checklistId=" + checklistId + "&auditscheduleId=" + auditscheduleId + "&Processes=" + Processes;
+                // Validation: Check if checklist type is selected
+                if (!clType) {
+                    abp.message.warn(app.localize('PleaseSelectChecklistType') || 'Please select a checklist type (By Clause or By Process).');
+                    return;
+                }
 
-                   }
-                  window.location = link;
-                  }
-                  else
-                  {
-                                          abp.notify.info("Please select the checklist");
+                // Validation: Check if checklist is selected
+                if (checklistId == undefined) {
+                    abp.message.warn(app.localize('PleaseSelectChecklist') || 'Please select a checklist.');
+                    return;
+                }
 
-                  }
+                if (clType == "1") {
+                    // By Clause - no process selection needed
+                    link = "/App/InternalAuditPlans/InternalAuditPlanChecklist/?auditPlanId=" + auditPlanId + "&checklistId=" + checklistId + "&auditscheduleId=" + auditscheduleId;
+                    window.location = link;
+                }
+                else {
+                    // By Process - validate that at least one process is selected
+                    var Processes = $('input[type=checkbox][name=ProcessN]:checked').map(function () {
+                        return this.value;
+                    }).get().join(",");
+
+                    // Validation: Check if at least one process is selected
+                    if (!Processes || Processes.trim() === "") {
+                        abp.message.warn(app.localize('PleaseSelectAtLeastOneProcess') || 'Please select at least one process before saving.');
+                        return;
+                    }
+
+                    link = "/App/InternalAuditPlans/InternalAuditPlanChecklistByProcess/?auditPlanId=" + auditPlanId + "&checklistId=" + checklistId + "&auditscheduleId=" + auditscheduleId + "&Processes=" + Processes;
+                    window.location = link;
+                }
             });
         };
 

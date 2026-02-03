@@ -14,6 +14,7 @@ using Abp.Application.Services.Dto;
 using Abp.Organizations;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using GRC.MOC.Dtos;
+using System.Data.Entity;
 
 namespace GRC.Web.Areas.App.Views.Objectives.Components.AddEditActivity
 {
@@ -120,11 +121,31 @@ namespace GRC.Web.Areas.App.Views.Objectives.Components.AddEditActivity
             //  getInternalAuditPlanForEditOutput.InternalAuditPlan.EndTime = DateTime.Now;
             //getInternalAuditPlanForEditOutput.InternalAuditPlan.StartTime = DateTime.Now;
 
+            // Get aSID value - in edit mode, get it from the activity's schedule if not provided
+            int scheduleId = 0;
+            if (aSID.HasValue)
+            {
+                scheduleId = aSID.Value;
+            }
+            else if (id.HasValue && getInternalAuditActivityForEditOutput?.InternalAuditActivity?.InternalAuditPlanId > 0)
+            {
+                // In edit mode, get the schedule ID from the audit plan
+                var plan = await _internalAuditActivityRepository.GetAll()
+                    .Where(a => a.Id == id.Value)
+                    .Select(a => a.InternalAuditPlanFk).FirstOrDefaultAsync();
+                if (plan != null)
+                {
+                    scheduleId = plan.InternalAuditScheduleId;
+                }
+            }
+
             var viewModel = new CreateOrEditInternalAuditActivityViewModel()
             {
                 InternalAuditActivity = getInternalAuditActivityForEditOutput.InternalAuditActivity,
                 Auditor = Auditor,
-                AuditActivityOrganizationUnitList = await _internalAuditActivitiesAppService.GetAllOrganizationUnitForTableDropdown(aSID.Value),
+                AuditActivityOrganizationUnitList = scheduleId > 0
+                    ? await _internalAuditActivitiesAppService.GetAllOrganizationUnitForTableDropdown(scheduleId)
+                    : new List<SelectListItem>(),
                 AuditTeam = Auditors,
                 MemberedPlanAuditor = MemberedAuditor,
                 MemberedPlanAuditTeam = MemberedAuditTeam,

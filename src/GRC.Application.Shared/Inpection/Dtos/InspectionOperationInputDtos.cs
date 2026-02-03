@@ -169,6 +169,17 @@ namespace GRC.Inpection.Dtos
     }
 
     /// <summary>
+    /// Input for updating NC title and description
+    /// </summary>
+    public class UpdateNonConformityInput
+    {
+        public int InspectionId { get; set; }
+        public string NcId { get; set; }
+        public string Title { get; set; }
+        public string Description { get; set; }
+    }
+
+    /// <summary>
     /// Input for sending NC to internal user
     /// </summary>
     public class SendToInternalInput
@@ -247,8 +258,9 @@ namespace GRC.Inpection.Dtos
     {
         public string NcId { get; set; }
         public string QuestionId { get; set; }
-        public string Title { get; set; }
-        public string Description { get; set; }
+        public string QuestionText { get; set; }  // The actual question text (read-only)
+        public string Title { get; set; }  // NC Title (editable)
+        public string Description { get; set; }  // NC Description (editable)
         public string Location { get; set; }
         public DateTime ReportedAt { get; set; }
         public string ReportedBy { get; set; }
@@ -326,6 +338,8 @@ namespace GRC.Inpection.Dtos
     public class GetChecklistQuestionInput
     {
         public int InspectionId { get; set; }
+        public int TitleIndex { get; set; } = 0;
+        public int SubtitleIndex { get; set; } = 0;
         public int PageNumber { get; set; } = 1;
     }
 
@@ -455,18 +469,22 @@ namespace GRC.Inpection.Dtos
     }
 
     /// <summary>
-    /// Output for inspection file
+    /// Output for inspection file (consolidated DTO for both general files and checklist question files)
     /// </summary>
     public class InspectionFileDto
     {
         public string Id { get; set; }
+        public string FileGuid { get; set; }
         public string FileName { get; set; }
+        public string FilePath { get; set; }
         public string BlobUrl { get; set; }
+        public string FileExtension { get; set; }
         public string FileType { get; set; }
+        public string ContentType { get; set; }
         public long FileSize { get; set; }
         public string UploadedBy { get; set; }
         public long? UploadedByUserId { get; set; }
-        public DateTime UploadedAt { get; set; }
+        public DateTime? UploadedAt { get; set; }
     }
 
     /// <summary>

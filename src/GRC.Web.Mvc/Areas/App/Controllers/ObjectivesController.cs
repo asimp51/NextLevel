@@ -67,6 +67,9 @@ using System.Linq.Dynamic.Core;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using System.Text;
+using Syncfusion.HtmlConverter;
+using Syncfusion.Pdf;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -92,7 +95,7 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IUnitOfWorkManager _unitOfWorkManager;
         private readonly ICurrentUnitOfWorkProvider _currentUnitOfWork;
         private const string LeftBorderTag = "FakeLeftBorder";
-        public ObjectivesController(IAbpSession abpSession,IHttpContextAccessor httpContextAccessor,TenantManager tenantManager, IAppConfigurationAccessor configurationAccessor, IRepository<LinkedObjective> linkedObjectiveRepository, IRepository<KeyResult> keyResultRepository, IRepository<LinkedCorporateObjective> linkedCorporateObjectiveRepository, IRepository<CorporateObjective> corporateObjectiveRepository, ITodolistsAppService todolistsAppService, IApplicationCommentsesAppService applicationCommentsesAppService, IHostEnvironment env, IRepository<User, long> lookup_userRepository, IRepository<ApplicationComments> applicationCommentsRepository, IRepository<AgendaTask> agendaTaskRepository, IObjectivesAppService objectivesAppService, IUnitOfWorkManager unitOfWorkManager,
+        public ObjectivesController(IAbpSession abpSession, IHttpContextAccessor httpContextAccessor, TenantManager tenantManager, IAppConfigurationAccessor configurationAccessor, IRepository<LinkedObjective> linkedObjectiveRepository, IRepository<KeyResult> keyResultRepository, IRepository<LinkedCorporateObjective> linkedCorporateObjectiveRepository, IRepository<CorporateObjective> corporateObjectiveRepository, ITodolistsAppService todolistsAppService, IApplicationCommentsesAppService applicationCommentsesAppService, IHostEnvironment env, IRepository<User, long> lookup_userRepository, IRepository<ApplicationComments> applicationCommentsRepository, IRepository<AgendaTask> agendaTaskRepository, IObjectivesAppService objectivesAppService, IUnitOfWorkManager unitOfWorkManager,
         ICurrentUnitOfWorkProvider currentUnitOfWork)
         {
             _appConfiguration = configurationAccessor.Configuration;
@@ -389,6 +392,333 @@ namespace GRC.Web.Areas.App.Controllers
             }
 
             return View(viewModel);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ExportComprehensiveReportPdf([FromBody] ExportReportInput input)
+        {
+            try
+            {
+                // Get company logo
+                string logoUrl = "";
+                string companyName = "";
+                if (AbpSession.TenantId.HasValue)
+                {
+                    var tenant = await _tenantManager.GetByIdAsync(AbpSession.TenantId.Value);
+                    if (tenant != null)
+                    {
+                        companyName = tenant.Name;
+                        if (tenant.HasLogo())
+                        {
+                            logoUrl = $"{Request.Scheme}://{Request.Host}/TenantCustomization/GetLogo?tenantId={AbpSession.TenantId}";
+                        }
+                    }
+                }
+
+                // Build HTML content
+                var htmlContent = BuildPdfHtml(input.Objectives, logoUrl, companyName, input.FromDate, input.ToDate);
+
+                // Convert to PDF using Syncfusion HtmlConverter with Blink engine (Chromium-based)
+                var pdfBytes = await GeneratePdfFromHtml(htmlContent);
+                var fileName = $"Objectives_Report_{DateTime.Now:yyyy-MM-dd}.pdf";
+
+                return File(pdfBytes, "application/pdf", fileName);
+            }
+            catch (Exception ex)
+            {
+                Logger.Error("Error generating PDF report", ex);
+                return BadRequest(new { error = L("ErrorDownloadingPdf") });
+            }
+        }
+
+        private string BuildPdfHtml(List<ObjectiveReportItem> objectives, string logoUrl, string companyName, string fromDate, string toDate)
+        {
+            var sb = new StringBuilder();
+            sb.AppendLine("<!DOCTYPE html>");
+            sb.AppendLine("<html><head>");
+            sb.AppendLine("<meta charset='utf-8'>");
+            sb.AppendLine("<style>");
+            // Modern CSS with flexbox - fully supported by Blink (Chromium) rendering engine
+            sb.AppendLine(@"
+                * { box-sizing: border-box; }
+                body { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; font-size: 11px; color: #333; margin: 0; padding: 20px; background: #fff; }
+
+                /* Header with flexbox */
+                .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #000080; margin-bottom: 20px; padding-bottom: 12px; }
+                .logo-section { flex: 0 0 auto; }
+                .logo-section img { max-height: 60px; max-width: 180px; }
+                .logo-section .company-name { font-size: 18px; font-weight: bold; color: #000080; }
+                .title-section { text-align: right; }
+                .title-section h1 { margin: 0; color: #000080; font-size: 20px; font-weight: bold; }
+                .title-section p { margin: 4px 0 0; color: #666; font-size: 11px; }
+
+                /* Stats row with flexbox */
+                .stats-row { display: flex; gap: 12px; margin-bottom: 20px; }
+                .stat-card { flex: 1; text-align: center; padding: 12px 10px; border-radius: 6px; }
+                .stat-total { background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%); border: 1px solid #2196f3; }
+                .stat-completed { background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%); border: 1px solid #28a745; }
+                .stat-ontrack { background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%); border: 1px solid #17a2b8; }
+                .stat-atrisk { background: linear-gradient(135deg, #fff8e1 0%, #ffecb3 100%); border: 1px solid #ffc107; }
+                .stat-overdue { background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%); border: 1px solid #dc3545; }
+                .stat-value { font-size: 24px; font-weight: bold; color: #333; display: block; }
+                .stat-label { font-size: 10px; color: #555; display: block; margin-top: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+                /* Objective Card */
+                .objective-card { margin-bottom: 16px; border: 1px solid #ddd; border-radius: 8px; overflow: hidden; page-break-inside: avoid; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+                .objective-header { background: linear-gradient(135deg, #000080 0%, #1a237e 100%); color: #fff; padding: 10px 15px; font-weight: bold; font-size: 13px; }
+                .objective-body { padding: 15px; background: #fafbfc; border-left: 4px solid #000080; }
+                .objective-title { font-size: 14px; font-weight: bold; color: #1a1a2e; margin-bottom: 10px; line-height: 1.4; }
+
+                /* Meta Info with flexbox */
+                .meta-row { display: flex; flex-wrap: wrap; gap: 20px; margin-bottom: 12px; padding: 8px 0; border-bottom: 1px dashed #ddd; }
+                .meta-item { font-size: 11px; color: #555; }
+                .meta-item strong { color: #333; margin-right: 4px; }
+
+                /* Key Results Section */
+                .kr-section { margin: 12px 0 0 20px; border-left: 3px solid #4169E1; border-radius: 0 8px 8px 0; background: linear-gradient(to right, #f0f4ff, #fff); overflow: hidden; }
+                .kr-header { background: linear-gradient(135deg, #4169E1 0%, #5c6bc0 100%); color: #fff; padding: 8px 12px; font-weight: bold; font-size: 11px; }
+                .kr-body { padding: 12px; }
+
+                /* Key Result Item */
+                .kr-item { background: #fff; border: 1px solid #e0e0e0; margin-bottom: 10px; padding: 10px 12px; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+                .kr-item:last-child { margin-bottom: 0; }
+                .kr-item-row { display: flex; align-items: flex-start; gap: 10px; }
+                .kr-number { flex: 0 0 auto; width: 22px; height: 22px; background: linear-gradient(135deg, #4169E1, #5c6bc0); color: #fff; text-align: center; line-height: 22px; font-size: 10px; font-weight: bold; border-radius: 50%; }
+                .kr-content { flex: 1; }
+                .kr-title { font-size: 12px; font-weight: bold; color: #333; margin-bottom: 8px; }
+
+                /* Key Result Details with flexbox */
+                .kr-details { display: flex; flex-wrap: wrap; gap: 15px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #eee; }
+                .kr-detail-item { font-size: 10px; color: #666; }
+                .kr-detail-item strong { color: #333; }
+
+                /* Progress Bar */
+                .progress-container { display: flex; align-items: center; gap: 10px; }
+                .progress-bar { flex: 1; height: 10px; background: #e9ecef; border-radius: 5px; overflow: hidden; }
+                .progress-fill { height: 100%; border-radius: 5px; transition: width 0.3s; }
+                .progress-blue { background: linear-gradient(90deg, #4169E1, #7986cb); }
+                .progress-green { background: linear-gradient(90deg, #28a745, #66bb6a); }
+                .progress-red { background: linear-gradient(90deg, #dc3545, #e57373); }
+                .progress-yellow { background: linear-gradient(90deg, #ffc107, #ffca28); }
+                .progress-text { font-size: 11px; font-weight: bold; color: #333; min-width: 40px; text-align: right; }
+
+                /* No data message */
+                .no-data { text-align: center; padding: 60px 20px; color: #666; font-size: 14px; }
+            ");
+            sb.AppendLine("</style></head><body>");
+
+            // Header with logo using flexbox
+            sb.AppendLine("<div class='header'>");
+            sb.AppendLine("<div class='logo-section'>");
+            if (!string.IsNullOrEmpty(logoUrl))
+            {
+                sb.AppendLine($"<img src='{logoUrl}' alt='Logo'>");
+            }
+            else if (!string.IsNullOrEmpty(companyName))
+            {
+                sb.AppendLine($"<span class='company-name'>{companyName}</span>");
+            }
+            sb.AppendLine("</div>");
+            sb.AppendLine("<div class='title-section'>");
+            sb.AppendLine($"<h1>{L("ObjectivesComprehensiveReport")}</h1>");
+            sb.AppendLine($"<p>{L("GeneratedOn")}: {DateTime.Now:dd-MMM-yyyy}</p>");
+            if (!string.IsNullOrEmpty(fromDate) || !string.IsNullOrEmpty(toDate))
+            {
+                sb.AppendLine($"<p>{L("Period")}: {fromDate ?? "-"} - {toDate ?? "-"}</p>");
+            }
+            sb.AppendLine("</div>");
+            sb.AppendLine("</div>");
+
+            // Stats row using flexbox
+            if (objectives != null && objectives.Any())
+            {
+                var stats = CalculateStats(objectives);
+                sb.AppendLine("<div class='stats-row'>");
+                sb.AppendLine($"<div class='stat-card stat-total'><span class='stat-value'>{stats.Total}</span><span class='stat-label'>{L("Total")}</span></div>");
+                sb.AppendLine($"<div class='stat-card stat-completed'><span class='stat-value'>{stats.Completed}</span><span class='stat-label'>{L("Completed")}</span></div>");
+                sb.AppendLine($"<div class='stat-card stat-ontrack'><span class='stat-value'>{stats.OnTrack}</span><span class='stat-label'>{L("OnTrack")}</span></div>");
+                sb.AppendLine($"<div class='stat-card stat-atrisk'><span class='stat-value'>{stats.AtRisk}</span><span class='stat-label'>{L("AtRisk")}</span></div>");
+                sb.AppendLine($"<div class='stat-card stat-overdue'><span class='stat-value'>{stats.Overdue}</span><span class='stat-label'>{L("Overdue")}</span></div>");
+                sb.AppendLine("</div>");
+
+                // Objectives content
+                int index = 1;
+                foreach (var obj in objectives)
+                {
+                    sb.AppendLine("<div class='objective-card'>");
+                    sb.AppendLine($"<div class='objective-header'>{L("Objective")} {index}</div>");
+                    sb.AppendLine("<div class='objective-body'>");
+                    sb.AppendLine($"<div class='objective-title'>{obj.Description}</div>");
+
+                    // Meta info using flexbox
+                    sb.AppendLine("<div class='meta-row'>");
+                    sb.AppendLine($"<span class='meta-item'><strong>{L("Department")}:</strong> {obj.Department ?? "-"}</span>");
+                    sb.AppendLine($"<span class='meta-item'><strong>{L("Responsibility")}:</strong> {obj.Responsibility ?? "-"}</span>");
+                    sb.AppendLine($"<span class='meta-item'><strong>{L("Period")}:</strong> {FormatPeriod(obj.FromDate, obj.ToDate)}</span>");
+                    sb.AppendLine($"<span class='meta-item'><strong>{L("Progress")}:</strong> {obj.Progress}%</span>");
+                    sb.AppendLine("</div>");
+
+                    // Key Results
+                    if (obj.KeyResults != null && obj.KeyResults.Any())
+                    {
+                        sb.AppendLine("<div class='kr-section'>");
+                        sb.AppendLine($"<div class='kr-header'>{L("KeyResults")} ({obj.KeyResults.Count})</div>");
+                        sb.AppendLine("<div class='kr-body'>");
+
+                        int krIndex = 1;
+                        foreach (var kr in obj.KeyResults)
+                        {
+                            var progressColor = GetProgressColor(kr.Progress, kr.ToDate);
+                            var startDisplay = FormatValueWithMetric(kr.StartValue ?? "0", kr.Metric);
+                            var targetDisplay = FormatValueWithMetric(kr.TargetValue, kr.Metric);
+
+                            sb.AppendLine("<div class='kr-item'>");
+                            sb.AppendLine("<div class='kr-item-row'>");
+                            sb.AppendLine($"<span class='kr-number'>{krIndex}</span>");
+                            sb.AppendLine("<div class='kr-content'>");
+                            sb.AppendLine($"<div class='kr-title'>{kr.Description}</div>");
+
+                            // Details with flexbox
+                            sb.AppendLine("<div class='kr-details'>");
+                            sb.AppendLine($"<span class='kr-detail-item'><strong>{L("Start")}:</strong> {startDisplay}</span>");
+                            if (!string.IsNullOrEmpty(kr.TargetValue))
+                            {
+                                sb.AppendLine($"<span class='kr-detail-item'><strong>{L("Target")}:</strong> {targetDisplay}</span>");
+                            }
+                            if (!string.IsNullOrEmpty(kr.Metric))
+                            {
+                                sb.AppendLine($"<span class='kr-detail-item'><strong>{L("Metric")}:</strong> {kr.Metric}</span>");
+                            }
+                            sb.AppendLine($"<span class='kr-detail-item'><strong>{L("Responsibility")}:</strong> {kr.Responsibility ?? "-"}</span>");
+                            sb.AppendLine("</div>");
+
+                            // Progress bar with flexbox
+                            sb.AppendLine("<div class='progress-container'>");
+                            sb.AppendLine($"<div class='progress-bar'><div class='progress-fill {progressColor}' style='width:{kr.Progress}%;'></div></div>");
+                            sb.AppendLine($"<span class='progress-text'>{kr.Progress}%</span>");
+                            sb.AppendLine("</div>");
+
+                            sb.AppendLine("</div>");
+                            sb.AppendLine("</div>");
+                            sb.AppendLine("</div>");
+                            krIndex++;
+                        }
+
+                        sb.AppendLine("</div></div>");
+                    }
+
+                    sb.AppendLine("</div></div>");
+                    index++;
+                }
+            }
+            else
+            {
+                sb.AppendLine($"<div class='no-data'>{L("NoObjectivesFound")}</div>");
+            }
+
+            sb.AppendLine("</body></html>");
+            return sb.ToString();
+        }
+
+        private string FormatValueWithMetric(string value, string metric)
+        {
+            if (string.IsNullOrEmpty(value)) return "-";
+            if (string.IsNullOrEmpty(metric)) return value;
+
+            var prefixSymbols = new[] { "$", "€", "£", "¥" };
+            if (prefixSymbols.Contains(metric)) return $"{metric} {value}";
+            if (metric == "%") return $"{value}%";
+            return $"{value} {metric}";
+        }
+
+        private string GetProgressColor(int progress, DateTime? toDate)
+        {
+            if (progress >= 100) return "progress-green";
+            if (toDate.HasValue && toDate.Value < DateTime.Now) return "progress-red";
+            if (progress < 30) return "progress-yellow";
+            return "progress-blue";
+        }
+
+        private (int Total, int Completed, int OnTrack, int AtRisk, int Overdue) CalculateStats(List<ObjectiveReportItem> objectives)
+        {
+            int total = 0, completed = 0, onTrack = 0, atRisk = 0, overdue = 0;
+            var now = DateTime.Now;
+
+            foreach (var obj in objectives)
+            {
+                total++;
+                if (obj.Progress >= 100) completed++;
+                else if (obj.ToDate.HasValue && obj.ToDate.Value < now) overdue++;
+                else if (obj.Progress > 0) onTrack++;
+                else atRisk++;
+
+                if (obj.KeyResults != null)
+                {
+                    foreach (var kr in obj.KeyResults)
+                    {
+                        total++;
+                        if (kr.Progress >= 100) completed++;
+                        else if (kr.ToDate.HasValue && kr.ToDate.Value < now) overdue++;
+                        else if (kr.Progress > 0) onTrack++;
+                        else atRisk++;
+                    }
+                }
+            }
+
+            return (total, completed, onTrack, atRisk, overdue);
+        }
+
+        private string FormatPeriod(DateTime? fromDate, DateTime? toDate)
+        {
+            if (!fromDate.HasValue && !toDate.HasValue) return "-";
+            var from = fromDate?.ToString("MMM yyyy") ?? "";
+            var to = toDate?.ToString("MMM yyyy") ?? "";
+            return from + (string.IsNullOrEmpty(from) || string.IsNullOrEmpty(to) ? "" : " - ") + to;
+        }
+
+        /// <summary>
+        /// Generate PDF from HTML using Syncfusion HtmlConverter with Blink (Chromium) rendering engine.
+        /// This properly supports modern CSS including flexbox.
+        /// </summary>
+        private async Task<byte[]> GeneratePdfFromHtml(string htmlContent)
+        {
+            return await Task.Run(() =>
+            {
+                var htmlConverter = new HtmlToPdfConverter(HtmlRenderingEngine.Blink);
+
+                var blinkConverterSettings = new BlinkConverterSettings
+                {
+                    Margin = new Syncfusion.Pdf.Graphics.PdfMargins
+                    {
+                        Top = 20,
+                        Bottom = 25,
+                        Left = 15,
+                        Right = 15
+                    },
+                    PdfPageSize = PdfPageSize.A4,
+                    EnableJavaScript = true,
+                    ViewPortSize = new Syncfusion.Drawing.Size(1024, 0)
+                };
+
+                htmlConverter.ConverterSettings = blinkConverterSettings;
+
+                using (var pdfDocument = htmlConverter.Convert(htmlContent, ""))
+                {
+                    using (var outputStream = new MemoryStream())
+                    {
+                        pdfDocument.Save(outputStream);
+                        return outputStream.ToArray();
+                    }
+                }
+            });
+        }
+
+        private string GetProgressClass(int progress, DateTime? toDate)
+        {
+            if (progress >= 100) return "completed";
+            if (toDate.HasValue && toDate.Value < DateTime.Now) return "overdue";
+            if (progress < 30) return "at-risk";
+            return "";
         }
 
         [AbpMvcAuthorize(AppPermissions.Pages_Objectives_Create, AppPermissions.Pages_Objectives_Edit)]

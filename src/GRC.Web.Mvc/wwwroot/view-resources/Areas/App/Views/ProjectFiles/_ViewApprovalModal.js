@@ -691,6 +691,64 @@
 
         });
 
+        // Delete version handler - deletes a version (only non-parent versions can be deleted)
+        $(document).on("click", ".delete", function (event) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            var fileId = this.id;
+
+            abp.message.confirm(
+                app.localize('DeleteVersionConfirmMessage', 'Are you sure you want to delete this version? This action cannot be undone.'),
+                app.localize('DeleteVersion'),
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        abp.ui.setBusy();
+
+                        _projectFilesService.delete({ id: parseInt(fileId) })
+                            .done(function () {
+                                abp.ui.clearBusy();
+                                abp.notify.success(app.localize('SuccessfullyDeleted'));
+
+                                // Reload the current view to reflect the deletion
+                                var currentProjectFileId = $('input[name="id"]').val();
+                                if (currentProjectFileId) {
+                                    // Trigger restore to reload the view with updated version list
+                                    $.ajax({
+                                        method: 'POST',
+                                        url: abp.appPath + "App/ProjectFiles/RestoreProjectFile",
+                                        datatype: 'html',
+                                        async: true,
+                                        data: { id: currentProjectFileId },
+                                        success: function (response) {
+                                            $("#ProjectFileInformationsTab").html(response);
+                                            $("#ProjectFiles_Tags").select2({
+                                                tags: true,
+                                                tokenSeparators: [',', ' ']
+                                            });
+                                            $('.date-picker').datetimepicker({
+                                                locale: abp.localization.currentLanguage.name,
+                                                format: 'L'
+                                            });
+                                            initializeRestoreTabs();
+                                            initializeRestoreDataTable();
+                                            var restoredProjectFileId = $('input[name="id"]').val();
+                                            if (restoredProjectFileId) {
+                                                loadRemindersRestore(restoredProjectFileId);
+                                            }
+                                        }
+                                    });
+                                }
+                            })
+                            .fail(function (error) {
+                                abp.ui.clearBusy();
+                                abp.notify.error(app.localize('ErrorDeletingVersion', 'Error deleting version'));
+                                console.error('Failed to delete version:', error);
+                            });
+                    }
+                }
+            );
+        });
+
         // Initialize tabs for restore modal
         function initializeRestoreTabs() {
             $('.view-project-file-modal .pf-tab-btn').off('click').on('click', function() {

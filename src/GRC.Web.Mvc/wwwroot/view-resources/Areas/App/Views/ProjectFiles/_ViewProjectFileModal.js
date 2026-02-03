@@ -654,6 +654,70 @@
                     }
                 );
             });
+
+            // Bind Restore button click - restores a previous version to become the active file
+            modal.find('.restore').off('click').on('click', function (e) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                var fileId = $(this).attr('id');
+
+                abp.message.confirm(
+                    app.localize('RestoreVersionConfirmMessage', 'Are you sure you want to restore this version? This will make it the active version.'),
+                    app.localize('RestoreVersion'),
+                    function (isConfirmed) {
+                        if (isConfirmed) {
+                            abp.ui.setBusy();
+
+                            _projectFilesService.currentFile(parseInt(fileId))
+                                .done(function (result) {
+                                    abp.ui.clearBusy();
+                                    abp.notify.success(app.localize('VersionRestoredSuccessfully', 'Version restored successfully'));
+
+                                    // Close and reopen modal with the restored version
+                                    _modalManager.close();
+                                    abp.event.trigger('app.viewProjectFileModalSaved');
+                                })
+                                .fail(function (error) {
+                                    abp.ui.clearBusy();
+                                    abp.notify.error(app.localize('ErrorRestoringVersion', 'Error restoring version'));
+                                    console.error('Failed to restore version:', error);
+                                });
+                        }
+                    }
+                );
+            });
+
+            // Bind Delete button click - deletes a version (only non-parent versions can be deleted)
+            modal.find('.delete').off('click').on('click', function (e) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                var fileId = $(this).attr('id');
+
+                abp.message.confirm(
+                    app.localize('DeleteVersionConfirmMessage', 'Are you sure you want to delete this version? This action cannot be undone.'),
+                    app.localize('DeleteVersion'),
+                    function (isConfirmed) {
+                        if (isConfirmed) {
+                            abp.ui.setBusy();
+
+                            _projectFilesService.delete({ id: parseInt(fileId) })
+                                .done(function () {
+                                    abp.ui.clearBusy();
+                                    abp.notify.success(app.localize('SuccessfullyDeleted'));
+
+                                    // Close and refresh
+                                    _modalManager.close();
+                                    abp.event.trigger('app.viewProjectFileModalSaved');
+                                })
+                                .fail(function (error) {
+                                    abp.ui.clearBusy();
+                                    abp.notify.error(app.localize('ErrorDeletingVersion', 'Error deleting version'));
+                                    console.error('Failed to delete version:', error);
+                                });
+                        }
+                    }
+                );
+            });
         };
 
         this.save = function () {

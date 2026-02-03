@@ -61,5 +61,15 @@ namespace GRC.RiskManagement
         Task<List<RiskAssessmentTypeDto>> GetAllRiskTypeForTableDropdown();
         Task<List<RiskDepartmentDto>> GetAllDepartmentForTableDropdown();
         Task<List<RiskAutoCodeDto>> GetAllRiskAutoCodeForTableDropdown();
+
+        /// <summary>
+        /// Exports a Risk Assessment to Word document format
+        /// </summary>
+        Task<FileDto> ExportRiskAssessmentToWord(int riskId);
+
+        /// <summary>
+        /// Exports a Risk Assessment to PDF document format
+        /// </summary>
+        Task<FileDto> ExportRiskAssessmentToPdf(int riskId);
     }
 }

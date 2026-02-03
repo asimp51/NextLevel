@@ -1,0 +1,483 @@
+@using GRC.Web.Areas.App.Startup
+@using GRC.Authorization
+@model GRC.Web.Areas.App.Models.Objectives.ComprehensiveReportViewModel
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.Objectives;
+    Layout = "~/Areas/App/Views/Layout/_Layout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" abp-href="/view-resources/Areas/App/Views/Objectives/ComprehensiveReport.css" asp-append-version="true" />
+    <link href="~/lib/jHTree/CSS/jHTree.css" rel="stylesheet" />
+    <link href="~/Plugins/bootstrap-multiselect/dist/css/bootstrap-multiselect.min.css" rel="stylesheet" />
+    <style>
+        .kpi-card {
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: none;
+        }
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        .kpi-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        .report-header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 25px 30px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+        .section-card {
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+        }
+        .section-header {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 15px 20px;
+            border-bottom: 1px solid #dee2e6;
+            font-weight: 600;
+            color: #495057;
+            border-radius: 12px 12px 0 0;
+        }
+        .hierarchy-tree {
+            min-height: 400px;
+            padding: 20px;
+        }
+        .tree-node {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin: 5px;
+            min-width: 180px;
+            text-align: center;
+            position: relative;
+        }
+        .tree-node.strategy { border-left: 4px solid #1e3c72; }
+        .tree-node.perspective { border-left: 4px solid #28a745; }
+        .tree-node.objective { border-left: 4px solid #17a2b8; }
+        .tree-node.project { border-left: 4px solid #ffc107; }
+        .tree-node.keyresult { border-left: 4px solid #6f42c1; }
+
+        .badge-purple { background-color: #6f42c1; color: white; }
+
+        .tree-node-kr-values {
+            font-size: 0.8rem;
+            color: #6c757d;
+            margin-top: 5px;
+            padding: 3px 8px;
+            background: #f8f9fa;
+            border-radius: 4px;
+        }
+
+        .tree-node-title {
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+        .tree-node-progress {
+            font-size: 0.75rem;
+            color: #6c757d;
+        }
+        .progress-mini {
+            height: 6px;
+            border-radius: 3px;
+            margin-top: 5px;
+        }
+        .timeline-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+            border-bottom: 1px solid #f1f1f1;
+        }
+        .timeline-bar {
+            height: 24px;
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+        }
+        .timeline-progress {
+            position: absolute;
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        .status-completed { background: #d4edda; color: #155724; }
+        .status-ontrack { background: #cce5ff; color: #004085; }
+        .status-atrisk { background: #fff3cd; color: #856404; }
+        .status-overdue { background: #f8d7da; color: #721c24; }
+        .status-notstarted { background: #e2e3e5; color: #383d41; }
+
+        .chart-container {
+            min-height: 350px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @@media print {
+            .no-print { display: none !important; }
+            .report-header { background: #1e3c72 !important; -webkit-print-color-adjust: exact; }
+            .kpi-card { break-inside: avoid; }
+            .section-card { break-inside: avoid; page-break-inside: avoid; }
+        }
+    </style>
+}
+
+<div class="content d-flex flex-column flex-column-fluid">
+    <div class="@(await GetContainerClass())">
+
+        <!-- Report Header -->
+        <div class="report-header d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="mb-1"><i class="fas fa-chart-line mr-2"></i>@L("Objectives Comprehensive Report")</h2>
+                <p class="mb-0 opacity-75">@L("Strategic Performance Overview") - @DateTime.Now.ToString("MMMM dd, yyyy")</p>
+            </div>
+            <div class="no-print">
+                <button type="button" class="btn btn-light mr-2" onclick="window.print()">
+                    <i class="fas fa-print mr-1"></i> @L("Print")
+                </button>
+                <button type="button" class="btn btn-light" id="btnExport">
+                    <i class="fas fa-file-pdf mr-1"></i> @L("Export")
+                </button>
+            </div>
+        </div>
+
+        <!-- Section 1: KPI Summary Cards -->
+        <div class="row mb-4">
+            <div class="col-xl-2 col-lg-4 col-md-6 mb-3">
+                <div class="card kpi-card h-100">
+                    <div class="card-body d-flex align-items-center">
+                        <div class="kpi-icon bg-primary text-white mr-3">
+                            <i class="fas fa-bullseye"></i>
+                        </div>
+                        <div>
+                            <h3 class="mb-0 font-weight-bold">@Model.TotalObjectives</h3>
+                            <small class="text-muted">@L("Total Objectives")</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-2 col-lg-4 col-md-6 mb-3">
+                <div class="card kpi-card h-100">
+                    <div class="card-body d-flex align-items-center">
+                        <div class="kpi-icon bg-success text-white mr-3">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div>
+                            <h3 class="mb-0 font-weight-bold text-success">@Model.CompletedCount</h3>
+                            <small class="text-muted">@L("Completed")</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-2 col-lg-4 col-md-6 mb-3">
+                <div class="card kpi-card h-100">
+                    <div class="card-body d-flex align-items-center">
+                        <div class="kpi-icon bg-info text-white mr-3">
+                            <i class="fas fa-play-circle"></i>
+                        </div>
+                        <div>
+                            <h3 class="mb-0 font-weight-bold text-info">@Model.OnTrackCount</h3>
+                            <small class="text-muted">@L("On Track")</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-2 col-lg-4 col-md-6 mb-3">
+                <div class="card kpi-card h-100">
+                    <div class="card-body d-flex align-items-center">
+                        <div class="kpi-icon bg-warning text-white mr-3">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div>
+                            <h3 class="mb-0 font-weight-bold text-warning">@Model.AtRiskCount</h3>
+                            <small class="text-muted">@L("At Risk")</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-2 col-lg-4 col-md-6 mb-3">
+                <div class="card kpi-card h-100">
+                    <div class="card-body d-flex align-items-center">
+                        <div class="kpi-icon bg-danger text-white mr-3">
+                            <i class="fas fa-times-circle"></i>
+                        </div>
+                        <div>
+                            <h3 class="mb-0 font-weight-bold text-danger">@Model.OverdueCount</h3>
+                            <small class="text-muted">@L("Overdue")</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-2 col-lg-4 col-md-6 mb-3">
+                <div class="card kpi-card h-100">
+                    <div class="card-body d-flex align-items-center">
+                        <div class="kpi-icon bg-secondary text-white mr-3">
+                            <i class="fas fa-percentage"></i>
+                        </div>
+                        <div>
+                            <h3 class="mb-0 font-weight-bold">@Model.AverageProgress.ToString("0")%</h3>
+                            <small class="text-muted">@L("Avg Progress")</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 2: Filters and Hierarchy Tree -->
+        <div class="card section-card">
+            <div class="section-header d-flex justify-content-between align-items-center">
+                <span><i class="fas fa-sitemap mr-2"></i>@L("Strategic Hierarchy")</span>
+                <div class="no-print d-flex align-items-center">
+                    <button class="btn btn-sm btn-outline-secondary mr-1" id="btnExpandAll">
+                        <i class="fas fa-expand-arrows-alt"></i> @L("Expand All")
+                    </button>
+                    <button class="btn btn-sm btn-outline-secondary" id="btnCollapseAll">
+                        <i class="fas fa-compress-arrows-alt"></i> @L("Collapse All")
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filter Section -->
+            <div class="card-body border-bottom bg-light py-3">
+                <div class="row align-items-end">
+                    <!-- Objective Type Single Select -->
+                    <div class="col-md-3">
+                        <label class="font-weight-bold small text-muted mb-1">@L("ObjectiveType")</label>
+                        <select id="objectiveTypeFilter" class="form-control form-control-sm">
+                            <option value="">-- @L("SelectType") --</option>
+                            <option value="Strategy">@L("Strategy")</option>
+                            <option value="Perspective / Pillar">@L("Perspective")</option>
+                            <option value="StrategicObjective">@L("StrategicObjective")</option>
+                            <option value="Project">@L("Project")</option>
+                            <option value="Objective">@L("Objective")</option>
+                            <option value="KeyResult">@L("KeyResult")</option>
+                        </select>
+                    </div>
+                    <!-- Date Range: From -->
+                    <div class="col-md-3">
+                        <label class="font-weight-bold small text-muted mb-1">@L("FromDate")</label>
+                        <div class="input-group input-group-sm date" id="fromDatePicker" data-target-input="nearest">
+                            <input type="text" id="fromDate" class="form-control form-control-sm datetimepicker-input" data-target="#fromDatePicker" placeholder="@L("SelectFromDate")" />
+                            <div class="input-group-append" data-target="#fromDatePicker" data-toggle="datetimepicker">
+                                <div class="input-group-text"><i class="fas fa-calendar-alt"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Date Range: To -->
+                    <div class="col-md-3">
+                        <label class="font-weight-bold small text-muted mb-1">@L("ToDate")</label>
+                        <div class="input-group input-group-sm date" id="toDatePicker" data-target-input="nearest">
+                            <input type="text" id="toDate" class="form-control form-control-sm datetimepicker-input" data-target="#toDatePicker" placeholder="@L("SelectToDate")" />
+                            <div class="input-group-append" data-target="#toDatePicker" data-toggle="datetimepicker">
+                                <div class="input-group-text"><i class="fas fa-calendar-alt"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Filter Buttons -->
+                    <div class="col-md-3">
+                        <button type="button" class="btn btn-primary btn-sm mr-2" id="btnApplyFilter">
+                            <i class="fas fa-filter mr-1"></i> @L("ApplyFilter")
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" id="btnClearFilter">
+                            <i class="fas fa-times mr-1"></i> @L("Clear")
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hierarchy Tree Content -->
+            <div class="card-body hierarchy-tree">
+                <div id="hierarchyTree" class="w-100"></div>
+            </div>
+        </div>
+
+        <!-- Section 3: Charts Row -->
+        <div class="row">
+            <div class="col-lg-6 mb-4">
+                <div class="card section-card h-100">
+                    <div class="section-header">
+                        <i class="fas fa-building mr-2"></i>@L("Objectives by Department")
+                    </div>
+                    <div class="card-body chart-container">
+                        <div id="chartDepartment" style="width: 100%; min-height: 320px;"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 mb-4">
+                <div class="card section-card h-100">
+                    <div class="section-header">
+                        <i class="fas fa-layer-group mr-2"></i>@L("Objectives by Level")
+                    </div>
+                    <div class="card-body chart-container">
+                        <div id="chartLevel" style="width: 100%; min-height: 320px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 4: Timeline / Gantt View -->
+        <div class="card section-card">
+            <div class="section-header">
+                <i class="fas fa-calendar-alt mr-2"></i>@L("Timeline Overview")
+            </div>
+            <div class="card-body p-0">
+                <div id="timelineContainer" style="overflow-x: auto;">
+                    <table class="table table-hover mb-0" id="timelineTable">
+                        <thead class="bg-light">
+                            <tr>
+                                <th style="width: 25%;">@L("Objective")</th>
+                                <th style="width: 10%;">@L("Level")</th>
+                                <th style="width: 10%;">@L("Start")</th>
+                                <th style="width: 10%;">@L("End")</th>
+                                <th style="width: 35%;">@L("Progress")</th>
+                                <th style="width: 10%;">@L("Status")</th>
+                            </tr>
+                        </thead>
+                        <tbody id="timelineBody">
+                            @foreach (var obj in Model.AllObjectives.Where(o => o.Objective?.FromDate != null || o.Objective?.ToDate != null).Take(20))
+                            {
+                                var progress = obj.Objective?.Progress ?? 0;
+                                var statusClass = progress >= 100 ? "status-completed" :
+                                                  (obj.Objective?.DueDate < DateTime.Now ? "status-overdue" :
+                                                  (progress > 0 ? "status-ontrack" : "status-notstarted"));
+                                var statusText = progress >= 100 ? "Completed" :
+                                                 (obj.Objective?.DueDate < DateTime.Now ? "Overdue" :
+                                                 (progress > 0 ? "On Track" : "Not Started"));
+                                var barColor = progress >= 100 ? "#28a745" :
+                                               (obj.Objective?.DueDate < DateTime.Now ? "#dc3545" :
+                                               (progress > 0 ? "#17a2b8" : "#6c757d"));
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            @if (obj.Objective?.ParentId.HasValue == true)
+                                            {
+                                                <span class="mr-2 text-muted">└</span>
+                                            }
+                                            <span class="font-weight-medium">@(obj.Objective?.Title ?? obj.Objective?.Description ?? "-")</span>
+                                        </div>
+                                    </td>
+                                    <td><span class="badge badge-light">@(obj.ObjectiveLevelLevelName ?? "-")</span></td>
+                                    <td class="text-muted small">@obj.Objective?.FromDate?.ToString("MMM dd")</td>
+                                    <td class="text-muted small">@obj.Objective?.ToDate?.ToString("MMM dd")</td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="timeline-bar bg-light flex-grow-1 mr-2">
+                                                <div class="timeline-progress" style="width: @progress%; background-color: @barColor;"></div>
+                                            </div>
+                                            <span class="small font-weight-bold" style="min-width: 35px;">@progress%</span>
+                                        </div>
+                                    </td>
+                                    <td><span class="status-badge @statusClass">@statusText</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 5: Status Distribution -->
+        <div class="card section-card">
+            <div class="section-header">
+                <i class="fas fa-chart-bar mr-2"></i>@L("Status Distribution")
+            </div>
+            <div class="card-body">
+                <div id="chartStatus" style="width: 100%; min-height: 200px;"></div>
+            </div>
+        </div>
+
+        <!-- Section 6: Detailed Table -->
+        <div class="card section-card">
+            <div class="section-header d-flex justify-content-between align-items-center">
+                <span><i class="fas fa-table mr-2"></i>@L("Detailed Objectives")</span>
+                <div class="no-print">
+                    <input type="text" id="tableSearch" class="form-control form-control-sm" placeholder="@L("Search")..." style="width: 200px;">
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0" id="objectivesTable">
+                        <thead class="bg-light">
+                            <tr>
+                                <th>@L("Title")</th>
+                                <th>@L("Level")</th>
+                                <th>@L("Department")</th>
+                                <th>@L("Owner")</th>
+                                <th>@L("Due Date")</th>
+                                <th>@L("Progress")</th>
+                                <th>@L("Status")</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var obj in Model.AllObjectives.Take(50))
+                            {
+                                var progress = obj.Objective?.Progress ?? 0;
+                                var statusClass = progress >= 100 ? "status-completed" :
+                                                  (obj.Objective?.DueDate < DateTime.Now && progress < 100 ? "status-overdue" :
+                                                  (progress > 0 ? "status-ontrack" : "status-notstarted"));
+                                var statusText = progress >= 100 ? "Completed" :
+                                                 (obj.Objective?.DueDate < DateTime.Now && progress < 100 ? "Overdue" :
+                                                 (progress > 0 ? "In Progress" : "Not Started"));
+                                <tr>
+                                    <td>
+                                        <a href="@Url.Action("CreateOrEdit", "Objectives", new { id = obj.Objective?.Id })" class="text-primary">
+                                            @(obj.Objective?.Title ?? obj.Objective?.Description ?? "-")
+                                        </a>
+                                    </td>
+                                    <td><span class="badge badge-secondary">@(obj.ObjectiveLevelLevelName ?? "-")</span></td>
+                                    <td>@(obj.OrganizationUnitDisplayName ?? "-")</td>
+                                    <td>@(obj.UserName ?? "-")</td>
+                                    <td class="small">@obj.Objective?.DueDate?.ToString("MMM dd, yyyy")</td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="progress progress-mini flex-grow-1 mr-2" style="width: 80px;">
+                                                <div class="progress-bar bg-@(progress >= 100 ? "success" : (progress > 50 ? "info" : "warning"))"
+                                                     style="width: @progress%"></div>
+                                            </div>
+                                            <span class="small">@progress%</span>
+                                        </div>
+                                    </td>
+                                    <td><span class="status-badge @statusClass">@statusText</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/apexchart/apexcharts.amd.js" asp-append-version="true"></script>
+    <script src="~/lib/jHTree/js/jQuery.jHTree.js" asp-append-version="true"></script>
+    <script src="~/Plugins/bootstrap-multiselect/dist/js/bootstrap-multiselect.min.js" asp-append-version="true"></script>
+    <script>
+        var hierarchyData = @Html.Raw(Model.HierarchyJson ?? "[]");
+        var departmentCounts = @Html.Raw(Model.DepartmentCountsJson ?? "[]");
+        var departmentLabels = @Html.Raw(Model.DepartmentLabelsJson ?? "[]");
+        var levelCounts = @Html.Raw(Model.LevelCountsJson ?? "[]");
+        var levelLabels = @Html.Raw(Model.LevelLabelsJson ?? "[]");
+    </script>
+    <script abp-src="/view-resources/Areas/App/Views/Objectives/ComprehensiveReport.js" asp-append-version="true"></script>
+}

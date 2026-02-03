@@ -1,14 +1,219 @@
-﻿@using System.Globalization
+@using System.Globalization
 @using GRC.Authorization
 @using GRC.InternalAudit.Dtos
 @model List<OrganizationProcessDto>
 
+<style>
+    /* Process Cards Container */
+    .process-cards-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 15px;
+        padding: 15px 0;
+    }
 
-@foreach(var itm in Model)
+    /* Process Card */
+    .process-card {
+        background: #fff;
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        padding: 15px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .process-card:hover {
+        border-color: #341F97;
+        box-shadow: 0 4px 12px rgba(52, 31, 151, 0.15);
+        transform: translateY(-2px);
+    }
+
+    .process-card.selected {
+        border-color: #341F97;
+        background: linear-gradient(135deg, #f8f6ff 0%, #fff 100%);
+        box-shadow: 0 4px 15px rgba(52, 31, 151, 0.2);
+    }
+
+    .process-card.selected::after {
+        content: '\f00c';
+        font-family: 'Font Awesome 5 Free';
+        font-weight: 900;
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        color: #341F97;
+        font-size: 14px;
+    }
+
+    /* Process Icon */
+    .process-icon {
+        width: 45px;
+        height: 45px;
+        background: linear-gradient(135deg, #341F97 0%, #5a3fd4 100%);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .process-icon i {
+        color: white;
+        font-size: 20px;
+    }
+
+    /* Process Info */
+    .process-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .process-name {
+        font-weight: 600;
+        color: #333;
+        font-size: 14px;
+        line-height: 1.3;
+        word-wrap: break-word;
+    }
+
+    .process-card.selected .process-name {
+        color: #341F97;
+    }
+
+    /* Hidden Checkbox */
+    .process-card input[type="checkbox"] {
+        position: absolute;
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    /* Section Header */
+    .process-section-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #341F97;
+    }
+
+    .process-section-header i {
+        color: #341F97;
+        font-size: 20px;
+    }
+
+    .process-section-header h6 {
+        margin: 0;
+        color: #341F97;
+        font-weight: 600;
+    }
+
+    /* Selection Counter */
+    .process-selection-counter {
+        background: #341F97;
+        color: white;
+        padding: 8px 15px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 15px;
+    }
+
+    .process-selection-counter i {
+        font-size: 14px;
+    }
+
+    /* RTL Support */
+    [dir="rtl"] .process-card {
+        flex-direction: row-reverse;
+    }
+
+    [dir="rtl"] .process-card.selected::after {
+        right: auto;
+        left: 8px;
+    }
+
+    [dir="rtl"] .process-section-header {
+        flex-direction: row-reverse;
+    }
+
+    /* Empty State */
+    .no-processes {
+        text-align: center;
+        padding: 40px 20px;
+        color: #666;
+    }
+
+    .no-processes i {
+        font-size: 48px;
+        color: #ddd;
+        margin-bottom: 15px;
+    }
+</style>
+
+@if (Model != null && Model.Count > 0)
 {
+    <div class="process-section-header">
+        <i class="fal fa-sitemap"></i>
+        <h6>@L("SelectProcesses")</h6>
+    </div>
 
-        <div class="custom-control custom-checkbox custom-control-inline">
-        <input type="checkbox" class="custom-control-input" name="ProcessN" id="@itm.Id" value="@itm.Id">
-        <label class="custom-control-label" for="@itm.Id">@itm.OrganizationProcessName</label>
+    <div class="process-cards-container" id="processCardsContainer">
+        @foreach (var itm in Model)
+        {
+            <label class="process-card" for="process_@itm.Id">
+                <input type="checkbox" class="custom-control-input" name="ProcessN" id="process_@itm.Id" value="@itm.Id">
+                <div class="process-icon">
+                    <i class="fal fa-cogs"></i>
+                </div>
+                <div class="process-info">
+                    <span class="process-name">@itm.OrganizationProcessName</span>
+                </div>
+            </label>
+        }
+    </div>
+
+    <div class="process-selection-counter" id="processSelectionCounter" style="display: none;">
+        <i class="fal fa-check-circle"></i>
+        <span id="selectedProcessCount">0</span> @L("ProcessesSelected")
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            // Handle card selection toggle
+            $('#processCardsContainer input[type="checkbox"]').on('change', function() {
+                var $card = $(this).closest('.process-card');
+
+                if ($(this).is(':checked')) {
+                    $card.addClass('selected');
+                } else {
+                    $card.removeClass('selected');
+                }
+
+                // Update counter
+                var selectedCount = $('#processCardsContainer input[type="checkbox"]:checked').length;
+                if (selectedCount > 0) {
+                    $('#processSelectionCounter').show();
+                    $('#selectedProcessCount').text(selectedCount);
+                } else {
+                    $('#processSelectionCounter').hide();
+                }
+            });
+        });
+    </script>
+}
+else
+{
+    <div class="no-processes">
+        <i class="fal fa-folder-open"></i>
+        <p>@L("NoProcessesAvailable")</p>
     </div>
 }

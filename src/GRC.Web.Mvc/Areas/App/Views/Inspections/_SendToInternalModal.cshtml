@@ -6,8 +6,8 @@
 
 <div class="modal-body">
     <form id="SendToInternalForm" role="form" novalidate class="form-horizontal">
-        <input type="hidden" id="InspectionId" name="inspectionId" value="@Model.InspectionId" />
-        <input type="hidden" id="NcId" name="ncId" value="@Model.NcId" />
+        <input type="hidden" id="SendInternal_InspectionId" name="inspectionId" value="@Model.InspectionId" />
+        <input type="hidden" id="SendInternal_NcId" name="ncId" value="@Model.NcId" />
 
         @if (!string.IsNullOrEmpty(Model.NcTitle))
         {

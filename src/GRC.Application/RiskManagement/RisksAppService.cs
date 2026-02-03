@@ -37,7 +37,14 @@ using System.Globalization;
 using System.Linq;
 using System.Linq.Dynamic.Core;
 using System.Threading.Tasks;
+using System.IO;
+using DocumentFormat.OpenXml;
+using DocumentFormat.OpenXml.Packaging;
+using DocumentFormat.OpenXml.Wordprocessing;
+using GRC.Storage;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
+using Abp.AspNetZeroCore.Net;
+using System.Text;
 
 namespace GRC.RiskManagement
 {
@@ -72,11 +79,13 @@ namespace GRC.RiskManagement
         private readonly IRepository<LegendKey> _legendKeyRepository;
         private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly IRepository<Report> _reportRepository;
+        private readonly ITempFileCacheManager _tempFileCacheManager;
 
-        public RisksAppService(IRepository<Report> reportRepository,IHttpContextAccessor httpContextAccessor,IRepository<Todolist> todolistRepository,IRepository<LegendKey> legendKeyRepository,IRepository<Consequence> consequenceRepository,IRepository<Likelihood> likelihoodRepository,IRepository<RiskPostMitigation> riskPostMitigationRepository,IRepository<RiskHazardResponsibilty> riskHazardResponsibiltyRepository,IRepository<RiskControl> riskControlRepository,IRepository<RiskMitigation> riskMitigationRepository,IRepository<RiskType, int> lookup_riskTypeRepository,IRepository<RiskImpact, int> lookup_riskImpactRepository,IRepository<RiskHazard> riskHazardRepository,IUnitOfWorkManager unitOfWorkManager, IRepository<RiskMatrix> riskMatrixRepository,IRepository<User, long> lookup_userRepository,IRepository<IssueCategory, int> lookup_issueCategoryRepository,IRepository<IssueType, int> lookup_issueTypeRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<RiskActivity> riskActivityRepository,IRepository<Risk> riskRepository, IRisksExcelExporter risksExcelExporter , IRepository<OrganizationUnit, long> lookup_organizationUnitRepository)
+        public RisksAppService(IRepository<Report> reportRepository,IHttpContextAccessor httpContextAccessor,IRepository<Todolist> todolistRepository,IRepository<LegendKey> legendKeyRepository,IRepository<Consequence> consequenceRepository,IRepository<Likelihood> likelihoodRepository,IRepository<RiskPostMitigation> riskPostMitigationRepository,IRepository<RiskHazardResponsibilty> riskHazardResponsibiltyRepository,IRepository<RiskControl> riskControlRepository,IRepository<RiskMitigation> riskMitigationRepository,IRepository<RiskType, int> lookup_riskTypeRepository,IRepository<RiskImpact, int> lookup_riskImpactRepository,IRepository<RiskHazard> riskHazardRepository,IUnitOfWorkManager unitOfWorkManager, IRepository<RiskMatrix> riskMatrixRepository,IRepository<User, long> lookup_userRepository,IRepository<IssueCategory, int> lookup_issueCategoryRepository,IRepository<IssueType, int> lookup_issueTypeRepository,IStoreProcedureRepository storeProcedureRepository,IRepository<RiskActivity> riskActivityRepository,IRepository<Risk> riskRepository, IRisksExcelExporter risksExcelExporter , IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, ITempFileCacheManager tempFileCacheManager)
 		  {
             _reportRepository = reportRepository;
             _httpContextAccessor = httpContextAccessor;
+            _tempFileCacheManager = tempFileCacheManager;
             _todolistRepository = todolistRepository;
             _likelihoodRepository = likelihoodRepository;
             _consequenceRepository = consequenceRepository;
@@ -1333,5 +1342,614 @@ namespace GRC.RiskManagement
                 }).ToListAsync();
 
         }
+
+        #region Risk Assessment Word Export
+
+        /// <summary>
+        /// Exports a Risk Assessment to Word document format
+        /// </summary>
+        public async Task<FileDto> ExportRiskAssessmentToWord(int riskId)
+        {
+            // 1. Get the Risk with all related data
+            var risk = await _riskRepository.GetAll()
+                .Include(r => r.OrganizationUnitFk)
+                .FirstOrDefaultAsync(r => r.Id == riskId);
+
+            if (risk == null)
+                throw new UserFriendlyException("Risk not found");
+
+            // 2. Get all Activities for this Risk
+            var activities = await _riskActivityRepository.GetAll()
+                .Where(a => a.RiskId == riskId)
+                .ToListAsync();
+
+            var activityIds = activities.Select(a => a.Id).ToList();
+
+            // 3. Get all Hazards for these Activities
+            var hazards = await _riskHazardRepository.GetAll()
+                .Where(h => activityIds.Contains(h.RiskActivityId.Value))
+                .ToListAsync();
+
+            var hazardIds = hazards.Select(h => h.Id).ToList();
+
+            // 4. Get all Controls for these Hazards
+            var controls = await _riskControlRepository.GetAll()
+                .Where(c => hazardIds.Contains(c.RiskHazardId.Value))
+                .ToListAsync();
+
+            // 5. Get all Mitigations for these Hazards
+            var mitigations = await _riskMitigationRepository.GetAll()
+                .Where(m => hazardIds.Contains(m.RiskHazardId.Value))
+                .ToListAsync();
+
+            // 6. Generate Word Document
+            var fileName = $"RiskAssessment_{risk.Title?.Replace(" ", "_") ?? riskId.ToString()}_{DateTime.Now:yyyyMMdd}.docx";
+            var fileDto = new FileDto(fileName, MimeTypeNames.ApplicationVndOpenxmlformatsOfficedocumentWordprocessingmlDocument);
+
+            using (var stream = new MemoryStream())
+            {
+                using (var document = WordprocessingDocument.Create(stream, WordprocessingDocumentType.Document, true))
+                {
+                    // Add main document part
+                    var mainPart = document.AddMainDocumentPart();
+                    mainPart.Document = new Document();
+                    var body = new Body();
+
+                    // Add Title
+                    AddTitle(body, "RISK ASSESSMENT");
+
+                    // Add Project Information
+                    AddHeading(body, $"Project: {risk.Title ?? "N/A"}");
+                    if (risk.OrganizationUnitFk != null)
+                    {
+                        AddParagraph(body, $"Department: {risk.OrganizationUnitFk.DisplayName}");
+                    }
+                    if (risk.DueDate.HasValue)
+                    {
+                        AddParagraph(body, $"Date: {risk.DueDate.Value:dd MMM yyyy}");
+                    }
+                    AddParagraph(body, "");
+
+                    // Group hazards by activity
+                    foreach (var activity in activities)
+                    {
+                        // Add Task Header
+                        AddHeading(body, $"Task: {activity.Activity ?? "N/A"}");
+
+                        // Get hazards for this activity
+                        var activityHazards = hazards.Where(h => h.RiskActivityId == activity.Id).ToList();
+
+                        if (activityHazards.Any())
+                        {
+                            // Create table for hazards (5 columns)
+                            var table = CreateHazardTable();
+
+                            foreach (var hazard in activityHazards)
+                            {
+                                // Get controls and mitigations for this hazard
+                                var hazardControls = controls.Where(c => c.RiskHazardId == hazard.Id).ToList();
+                                var hazardMitigations = mitigations.Where(m => m.RiskHazardId == hazard.Id).ToList();
+
+                                // Combine control measures
+                                var controlMeasures = new List<string>();
+                                controlMeasures.AddRange(hazardControls.Select(c => c.Description ?? c.ControlName ?? ""));
+                                controlMeasures.AddRange(hazardMitigations.Select(m => m.Description ?? m.ControlName ?? ""));
+
+                                var controlText = string.Join("\n• ", controlMeasures.Where(c => !string.IsNullOrWhiteSpace(c)));
+                                if (!string.IsNullOrWhiteSpace(controlText))
+                                {
+                                    controlText = "• " + controlText;
+                                }
+
+                                // Build Inherent Risk Level text (vertical: Likelihood, Consequences, Result)
+                                var inherentRiskText = $"Likelihood: {hazard.BaseMatrixLikelihood ?? "N/A"}\nConsequences: {hazard.BaseMatrixConsequences ?? "N/A"}\nResult: {hazard.BaseRiskRatingName ?? "N/A"}";
+
+                                // Build Residual Risk Level text (vertical: Likelihood, Consequences, Result)
+                                var residualRiskText = $"Likelihood: {hazard.ResidualMatrixLikelihood ?? "N/A"}\nConsequences: {hazard.ResidualMatrixConsequences ?? "N/A"}\nResult: {hazard.ResidualRiskRatingName ?? "N/A"}";
+
+                                // Add row to table with 5 columns
+                                AddTableRow(table,
+                                    hazard.Description ?? "N/A",
+                                    inherentRiskText,
+                                    controlText,
+                                    residualRiskText,
+                                    ""); // Empty for "Who is at risk"
+                            }
+
+                            body.Append(table);
+                        }
+                        else
+                        {
+                            AddParagraph(body, "No hazards identified for this task.");
+                        }
+
+                        AddParagraph(body, ""); // Spacing between tasks
+                    }
+
+                    mainPart.Document.Append(body);
+                    mainPart.Document.Save();
+                }
+
+                // Save to temp file cache
+                _tempFileCacheManager.SetFile(fileDto.FileToken, stream.ToArray());
+            }
+
+            return fileDto;
+        }
+
+        private void AddTitle(Body body, string text)
+        {
+            var para = new Paragraph();
+            var run = new Run();
+            var runProps = new RunProperties();
+            runProps.Append(new Bold());
+            runProps.Append(new FontSize { Val = "36" }); // 18pt
+            run.Append(runProps);
+            run.Append(new Text(text));
+            para.Append(run);
+
+            var paraProps = new ParagraphProperties();
+            paraProps.Append(new Justification { Val = JustificationValues.Center });
+            paraProps.Append(new SpacingBetweenLines { After = "200" });
+            para.PrependChild(paraProps);
+
+            body.Append(para);
+        }
+
+        private void AddHeading(Body body, string text)
+        {
+            var para = new Paragraph();
+            var run = new Run();
+            var runProps = new RunProperties();
+            runProps.Append(new Bold());
+            runProps.Append(new FontSize { Val = "24" }); // 12pt
+            run.Append(runProps);
+            run.Append(new Text(text));
+            para.Append(run);
+
+            var paraProps = new ParagraphProperties();
+            paraProps.Append(new SpacingBetweenLines { Before = "200", After = "100" });
+            para.PrependChild(paraProps);
+
+            body.Append(para);
+        }
+
+        private void AddParagraph(Body body, string text)
+        {
+            var para = new Paragraph();
+            var run = new Run();
+            run.Append(new Text(text));
+            para.Append(run);
+            body.Append(para);
+        }
+
+        private Table CreateHazardTable()
+        {
+            var table = new Table();
+
+            // Table properties
+            var tblProps = new TableProperties();
+            tblProps.Append(new TableBorders(
+                new TopBorder { Val = BorderValues.Single, Size = 4 },
+                new BottomBorder { Val = BorderValues.Single, Size = 4 },
+                new LeftBorder { Val = BorderValues.Single, Size = 4 },
+                new RightBorder { Val = BorderValues.Single, Size = 4 },
+                new InsideHorizontalBorder { Val = BorderValues.Single, Size = 4 },
+                new InsideVerticalBorder { Val = BorderValues.Single, Size = 4 }
+            ));
+            tblProps.Append(new TableWidth { Width = "5000", Type = TableWidthUnitValues.Pct });
+            table.Append(tblProps);
+
+            // Header row with 5 columns
+            var headerRow = new TableRow();
+
+            headerRow.Append(CreateTableCell("Hazard", true, "20%"));
+            headerRow.Append(CreateTableCell("Inherent Risk Level", true, "18%"));
+            headerRow.Append(CreateTableCell("Control Measures", true, "26%"));
+            headerRow.Append(CreateTableCell("Residual Risk Level", true, "18%"));
+            headerRow.Append(CreateTableCell("Who is at risk?", true, "18%"));
+
+            table.Append(headerRow);
+
+            return table;
+        }
+
+        private TableCell CreateTableCell(string text, bool isBold = false, string widthPercent = null)
+        {
+            var cell = new TableCell();
+
+            // Cell properties
+            var cellProps = new TableCellProperties();
+            if (!string.IsNullOrEmpty(widthPercent))
+            {
+                var width = int.Parse(widthPercent.Replace("%", "")) * 50; // Convert to fifths of a percent
+                cellProps.Append(new TableCellWidth { Width = width.ToString(), Type = TableWidthUnitValues.Pct });
+            }
+            cellProps.Append(new TableCellVerticalAlignment { Val = TableVerticalAlignmentValues.Top });
+
+            if (isBold)
+            {
+                cellProps.Append(new Shading { Fill = "D9D9D9" }); // Light gray background for header
+            }
+
+            cell.Append(cellProps);
+
+            // Paragraph with text
+            var para = new Paragraph();
+            var run = new Run();
+
+            if (isBold)
+            {
+                var runProps = new RunProperties();
+                runProps.Append(new Bold());
+                run.Append(runProps);
+            }
+
+            run.Append(new Text(text));
+            para.Append(run);
+            cell.Append(para);
+
+            return cell;
+        }
+
+        private void AddTableRow(Table table, string hazard, string inherentRiskLevel, string controlMeasures, string residualRiskLevel, string whoIsAtRisk)
+        {
+            var row = new TableRow();
+
+            // Hazard cell
+            row.Append(CreateTableCellWithMultiline(hazard));
+
+            // Inherent Risk Level cell (vertical: Likelihood, Consequences, Result)
+            row.Append(CreateTableCellWithMultiline(inherentRiskLevel));
+
+            // Control Measures cell (may contain bullet points)
+            row.Append(CreateTableCellWithMultiline(controlMeasures));
+
+            // Residual Risk Level cell (vertical: Likelihood, Consequences, Result)
+            row.Append(CreateTableCellWithMultiline(residualRiskLevel));
+
+            // Who is at risk cell (empty as per requirement)
+            row.Append(CreateTableCellWithMultiline(whoIsAtRisk));
+
+            table.Append(row);
+        }
+
+        private TableCell CreateTableCellWithMultiline(string text)
+        {
+            var cell = new TableCell();
+
+            var cellProps = new TableCellProperties();
+            cellProps.Append(new TableCellVerticalAlignment { Val = TableVerticalAlignmentValues.Top });
+            cell.Append(cellProps);
+
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                cell.Append(new Paragraph());
+            }
+            else
+            {
+                // Split by newlines and create separate paragraphs
+                var lines = text.Split(new[] { '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries);
+                foreach (var line in lines)
+                {
+                    var para = new Paragraph();
+                    var run = new Run();
+                    run.Append(new Text(line));
+                    para.Append(run);
+                    cell.Append(para);
+                }
+            }
+
+            return cell;
+        }
+
+        #endregion
+
+        #region Risk Assessment PDF Export
+
+        /// <summary>
+        /// Exports a Risk Assessment to PDF document format
+        /// </summary>
+        public async Task<FileDto> ExportRiskAssessmentToPdf(int riskId)
+        {
+            // 1. Get the Risk with all related data
+            var risk = await _riskRepository.GetAll()
+                .Include(r => r.OrganizationUnitFk)
+                .FirstOrDefaultAsync(r => r.Id == riskId);
+
+            if (risk == null)
+                throw new UserFriendlyException("Risk not found");
+
+            // 2. Get all Activities for this Risk
+            var activities = await _riskActivityRepository.GetAll()
+                .Where(a => a.RiskId == riskId)
+                .ToListAsync();
+
+            var activityIds = activities.Select(a => a.Id).ToList();
+
+            // 3. Get all Hazards for these Activities
+            var hazards = await _riskHazardRepository.GetAll()
+                .Where(h => activityIds.Contains(h.RiskActivityId.Value))
+                .ToListAsync();
+
+            var hazardIds = hazards.Select(h => h.Id).ToList();
+
+            // 4. Get all Controls for these Hazards
+            var controls = await _riskControlRepository.GetAll()
+                .Where(c => hazardIds.Contains(c.RiskHazardId.Value))
+                .ToListAsync();
+
+            // 5. Get all Mitigations for these Hazards
+            var mitigations = await _riskMitigationRepository.GetAll()
+                .Where(m => hazardIds.Contains(m.RiskHazardId.Value))
+                .ToListAsync();
+
+            // 6. Generate HTML Content
+            var htmlContent = GenerateRiskAssessmentHtml(risk, activities, hazards, controls, mitigations);
+
+            // 7. Convert HTML to PDF
+            var pdfBytes = await GenerateRiskAssessmentPdfFromHtml(htmlContent);
+
+            // 8. Create FileDto and save to temp cache
+            var fileName = $"RiskAssessment_{risk.Title?.Replace(" ", "_") ?? riskId.ToString()}_{DateTime.Now:yyyyMMdd}.pdf";
+            var fileDto = new FileDto(fileName, MimeTypeNames.ApplicationPdf);
+
+            _tempFileCacheManager.SetFile(fileDto.FileToken, pdfBytes);
+
+            return fileDto;
+        }
+
+        private string GenerateRiskAssessmentHtml(
+            RiskManagement.Risk risk,
+            List<RiskManagement.RiskActivity> activities,
+            List<RiskManagement.RiskHazard> hazards,
+            List<RiskManagement.RiskControl> controls,
+            List<RiskManagement.RiskMitigation> mitigations)
+        {
+            var html = new StringBuilder();
+
+            // HTML Header with styles
+            html.Append(@"
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset='utf-8'>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            font-size: 12px;
+        }
+        .title {
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        .project-info {
+            margin-bottom: 20px;
+            padding: 10px;
+            background-color: #f5f5f5;
+            border-radius: 5px;
+        }
+        .project-info h2 {
+            margin: 0 0 10px 0;
+            font-size: 16px;
+            color: #444;
+        }
+        .project-info p {
+            margin: 5px 0;
+        }
+        .task-header {
+            background-color: #e0e0e0;
+            padding: 10px;
+            margin-top: 20px;
+            font-weight: bold;
+            font-size: 14px;
+            border-radius: 3px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+            vertical-align: top;
+        }
+        th {
+            background-color: #4472C4;
+            color: white;
+            font-weight: bold;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .control-list {
+            margin: 0;
+            padding-left: 20px;
+        }
+        .control-list li {
+            margin-bottom: 5px;
+        }
+        .no-hazards {
+            color: #888;
+            font-style: italic;
+            padding: 10px;
+        }
+        .risk-level {
+            line-height: 1.6;
+        }
+        .risk-level-label {
+            font-weight: bold;
+            color: #555;
+        }
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            color: #888;
+            font-size: 10px;
+            border-top: 1px solid #ddd;
+            padding-top: 10px;
+        }
+    </style>
+</head>
+<body>");
+
+            // Title
+            html.Append("<div class='title'>RISK ASSESSMENT</div>");
+
+            // Project Information
+            html.Append("<div class='project-info'>");
+            html.Append($"<h2>Project: {System.Net.WebUtility.HtmlEncode(risk.Title ?? "N/A")}</h2>");
+            if (risk.OrganizationUnitFk != null)
+            {
+                html.Append($"<p><strong>Department:</strong> {System.Net.WebUtility.HtmlEncode(risk.OrganizationUnitFk.DisplayName)}</p>");
+            }
+            if (risk.DueDate.HasValue)
+            {
+                html.Append($"<p><strong>Date:</strong> {risk.DueDate.Value:dd MMM yyyy}</p>");
+            }
+            html.Append("</div>");
+
+            // Group hazards by activity
+            foreach (var activity in activities)
+            {
+                html.Append($"<div class='task-header'>Task: {System.Net.WebUtility.HtmlEncode(activity.Activity ?? "N/A")}</div>");
+
+                var activityHazards = hazards.Where(h => h.RiskActivityId == activity.Id).ToList();
+
+                if (activityHazards.Any())
+                {
+                    html.Append(@"
+<table>
+    <thead>
+        <tr>
+            <th style='width: 20%'>Hazard</th>
+            <th style='width: 18%'>Inherent Risk Level</th>
+            <th style='width: 26%'>Control Measures</th>
+            <th style='width: 18%'>Residual Risk Level</th>
+            <th style='width: 18%'>Who is at risk?</th>
+        </tr>
+    </thead>
+    <tbody>");
+
+                    foreach (var hazard in activityHazards)
+                    {
+                        var hazardControls = controls.Where(c => c.RiskHazardId == hazard.Id).ToList();
+                        var hazardMitigations = mitigations.Where(m => m.RiskHazardId == hazard.Id).ToList();
+
+                        var controlMeasures = new List<string>();
+                        controlMeasures.AddRange(hazardControls.Select(c => c.Description ?? c.ControlName ?? "").Where(s => !string.IsNullOrWhiteSpace(s)));
+                        controlMeasures.AddRange(hazardMitigations.Select(m => m.Description ?? m.ControlName ?? "").Where(s => !string.IsNullOrWhiteSpace(s)));
+
+                        // Build Inherent Risk Level (vertical: Likelihood, Consequences, Result)
+                        var inherentRiskHtml = $@"<div class='risk-level'>
+                            <span class='risk-level-label'>Likelihood:</span> {System.Net.WebUtility.HtmlEncode(hazard.BaseMatrixLikelihood ?? "N/A")}<br/>
+                            <span class='risk-level-label'>Consequences:</span> {System.Net.WebUtility.HtmlEncode(hazard.BaseMatrixConsequences ?? "N/A")}<br/>
+                            <span class='risk-level-label'>Result:</span> {System.Net.WebUtility.HtmlEncode(hazard.BaseRiskRatingName ?? "N/A")}
+                        </div>";
+
+                        // Build Residual Risk Level (vertical: Likelihood, Consequences, Result)
+                        var residualRiskHtml = $@"<div class='risk-level'>
+                            <span class='risk-level-label'>Likelihood:</span> {System.Net.WebUtility.HtmlEncode(hazard.ResidualMatrixLikelihood ?? "N/A")}<br/>
+                            <span class='risk-level-label'>Consequences:</span> {System.Net.WebUtility.HtmlEncode(hazard.ResidualMatrixConsequences ?? "N/A")}<br/>
+                            <span class='risk-level-label'>Result:</span> {System.Net.WebUtility.HtmlEncode(hazard.ResidualRiskRatingName ?? "N/A")}
+                        </div>";
+
+                        html.Append("<tr>");
+                        html.Append($"<td>{System.Net.WebUtility.HtmlEncode(hazard.Description ?? "N/A")}</td>");
+                        html.Append($"<td>{inherentRiskHtml}</td>");
+
+                        if (controlMeasures.Any())
+                        {
+                            html.Append("<td><ul class='control-list'>");
+                            foreach (var control in controlMeasures)
+                            {
+                                html.Append($"<li>{System.Net.WebUtility.HtmlEncode(control)}</li>");
+                            }
+                            html.Append("</ul></td>");
+                        }
+                        else
+                        {
+                            html.Append("<td>-</td>");
+                        }
+
+                        html.Append($"<td>{residualRiskHtml}</td>");
+                        html.Append("<td></td>"); // Who is at risk - empty as per requirement
+                        html.Append("</tr>");
+                    }
+
+                    html.Append("</tbody></table>");
+                }
+                else
+                {
+                    html.Append("<p class='no-hazards'>No hazards identified for this task.</p>");
+                }
+            }
+
+            // Footer
+            html.Append($@"
+    <div class='footer'>
+        <p>Generated on {DateTime.Now:dd MMM yyyy HH:mm} | Risk Management System</p>
+    </div>
+</body>
+</html>");
+
+            return html.ToString();
+        }
+
+        private async Task<byte[]> GenerateRiskAssessmentPdfFromHtml(string htmlContent)
+        {
+            return await Task.Run(() =>
+            {
+                try
+                {
+                    // Initialize the HTML to PDF converter with Blink rendering engine
+                    var htmlConverter = new Syncfusion.HtmlConverter.HtmlToPdfConverter(Syncfusion.HtmlConverter.HtmlRenderingEngine.Blink);
+
+                    // Set converter settings
+                    var blinkConverterSettings = new Syncfusion.HtmlConverter.BlinkConverterSettings
+                    {
+                        // Set page margins
+                        Margin = new Syncfusion.Pdf.Graphics.PdfMargins
+                        {
+                            Top = 30,
+                            Bottom = 30,
+                            Left = 30,
+                            Right = 30
+                        },
+                        // Set page size
+                        PdfPageSize = Syncfusion.Pdf.PdfPageSize.A4,
+                        // Enable JavaScript for proper rendering
+                        EnableJavaScript = true,
+                        // Set viewport size for proper rendering
+                        ViewPortSize = new Syncfusion.Drawing.Size(1024, 0)
+                    };
+
+                    htmlConverter.ConverterSettings = blinkConverterSettings;
+
+                    // Convert HTML string to PDF
+                    using (var pdfDocument = htmlConverter.Convert(htmlContent, ""))
+                    {
+                        using (var outputStream = new MemoryStream())
+                        {
+                            pdfDocument.Save(outputStream);
+                            return outputStream.ToArray();
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Logger.Error($"HTML to PDF conversion failed: {ex.Message}");
+                    throw new UserFriendlyException("Failed to generate PDF. Please try again.");
+                }
+            });
+        }
+
+        #endregion
     }
 }

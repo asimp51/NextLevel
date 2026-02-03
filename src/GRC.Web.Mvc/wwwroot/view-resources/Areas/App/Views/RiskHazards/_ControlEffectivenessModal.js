@@ -2,7 +2,7 @@
     app.modals.ControlEffectivenessModal = function () {
         var _modalManager;
         var effectivenessChart = null;
-        debugger
+
         // Reference to parent window's currentEffectivenessRow
         var getSourceRow = function() {
             return window.currentEffectivenessRow;
@@ -11,11 +11,19 @@
         this.init = function (modalManager) {
             _modalManager = modalManager;
 
-            // Initialize the ApexChart
-            initializeChart();
+            // Clear previous quickRating data to ensure fresh state for each modal open
+            $('#controlEffectivenessModal').removeData('quickRating');
+
+            // Destroy previous chart if exists and initialize new one
+            destroyChart();
+
+            // Unbind previous event handlers before binding new ones to prevent duplicates
+            $(document).off('change', 'input[name="assessmentMode"]');
+            $(document).off('change', '.quick-rating-radio');
+            $(document).off('change', '.control-eval-answer');
 
             // Bind assessment mode toggle
-            $('input[name="assessmentMode"]').on('change', function() {
+            $(document).on('change', 'input[name="assessmentMode"]', function() {
                 var mode = $(this).val();
                 if (mode === 'quick') {
                     $('#quickAssessmentSection').show();
@@ -61,26 +69,40 @@
                 updateScore();
             });
 
-            // Initialize chart with existing rating if present
-            var currentRating = $('input[name="quickRating"]:checked').val();
-            if (currentRating) {
-                var score = parseInt(currentRating);
-                const ratingInfo = mapScoreToRating(score);
+            // Read existing rating from server-rendered checked radio button (set in view based on Model.ControlLimit)
+            var existingRating = $('input[name="quickRating"]:checked').val();
 
-                // Set background color
-                var bgColor = '#fff';
-                if (score === 4) bgColor = '#d4edda';
-                else if (score === 3) bgColor = '#fff3cd';
-                else if (score === 2) bgColor = '#ffe5d0';
-                else if (score === 1) bgColor = '#f8d7da';
-                $('.traffic-light').css('background-color', bgColor);
+            // Wait for DOM to be ready before initializing chart
+            setTimeout(function() {
+                initializeChart();
 
-                // Update display and chart
-                updateChart(score, ratingInfo.rating, ratingInfo.color);
-                $('#totalScore').text(score);
-                $('#effectivenessRating').text(ratingInfo.rating);
-                $('#controlEffectivenessModal').data('quickRating', score);
-            }
+                // After chart is initialized, set up the existing value if present
+                if (existingRating) {
+                    var score = parseInt(existingRating);
+                    const ratingInfo = mapScoreToRating(score);
+
+                    // Set background color based on existing score
+                    var bgColor = '#fff';
+                    if (score === 4) bgColor = '#d4edda'; // light green
+                    else if (score === 3) bgColor = '#fff3cd'; // light yellow
+                    else if (score === 2) bgColor = '#ffe5d0'; // light orange
+                    else if (score === 1) bgColor = '#f8d7da'; // light red
+                    $('.traffic-light').css('background-color', bgColor);
+
+                    // Update chart with existing value
+                    setTimeout(function() {
+                        updateChart(score, ratingInfo.rating, ratingInfo.color);
+                    }, 50);
+
+                    // Store for save
+                    $('#controlEffectivenessModal').data('quickRating', score);
+                } else {
+                    // No existing rating - reset to default state
+                    $('.traffic-light').css('background-color', '#fff');
+                    $('#totalScore').text('0');
+                    $('#effectivenessRating').text('Not Evaluated');
+                }
+            }, 100);
         };
 
         // Update score display and chart based on current answers
@@ -113,8 +135,31 @@
             else return { rating: 'Not Evaluated', color: '#6c757d' };
         };
 
+        // Destroy existing chart
+        var destroyChart = function() {
+            if (effectivenessChart) {
+                try {
+                    effectivenessChart.destroy();
+                } catch (e) {
+                    // Chart may already be destroyed
+                }
+                effectivenessChart = null;
+            }
+            // Also clear the container
+            var chartContainer = document.querySelector("#effectivenessChart");
+            if (chartContainer) {
+                chartContainer.innerHTML = '';
+            }
+        };
+
         // Initialize ApexChart for effectiveness visualization
         var initializeChart = function() {
+            var chartContainer = document.querySelector("#effectivenessChart");
+            if (!chartContainer) {
+                console.warn('Chart container #effectivenessChart not found');
+                return;
+            }
+
             var options = {
                 series: [0],
                 chart: {
@@ -150,11 +195,15 @@
                 stroke: {
                     lineCap: 'round'
                 },
-                labels: ['Ineffective']
+                labels: ['Not Evaluated']
             };
 
-            effectivenessChart = new ApexCharts(document.querySelector("#effectivenessChart"), options);
-            effectivenessChart.render();
+            try {
+                effectivenessChart = new ApexCharts(chartContainer, options);
+                effectivenessChart.render();
+            } catch (e) {
+                console.error('Error initializing ApexChart:', e);
+            }
         };
 
         // Update chart with new score
@@ -162,22 +211,26 @@
             if (effectivenessChart) {
                 var percentage = (score / 4) * 100;
 
-                effectivenessChart.updateOptions({
-                    series: [percentage],
-                    labels: [rating],
-                    fill: {
-                        colors: [color]
-                    },
-                    plotOptions: {
-                        radialBar: {
-                            dataLabels: {
-                                value: {
-                                    color: color
+                try {
+                    effectivenessChart.updateOptions({
+                        series: [percentage],
+                        labels: [rating],
+                        fill: {
+                            colors: [color]
+                        },
+                        plotOptions: {
+                            radialBar: {
+                                dataLabels: {
+                                    value: {
+                                        color: color
+                                    }
                                 }
                             }
                         }
-                    }
-                });
+                    });
+                } catch (e) {
+                    console.error('Error updating chart:', e);
+                }
             }
         };
 
@@ -203,11 +256,11 @@
             var controlType = $('#controlType').val();
             var controlFrequency = $('#controlFrequency').val();
             var controlImpact = $('#controlImpact').val();
-            debugger;
+
             // Get responsibility from Syncfusion dropdown
             var responsibilityTree = ej.base.getComponent(document.getElementById('responsibility'), 'dropdowntree');
-            var selectedValue = responsibilityTree.value[0];
-            var responsibilityValue = selectedValue.split('-')[1];
+            var selectedValue = responsibilityTree ? responsibilityTree.value[0] : null;
+            var responsibilityValue = selectedValue ? selectedValue.split('-')[1] : '';
 
             // Get the source row from parent window
             var row = getSourceRow();
@@ -270,6 +323,9 @@
             if (typeof window.updateExistingControl === 'function') {
                 window.updateExistingControl();
             }
+
+            // Destroy chart before closing modal
+            destroyChart();
 
             // Close modal
             _modalManager.close();
