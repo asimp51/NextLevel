@@ -418,29 +418,68 @@
                 return;
             }
 
-            var files = $('#commReplyFiles')[0].files;
+            var fileInput = $('#commReplyFiles')[0];
+            var files = fileInput.files;
 
             abp.ui.setBusy('#communicationPanel');
 
-            // For now, send without files (file upload to be implemented)
-            _auditQuestionJsonService.addCommunication({
-                internalAuditPlanChecklistId: _currentChecklistId,
-                questionGuid: _currentQuestionGuid,
-                receiverId: getLastSenderId(), // Reply to last sender
-                message: message,
-                files: []
-            }).done(function(result) {
-                abp.notify.success('@L("ReplySentSuccessfully")');
-                $('#commReplyMessage').val('');
-                $('#commReplyFiles').val('');
-                $('#commSelectedFiles').text('');
-                loadCommunications(); // Reload to show new message
-            }).fail(function(error) {
-                console.error('Error sending reply:', error);
-                abp.message.error('@L("ErrorSendingReply")');
-            }).always(function() {
-                abp.ui.clearBusy('#communicationPanel');
-            });
+            // Check if files are attached
+            if (files && files.length > 0) {
+                // Upload with files using FormData
+                var formData = new FormData();
+                formData.append('internalAuditPlanChecklistId', _currentChecklistId);
+                formData.append('questionGuid', _currentQuestionGuid);
+                formData.append('receiverId', getLastSenderId() || '');
+                formData.append('message', message);
+                formData.append('requestMoreInfo', false);
+
+                // Append all files
+                for (var i = 0; i < files.length; i++) {
+                    formData.append('files', files[i]);
+                }
+
+                $.ajax({
+                    url: abp.appPath + 'App/InternalAuditPlans/AddCommunicationWithFiles',
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    success: function(result) {
+                        abp.notify.success('@L("ReplySentSuccessfully")');
+                        $('#commReplyMessage').val('');
+                        $('#commReplyFiles').val('');
+                        $('#commSelectedFiles').text('');
+                        loadCommunications(); // Reload to show new message
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('Error sending reply with files:', error);
+                        abp.message.error('@L("ErrorSendingReply")');
+                    },
+                    complete: function() {
+                        abp.ui.clearBusy('#communicationPanel');
+                    }
+                });
+            } else {
+                // Send without files using the regular service
+                _auditQuestionJsonService.addCommunication({
+                    internalAuditPlanChecklistId: _currentChecklistId,
+                    questionGuid: _currentQuestionGuid,
+                    receiverId: getLastSenderId(),
+                    message: message,
+                    files: []
+                }).done(function(result) {
+                    abp.notify.success('@L("ReplySentSuccessfully")');
+                    $('#commReplyMessage').val('');
+                    $('#commReplyFiles').val('');
+                    $('#commSelectedFiles').text('');
+                    loadCommunications(); // Reload to show new message
+                }).fail(function(error) {
+                    console.error('Error sending reply:', error);
+                    abp.message.error('@L("ErrorSendingReply")');
+                }).always(function() {
+                    abp.ui.clearBusy('#communicationPanel');
+                });
+            }
         }
 
         function acceptEvidence() {
@@ -479,25 +518,69 @@
                 return;
             }
 
+            var fileInput = $('#commReplyFiles')[0];
+            var files = fileInput.files;
+
             abp.ui.setBusy('#communicationPanel');
 
-            _auditQuestionJsonService.addCommunication({
-                internalAuditPlanChecklistId: _currentChecklistId,
-                questionGuid: _currentQuestionGuid,
-                receiverId: getLastSenderId(),
-                message: message,
-                requestMoreInfo: true,
-                files: []
-            }).done(function() {
-                abp.notify.success('@L("RequestSentSuccessfully")');
-                $('#commReplyMessage').val('');
-                loadCommunications();
-            }).fail(function(error) {
-                console.error('Error requesting more info:', error);
-                abp.message.error('@L("ErrorSendingRequest")');
-            }).always(function() {
-                abp.ui.clearBusy('#communicationPanel');
-            });
+            // Check if files are attached
+            if (files && files.length > 0) {
+                // Upload with files using FormData
+                var formData = new FormData();
+                formData.append('internalAuditPlanChecklistId', _currentChecklistId);
+                formData.append('questionGuid', _currentQuestionGuid);
+                formData.append('receiverId', getLastSenderId() || '');
+                formData.append('message', message);
+                formData.append('requestMoreInfo', true);
+
+                // Append all files
+                for (var i = 0; i < files.length; i++) {
+                    formData.append('files', files[i]);
+                }
+
+                $.ajax({
+                    url: abp.appPath + 'App/InternalAuditPlans/AddCommunicationWithFiles',
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    success: function(result) {
+                        abp.notify.success('@L("RequestSentSuccessfully")');
+                        $('#commReplyMessage').val('');
+                        $('#commReplyFiles').val('');
+                        $('#commSelectedFiles').text('');
+                        loadCommunications();
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('Error requesting more info with files:', error);
+                        abp.message.error('@L("ErrorSendingRequest")');
+                    },
+                    complete: function() {
+                        abp.ui.clearBusy('#communicationPanel');
+                    }
+                });
+            } else {
+                // Send without files using the regular service
+                _auditQuestionJsonService.addCommunication({
+                    internalAuditPlanChecklistId: _currentChecklistId,
+                    questionGuid: _currentQuestionGuid,
+                    receiverId: getLastSenderId(),
+                    message: message,
+                    requestMoreInfo: true,
+                    files: []
+                }).done(function() {
+                    abp.notify.success('@L("RequestSentSuccessfully")');
+                    $('#commReplyMessage').val('');
+                    $('#commReplyFiles').val('');
+                    $('#commSelectedFiles').text('');
+                    loadCommunications();
+                }).fail(function(error) {
+                    console.error('Error requesting more info:', error);
+                    abp.message.error('@L("ErrorSendingRequest")');
+                }).always(function() {
+                    abp.ui.clearBusy('#communicationPanel');
+                });
+            }
         }
 
         function getLastSenderId() {

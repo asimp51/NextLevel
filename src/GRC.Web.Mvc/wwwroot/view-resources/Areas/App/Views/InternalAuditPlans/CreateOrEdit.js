@@ -162,6 +162,24 @@
                             abp.notify.info(app.localize('SavedSuccessfully'));
                             abp.event.trigger('app.createOrEditInternalAuditPlanModalSaved');
                             $("#id").val(data);
+
+                            // Show uploaded file immediately in the UI
+                            var uploadedFile = $('#auditPlanFile')[0].files[0];
+                            if (uploadedFile) {
+                                var fileSizeKB = Math.round(uploadedFile.size / 1024);
+
+                                // Update file display
+                                $('#currentFileName').text(uploadedFile.name);
+                                $('#currentFileSize').text('(' + fileSizeKB + ' KB)');
+
+                                // Update hidden fields
+                                $('#uploadedFileName').val(uploadedFile.name);
+                                $('#uploadedFileSize').val(uploadedFile.size);
+
+                                // Show the current file alert
+                                $('#currentFileAlert').show();
+                            }
+
                             abp.ui.clearBusy();
                         },
                         error: function (xhr, status, error) {
@@ -271,7 +289,7 @@
             allowFutureDate: true,
             dateFormat: 'd/m/Y'
         }, function (selectedDates, dateStr, instance) {
-            if (selectedDates.length === 2) {
+            if (selectedDates.length >= 1) {
                 // Update hidden fields for form serialization
                 var formatDate = function (date) {
                     var day = String(date.getDate()).padStart(2, '0');
@@ -279,8 +297,17 @@
                     var year = date.getFullYear();
                     return day + '/' + month + '/' + year;
                 };
+
+                // Set start date
                 $('#InternalAuditPlan_StartDate').val(formatDate(selectedDates[0]));
-                $('#InternalAuditPlan_EndDate').val(formatDate(selectedDates[1]));
+
+                // Set end date - if only 1 date selected, use same date for both start and end
+                if (selectedDates.length === 2) {
+                    $('#InternalAuditPlan_EndDate').val(formatDate(selectedDates[1]));
+                } else {
+                    // Single date selected - use same date for both start and end
+                    $('#InternalAuditPlan_EndDate').val(formatDate(selectedDates[0]));
+                }
 
                 // Only trigger regeneration if this is a manual user change (not initial load)
                 if (!isInitialDateLoad) {
@@ -569,19 +596,22 @@
                     app.localize('AreYouSureToReplan'),
                     function (isConfirmed) {
                         if (isConfirmed) {
+                            // Validate dates before proceeding
+                            if (!startDateISO || !endDateISO) {
+                                abp.message.warn(app.localize('PleaseSelectBothStartAndEndDates') || 'Please select both start and end dates');
+                                return;
+                            }
+
+                            abp.ui.setBusy();
                             _internalAuditActivitiesService.deleteActivities({
                                 id: id
                             }).done(function () {
-                                abp.ui.setBusy();
-
                                 $.ajax({
                                     url: abp.appPath + "App/InternalAuditPlans/GetDays",
                                     type: 'POST',
                                     datatype: 'html',
                                     data: { Startdate: startDateISO, Enddate: endDateISO, planId: $("#id").val() },
                                     success: function (data) {
-                                        abp.ui.clearBusy();
-
                                         $("#planActivities").html("");
                                         $("#planActivities").html(data);
                                         // Initialize Flatpickr for DayActivity date pickers (single date, not range)
@@ -590,11 +620,28 @@
                                             dateFormat: 'd/m/Y'
                                         });
                                         save(function () {
+                                            abp.ui.clearBusy();
                                             //  window.location = "/App/InternalAuditPlans";
                                         });
+                                    },
+                                    error: function (xhr, status, error) {
+                                        abp.ui.clearBusy();
+                                        var errorMessage = 'An error occurred while loading plan activities.';
+                                        if (xhr.responseJSON && xhr.responseJSON.error && xhr.responseJSON.error.message) {
+                                            errorMessage = xhr.responseJSON.error.message;
+                                        }
+                                        abp.message.error(errorMessage, app.localize('Error'));
                                     }
-
                                 });
+                            }).fail(function (error) {
+                                abp.ui.clearBusy();
+                                var errorMessage = 'An error occurred while deleting activities.';
+                                if (error && error.message) {
+                                    errorMessage = error.message;
+                                } else if (error && error.responseJSON && error.responseJSON.error && error.responseJSON.error.message) {
+                                    errorMessage = error.responseJSON.error.message;
+                                }
+                                abp.message.error(errorMessage, app.localize('Error'));
                             });
                         }
                     }

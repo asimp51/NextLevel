@@ -45,6 +45,7 @@ using GRC.Web.Areas.App.PredefinedReports;
 using GRC.Web.Controllers;
 using GRC.WorkManagement;
 using GRC.WorkManagement.Dtos;
+using GRC.Storage;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
@@ -94,9 +95,10 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IAbpSession _abpSession;
         private readonly IUnitOfWorkManager _unitOfWorkManager;
         private readonly ICurrentUnitOfWorkProvider _currentUnitOfWork;
+        private readonly IBinaryObjectManager _binaryObjectManager;
         private const string LeftBorderTag = "FakeLeftBorder";
         public ObjectivesController(IAbpSession abpSession, IHttpContextAccessor httpContextAccessor, TenantManager tenantManager, IAppConfigurationAccessor configurationAccessor, IRepository<LinkedObjective> linkedObjectiveRepository, IRepository<KeyResult> keyResultRepository, IRepository<LinkedCorporateObjective> linkedCorporateObjectiveRepository, IRepository<CorporateObjective> corporateObjectiveRepository, ITodolistsAppService todolistsAppService, IApplicationCommentsesAppService applicationCommentsesAppService, IHostEnvironment env, IRepository<User, long> lookup_userRepository, IRepository<ApplicationComments> applicationCommentsRepository, IRepository<AgendaTask> agendaTaskRepository, IObjectivesAppService objectivesAppService, IUnitOfWorkManager unitOfWorkManager,
-        ICurrentUnitOfWorkProvider currentUnitOfWork)
+        ICurrentUnitOfWorkProvider currentUnitOfWork, IBinaryObjectManager binaryObjectManager)
         {
             _appConfiguration = configurationAccessor.Configuration;
             _objectivesAppService = objectivesAppService;
@@ -115,6 +117,7 @@ namespace GRC.Web.Areas.App.Controllers
             _abpSession = abpSession;
             _unitOfWorkManager = unitOfWorkManager;
             _currentUnitOfWork = currentUnitOfWork;
+            _binaryObjectManager = binaryObjectManager;
         }
 
         public async Task<ActionResult> Index()
@@ -399,8 +402,8 @@ namespace GRC.Web.Areas.App.Controllers
         {
             try
             {
-                // Get company logo
-                string logoUrl = "";
+                // Get company logo as Base64 data URL (required for server-side PDF generation)
+                string logoDataUrl = "";
                 string companyName = "";
                 if (AbpSession.TenantId.HasValue)
                 {
@@ -408,15 +411,23 @@ namespace GRC.Web.Areas.App.Controllers
                     if (tenant != null)
                     {
                         companyName = tenant.Name;
-                        if (tenant.HasLogo())
+                        if (tenant.HasLogo() && tenant.LogoId.HasValue)
                         {
-                            logoUrl = $"{Request.Scheme}://{Request.Host}/TenantCustomization/GetLogo?tenantId={AbpSession.TenantId}";
+                            using (CurrentUnitOfWork.SetTenantId(AbpSession.TenantId.Value))
+                            {
+                                var logoObject = await _binaryObjectManager.GetOrNullAsync(tenant.LogoId.Value);
+                                if (logoObject != null && logoObject.Bytes != null)
+                                {
+                                    var base64 = Convert.ToBase64String(logoObject.Bytes);
+                                    logoDataUrl = $"data:{tenant.LogoFileType};base64,{base64}";
+                                }
+                            }
                         }
                     }
                 }
 
                 // Build HTML content
-                var htmlContent = BuildPdfHtml(input.Objectives, logoUrl, companyName, input.FromDate, input.ToDate);
+                var htmlContent = BuildPdfHtml(input.Objectives, logoDataUrl, companyName, input.FromDate, input.ToDate);
 
                 // Convert to PDF using Syncfusion HtmlConverter with Blink engine (Chromium-based)
                 var pdfBytes = await GeneratePdfFromHtml(htmlContent);
@@ -529,18 +540,9 @@ namespace GRC.Web.Areas.App.Controllers
             sb.AppendLine("</div>");
             sb.AppendLine("</div>");
 
-            // Stats row using flexbox
+            // Objectives content (no stats cards as per user request)
             if (objectives != null && objectives.Any())
             {
-                var stats = CalculateStats(objectives);
-                sb.AppendLine("<div class='stats-row'>");
-                sb.AppendLine($"<div class='stat-card stat-total'><span class='stat-value'>{stats.Total}</span><span class='stat-label'>{L("Total")}</span></div>");
-                sb.AppendLine($"<div class='stat-card stat-completed'><span class='stat-value'>{stats.Completed}</span><span class='stat-label'>{L("Completed")}</span></div>");
-                sb.AppendLine($"<div class='stat-card stat-ontrack'><span class='stat-value'>{stats.OnTrack}</span><span class='stat-label'>{L("OnTrack")}</span></div>");
-                sb.AppendLine($"<div class='stat-card stat-atrisk'><span class='stat-value'>{stats.AtRisk}</span><span class='stat-label'>{L("AtRisk")}</span></div>");
-                sb.AppendLine($"<div class='stat-card stat-overdue'><span class='stat-value'>{stats.Overdue}</span><span class='stat-label'>{L("Overdue")}</span></div>");
-                sb.AppendLine("</div>");
-
                 // Objectives content
                 int index = 1;
                 foreach (var obj in objectives)
@@ -578,17 +580,11 @@ namespace GRC.Web.Areas.App.Controllers
                             sb.AppendLine("<div class='kr-content'>");
                             sb.AppendLine($"<div class='kr-title'>{kr.Description}</div>");
 
-                            // Details with flexbox
+                            // Details with flexbox - Always show Start, Target, Metric/ResultType, Responsibility
                             sb.AppendLine("<div class='kr-details'>");
                             sb.AppendLine($"<span class='kr-detail-item'><strong>{L("Start")}:</strong> {startDisplay}</span>");
-                            if (!string.IsNullOrEmpty(kr.TargetValue))
-                            {
-                                sb.AppendLine($"<span class='kr-detail-item'><strong>{L("Target")}:</strong> {targetDisplay}</span>");
-                            }
-                            if (!string.IsNullOrEmpty(kr.Metric))
-                            {
-                                sb.AppendLine($"<span class='kr-detail-item'><strong>{L("Metric")}:</strong> {kr.Metric}</span>");
-                            }
+                            sb.AppendLine($"<span class='kr-detail-item'><strong>{L("Target")}:</strong> {(string.IsNullOrEmpty(targetDisplay) || targetDisplay == "-" ? "-" : targetDisplay)}</span>");
+                            sb.AppendLine($"<span class='kr-detail-item'><strong>{L("ResultType")}:</strong> {(string.IsNullOrEmpty(kr.Metric) ? "-" : kr.Metric)}</span>");
                             sb.AppendLine($"<span class='kr-detail-item'><strong>{L("Responsibility")}:</strong> {kr.Responsibility ?? "-"}</span>");
                             sb.AppendLine("</div>");
 

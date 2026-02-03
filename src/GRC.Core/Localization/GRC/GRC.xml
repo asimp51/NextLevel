@@ -3639,6 +3639,9 @@
     <text name="NoChecklistsAvailable">No checklists available</text>
     <text name="CreateChecklistInSetup">Please create a checklist in the Inspection Setup page first.</text>
     <text name="ChecklistAttachedSuccessfully">Checklist attached successfully</text>
+    <text name="DetachChecklist">Detach Checklist</text>
+    <text name="DetachChecklistConfirmationMessage">Are you sure you want to detach this checklist? All audit data associated with this checklist will be removed.</text>
+    <text name="ChecklistDetachedSuccessfully">Checklist has been detached successfully</text>
     <text name="PleaseSelectChecklist">Please select a checklist</text>
     <text name="SearchChecklists">Search checklists</text>
     <text name="NoChecklistsFound">No checklists found matching your search</text>
@@ -4251,6 +4254,15 @@
     <text name="TestEmail_Body">This is a test email.</text>
     <text name="TestEmailSentSuccessfully">Test e-mail sent successfully.</text>
 	  <text name="EmailSentSuccessfully">E-mail sent successfully.</text>
+    <text name="ErrorSendingEmail">Error sending email.</text>
+    <text name="PlanNotFound">Plan not found.</text>
+    <text name="NoPlanFileAvailable">No plan file available.</text>
+    <text name="ErrorDownloadingPlanFile">Error downloading plan file.</text>
+    <text name="NoValidRecipientsFound">No valid recipients found.</text>
+    <text name="AuditPlanDocument">Audit Plan Document</text>
+    <text name="PleaseReviewTheAttachedAuditPlanDocument">Please review the attached audit plan document.</text>
+    <text name="EmailPlan">Email Plan</text>
+    <text name="PleaseSelectAtLeastOneRecipient">Please select at least one recipient.</text>
 
 	  <text name="WebSiteLogs">Website Logs</text>
     <text name="WebSiteLogsHeaderInfo">You can see latest logs in this page or download all logs in a single zip file.</text>
