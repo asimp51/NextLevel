@@ -714,6 +714,25 @@ namespace GRC.Web.Areas.App.Controllers
 
 		}
 
+		/// <summary>
+		/// Send email with uploaded plan file attachment (when isPlanUpload = 2)
+		/// </summary>
+		public async Task<PartialViewResult> SendPlanFileEmail(int planId)
+		{
+			ViewBag.UserList = await _internalAuditSchedulesAppService.UserListWithDepartment();
+			ViewBag.PlanId = planId;
+
+			// Get the plan file info using AppService
+			var planFileInfo = await _internalAuditPlansAppService.GetPlanFileInfo(planId);
+			if (planFileInfo != null)
+			{
+				ViewBag.PlanFileName = planFileInfo.FileName + planFileInfo.FileExtension;
+				ViewBag.PlanFilePath = planFileInfo.FilePath;
+			}
+
+			return PartialView("_SendPlanFileEmail");
+		}
+
 		public async Task<ActionResult> GetAllAuditReport()
 		{
 			var filterData = await _internalAuditSchedulesAppService.GetAuditReportFilterData();

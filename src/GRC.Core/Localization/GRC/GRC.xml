@@ -1,7 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>
-    <text name="GRC.Inpection.Inspection">Inspection</text>
+  <texts>    <text name="GRC.Inpection.Inspection">Inspection</text>
     <text name="ChecklistId">Checklist id</text>
     <text name="ExternalUser">External user</text>
     <text name="InternalUser">Internal user</text>
@@ -3640,6 +3639,9 @@
     <text name="NoChecklistsAvailable">No checklists available</text>
     <text name="CreateChecklistInSetup">Please create a checklist in the Inspection Setup page first.</text>
     <text name="ChecklistAttachedSuccessfully">Checklist attached successfully</text>
+    <text name="DetachChecklist">Detach Checklist</text>
+    <text name="DetachChecklistConfirmationMessage">Are you sure you want to detach this checklist? All audit data associated with this checklist will be removed.</text>
+    <text name="ChecklistDetachedSuccessfully">Checklist has been detached successfully</text>
     <text name="PleaseSelectChecklist">Please select a checklist</text>
     <text name="SearchChecklists">Search checklists</text>
     <text name="NoChecklistsFound">No checklists found matching your search</text>
@@ -3702,6 +3704,9 @@
     <text name="ExpandAll">Expand All</text>
     <text name="CollapseAll">Collapse All</text>
     <text name="ObjectivesComprehensiveReport">Objectives Comprehensive Report</text>
+    <text name="ObjectivesReport">Objectives Report</text>
+    <text name="Page">Page</text>
+    <text name="Of">of</text>
     <text name="SelectObjectiveTypeToViewReport">Select Objective Type to View Report</text>
     <text name="SelectFromDropdownAbove">Select from dropdown above</text>
     <text name="KeyResultsAndProgress">Key Results and Progress</text>
@@ -4252,6 +4257,15 @@
     <text name="TestEmail_Body">This is a test email.</text>
     <text name="TestEmailSentSuccessfully">Test e-mail sent successfully.</text>
 	  <text name="EmailSentSuccessfully">E-mail sent successfully.</text>
+    <text name="ErrorSendingEmail">Error sending email.</text>
+    <text name="PlanNotFound">Plan not found.</text>
+    <text name="NoPlanFileAvailable">No plan file available.</text>
+    <text name="ErrorDownloadingPlanFile">Error downloading plan file.</text>
+    <text name="NoValidRecipientsFound">No valid recipients found.</text>
+    <text name="AuditPlanDocument">Audit Plan Document</text>
+    <text name="PleaseReviewTheAttachedAuditPlanDocument">Please review the attached audit plan document.</text>
+    <text name="EmailPlan">Email Plan</text>
+    <text name="PleaseSelectAtLeastOneRecipient">Please select at least one recipient.</text>
 
 	  <text name="WebSiteLogs">Website Logs</text>
     <text name="WebSiteLogsHeaderInfo">You can see latest logs in this page or download all logs in a single zip file.</text>
@@ -5883,6 +5897,7 @@
 	  <text name="SelectedQuestions">Selected Questions</text>
 	  <text name="NoQuestionsSelected">No questions selected</text>
 	  <text name="PleaseSelectAtLeastOneUser">Please select at least one user</text>
+	  <text name="PleaseSelectAtLeastOneObjective">Please select at least one objective</text>
 	  <text name="PleaseEnterMessage">Please enter a message</text>
 	  <text name="SendCommunicationConfirmMessage">You are about to send communication for {0} question(s) to {1} user(s). Continue?</text>
 	  <text name="CommunicationsSentSuccessfully">{0} communication(s) sent successfully</text>

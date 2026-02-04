@@ -139,47 +139,112 @@
             });
         }
 
-        // Render evidence files list
+        // View toggle button handlers
+        $(document).on('click', '#evidenceGridViewBtn', function() {
+            $('#evidenceGridViewBtn').addClass('active');
+            $('#evidenceListViewBtn').removeClass('active');
+            $('#evidenceFilesContainer').removeClass('evidence-files-list').addClass('evidence-files-grid');
+            localStorage.setItem('evidenceFilesViewMode', 'grid');
+        });
+
+        $(document).on('click', '#evidenceListViewBtn', function() {
+            $('#evidenceListViewBtn').addClass('active');
+            $('#evidenceGridViewBtn').removeClass('active');
+            $('#evidenceFilesContainer').removeClass('evidence-files-grid').addClass('evidence-files-list');
+            localStorage.setItem('evidenceFilesViewMode', 'list');
+        });
+
+        // Initialize view mode from localStorage
+        function initializeViewMode() {
+            var savedMode = localStorage.getItem('evidenceFilesViewMode') || 'grid';
+            if (savedMode === 'list') {
+                $('#evidenceListViewBtn').addClass('active');
+                $('#evidenceGridViewBtn').removeClass('active');
+                $('#evidenceFilesContainer').removeClass('evidence-files-grid').addClass('evidence-files-list');
+            } else {
+                $('#evidenceGridViewBtn').addClass('active');
+                $('#evidenceListViewBtn').removeClass('active');
+                $('#evidenceFilesContainer').removeClass('evidence-files-list').addClass('evidence-files-grid');
+            }
+        }
+
+        // Render evidence files with grid/list view support
         function renderEvidenceFilesList(files) {
             var $filesList = $('#evidenceFilesList');
             $filesList.empty();
 
             if (!files || files.length === 0) {
                 $('#uploadedFilesCard').hide();
+                $('#evidenceEmptyState').show();
                 return;
             }
 
             $('#uploadedFilesCard').show();
+            $('#evidenceEmptyState').hide();
+            initializeViewMode();
 
             files.forEach(function(file) {
                 // Get file extension (use stored or derive from filename)
                 var fileExt = file.fileExtension || '';
                 // Display filename (already includes extension from backend)
                 var displayName = file.fileName || 'File';
-                // Get file icon based on extension
+                var truncatedName = displayName.length > 18 ? displayName.substring(0, 15) + '...' : displayName;
+                // Get file icon and color based on extension
                 var fileIcon = getFileIcon(fileExt);
+                var iconColor = getFileIconColor(fileExt);
+                // Check if file is an image
+                var isImage = isImageFile(fileExt);
 
-                var fileItem = `
-                    <div class="list-group-item d-flex justify-content-between align-items-center py-1 px-2">
-                        <div class="d-flex align-items-center" style="min-width: 0;">
-                            <i class="${fileIcon} mr-2 text-primary"></i>
-                            <span class="text-truncate" style="max-width: 200px;" title="${displayName}">${displayName}</span>
-                        </div>
-                        <div class="btn-group btn-group-sm">
-                            <button type="button" class="btn btn-outline-primary view-file-btn" data-filepath="${file.filePath}" data-filename="${displayName}" title="${app.localize('View')}">
-                                <i class="fal fa-eye"></i>
-                            </button>
-                            <button type="button" class="btn btn-outline-success download-file-btn" data-filepath="${file.filePath}" data-filename="${displayName}" title="${app.localize('Download')}">
-                                <i class="fal fa-download"></i>
-                            </button>
-                            <button type="button" class="btn btn-outline-danger delete-file-btn" data-filepath="${file.filePath}" title="${app.localize('Delete')}">
-                                <i class="fal fa-trash-alt"></i>
-                            </button>
-                        </div>
-                    </div>
-                `;
+                var previewContent = isImage
+                    ? '<img src="' + file.filePath + '" alt="' + displayName + '" />'
+                    : '<i class="' + fileIcon + ' ' + iconColor + '"></i>';
+
+                var fileItem =
+                    '<div class="evidence-file-item">' +
+                        '<div class="file-actions">' +
+                            '<div class="dropdown">' +
+                                '<a href="#" class="dropdown-toggle btn btn-xs btn-icon rounded-circle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">' +
+                                    '<i class="fal fa-ellipsis-v"></i>' +
+                                '</a>' +
+                                '<div class="dropdown-menu dropdown-menu-right">' +
+                                    '<a href="#" class="dropdown-item view-file-btn" data-filepath="' + file.filePath + '" data-filename="' + displayName + '"><i class="fas fa-eye mr-2"></i>' + app.localize('View') + '</a>' +
+                                    '<a href="#" class="dropdown-item download-file-btn" data-filepath="' + file.filePath + '" data-filename="' + displayName + '"><i class="fal fa-download mr-2"></i>' + app.localize('Download') + '</a>' +
+                                    '<div class="dropdown-divider"></div>' +
+                                    '<a href="#" class="dropdown-item text-danger delete-file-btn" data-filepath="' + file.filePath + '"><i class="fas fa-trash-alt mr-2"></i>' + app.localize('Delete') + '</a>' +
+                                '</div>' +
+                            '</div>' +
+                        '</div>' +
+                        '<div class="file-preview">' + previewContent + '</div>' +
+                        '<span class="file-name" title="' + displayName + '">' + truncatedName + '</span>' +
+                    '</div>';
+
                 $filesList.append(fileItem);
             });
+        }
+
+        // Check if file is an image
+        function isImageFile(extension) {
+            var ext = (extension || '').toLowerCase().replace('.', '');
+            var imageExts = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'];
+            return imageExts.indexOf(ext) !== -1;
+        }
+
+        // Get icon color based on file extension
+        function getFileIconColor(extension) {
+            var ext = (extension || '').toLowerCase().replace('.', '');
+            var colors = {
+                'pdf': 'text-danger',
+                'doc': 'text-primary',
+                'docx': 'text-primary',
+                'xls': 'text-success',
+                'xlsx': 'text-success',
+                'ppt': 'text-warning',
+                'pptx': 'text-warning',
+                'txt': 'text-muted',
+                'zip': 'text-info',
+                'rar': 'text-info'
+            };
+            return colors[ext] || 'text-secondary';
         }
 
         // Helper function to get file icon based on extension
@@ -344,7 +409,13 @@
                 e.preventDefault();
                 e.stopPropagation();
                 e.stopImmediatePropagation();
-                
+
+                // Prevent duplicate loading if already navigating
+                if (isNavigating) {
+                    console.log('Already navigating, ignoring horizontal tab click');
+                    return false;
+                }
+
                 var $this = $(this);
                 var target = $this.data('tab-target');
                 var processId = $this.data('process-id');
@@ -355,9 +426,18 @@
                 $('.horizontal-nav .nav-link').removeClass('active');
                 $this.addClass('active');
 
-                // Show target content
-                $('.horizontal-tab-content .tab-pane').removeClass('active');
-                $(target).addClass('active');
+                // Show target content - handle ALL responsive classes
+                $('.horizontal-tab-content .tab-pane').removeClass('active resp-tab-content-active').addClass('resp-accordion-closed');
+                $(target).addClass('active resp-tab-content-active').removeClass('resp-accordion-closed');
+
+                // Also update mobile accordion headers
+                $('h2.resp-accordion.master-accordion').removeClass('resp-tab-active');
+                $('h2.resp-accordion.master-accordion[data-process-id="' + processId + '"]').addClass('resp-tab-active');
+
+                // Clear ALL Qpartial containers to prevent duplicate content
+                $('[id$="Qpartial"]').empty();
+                $('[id*="Qpartial"]').empty();
+                $('[id^="paginationButtons"]').empty();
 
                 // Update hidden field for process ID and clear sub-clause ID to force reload
                 $('#OrganizationProcessId').val(processId);
@@ -371,7 +451,7 @@
                     console.log('Auto-clicking first sub-clause in new process');
                     $firstSubClause.trigger('click');
                 }
-                
+
                 return false;
             });
 
@@ -386,6 +466,12 @@
                 if ($(e.target).hasClass('dependency-icon') || $(e.target).closest('.dependency-icon').length > 0) {
                     console.log('Dependency icon clicked, ignoring tab handler and allowing event to bubble');
                     return; // Just return without preventDefault/stopPropagation so event bubbles to document
+                }
+
+                // Prevent duplicate loading if already navigating
+                if (isNavigating) {
+                    console.log('Already navigating, ignoring vertical tab click');
+                    return false;
                 }
 
                 e.preventDefault();
@@ -413,6 +499,21 @@
                 $this.closest('.vertical-tabs-container').find('.vertical-tab-content .tab-pane').removeClass('active');
                 $(target).addClass('active');
 
+                // Clear old content before loading new
+                var oldProcessId = parseInt($('#OldOrganizationProcessId').val()) || 0;
+                var oldSubClauseId = parseInt($('#OldChecklistSubClauseId').val()) || 0;
+                if (oldProcessId && oldSubClauseId) {
+                    $('#' + oldProcessId + 'Qpartial' + oldSubClauseId).empty();
+                    $('#paginationButtons' + oldProcessId + '_' + oldSubClauseId).empty();
+                }
+                // Also clear the NEW target container before loading to prevent duplicates
+                $('#' + processId + 'Qpartial' + departmentId).empty();
+                $('#paginationButtons' + processId + '_' + departmentId).empty();
+
+                // Store old IDs before updating
+                $('#OldOrganizationProcessId').val(currentProcessId);
+                $('#OldChecklistSubClauseId').val(currentSubClauseId);
+
                 // Update hidden fields
                 $('#ChecklistSubClauseId').val(departmentId);
                 $('#SubClauseText').val(departmentName);
@@ -423,7 +524,7 @@
                 // Load questions for this sub-clause via AJAX
                 console.log('Loading questions for process:', processId, 'sub-clause:', departmentId);
                 loadFirstQuestion(processId, departmentId);
-                
+
                 return false;
             });
 
@@ -1109,9 +1210,44 @@
 
                     var editor = CKEDITOR.replace($descriptionField[0], {
                         height: '100px',
-                        contentsLangDirection: isRTL ? 'rtl' : 'ltr'
+                        contentsLangDirection: isRTL ? 'rtl' : 'ltr',
+                        // Simplified toolbar with only essential tools
+                        toolbar: [
+                            { name: 'basicstyles', items: ['Bold', 'Italic', 'Underline'] },
+                            { name: 'paragraph', items: ['NumberedList', 'BulletedList'] },
+                            { name: 'links', items: ['Link'] },
+                            { name: 'tools', items: ['Maximize'] }
+                        ],
+                        removeButtons: '',
+                        removePlugins: 'elementspath',
+                        resize_enabled: false
                     });
                     console.log('CKEDITOR initialized successfully for:', descriptionId, 'Editor:', editor, 'Direction:', isRTL ? 'RTL' : 'LTR');
+
+                    // Auto-save on blur (when user clicks outside the editor)
+                    editor.on('blur', function() {
+                        console.log('CKEditor blur event - auto-saving...');
+
+                        // Check if in view mode - don't save
+                        var isViewMode = $("#isView").val() === "1";
+                        if (isViewMode) {
+                            console.log('View mode - skipping auto-save on blur');
+                            return;
+                        }
+
+                        // Get current finding ID from checked radio button
+                        var currentFindingId = $("input[name='findingId']:checked").val();
+                        if (!currentFindingId) {
+                            console.log('No finding selected - skipping auto-save on blur');
+                            return;
+                        }
+
+                        // Get question ID from hidden field
+                        var questionId = $("#QuestionId").val();
+                        if (questionId && typeof window['save' + questionId] === 'function') {
+                            window['save' + questionId](currentFindingId);
+                        }
+                    });
                 } catch (e) {
                     console.error('Error initializing CKEDITOR:', e);
                 }
@@ -1528,15 +1664,20 @@
                     return false;
                 }
 
+                // Show Report Finding toggle for Compliant and Non-Compliant
                 if (id == 1 || id == 2) {
                     $("#isFinding").show();
-                    // ✅ Show reportFinding toggle as TRUE visually (but don't save true yet)
                     window.reportFindingChangedProgrammatically = true;
                     $("input[name='reportFinding']").prop("checked", true);
 
-                    // Track that we're waiting for finding modal to save
-                    window.pendingFindingForCompliantNonCompliant = true;
-                    window.findingWasSavedForQuestion = false;
+                    // Only track pending finding for Non-Compliant (id == 2)
+                    if (id == 2) {
+                        window.pendingFindingForCompliantNonCompliant = true;
+                        window.findingWasSavedForQuestion = false;
+                    } else {
+                        // Compliant - no pending finding modal needed
+                        window.pendingFindingForCompliantNonCompliant = false;
+                    }
 
                     var messageLength = editorInstance.getData().replace(/<[^>]*>/gi, '').length;
                     if (!messageLength) {
@@ -1555,20 +1696,26 @@
                     }
                 }
 
-                // ✅ Temporarily set reportFinding to false before save (will be set true only after finding is saved)
+                // For Non-Compliant: Temporarily set reportFinding to false before save (will be set true only after finding is saved)
+                // For Compliant: Save with reportFinding = true directly
                 var originalReportFindingState = $("input[name='reportFinding']").prop("checked");
-                window.reportFindingChangedProgrammatically = true;
-                $("input[name='reportFinding']").prop("checked", false);
+                if (id == 2) {
+                    // Non-Compliant: save as false first, will be true after finding modal saves
+                    window.reportFindingChangedProgrammatically = true;
+                    $("input[name='reportFinding']").prop("checked", false);
+                }
 
-                // Save the question with reportFinding = false
+                // Save the question
                 window['save' + questionId](id);
 
-                // Restore the visual state (toggle shows true, but saved as false)
-                window.reportFindingChangedProgrammatically = true;
-                $("input[name='reportFinding']").prop("checked", originalReportFindingState);
+                // Restore the visual state for Non-Compliant
+                if (id == 2) {
+                    window.reportFindingChangedProgrammatically = true;
+                    $("input[name='reportFinding']").prop("checked", originalReportFindingState);
+                }
 
-                // If Compliant or Non-Compliant, open finding modal after save
-                if (id == 1 || id == 2) {
+                // ONLY for Non-Compliant (id == 2), open finding modal after save
+                if (id == 2) {
                     // Open finding modal after a small delay to ensure save completes
                     setTimeout(function() {
                         var planId = $("#InternalAuditPlanId").val();

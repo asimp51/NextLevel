@@ -6,6 +6,7 @@
 
         var _internalAuditSchedulesService = abp.services.app.internalAuditSchedules;
         var _internalAuditPlansService = abp.services.app.internalAuditPlans;
+        var _internalAuditPlanChecklistsService = abp.services.app.internalAuditPlanChecklists;
 
 
         $('.date-picker').datetimepicker({
@@ -45,6 +46,13 @@
         abp.event.on('app.SendEmail', function () {
             debugger
             _sendEmailModal.open();
+        });
+
+        // Modal for sending plan file via email (when isPlanUpload = 2)
+        var _sendPlanFileEmailModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/InternalAuditSchedules/SendPlanFileEmail',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/InternalAuditSchedules/_SendPlanFileEmail.js',
+            modalClass: 'SendPlanFileEmailModal'
         });
 
 
@@ -285,55 +293,96 @@
 
                             },
                             {
-                                text: app.localize('ViewPlan'),
+                                text: app.localize('DetachChecklist'),
                                 visible: function (data) {
-                                    if (data.record.internalAuditSchedule.status == 4 || data.record.internalAuditSchedule.auditTypeId == 5 || data.record.internalAuditSchedule.auditTypeId == 6)
+                                    // Show only if checklist is attached AND user is admin or auditor
+                                    if (data.record.internalAuditPlanChecklist == null) {
                                         return false;
-                                    else {
-                                        return true;
                                     }
-
+                                    // Check if user is admin or is the auditor for this schedule
+                                    var isAdmin = abp.auth.hasPermission('Pages.Administration');
+                                    var isAuditor = data.record.internalAuditSchedule.isAuditor === true;
+                                    return isAdmin || isAuditor;
                                 },
                                 action: function (data) {
-                                    debugger
-                                    var Id = data.record.internalAuditPlan.id;
-                                    // var IsCompleted = data.record.managementReview.isCompleted;
-                                    if (Id != "")
-                                        //   _ViewPlanModal.open({ id: Id});
-                                        window.open("/App/InternalAuditPlans/AuditPlanReport/" + Id, '_blank');
+                                    var checklistId = data.record.internalAuditPlanChecklist.id;
+                                    var checklistType = data.record.internalAuditPlanChecklist.type == 1
+                                        ? app.localize('ByClause')
+                                        : app.localize('ByProcess');
 
+                                    abp.message.confirm(
+                                        app.localize('DetachChecklistConfirmationMessage') || 'Are you sure you want to detach this checklist? All audit data associated with this checklist will be removed.',
+                                        app.localize('DetachChecklist') + ' (' + checklistType + ')',
+                                        function (isConfirmed) {
+                                            if (isConfirmed) {
+                                                abp.ui.setBusy();
+                                                _internalAuditPlanChecklistsService.delete({
+                                                    id: checklistId
+                                                }).done(function () {
+                                                    abp.notify.success(app.localize('ChecklistDetachedSuccessfully') || 'Checklist has been detached successfully.');
+                                                    dataTable.ajax.reload();
+                                                }).always(function () {
+                                                    abp.ui.clearBusy();
+                                                });
+                                            }
+                                        }
+                                    );
+                                },
+                                iconStyle: "fal fa-unlink pr-2 text-danger"
+                            },
+                            {
+                                text: app.localize('ViewPlan'),
+                                visible: function (data) {
+                                    // Hide if status is cancelled (4) or audit type is 5 or 6
+                                    if (data.record.internalAuditSchedule.status == 4 || data.record.internalAuditSchedule.auditTypeId == 5 || data.record.internalAuditSchedule.auditTypeId == 6)
+                                        return false;
+                                    // Hide if no plan exists
+                                    if (data.record.internalAuditPlan == null)
+                                        return false;
+                                    // Hide if isPlanUpload = 3 (No Plan)
+                                    if (data.record.internalAuditPlan.isPlanUpload == 3)
+                                        return false;
+                                    return true;
+                                },
+                                action: function (data) {
+                                    var plan = data.record.internalAuditPlan;
+                                    if (plan == null || !plan.id) {
+                                        abp.notify.warn(app.localize('NoPlanFound'));
+                                        return;
+                                    }
 
+                                    var isPlanUpload = plan.isPlanUpload;
+
+                                    if (isPlanUpload == 2) {
+                                        // Uploaded file - open blob file in new tab
+                                        window.open(abp.appPath + "App/InternalAuditPlans/DownloadAuditPlanFile?id=" + plan.id, '_blank');
+                                    } else {
+                                        // Created plan (isPlanUpload = 1 or default) - open AuditPlanReport
+                                        window.open(abp.appPath + "App/InternalAuditPlans/AuditPlanReport/" + plan.id, '_blank');
+                                    }
                                 },
                                 iconStyle: "fas fa-file-search pr-2"
 
                             },
-                            //{
-                            //    text: app.localize('SendAuditPlan'),
-                            //    visible: function (data) {
-                            //        if (data.record.internalAuditSchedule.status == 4 || data.record.internalAuditSchedule.auditTypeId == 5 || data.record.internalAuditSchedule.auditTypeId == 6)
-                            //            return false;
-                            //        else {
-                            //            return true;
-                            //        }
-
-                            //    },
-                            //    action: function (data) {
-                            //        debugger
-                            //        var Id = data.record.internalAuditPlan.id;
-
-                            //        abp.ui.setBusy();
-                            //        _internalAuditPlansService.sendAndNotify({
-                            //            id: Id
-                            //        }).done(function (data) {
-                            //            abp.notify.success(app.localize('NotificationHasBeenSent'));
-
-                            //        }).always(function () {
-                            //            abp.ui.clearBusy();
-                            //        });
-                            //    },
-                            //    iconStyle: "fas fa-paper-plane pr-2"
-
-                            //},
+                            {
+                                text: app.localize('EmailPlan'),
+                                visible: function (data) {
+                                    // Only show if isPlanUpload = 2 (uploaded file exists)
+                                    if (data.record.internalAuditPlan == null)
+                                        return false;
+                                    return data.record.internalAuditPlan.isPlanUpload == 2;
+                                },
+                                action: function (data) {
+                                    var plan = data.record.internalAuditPlan;
+                                    if (plan == null || !plan.id) {
+                                        abp.notify.warn(app.localize('NoPlanFound'));
+                                        return;
+                                    }
+                                    // Open email modal for plan file
+                                    _sendPlanFileEmailModal.open({ planId: plan.id });
+                                },
+                                iconStyle: "fas fa-envelope pr-2"
+                            },
                             {
                                 text: app.localize("GenerateReport"),
                                 visible: function (data) {

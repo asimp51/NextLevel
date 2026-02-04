@@ -97,6 +97,15 @@
             font-size: 0.95rem;
             display: flex;
             align-items: center;
+        }
+        .objective-checkbox {
+            width: 18px !important;
+            height: 18px !important;
+            margin-right: 10px;
+            cursor: pointer;
+            accent-color: #fff;
+            display: flex;
+            align-items: center;
             gap: 10px;
         }
         .objective-header i {
@@ -354,15 +363,22 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-md-3">
-                    <button type="button" class="btn btn-primary btn-sm mr-2" id="btnApplyFilter">
-                        <i class="fas fa-filter mr-1"></i> @L("ApplyFilter")
+                <div class="col-md-2">
+                    <button type="button" class="btn btn-primary btn-sm mr-1" id="btnApplyFilter">
+                        <i class="fas fa-filter"></i> @L("ApplyFilter")
                     </button>
                     <button type="button" class="btn btn-outline-secondary btn-sm" id="btnClearFilter">
-                        <i class="fas fa-times mr-1"></i> @L("Clear")
+                        <i class="fas fa-times"></i>
                     </button>
                 </div>
-                <div class="col-md-3 text-right">
+                <div class="col-md-5 text-right">
+                    <button type="button" class="btn btn-outline-primary btn-sm" id="btnSelectAll" title="@L("SelectAll")">
+                        <i class="fas fa-check-double"></i> @L("SelectAll")
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" id="btnDeselectAll" title="@L("DeselectAll")">
+                        <i class="far fa-square"></i> @L("DeselectAll")
+                    </button>
+                    <span class="badge badge-primary ml-1 mr-1" id="selectedCount" style="font-size: 12px; padding: 6px 10px;">0/0</span>
                     <button type="button" class="btn btn-success btn-sm" id="btnDownloadPdf">
                         <i class="fas fa-file-pdf mr-1"></i> @L("DownloadPDF")
                     </button>

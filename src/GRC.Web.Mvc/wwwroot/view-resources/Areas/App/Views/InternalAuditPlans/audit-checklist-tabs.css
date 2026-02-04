@@ -31,6 +31,36 @@ html[lang="ar-SA"] .horizontal-tabs-header {
 }
 
 /* ========================================================================
+   Desktop View Override - Fix for mobile to desktop switching
+   Ensures that on desktop (>768px), active content is always visible
+   regardless of mobile accordion classes
+   ======================================================================== */
+@media (min-width: 769px) {
+    /* On desktop, always show active tab panes even if they have accordion classes */
+    .tab-pane.active,
+    .tab-pane.resp-tab-content-active {
+        display: block !important;
+    }
+
+    /* On desktop, hide inactive tab panes */
+    .tab-pane:not(.active):not(.resp-tab-content-active) {
+        display: none !important;
+    }
+
+    /* On desktop, always show active clause content */
+    .clause-content.active,
+    .clause-content.resp-tab-content-active {
+        display: block !important;
+    }
+
+    /* Override accordion-closed on desktop for active content */
+    .tab-pane.active.resp-accordion-closed,
+    .clause-content.active.resp-accordion-closed {
+        display: block !important;
+    }
+}
+
+/* ========================================================================
    Horizontal Tabs - Complete RTL Support
    ======================================================================== */
 
@@ -666,6 +696,18 @@ html[lang="ar-SA"] h2.resp-accordion .resp-arrow {
 .page-link:focus {
     outline: 2px solid #341F97;
     outline-offset: 2px;
+}
+
+/* Remove double border when tab is both focused and active */
+.nav-link:focus.active,
+.horizontal-nav .nav-link:focus.active,
+.vertical-nav .nav-link:focus.active {
+    outline: none;
+}
+
+/* Also remove outline on click (focus-visible for keyboard only) */
+.nav-link:focus:not(:focus-visible) {
+    outline: none;
 }
 
 /* High contrast mode support */

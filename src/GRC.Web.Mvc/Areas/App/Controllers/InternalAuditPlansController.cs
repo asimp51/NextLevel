@@ -254,6 +254,23 @@ namespace GRC.Web.Areas.App.Controllers
             return Json(new { success = true });
         }
 
+        /// <summary>
+        /// Send email with plan file attachment to selected users
+        /// </summary>
+        [HttpPost]
+        public async Task<JsonResult> SendPlanFileEmail(int planId, List<long> userIds, string emailBody)
+        {
+            try
+            {
+                await _internalAuditPlansAppService.SendPlanFileEmail(planId, userIds, emailBody);
+                return Json(new { success = true });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
         [HttpGet]
         public async Task<ActionResult> DownloadQuestionEvidenceFile(int questionId)
         {
@@ -1749,6 +1766,46 @@ namespace GRC.Web.Areas.App.Controllers
         {
             try
             {
+                var result = await _auditQuestionJsonAppService.AddCommunication(input);
+                return Json(new { success = true, data = result, message = L("SavedSuccessfully") });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// Add communication with file attachments using FormData
+        /// This endpoint is used when files are attached to the communication
+        /// </summary>
+        [HttpPost]
+        public async Task<JsonResult> AddCommunicationWithFiles(
+            int internalAuditPlanChecklistId,
+            string questionGuid,
+            string receiverId,
+            string message,
+            bool requestMoreInfo,
+            List<IFormFile> files)
+        {
+            try
+            {
+                // Parse receiverId to long? (nullable for broadcast messages)
+                long? parsedReceiverId = null;
+                if (!string.IsNullOrEmpty(receiverId) && long.TryParse(receiverId, out long rid) && rid > 0)
+                {
+                    parsedReceiverId = rid;
+                }
+
+                var input = new AddCommunicationInput
+                {
+                    InternalAuditPlanChecklistId = internalAuditPlanChecklistId,
+                    QuestionGuid = questionGuid,
+                    ReceiverId = parsedReceiverId,
+                    Message = message,
+                    Files = files
+                };
+
                 var result = await _auditQuestionJsonAppService.AddCommunication(input);
                 return Json(new { success = true, data = result, message = L("SavedSuccessfully") });
             }

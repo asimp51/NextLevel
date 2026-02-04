@@ -7134,6 +7134,106 @@ namespace GRC.InternalAudit
 
         #endregion
 
+        #region Send Plan File Email
+
+        /// <summary>
+        /// Send email with plan file attachment to selected users
+        /// </summary>
+        public async Task SendPlanFileEmail(int planId, List<long> userIds, string emailBody)
+        {
+            // Get the plan
+            var plan = await _internalAuditPlanRepository.FirstOrDefaultAsync(planId);
+            if (plan == null)
+            {
+                throw new UserFriendlyException(L("PlanNotFound"));
+            }
+
+            // Check if plan has a file
+            if (string.IsNullOrEmpty(plan.FilePath))
+            {
+                throw new UserFriendlyException(L("NoPlanFileAvailable"));
+            }
+
+            // Download file from blob storage
+            byte[] fileBytes;
+            try
+            {
+                fileBytes = await DownloadAuditPlanDocument(plan.FilePath);
+            }
+            catch (Exception ex)
+            {
+                Logger.Error("Error downloading plan file from blob storage", ex);
+                throw new UserFriendlyException(L("ErrorDownloadingPlanFile"));
+            }
+
+            // Get users
+            var users = await _userRepository.GetAll()
+                .Where(u => userIds.Contains(u.Id) && !string.IsNullOrEmpty(u.EmailAddress))
+                .ToListAsync();
+
+            if (!users.Any())
+            {
+                throw new UserFriendlyException(L("NoValidRecipientsFound"));
+            }
+
+            // Prepare file name with extension
+            var fileName = plan.FileName + plan.FileExtension;
+
+            // Get sender info
+            var currentUser = await _userManager.GetUserByIdAsync(AbpSession.UserId.Value);
+            var senderName = currentUser?.FullName ?? "System";
+
+            // Send email to each user
+            foreach (var user in users)
+            {
+                try
+                {
+                    using (var ms = new MemoryStream(fileBytes))
+                    {
+                        var attachment = new System.Net.Mail.Attachment(ms, fileName, plan.ContentType ?? "application/octet-stream");
+
+                        var mail = new MailMessage
+                        {
+                            Subject = L("AuditPlanDocument"),
+                            Body = !string.IsNullOrEmpty(emailBody) ? emailBody : $"<p>{L("PleaseReviewTheAttachedAuditPlanDocument")}</p>",
+                            IsBodyHtml = true
+                        };
+                        mail.To.Add(user.EmailAddress);
+                        mail.Attachments.Add(attachment);
+
+                        await _emailSender.SendAsync(mail);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Logger.Error($"Error sending plan file email to user {user.EmailAddress}", ex);
+                    // Continue sending to other users even if one fails
+                }
+            }
+        }
+
+        /// <summary>
+        /// Get plan file info for the email modal
+        /// </summary>
+        public async Task<InternalAuditPlanFileDto> GetPlanFileInfo(int planId)
+        {
+            var plan = await _internalAuditPlanRepository.FirstOrDefaultAsync(planId);
+            if (plan == null)
+            {
+                return null;
+            }
+
+            return new InternalAuditPlanFileDto
+            {
+                FileName = plan.FileName,
+                FilePath = plan.FilePath,
+                FileExtension = plan.FileExtension,
+                ContentType = plan.ContentType,
+                FileSize = plan.FileSize ?? 0
+            };
+        }
+
+        #endregion
 
     }
 }

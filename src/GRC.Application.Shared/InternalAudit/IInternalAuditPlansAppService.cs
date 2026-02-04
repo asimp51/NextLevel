@@ -74,6 +74,16 @@ namespace GRC.InternalAudit
 
         Task DeleteAuditPlanFile(int planId);
 
+        /// <summary>
+        /// Send email with plan file attachment to selected users
+        /// </summary>
+        Task SendPlanFileEmail(int planId, List<long> userIds, string emailBody);
+
+        /// <summary>
+        /// Get plan file info for the email modal
+        /// </summary>
+        Task<InternalAuditPlanFileDto> GetPlanFileInfo(int planId);
+
         Task<object> GetChecklistViewData(int checklistId, int chklistType);
 
         Task<string> GetMemberedAuditCriteriaNamesForPlan(int scheduleId);

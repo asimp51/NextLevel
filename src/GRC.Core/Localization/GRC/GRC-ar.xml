@@ -3496,6 +3496,9 @@
 				<text name="NoChecklistsAvailable">لا توجد قوائم مراجعة متاحة</text>
 				<text name="CreateChecklistInSetup">يرجى إنشاء قائمة مراجعة في صفحة إعداد الفحص أولاً.</text>
 				<text name="ChecklistAttachedSuccessfully">تم إرفاق قائمة المراجعة بنجاح</text>
+				<text name="DetachChecklist">فصل قائمة المراجعة</text>
+				<text name="DetachChecklistConfirmationMessage">هل أنت متأكد من فصل قائمة المراجعة هذه؟ سيتم إزالة جميع بيانات التدقيق المرتبطة بها.</text>
+				<text name="ChecklistDetachedSuccessfully">تم فصل قائمة المراجعة بنجاح</text>
 				<text name="PleaseSelectChecklist">يرجى اختيار قائمة مراجعة</text>
 				<text name="SelectProcesses">اختر العمليات</text>
 				<text name="NoProcessesAvailable">لا توجد عمليات متاحة</text>
@@ -3563,6 +3566,9 @@
 				<text name="ExpandAll">توسيع الكل</text>
 				<text name="CollapseAll">طي الكل</text>
 				<text name="ObjectivesComprehensiveReport">التقرير الشامل للأهداف</text>
+				<text name="ObjectivesReport">تقرير الأهداف</text>
+				<text name="Page">صفحة</text>
+				<text name="Of">من</text>
 				<text name="SelectObjectiveTypeToViewReport">اختر نوع الهدف لعرض التقرير</text>
 				<text name="SelectFromDropdownAbove">اختر من القائمة أعلاه</text>
 				<text name="KeyResultsAndProgress">النتائج الرئيسية والتقدم</text>
@@ -4092,6 +4098,15 @@
 				<text name="TestEmail_Body">هذا بريد إلكتروني اختباري.</text>
 				<text name="TestEmailSentSuccessfully">تم إرسال البريد الإلكتروني الاختباري بنجاح.</text>
 				<text name="EmailSentSuccessfully">تم إرسال البريد الإلكتروني بنجاح.</text>
+				<text name="ErrorSendingEmail">خطأ في إرسال البريد الإلكتروني.</text>
+				<text name="PlanNotFound">لم يتم العثور على الخطة.</text>
+				<text name="NoPlanFileAvailable">لا يوجد ملف خطة متاح.</text>
+				<text name="ErrorDownloadingPlanFile">خطأ في تنزيل ملف الخطة.</text>
+				<text name="NoValidRecipientsFound">لم يتم العثور على مستلمين صالحين.</text>
+				<text name="AuditPlanDocument">وثيقة خطة التدقيق</text>
+				<text name="PleaseReviewTheAttachedAuditPlanDocument">يرجى مراجعة وثيقة خطة التدقيق المرفقة.</text>
+				<text name="EmailPlan">إرسال الخطة بالبريد</text>
+				<text name="PleaseSelectAtLeastOneRecipient">يرجى اختيار مستلم واحد على الأقل.</text>
 
 				<text name="WebSiteLogs">سجلات موقع الويب</text>
 				<text name="WebSiteLogsHeaderInfo">يمكنك رؤية أحدث السجلات في هذه الصفحة أو تنزيل جميع السجلات في ملف مضغوط واحد.</text>
@@ -9902,6 +9917,7 @@
 		<text name="EmployeeList">قائمة الموظفين</text>
 		<text name="SearchUser">البحث عن مستخدم</text>
 		<text name="PleaseSelectAtLeastOneUser">يرجى اختيار مستخدم واحد على الأقل</text>
+		<text name="PleaseSelectAtLeastOneObjective">يرجى اختيار هدف واحد على الأقل</text>
 
 		<!-- NC Details Page -->
 		<text name="NonConformityDetails">تفاصيل عدم المطابقة</text>

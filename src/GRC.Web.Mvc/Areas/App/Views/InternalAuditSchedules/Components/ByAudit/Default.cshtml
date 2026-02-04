@@ -896,7 +896,7 @@
 
                                 if (hasCommunication) {
                                     const comm = question.Communications[0];
-                                    const messageCount = comm.Attachments?.length || 0;
+                                    const messageCount = question.Communications?.length || 0;
                                     let colorClass = "text-warning"; // Default: In Discussion (orange)
 
                                     // Determine color based on resolution status
@@ -1558,7 +1558,7 @@
                                                                     @if (question.Communications != null && question.Communications.Any())
                                                                     {
                                                                             var comm = question.Communications.First();
-                                                                            var messageCount = comm.Attachments?.Count ?? 0;
+                                                                            var messageCount = question.Communications.Count();
                                                                             var colorClass = "text-warning";
 
                                                                             if (!string.IsNullOrEmpty(question.ResolutionType))
@@ -1641,7 +1641,7 @@
                                                             @if (question.Communications != null && question.Communications.Any())
                                                             {
                                                                     var comm = question.Communications.First();
-                                                                    var messageCount = comm.Attachments?.Count ?? 0;
+                                                                    var messageCount = question.Communications.Count();
                                                                     var colorClass = "text-warning";
 
                                                                     if (!string.IsNullOrEmpty(question.ResolutionType))
