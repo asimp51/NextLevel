@@ -71,6 +71,8 @@ using System.Windows.Forms;
 using System.Text;
 using Syncfusion.HtmlConverter;
 using Syncfusion.Pdf;
+using Syncfusion.Pdf.Graphics;
+using Syncfusion.Pdf.Interactive;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -426,8 +428,15 @@ namespace GRC.Web.Areas.App.Controllers
                     }
                 }
 
-                // Build HTML content
-                var htmlContent = BuildPdfHtml(input.Objectives, logoDataUrl, companyName, input.FromDate, input.ToDate);
+                // Get localized strings
+                var reportTitle = L("ObjectivesReport");
+                var generatedOnText = L("GeneratedOn");
+                var filterText = L("Filter");
+                var fromText = L("From");
+                var toText = L("To");
+
+                // Build HTML content with header
+                var htmlContent = BuildPdfHtml(input.Objectives, logoDataUrl, companyName, input.FromDate, input.ToDate, reportTitle, generatedOnText, filterText, fromText, toText);
 
                 // Convert to PDF using Syncfusion HtmlConverter with Blink engine (Chromium-based)
                 var pdfBytes = await GeneratePdfFromHtml(htmlContent);
@@ -442,7 +451,7 @@ namespace GRC.Web.Areas.App.Controllers
             }
         }
 
-        private string BuildPdfHtml(List<ObjectiveReportItem> objectives, string logoUrl, string companyName, string fromDate, string toDate)
+        private string BuildPdfHtml(List<ObjectiveReportItem> objectives, string logoUrl, string companyName, string fromDate, string toDate, string reportTitle, string generatedOnText, string filterText, string fromText, string toText)
         {
             var sb = new StringBuilder();
             sb.AppendLine("<!DOCTYPE html>");
@@ -452,27 +461,16 @@ namespace GRC.Web.Areas.App.Controllers
             // Modern CSS with flexbox - fully supported by Blink (Chromium) rendering engine
             sb.AppendLine(@"
                 * { box-sizing: border-box; }
-                body { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; font-size: 11px; color: #333; margin: 0; padding: 20px; background: #fff; }
+                body { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; font-size: 11px; color: #333; margin: 0; padding: 10px 20px; background: #fff; }
 
-                /* Header with flexbox */
-                .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #000080; margin-bottom: 20px; padding-bottom: 12px; }
-                .logo-section { flex: 0 0 auto; }
-                .logo-section img { max-height: 60px; max-width: 180px; }
-                .logo-section .company-name { font-size: 18px; font-weight: bold; color: #000080; }
+                /* Report Header */
+                .report-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 15px; margin-bottom: 20px; border-bottom: 3px solid #000080; }
+                .logo-section img { max-height: 50px; max-width: 150px; }
+                .logo-section .company-name { font-size: 16px; font-weight: bold; color: #000080; }
                 .title-section { text-align: right; }
-                .title-section h1 { margin: 0; color: #000080; font-size: 20px; font-weight: bold; }
-                .title-section p { margin: 4px 0 0; color: #666; font-size: 11px; }
-
-                /* Stats row with flexbox */
-                .stats-row { display: flex; gap: 12px; margin-bottom: 20px; }
-                .stat-card { flex: 1; text-align: center; padding: 12px 10px; border-radius: 6px; }
-                .stat-total { background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%); border: 1px solid #2196f3; }
-                .stat-completed { background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%); border: 1px solid #28a745; }
-                .stat-ontrack { background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%); border: 1px solid #17a2b8; }
-                .stat-atrisk { background: linear-gradient(135deg, #fff8e1 0%, #ffecb3 100%); border: 1px solid #ffc107; }
-                .stat-overdue { background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%); border: 1px solid #dc3545; }
-                .stat-value { font-size: 24px; font-weight: bold; color: #333; display: block; }
-                .stat-label { font-size: 10px; color: #555; display: block; margin-top: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+                .title-section h1 { margin: 0; color: #000080; font-size: 18px; font-weight: bold; }
+                .title-section p { margin: 3px 0 0; color: #666; font-size: 10px; }
+                .filter-info { color: #333; font-size: 10px; background: #f0f4ff; padding: 3px 8px; border-radius: 3px; display: inline-block; margin-top: 5px; }
 
                 /* Objective Card */
                 .objective-card { margin-bottom: 16px; border: 1px solid #ddd; border-radius: 8px; overflow: hidden; page-break-inside: avoid; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
@@ -518,8 +516,8 @@ namespace GRC.Web.Areas.App.Controllers
             ");
             sb.AppendLine("</style></head><body>");
 
-            // Header with logo using flexbox
-            sb.AppendLine("<div class='header'>");
+            // Report Header with logo
+            sb.AppendLine("<div class='report-header'>");
             sb.AppendLine("<div class='logo-section'>");
             if (!string.IsNullOrEmpty(logoUrl))
             {
@@ -531,16 +529,32 @@ namespace GRC.Web.Areas.App.Controllers
             }
             sb.AppendLine("</div>");
             sb.AppendLine("<div class='title-section'>");
-            sb.AppendLine($"<h1>{L("ObjectivesComprehensiveReport")}</h1>");
-            sb.AppendLine($"<p>{L("GeneratedOn")}: {DateTime.Now:dd-MMM-yyyy}</p>");
+            sb.AppendLine($"<h1>{reportTitle}</h1>");
+            sb.AppendLine($"<p>{generatedOnText}: {DateTime.Now:dd-MMM-yyyy}</p>");
+
+            // Show filter only if dates are provided
             if (!string.IsNullOrEmpty(fromDate) || !string.IsNullOrEmpty(toDate))
             {
-                sb.AppendLine($"<p>{L("Period")}: {fromDate ?? "-"} - {toDate ?? "-"}</p>");
+                var filterDisplay = "";
+                if (!string.IsNullOrEmpty(fromDate) && !string.IsNullOrEmpty(toDate))
+                {
+                    filterDisplay = $"{filterText}: {fromDate} - {toDate}";
+                }
+                else if (!string.IsNullOrEmpty(fromDate))
+                {
+                    filterDisplay = $"{filterText}: {fromText} {fromDate}";
+                }
+                else if (!string.IsNullOrEmpty(toDate))
+                {
+                    filterDisplay = $"{filterText}: {toText} {toDate}";
+                }
+                sb.AppendLine($"<span class='filter-info'>{filterDisplay}</span>");
             }
+
             sb.AppendLine("</div>");
             sb.AppendLine("</div>");
 
-            // Objectives content (no stats cards as per user request)
+            // Objectives content
             if (objectives != null && objectives.Any())
             {
                 // Objectives content
@@ -678,6 +692,11 @@ namespace GRC.Web.Areas.App.Controllers
         /// </summary>
         private async Task<byte[]> GeneratePdfFromHtml(string htmlContent)
         {
+            // Get localized strings before Task.Run (threading safety)
+            var pageText = L("Page");
+            var ofText = L("Of");
+            var reportTitle = L("ObjectivesReport");
+
             return await Task.Run(() =>
             {
                 var htmlConverter = new HtmlToPdfConverter(HtmlRenderingEngine.Blink);
@@ -686,8 +705,8 @@ namespace GRC.Web.Areas.App.Controllers
                 {
                     Margin = new Syncfusion.Pdf.Graphics.PdfMargins
                     {
-                        Top = 20,
-                        Bottom = 25,
+                        Top = 50,
+                        Bottom = 40,
                         Left = 15,
                         Right = 15
                     },
@@ -695,6 +714,38 @@ namespace GRC.Web.Areas.App.Controllers
                     EnableJavaScript = true,
                     ViewPortSize = new Syncfusion.Drawing.Size(1024, 0)
                 };
+
+                // Create header template with native PDF drawing (more reliable)
+                var headerTemplate = new PdfPageTemplateElement(new Syncfusion.Drawing.RectangleF(0, 0, 565, 40));
+                var headerFont = new PdfStandardFont(PdfFontFamily.Helvetica, 10, PdfFontStyle.Bold);
+                var headerBrush = new PdfSolidBrush(new PdfColor(0, 0, 128)); // Navy blue
+                var grayBrush = new PdfSolidBrush(new PdfColor(102, 102, 102));
+                var linePen = new PdfPen(new PdfColor(0, 0, 128), 2);
+
+                // Draw header line
+                headerTemplate.Graphics.DrawLine(linePen, 0, 38, 565, 38);
+
+                blinkConverterSettings.PdfHeader = headerTemplate;
+
+                // Create footer template with page numbers
+                var footerTemplate = new PdfPageTemplateElement(new Syncfusion.Drawing.RectangleF(0, 0, 565, 30));
+                var footerFont = new PdfStandardFont(PdfFontFamily.Helvetica, 9);
+                var footerBrush = new PdfSolidBrush(new PdfColor(102, 102, 102));
+                var footerLinePen = new PdfPen(new PdfColor(200, 200, 200), 1);
+
+                // Draw footer line
+                footerTemplate.Graphics.DrawLine(footerLinePen, 0, 0, 565, 0);
+
+                // Draw report title on left
+                footerTemplate.Graphics.DrawString(reportTitle, footerFont, footerBrush, new Syncfusion.Drawing.PointF(0, 8));
+
+                // Draw page numbers on right using automatic fields
+                var pageNumberField = new PdfPageNumberField(footerFont, footerBrush);
+                var pageCountField = new PdfPageCountField(footerFont, footerBrush);
+                var compositeField = new PdfCompositeField(footerFont, footerBrush, pageText + " {0} " + ofText + " {1}", pageNumberField, pageCountField);
+                compositeField.Draw(footerTemplate.Graphics, new Syncfusion.Drawing.PointF(480, 8));
+
+                blinkConverterSettings.PdfFooter = footerTemplate;
 
                 htmlConverter.ConverterSettings = blinkConverterSettings;
 

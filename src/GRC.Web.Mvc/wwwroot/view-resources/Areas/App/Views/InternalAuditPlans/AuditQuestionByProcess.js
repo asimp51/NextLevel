@@ -426,9 +426,13 @@
                 $('.horizontal-nav .nav-link').removeClass('active');
                 $this.addClass('active');
 
-                // Show target content
-                $('.horizontal-tab-content .tab-pane').removeClass('active');
-                $(target).addClass('active');
+                // Show target content - handle ALL responsive classes
+                $('.horizontal-tab-content .tab-pane').removeClass('active resp-tab-content-active').addClass('resp-accordion-closed');
+                $(target).addClass('active resp-tab-content-active').removeClass('resp-accordion-closed');
+
+                // Also update mobile accordion headers
+                $('h2.resp-accordion.master-accordion').removeClass('resp-tab-active');
+                $('h2.resp-accordion.master-accordion[data-process-id="' + processId + '"]').addClass('resp-tab-active');
 
                 // Clear ALL Qpartial containers to prevent duplicate content
                 $('[id$="Qpartial"]').empty();

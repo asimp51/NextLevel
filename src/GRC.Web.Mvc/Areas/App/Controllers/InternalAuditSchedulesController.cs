@@ -722,12 +722,12 @@ namespace GRC.Web.Areas.App.Controllers
 			ViewBag.UserList = await _internalAuditSchedulesAppService.UserListWithDepartment();
 			ViewBag.PlanId = planId;
 
-			// Get the plan file info
-			var plan = await _internalAuditPlanRepository.FirstOrDefaultAsync(planId);
-			if (plan != null)
+			// Get the plan file info using AppService
+			var planFileInfo = await _internalAuditPlansAppService.GetPlanFileInfo(planId);
+			if (planFileInfo != null)
 			{
-				ViewBag.PlanFileName = plan.FileName + plan.FileExtension;
-				ViewBag.PlanFilePath = plan.FilePath;
+				ViewBag.PlanFileName = planFileInfo.FileName + planFileInfo.FileExtension;
+				ViewBag.PlanFilePath = planFileInfo.FilePath;
 			}
 
 			return PartialView("_SendPlanFileEmail");

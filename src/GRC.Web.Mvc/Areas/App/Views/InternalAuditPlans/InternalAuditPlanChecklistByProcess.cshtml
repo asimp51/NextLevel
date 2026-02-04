@@ -86,17 +86,15 @@
     <h1 class="subheader-title">
         <i class="subheader-icon fal fa-users-class"></i>@L("ChecklistQuestions")
     </h1>
-    <a href="\App\InternalAuditSchedules\Index" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fal fa-arrow-left"></i> @L("Home")</a>
+    <div class="subheader-actions">
+        <button id="@Model.AuditScheduleId" name="isfinish" class="btn btn-success btn-sm mt-3 mr-2 waves-effect waves-themed finishplan" title="@L("CompleteAudit")">
+            <i class="fal fa-check"></i> @L("CompleteAudit")
+        </button>
+        <a href="\App\InternalAuditSchedules\Index" class="btn btn-danger btn-sm mt-3 waves-effect waves-themed"><i class="fal fa-arrow-left"></i> @L("Home")</a>
+    </div>
 </div>
 
-<div class="panel-toolbar">
-    <button id="@Model.AuditScheduleId" name="isfinish" class="btn btn-icon btn-sm btn-primary mr-1 shadow-0 waves-effect waves-themed finishplan">
-        <i class="fal fa-check"></i>
-    </button>
-    <button id="@Model.AuditScheduleId" class="btn btn-icon btn-sm btn-primary mr-1 shadow-0 waves-effect waves-themed" data-toggle="modal" data-target=".js-modal-messenger">
-        <i class="fal fa-comments"></i>
-    </button>
-</div>
+@* Complete Audit button moved to subheader *@
 
 <!-- Hidden fields for JavaScript -->
 <input type="hidden" id="SubClauseText" value="@data[0].SubClause[0].ClauseName" />

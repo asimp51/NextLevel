@@ -3566,6 +3566,9 @@
 				<text name="ExpandAll">توسيع الكل</text>
 				<text name="CollapseAll">طي الكل</text>
 				<text name="ObjectivesComprehensiveReport">التقرير الشامل للأهداف</text>
+				<text name="ObjectivesReport">تقرير الأهداف</text>
+				<text name="Page">صفحة</text>
+				<text name="Of">من</text>
 				<text name="SelectObjectiveTypeToViewReport">اختر نوع الهدف لعرض التقرير</text>
 				<text name="SelectFromDropdownAbove">اختر من القائمة أعلاه</text>
 				<text name="KeyResultsAndProgress">النتائج الرئيسية والتقدم</text>
@@ -9914,6 +9917,7 @@
 		<text name="EmployeeList">قائمة الموظفين</text>
 		<text name="SearchUser">البحث عن مستخدم</text>
 		<text name="PleaseSelectAtLeastOneUser">يرجى اختيار مستخدم واحد على الأقل</text>
+		<text name="PleaseSelectAtLeastOneObjective">يرجى اختيار هدف واحد على الأقل</text>
 
 		<!-- NC Details Page -->
 		<text name="NonConformityDetails">تفاصيل عدم المطابقة</text>

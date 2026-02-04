@@ -152,6 +152,9 @@
         var html = renderReportContent(filteredData);
         $('#reportContent').html(html);
 
+        // Update selection count
+        updateSelectButtonText();
+
         // Update charts
         updateStatusChart(stats);
     }
@@ -329,6 +332,7 @@
 
     // Render single objective section with nested Key Results
     function renderObjectiveSection(item, index) {
+        var objId = getProp(item, 'Id') || index;
         var description = getProp(item, 'Description') || 'Untitled';
         var department = getProp(item, 'Department') || '-';
         var responsibility = getProp(item, 'Responsibility') || '-';
@@ -342,10 +346,15 @@
         var html = '';
 
         // Objective Card Container
-        html += '<div class="objective-card">';
+        html += '<div class="objective-card" data-objective-id="' + objId + '">';
 
-        // Objective Header (Navy Blue)
-        html += '<div class="objective-header"><i class="fas fa-bullseye"></i>' + app.localize('Objective') + ' ' + index + '</div>';
+        // Objective Header (Navy Blue) with checkbox for selection
+        html += '<div class="objective-header">';
+        html += '<label class="objective-select-label no-print" style="margin-right: 10px; cursor: pointer;">';
+        html += '<input type="checkbox" class="objective-checkbox" data-id="' + objId + '" checked style="width: 16px; height: 16px; cursor: pointer;">';
+        html += '</label>';
+        html += '<i class="fas fa-bullseye"></i>' + app.localize('Objective') + ' ' + index;
+        html += '</div>';
 
         // Objective Body
         html += '<div class="objective-body">';
@@ -508,8 +517,25 @@
         var fromDate = getDateFilter($('#fromDatePicker'));
         var toDate = getDateFilter($('#toDatePicker'));
 
+        // Get selected objective IDs
+        var selectedIds = [];
+        $('.objective-checkbox:checked').each(function() {
+            selectedIds.push($(this).data('id'));
+        });
+
+        if (selectedIds.length === 0) {
+            abp.notify.warn(app.localize('PleaseSelectAtLeastOneObjective'));
+            return;
+        }
+
         // Get filtered objectives
         var filteredData = filterObjectivesWithKeyResults(originalHierarchyData, fromDate, toDate);
+
+        // Filter to only include selected objectives
+        filteredData = filteredData.filter(function(obj) {
+            var objId = getProp(obj, 'Id');
+            return selectedIds.indexOf(objId) !== -1;
+        });
 
         if (filteredData.length === 0) {
             abp.notify.warn(app.localize('NoObjectivesFound'));
@@ -662,6 +688,28 @@
         $('#btnDownloadPdf').on('click', function () {
             downloadPdf();
         });
+
+        // Select All / Deselect All objectives
+        $('#btnSelectAll').on('click', function () {
+            $('.objective-checkbox').prop('checked', true);
+            updateSelectButtonText();
+        });
+
+        $('#btnDeselectAll').on('click', function () {
+            $('.objective-checkbox').prop('checked', false);
+            updateSelectButtonText();
+        });
+
+        // Toggle select all button text based on selection state
+        $(document).on('change', '.objective-checkbox', function () {
+            updateSelectButtonText();
+        });
+    }
+
+    function updateSelectButtonText() {
+        var total = $('.objective-checkbox').length;
+        var checked = $('.objective-checkbox:checked').length;
+        $('#selectedCount').text(checked + '/' + total);
     }
 
 })();

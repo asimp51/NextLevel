@@ -7190,7 +7190,7 @@ namespace GRC.InternalAudit
                 {
                     using (var ms = new MemoryStream(fileBytes))
                     {
-                        var attachment = new Attachment(ms, fileName, plan.ContentType ?? "application/octet-stream");
+                        var attachment = new System.Net.Mail.Attachment(ms, fileName, plan.ContentType ?? "application/octet-stream");
 
                         var mail = new MailMessage
                         {
@@ -7210,6 +7210,27 @@ namespace GRC.InternalAudit
                     // Continue sending to other users even if one fails
                 }
             }
+        }
+
+        /// <summary>
+        /// Get plan file info for the email modal
+        /// </summary>
+        public async Task<InternalAuditPlanFileDto> GetPlanFileInfo(int planId)
+        {
+            var plan = await _internalAuditPlanRepository.FirstOrDefaultAsync(planId);
+            if (plan == null)
+            {
+                return null;
+            }
+
+            return new InternalAuditPlanFileDto
+            {
+                FileName = plan.FileName,
+                FilePath = plan.FilePath,
+                FileExtension = plan.FileExtension,
+                ContentType = plan.ContentType,
+                FileSize = plan.FileSize ?? 0
+            };
         }
 
         #endregion
