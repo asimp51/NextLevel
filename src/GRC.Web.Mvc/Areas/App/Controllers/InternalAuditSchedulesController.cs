@@ -853,7 +853,7 @@ namespace GRC.Web.Areas.App.Controllers
 						}
 						else if (checklist.Type == 2) // Process-based
 						{
-							var departments = JsonConvert.DeserializeObject<List<InternalAudit.InternalAuditPlansAppService.DepartmentDto>>(checklist.JsonData);
+							var departments = JsonConvert.DeserializeObject<List<GRC.InternalAudit.InternalAuditPlansAppService.DepartmentDto>>(checklist.JsonData);
 							foreach (var questionGuid in questionGuidsList)
 							{
 								foreach (var dept in departments)

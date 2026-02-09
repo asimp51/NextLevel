@@ -103,6 +103,12 @@ namespace GRC.MOC
         [ForeignKey("VerifiedById")]
         public User VerifiedByFk { get; set; }
 
+        // Personnel Change - User affected by the change
+        public virtual long? PersonnelUserId { get; set; }
+
+        [ForeignKey("PersonnelUserId")]
+        public User PersonnelUserFk { get; set; }
+
         public virtual int? TypeOfChangeId { get; set; }
 
         [ForeignKey("TypeOfChangeId")]

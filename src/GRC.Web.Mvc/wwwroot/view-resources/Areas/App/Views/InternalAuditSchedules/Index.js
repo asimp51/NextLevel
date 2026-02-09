@@ -114,11 +114,14 @@
                         auditPurposeFilter: $('#AuditPurposeFilterId').val(),
                         minCustomerIdFilter: $('#MinCustomerIdFilterId').val(),
                         maxCustomerIdFilter: $('#MaxCustomerIdFilterId').val(),
-                        //    minDateFilter: getDateFilter($('#MinDateFilterId')),
-                        //    maxDateFilter: getDateFilter($('#MaxDateFilterId')),
                         organizationNameFilter: $('#OrganizationNameFilterId').val(),
                         minSupplierIdFilter: $('#MinSupplierIdFilterId').val(),
-                        maxSupplierIdFilter: $('#MaxSupplierIdFilterId').val()
+                        maxSupplierIdFilter: $('#MaxSupplierIdFilterId').val(),
+                        // Advanced Filters
+                        statusFilter: $('#statusFilter').val() || null,
+                        minDateFilter: $('#fromDateFilter').val() || null,
+                        maxDateFilter: $('#toDateFilter').val() || null,
+                        isArchiveFilter: $('#showArchivedAudits').is(':checked') ? true : null
                     };
                 }
             },
@@ -201,7 +204,7 @@
                         text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [
                             {
-                                text: app.localize("Edit"),
+                                text: app.localize("EditSchedule") || "Edit Schedule",
                                 visible: function (data) {
                                     // Show only if status is 1 (New) AND user has edit permission OR is admin
                                     return data.record.internalAuditSchedule.status == 1 && (_permissions.edit || abp.auth.hasPermission('Pages.Administration'));
@@ -295,6 +298,11 @@
                             {
                                 text: app.localize('DetachChecklist'),
                                 visible: function (data) {
+                                    // Hide if audit is Completed (6) or Reported (7)
+                                    var status = data.record.internalAuditSchedule.status;
+                                    if (status == 6 || status == 7) {
+                                        return false;
+                                    }
                                     // Show only if checklist is attached AND user is admin or auditor
                                     if (data.record.internalAuditPlanChecklist == null) {
                                         return false;
@@ -331,8 +339,21 @@
                                 iconStyle: "fal fa-unlink pr-2 text-danger"
                             },
                             {
-                                text: app.localize('ViewPlan'),
+                                text: function (data) {
+                                    // Show indicator if plan is uploaded vs manually created
+                                    if (!data.record || !data.record.internalAuditPlan) {
+                                        return app.localize('ViewPlan');
+                                    }
+                                    var plan = data.record.internalAuditPlan;
+                                    if (plan && plan.isPlanUpload == 2) {
+                                        return app.localize('ViewPlan') + ' (Uploaded)';
+                                    }
+                                    return app.localize('ViewPlan');
+                                },
                                 visible: function (data) {
+                                    if (!data.record || !data.record.internalAuditSchedule) {
+                                        return false;
+                                    }
                                     // Hide if status is cancelled (4) or audit type is 5 or 6
                                     if (data.record.internalAuditSchedule.status == 4 || data.record.internalAuditSchedule.auditTypeId == 5 || data.record.internalAuditSchedule.auditTypeId == 6)
                                         return false;
@@ -361,7 +382,17 @@
                                         window.open(abp.appPath + "App/InternalAuditPlans/AuditPlanReport/" + plan.id, '_blank');
                                     }
                                 },
-                                iconStyle: "fas fa-file-search pr-2"
+                                iconStyle: function (data) {
+                                    if (!data.record) {
+                                        return "fas fa-file-search pr-2"; // Default icon
+                                    }
+                                    // Different icon for uploaded vs manually created plan
+                                    var plan = data.record.internalAuditPlan;
+                                    if (plan && plan.isPlanUpload == 2) {
+                                        return "fas fa-file-upload pr-2 text-info"; // Upload icon for uploaded plans
+                                    }
+                                    return "fas fa-file-search pr-2"; // Search icon for created plans
+                                }
 
                             },
                             {
@@ -467,6 +498,80 @@
                                 },
                                 iconStyle: "flaticon-eye pr-2"
 
+                            },
+                            {
+                                text: function (data) {
+                                    // Show Archive or Unarchive based on current status
+                                    if (!data.record || !data.record.internalAuditSchedule) {
+                                        return app.localize('Archive') || 'Archive';
+                                    }
+                                    if (data.record.internalAuditSchedule.isArchive) {
+                                        return app.localize('Unarchive') || 'Unarchive';
+                                    }
+                                    return app.localize('Archive') || 'Archive';
+                                },
+                                visible: function (data) {
+                                    // Only show for Completed (6) or Reported (7) audits
+                                    if (!data.record || !data.record.internalAuditSchedule) {
+                                        return false;
+                                    }
+                                    var status = data.record.internalAuditSchedule.status;
+                                    return status == 6 || status == 7;
+                                },
+                                action: function (data) {
+                                    if (!data.record || !data.record.internalAuditSchedule) return;
+                                    var scheduleId = data.record.internalAuditSchedule.id;
+                                    var isArchived = data.record.internalAuditSchedule.isArchive;
+
+                                    if (isArchived) {
+                                        // Unarchive
+                                        abp.message.confirm(
+                                            app.localize('UnarchiveAuditConfirmation') || 'Are you sure you want to unarchive this audit?',
+                                            app.localize('Unarchive') || 'Unarchive',
+                                            function (isConfirmed) {
+                                                if (isConfirmed) {
+                                                    abp.ui.setBusy();
+                                                    _internalAuditSchedulesService.unarchiveAudit({ id: scheduleId })
+                                                        .done(function () {
+                                                            abp.notify.success(app.localize('AuditUnarchived') || 'Audit has been unarchived');
+                                                            dataTable.ajax.reload();
+                                                        })
+                                                        .always(function () {
+                                                            abp.ui.clearBusy();
+                                                        });
+                                                }
+                                            }
+                                        );
+                                    } else {
+                                        // Archive
+                                        abp.message.confirm(
+                                            app.localize('ArchiveAuditConfirmation') || 'Are you sure you want to archive this audit?',
+                                            app.localize('Archive') || 'Archive',
+                                            function (isConfirmed) {
+                                                if (isConfirmed) {
+                                                    abp.ui.setBusy();
+                                                    _internalAuditSchedulesService.archiveAudit({ id: scheduleId })
+                                                        .done(function () {
+                                                            abp.notify.success(app.localize('AuditArchived') || 'Audit has been archived');
+                                                            dataTable.ajax.reload();
+                                                        })
+                                                        .always(function () {
+                                                            abp.ui.clearBusy();
+                                                        });
+                                                }
+                                            }
+                                        );
+                                    }
+                                },
+                                iconStyle: function (data) {
+                                    if (!data.record || !data.record.internalAuditSchedule) {
+                                        return "fas fa-archive pr-2 text-warning"; // Default archive icon
+                                    }
+                                    if (data.record.internalAuditSchedule.isArchive) {
+                                        return "fas fa-box-open pr-2 text-success"; // Unarchive icon
+                                    }
+                                    return "fas fa-archive pr-2 text-warning"; // Archive icon
+                                }
                             },
                             //{
                             //    text: app.localize('EmailReport'),
@@ -613,7 +718,13 @@
                     targets: 2,
                     data: "internalAuditSchedule.date",
                     name: "date",
-                    render: function (date) {
+                    render: function (date, type, full) {
+                        // If InternalAuditPlan exists, show plan start date instead of tentative date
+                        if (full.internalAuditPlan && full.internalAuditPlan.startDate) {
+                            return moment(full.internalAuditPlan.startDate).tz('UTC').format('MMMM Do YYYY');
+                        }
+
+                        // Fallback to original tentative date
                         if (date) {
                             return moment(date).tz('UTC').format('MMMM Do YYYY');
                         }
@@ -701,6 +812,49 @@
             var name = $(this).data('name');
             collapsedGroups[name] = !collapsedGroups[name];
             dataTable.draw(false);
+        });
+
+        // Initialize Flatpickr for date filters
+        var fromDatePicker = flatpickr('#fromDateFilter', {
+            dateFormat: 'Y-m-d',
+            allowInput: true
+        });
+
+        var toDatePicker = flatpickr('#toDateFilter', {
+            dateFormat: 'Y-m-d',
+            allowInput: true
+        });
+
+        // Toggle Advanced Filters visibility
+        $('#ShowAdvancedFiltersSpan').on('click', function () {
+            $('#AdvancedFiltersArea').slideDown();
+            $('#ShowAdvancedFiltersSpan').hide();
+            $('#HideAdvancedFiltersSpan').show();
+        });
+
+        $('#HideAdvancedFiltersSpan').on('click', function () {
+            $('#AdvancedFiltersArea').slideUp();
+            $('#HideAdvancedFiltersSpan').hide();
+            $('#ShowAdvancedFiltersSpan').show();
+        });
+
+        // Apply Filters button
+        $('#btnApplyFilters').on('click', function () {
+            dataTable.ajax.reload();
+        });
+
+        // Clear Filters button
+        $('#btnClearFilters').on('click', function () {
+            $('#statusFilter').val('');
+            fromDatePicker.clear();
+            toDatePicker.clear();
+            $('#showArchivedAudits').prop('checked', false);
+            dataTable.ajax.reload();
+        });
+
+        // Archive filter checkbox - reload table when changed
+        $('#showArchivedAudits').on('change', function () {
+            dataTable.ajax.reload();
         });
 
         $('#InternalAuditSchedulesTable tbody').on('click', 'td.details-control', function () {
@@ -1518,6 +1672,9 @@
             var $checklistPanel = $('#tab_direction-3 .checklist-panel');
             var $conversationPanel = $('#tab_direction-3 .conversation-panel');
 
+            // Reset mentioned users when loading new conversation
+            mentionedUsers = [];
+
             // Store the checklist ID globally for use in replies and SignalR
             if (data.internalAuditPlanChecklistId) {
                 window.byAuditCurrentChecklistId = data.internalAuditPlanChecklistId;
@@ -1586,79 +1743,89 @@
                 conversationHtml += '  </div>';
                 conversationHtml += '</div>';
 
-                conversationHtml += '<div class="thread">';
+                conversationHtml += '<div class="thread chat-style">';
                 $.each(data.activeQuestion.messages, function (i, msg) {
-                    conversationHtml += '<div class="message ' + msg.messageClass + '">';
-                    conversationHtml += '  <div class="message-header">';
-                    conversationHtml += '    <div class="message-sender ' + msg.senderClass + '">';
-                    conversationHtml += '      <i class="fas ' + (msg.senderRole === 'Auditor' ? 'fa-user-tie' : 'fa-user') + '"></i> ';
-                    conversationHtml += '      ' + msg.senderRole + ' (' + htmlEncode(msg.senderName) + ')';
+                    // Determine if this is the current user's message
+                    var isCurrentUser = msg.isCurrentUser || msg.canDelete;
+                    var roleClass = msg.senderRole === 'Auditor' ? 'auditor-card' : 'auditee-card';
+                    var cardClass = 'chat-message-card ' + roleClass + (isCurrentUser ? ' is-current-user' : '');
 
-                    // Show recipient information if available
-                    if (msg.recipientName || msg.recipientDepartment) {
-                        conversationHtml += ' <i class="fas fa-arrow-right" style="margin: 0 5px; opacity: 0.6;"></i> ';
-                        conversationHtml += '<span style="font-weight: normal;">';
-                        if (msg.recipientName && msg.recipientDepartment) {
-                            conversationHtml += htmlEncode(msg.recipientName) + ' (' + htmlEncode(msg.recipientDepartment) + ')';
-                        } else if (msg.recipientName) {
-                            conversationHtml += htmlEncode(msg.recipientName);
-                        } else if (msg.recipientDepartment) {
-                            conversationHtml += htmlEncode(msg.recipientDepartment);
-                        }
-                        conversationHtml += '</span>';
-                    }
+                    // Get initials for avatar
+                    var initials = msg.senderName ? msg.senderName.split(' ').map(function(n) { return n[0]; }).join('').substring(0, 2).toUpperCase() : '?';
 
-                    conversationHtml += '    </div>';
-                    conversationHtml += '    <div class="message-time">';
-                    conversationHtml += '      ' + msg.timeAgo;
-                    // Show delete button only for sender's own messages
-                    if (msg.canDelete) {
-                        conversationHtml += '      <button type="button" class="btn btn-link btn-sm text-danger delete-message-btn p-0 ml-2" ';
-                        conversationHtml += '              data-question-guid="' + data.activeQuestion.questionGuid + '" ';
-                        conversationHtml += '              data-chat-guid="' + msg.chatGuid + '" ';
-                        conversationHtml += '              title="' + app.localize('DeleteMessage') + '">';
-                        conversationHtml += '        <i class="fas fa-trash-alt"></i>';
-                        conversationHtml += '      </button>';
+                    conversationHtml += '<div class="' + cardClass + '">';
+
+                    // Avatar with profile picture or initials
+                    conversationHtml += '  <div class="chat-avatar">';
+                    if (msg.profilePicture) {
+                        conversationHtml += '    <img src="' + msg.profilePicture + '" alt="' + htmlEncode(msg.senderName) + '">';
+                    } else {
+                        conversationHtml += initials;
                     }
-                    conversationHtml += '    </div>';
                     conversationHtml += '  </div>';
-                    conversationHtml += '  <div class="message-content">';
-                    conversationHtml += '    <p>' + htmlEncode(msg.message) + '</p>';
+
+                    // Message content wrapper
+                    conversationHtml += '  <div class="chat-message-content">';
+
+                    // User info - name and role
+                    conversationHtml += '    <div class="chat-user-info">';
+                    conversationHtml += '      <div class="chat-user-name">' + htmlEncode(msg.senderName) + '</div>';
+                    var roleLabel = isCurrentUser ? 'You' : msg.senderRole;
+                    var roleColorClass = isCurrentUser ? 'role-you' : (msg.senderRole === 'Auditor' ? 'role-auditor' : 'role-auditee');
+                    conversationHtml += '      <div class="chat-user-role ' + roleColorClass + '">' + roleLabel + '</div>';
+                    conversationHtml += '    </div>';
+
+                    // Message text
+                    conversationHtml += '    <div class="chat-message-text">' + htmlEncode(msg.message) + '</div>';
 
                     // Show attachments if any
                     if (msg.attachments && msg.attachments.length > 0) {
-                        conversationHtml += '<div class="message-attachments" style="margin-top: 10px;">';
+                        conversationHtml += '    <div class="chat-attachments">';
                         $.each(msg.attachments, function (j, att) {
-                            conversationHtml += '<div class="evidence-attachment" style="cursor: pointer;" onclick="viewCommunicationFile(\'' + encodeURIComponent(att.filePath) + '\', \'' + htmlEncode(att.fileName) + '\')" title="Click to view/download">';
-                            conversationHtml += '  <i class="fas ' + att.fileIcon + '"></i> ' + htmlEncode(att.fileName);
-                            conversationHtml += '  <i class="fas fa-external-link-alt" style="margin-left: 5px; font-size: 0.7rem; opacity: 0.6;"></i>';
-                            conversationHtml += '</div>';
+                            conversationHtml += '      <div class="chat-attachment-item" onclick="viewCommunicationFile(\'' + encodeURIComponent(att.filePath) + '\', \'' + htmlEncode(att.fileName) + '\')" title="Click to view/download">';
+                            conversationHtml += '        <i class="fas ' + att.fileIcon + '"></i> ' + htmlEncode(att.fileName);
+                            conversationHtml += '        <i class="fas fa-external-link-alt" style="font-size: 0.7rem; opacity: 0.6;"></i>';
+                            conversationHtml += '      </div>';
                         });
-                        conversationHtml += '</div>';
+                        conversationHtml += '    </div>';
 
                         // Show approve/reject buttons ONLY on auditee messages with attachments
-                        // Fixed operator precedence: check senderRole first, then either approval flag
                         if (msg.senderRole === 'Auditee' && (msg.canApproveEvidence || msg.canRejectEvidence)) {
-                            conversationHtml += '<div class="message-actions" style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">';
+                            conversationHtml += '    <div class="chat-message-actions">';
 
                             if (msg.canApproveEvidence) {
-                                conversationHtml += '  <button type="button" class="btn btn-sm btn-success approve-evidence-btn" data-question-guid="' + data.activeQuestion.questionGuid + '" data-chat-guid="' + msg.chatGuid + '">';
-                                conversationHtml += '    <i class="fas fa-check"></i> ' + app.localize('AcceptEvidence');
-                                conversationHtml += '  </button>';
+                                conversationHtml += '      <button type="button" class="btn btn-sm btn-success approve-evidence-btn" data-question-guid="' + data.activeQuestion.questionGuid + '" data-chat-guid="' + msg.chatGuid + '">';
+                                conversationHtml += '        <i class="fas fa-check"></i> ' + app.localize('AcceptEvidence');
+                                conversationHtml += '      </button>';
                             }
 
                             if (msg.canRejectEvidence) {
-                                conversationHtml += '  <button type="button" class="btn btn-sm btn-danger ml-2 reject-evidence-btn" data-question-guid="' + data.activeQuestion.questionGuid + '" data-chat-guid="' + msg.chatGuid + '">';
-                                conversationHtml += '    <i class="fas fa-times"></i> Reject Evidence';
-                                conversationHtml += '  </button>';
+                                conversationHtml += '      <button type="button" class="btn btn-sm btn-danger reject-evidence-btn" data-question-guid="' + data.activeQuestion.questionGuid + '" data-chat-guid="' + msg.chatGuid + '">';
+                                conversationHtml += '        <i class="fas fa-times"></i> Reject Evidence';
+                                conversationHtml += '      </button>';
                             }
 
-                            conversationHtml += '</div>';
+                            conversationHtml += '    </div>';
                         }
                     }
 
+                    conversationHtml += '  </div>'; // Close chat-message-content
+
+                    // Date/time on the right
+                    conversationHtml += '  <div class="chat-message-time">';
+                    conversationHtml += '    ' + msg.timeAgo;
+                    // Show delete button only for sender's own messages
+                    if (msg.canDelete) {
+                        conversationHtml += '    <button type="button" class="chat-delete-btn delete-message-btn" ';
+                        conversationHtml += '            data-question-guid="' + data.activeQuestion.questionGuid + '" ';
+                        conversationHtml += '            data-chat-guid="' + msg.chatGuid + '" ';
+                        conversationHtml += '            title="' + app.localize('DeleteMessage') + '">';
+                        conversationHtml += '      <i class="fas fa-trash-alt"></i>';
+                        conversationHtml += '    </button>';
+                    }
                     conversationHtml += '  </div>';
-                    conversationHtml += '</div>';
+
+                    conversationHtml += '</div>'; // Close chat-message-card
                 });
                 conversationHtml += '</div>'; // Close thread
 
@@ -1666,14 +1833,21 @@
                 conversationHtml += '<div class="conversation-reply-section">';
                 conversationHtml += '  <div class="selected-files-preview" id="selectedFilesPreview" style="display:none;"></div>';
                 conversationHtml += '  <div class="reply-input-wrapper" style="position: relative;">';
-                conversationHtml += '    <input type="hidden" id="mentionedUserId" value="" />';
+                conversationHtml += '    <div id="mentionedUsersBadges" style="display: none; margin-bottom: 8px; padding: 8px; background: #f8f9fa; border-radius: 4px; border: 1px solid #e9ecef;">';
+                conversationHtml += '      <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 6px;">';
+                conversationHtml += '        <span style="font-size: 0.8rem; color: #6c757d; margin-right: 4px;"><i class="fas fa-at"></i> Mentioning:</span>';
+                conversationHtml += '        <div id="mentionBadgesContainer" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>';
+                conversationHtml += '        <button type="button" class="btn btn-sm btn-link p-0 ml-2" onclick="clearAllMentions()" style="color: #dc3545; font-size: 0.75rem;">';
+                conversationHtml += '          <i class="fas fa-times-circle"></i> Clear All';
+                conversationHtml += '        </button>';
+                conversationHtml += '      </div>';
+                conversationHtml += '    </div>';
                 conversationHtml += '    <textarea class="form-control reply-textarea" ';
                 conversationHtml += '             id="replyMessageBox" ';
-                conversationHtml += '             placeholder="Type your reply here... Use @ to mention a user" ';
+                conversationHtml += '             placeholder="Type your reply here... Use @ to mention multiple users" ';
                 conversationHtml += '             rows="3" ';
                 conversationHtml += '             data-question-guid="' + data.activeQuestion.questionGuid + '"></textarea>';
                 conversationHtml += '    <div id="mentionDropdown" class="mention-dropdown" style="display: none; position: absolute; bottom: 100%; left: 0; right: 0; max-height: 200px; overflow-y: auto; background: white; border: 1px solid #ced4da; border-radius: 4px; box-shadow: 0 -4px 8px rgba(0,0,0,0.1); z-index: 1000;"></div>';
-                conversationHtml += '    <div id="mentionedUserBadge" style="display: none; margin-bottom: 8px; padding: 5px 10px; background: #e7f3ff; border-radius: 4px; font-size: 0.85rem;"></div>';
                 conversationHtml += '    <div class="reply-actions-bar">';
                 conversationHtml += '      <input type="file" id="replyFilesInput" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" style="display:none;" />';
                 conversationHtml += '      <button type="button" class="btn btn-sm btn-secondary" onclick="$(\'#replyFilesInput\').click()">';
@@ -1964,8 +2138,17 @@
             var userId = $item.data('user-id');
             var userName = $item.data('user-name');
 
-            // Store selected user ID
-            $('#mentionedUserId').val(userId);
+            // Check if user is already mentioned
+            var alreadyMentioned = mentionedUsers.some(function(u) { return u.userId === userId; });
+            if (alreadyMentioned) {
+                abp.notify.warn(userName + ' is already mentioned');
+                $('#mentionDropdown').hide();
+                $('#replyMessageBox').focus();
+                return;
+            }
+
+            // Add to mentioned users array
+            mentionedUsers.push({ userId: userId, userName: userName });
 
             // Replace @searchText with @username in textarea
             var $textarea = $('#replyMessageBox');
@@ -1986,33 +2169,94 @@
                 $textarea[0].setSelectionRange(newCursorPos, newCursorPos);
             }
 
-            // Show badge with mentioned user
-            $('#mentionedUserBadge').html(
-                '<i class="fas fa-at" style="margin-right: 5px;"></i>' +
-                'Sending to: <strong>' + htmlEncode(userName) + '</strong>' +
-                ' <button type="button" class="btn btn-sm btn-link p-0 ml-2" onclick="clearMention()" style="color: #dc3545;">' +
-                '<i class="fas fa-times"></i></button>'
-            ).show();
+            // Update badges display
+            updateMentionBadges();
 
             // Hide dropdown
             $('#mentionDropdown').hide();
+            isMentioning = false;
 
             // Focus back on textarea
             $textarea.focus();
         }
 
-        // Clear the mentioned user
-        window.clearMention = function () {
-            $('#mentionedUserId').val('');
-            $('#mentionedUserBadge').hide();
+        // Update the mention badges display
+        function updateMentionBadges() {
+            var $container = $('#mentionBadgesContainer');
+            var $wrapper = $('#mentionedUsersBadges');
+
+            if (mentionedUsers.length === 0) {
+                $wrapper.hide();
+                $container.empty();
+                return;
+            }
+
+            var badgesHtml = '';
+            mentionedUsers.forEach(function(user) {
+                badgesHtml += '<span class="mention-badge" style="display: inline-flex; align-items: center; padding: 3px 8px; background: #007bff; color: white; border-radius: 12px; font-size: 0.75rem;">';
+                badgesHtml += '  <span style="margin-right: 5px;">@' + htmlEncode(user.userName) + '</span>';
+                badgesHtml += '  <button type="button" onclick="removeMention(' + user.userId + ')" style="background: none; border: none; color: white; padding: 0; cursor: pointer; font-size: 0.7rem;">';
+                badgesHtml += '    <i class="fas fa-times"></i>';
+                badgesHtml += '  </button>';
+                badgesHtml += '</span>';
+            });
+
+            $container.html(badgesHtml);
+            $wrapper.show();
+        }
+
+        // Remove a single mentioned user
+        window.removeMention = function (userId) {
+            // Find the user to remove
+            var userToRemove = mentionedUsers.find(function(u) { return u.userId === userId; });
+            if (!userToRemove) return;
+
+            // Remove from array
+            mentionedUsers = mentionedUsers.filter(function(u) { return u.userId !== userId; });
 
             // Remove @username from textarea
             var $textarea = $('#replyMessageBox');
             var text = $textarea.val();
-            // Remove @username pattern (name followed by space)
-            var cleanedText = text.replace(/@[\w\s]+\s?/, '');
+            var pattern = new RegExp('@' + escapeRegExp(userToRemove.userName) + '\\s?', 'g');
+            var cleanedText = text.replace(pattern, '');
             $textarea.val(cleanedText);
+
+            // Update badges display
+            updateMentionBadges();
+
             $textarea.focus();
+        };
+
+        // Clear all mentioned users
+        window.clearAllMentions = function () {
+            // Remove all @username patterns from textarea
+            var $textarea = $('#replyMessageBox');
+            var text = $textarea.val();
+
+            mentionedUsers.forEach(function(user) {
+                var pattern = new RegExp('@' + escapeRegExp(user.userName) + '\\s?', 'g');
+                text = text.replace(pattern, '');
+            });
+
+            $textarea.val(text);
+
+            // Clear the array
+            mentionedUsers = [];
+
+            // Update badges display
+            updateMentionBadges();
+
+            $textarea.focus();
+        };
+
+        // Helper function to escape special regex characters
+        function escapeRegExp(string) {
+            return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }
+
+        // Legacy function for backward compatibility
+        window.clearMention = function () {
+            window.clearAllMentions();
         };
 
         // Resolve question with Approve/Reject decision
@@ -2168,7 +2412,6 @@
         function sendInlineReply(questionGuid) {
             var message = $('#replyMessageBox').val().trim();
             var files = $('#replyFilesInput')[0].files;
-            var mentionedUserId = $('#mentionedUserId').val();
 
             // Validate input
             if (!message && (!files || files.length === 0)) {
@@ -2182,9 +2425,11 @@
             formData.append('QuestionGuid', questionGuid);
             formData.append('Message', message);
 
-            // Add mentioned user ID if present (for targeted messages)
-            if (mentionedUserId) {
-                formData.append('ReceiverId', mentionedUserId);
+            // Add mentioned user IDs if present (for targeted messages to multiple users)
+            if (mentionedUsers.length > 0) {
+                mentionedUsers.forEach(function(user, index) {
+                    formData.append('ReceiverIds[' + index + ']', user.userId);
+                });
             }
 
             // Add files if any
@@ -2212,9 +2457,9 @@
                     $('#replyFilesInput').val('');
                     $('#selectedFilesPreview').empty().hide();
 
-                    // Clear mention badge and hidden field
-                    $('#mentionedUserId').val('');
-                    $('#mentionedUserBadge').hide();
+                    // Clear mentioned users array and badges
+                    mentionedUsers = [];
+                    updateMentionBadges();
 
                     // Refresh conversation to show new message
                     loadConversationTimeline(questionGuid);
@@ -2398,59 +2643,91 @@
         var currentActiveQuestionGuid = null;
         var currentChecklistId = null;
         var mentionableUsers = []; // Users available for @mention
+        var mentionedUsers = []; // Array to store multiple mentioned users [{userId, userName}, ...]
 
         // Function to render a single message and append to thread (for SignalR real-time updates)
         function appendMessageToThread(message) {
-            var isAuditor = message.senderRole === 'Auditor';
-            var messageClass = isAuditor ? 'auditor-message' : 'auditee-message';
-            var senderClass = isAuditor ? 'auditor-sender' : 'auditee-sender';
-            var iconClass = isAuditor ? 'fa-user-tie' : 'fa-user';
+            // Determine if this is the current user's message
+            var isCurrentUser = message.isCurrentUser || message.canDelete;
+            var roleClass = message.senderRole === 'Auditor' ? 'auditor-card' : 'auditee-card';
+            var cardClass = 'chat-message-card signalr-new ' + roleClass + (isCurrentUser ? ' is-current-user' : '');
 
-            var messageHtml = '<div class="message ' + messageClass + '">';
-            messageHtml += '  <div class="message-header">';
-            messageHtml += '    <div class="message-sender ' + senderClass + '">';
-            messageHtml += '      <i class="fas ' + iconClass + '"></i> ';
-            messageHtml += '      ' + message.senderRole + ' (' + htmlEncode(message.senderName) + ')';
-            messageHtml += '    </div>';
-            messageHtml += '    <div class="message-time">' + message.timeAgo + '</div>';
+            // Get initials for avatar
+            var initials = message.senderName ? message.senderName.split(' ').map(function(n) { return n[0]; }).join('').substring(0, 2).toUpperCase() : '?';
+
+            var messageHtml = '<div class="' + cardClass + '">';
+
+            // Avatar with profile picture or initials
+            messageHtml += '  <div class="chat-avatar">';
+            if (message.profilePicture) {
+                messageHtml += '    <img src="' + message.profilePicture + '" alt="' + htmlEncode(message.senderName) + '">';
+            } else {
+                messageHtml += initials;
+            }
             messageHtml += '  </div>';
-            messageHtml += '  <div class="message-content">';
-            messageHtml += '    <p>' + htmlEncode(message.message) + '</p>';
+
+            // Message content wrapper
+            messageHtml += '  <div class="chat-message-content">';
+
+            // User info - name and role
+            messageHtml += '    <div class="chat-user-info">';
+            messageHtml += '      <div class="chat-user-name">' + htmlEncode(message.senderName) + '</div>';
+            var roleLabel = isCurrentUser ? 'You' : message.senderRole;
+            var roleColorClass = isCurrentUser ? 'role-you' : (message.senderRole === 'Auditor' ? 'role-auditor' : 'role-auditee');
+            messageHtml += '      <div class="chat-user-role ' + roleColorClass + '">' + roleLabel + '</div>';
+            messageHtml += '    </div>';
+
+            // Message text
+            messageHtml += '    <div class="chat-message-text">' + htmlEncode(message.message) + '</div>';
 
             // Show attachments if any
             if (message.attachments && message.attachments.length > 0) {
-                messageHtml += '<div class="message-attachments" style="margin-top: 10px;">';
+                messageHtml += '    <div class="chat-attachments">';
                 $.each(message.attachments, function (j, att) {
-                    messageHtml += '<div class="evidence-attachment" style="cursor: pointer;" onclick="viewCommunicationFile(\'' + encodeURIComponent(att.filePath) + '\', \'' + htmlEncode(att.fileName) + '\')" title="Click to view/download">';
-                    messageHtml += '  <i class="fas ' + att.fileIcon + '"></i> ' + htmlEncode(att.fileName);
-                    messageHtml += '  <i class="fas fa-external-link-alt" style="margin-left: 5px; font-size: 0.7rem; opacity: 0.6;"></i>';
-                    messageHtml += '</div>';
+                    messageHtml += '      <div class="chat-attachment-item" onclick="viewCommunicationFile(\'' + encodeURIComponent(att.filePath) + '\', \'' + htmlEncode(att.fileName) + '\')" title="Click to view/download">';
+                    messageHtml += '        <i class="fas ' + att.fileIcon + '"></i> ' + htmlEncode(att.fileName);
+                    messageHtml += '        <i class="fas fa-external-link-alt" style="font-size: 0.7rem; opacity: 0.6;"></i>';
+                    messageHtml += '      </div>';
                 });
-                messageHtml += '</div>';
+                messageHtml += '    </div>';
 
-                // Show approve/reject buttons for Auditee messages with attachments (if current user can approve)
-                // The canApproveEvidence/canRejectEvidence flags are set by the server based on sender being Auditee
+                // Show approve/reject buttons for Auditee messages with attachments
                 if (message.senderRole === 'Auditee' && (message.canApproveEvidence || message.canRejectEvidence)) {
-                    messageHtml += '<div class="message-actions" style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">';
+                    messageHtml += '    <div class="chat-message-actions">';
 
                     if (message.canApproveEvidence) {
-                        messageHtml += '  <button type="button" class="btn btn-sm btn-success approve-evidence-btn" data-question-guid="' + message.questionGuid + '" data-chat-guid="' + message.chatGuid + '">';
-                        messageHtml += '    <i class="fas fa-check"></i> ' + app.localize('AcceptEvidence');
-                        messageHtml += '  </button>';
+                        messageHtml += '      <button type="button" class="btn btn-sm btn-success approve-evidence-btn" data-question-guid="' + message.questionGuid + '" data-chat-guid="' + message.chatGuid + '">';
+                        messageHtml += '        <i class="fas fa-check"></i> ' + app.localize('AcceptEvidence');
+                        messageHtml += '      </button>';
                     }
 
                     if (message.canRejectEvidence) {
-                        messageHtml += '  <button type="button" class="btn btn-sm btn-danger ml-2 reject-evidence-btn" data-question-guid="' + message.questionGuid + '" data-chat-guid="' + message.chatGuid + '">';
-                        messageHtml += '    <i class="fas fa-times"></i> ' + (app.localize('RejectEvidence') || 'Reject Evidence');
-                        messageHtml += '  </button>';
+                        messageHtml += '      <button type="button" class="btn btn-sm btn-danger reject-evidence-btn" data-question-guid="' + message.questionGuid + '" data-chat-guid="' + message.chatGuid + '">';
+                        messageHtml += '        <i class="fas fa-times"></i> ' + (app.localize('RejectEvidence') || 'Reject Evidence');
+                        messageHtml += '      </button>';
                     }
 
-                    messageHtml += '</div>';
+                    messageHtml += '    </div>';
                 }
             }
 
+            messageHtml += '  </div>'; // Close chat-message-content
+
+            // Date/time on the right
+            messageHtml += '  <div class="chat-message-time">';
+            messageHtml += '    ' + message.timeAgo;
+            // Show delete button only for sender's own messages
+            if (message.canDelete) {
+                messageHtml += '    <button type="button" class="chat-delete-btn delete-message-btn" ';
+                messageHtml += '            data-question-guid="' + message.questionGuid + '" ';
+                messageHtml += '            data-chat-guid="' + message.chatGuid + '" ';
+                messageHtml += '            title="' + app.localize('DeleteMessage') + '">';
+                messageHtml += '      <i class="fas fa-trash-alt"></i>';
+                messageHtml += '    </button>';
+            }
             messageHtml += '  </div>';
-            messageHtml += '</div>';
+
+            messageHtml += '</div>'; // Close chat-message-card
 
             return messageHtml;
         }
@@ -3569,149 +3846,151 @@ function viewCommunicationFile(encodedFilePath, fileName) {
     });
 }
 
-//$(document).ready(function () {
-//    debugger
-//    // Fetch dashboard stats via AJAX
-//    $.ajax({
-//        url: abp.appPath + 'App/InternalAuditSchedules/GetDashboardStats',
-//        type: 'GET',
-//        success: function (response) {
-//            if (response.success) {
-//                var data = response.result.data;
+// Dashboard Analytics Charts - 3 Card Layout
+$(document).ready(function () {
+    // Fetch dashboard stats via AJAX
+    $.ajax({
+        url: abp.appPath + 'App/InternalAuditSchedules/GetDashboardStats',
+        type: 'GET',
+        success: function (response) {
+            if (response.success) {
+                var data = response.result.data;
 
-//                // Update stat values
-//                $('#majorCount').text(data.major);
-//                $('#minorCount').text(data.minor);
-//                $('#activeCount').text(data.active);
-//                $('#completedCount').text(data.completed);
-//                $('#financialCount').text(data.financial);
-//                $('#operationalCount').text(data.operational);
+                // Update stat values
+                $('#majorCount').text(data.major);
+                $('#minorCount').text(data.minor);
+                $('#activeCount').text(data.active);
+                $('#completedCount').text(data.completed);
+                $('#financialCount').text(data.financial);
+                $('#operationalCount').text(data.operational);
 
-//                // Show stats
-//                $('#ncStats, #statusStats, #typesStats').show();
+                // Show stats
+                $('#ncStats, #statusStats, #typesStats').show();
 
-//                // Initialize Non-Conformities Donut Chart
-//                var ncOptions = {
-//                    series: [data.major, data.minor],
-//                    chart: {
-//                        type: 'donut',
-//                        height: 160
-//                    },
-//                    labels: ['Major', 'Minor'],
-//                    colors: ['#dc3545', '#ffc107'],
-//                    legend: {
-//                        show: false
-//                    },
-//                    dataLabels: {
-//                        enabled: false
-//                    },
-//                    plotOptions: {
-//                        pie: {
-//                            donut: {
-//                                size: '65%'
-//                            }
-//                        }
-//                    },
-//                    tooltip: {
-//                        y: {
-//                            formatter: function (val) {
-//                                return val + ' NCs';
-//                            }
-//                        }
-//                    }
-//                };
-//                $('#ncChart').empty();
-//                var ncChart = new ApexCharts(document.querySelector("#ncChart"), ncOptions);
-//                ncChart.render();
+                // Initialize Non-Conformities Donut Chart
+                var ncOptions = {
+                    series: [data.major, data.minor],
+                    chart: {
+                        type: 'donut',
+                        height: 120
+                    },
+                    labels: ['Major', 'Minor'],
+                    colors: ['#dc3545', '#ffc107'],
+                    legend: {
+                        show: true,
+                        position: 'bottom'
+                    },
+                    dataLabels: {
+                        enabled: false
+                    },
+                    plotOptions: {
+                        pie: {
+                            donut: {
+                                size: '65%'
+                            }
+                        }
+                    },
+                    tooltip: {
+                        y: {
+                            formatter: function (val) {
+                                return val + ' NCs';
+                            }
+                        }
+                    }
+                };
+                $('#ncChart').empty();
+                var ncChart = new ApexCharts(document.querySelector("#ncChart"), ncOptions);
+                ncChart.render();
 
-//                // Initialize Audit Status Pie Chart
-//                var statusOptions = {
-//                    series: [data.active, data.completed],
-//                    chart: {
-//                        type: 'pie',
-//                        height: 160
-//                    },
-//                    labels: ['Active', 'Completed'],
-//                    colors: ['#007bff', '#28a745'],
-//                    legend: {
-//                        show: false
-//                    },
-//                    dataLabels: {
-//                        enabled: false
-//                    },
-//                    tooltip: {
-//                        y: {
-//                            formatter: function (val) {
-//                                return val + ' Audits';
-//                            }
-//                        }
-//                    }
-//                };
-//                $('#statusChart').empty();
-//                var statusChart = new ApexCharts(document.querySelector("#statusChart"), statusOptions);
-//                statusChart.render();
+                // Initialize Audit Status Pie Chart
+                var statusOptions = {
+                    series: [data.active, data.completed],
+                    chart: {
+                        type: 'pie',
+                        height: 120
+                    },
+                    labels: ['Active', 'Completed'],
+                    colors: ['#341F97', '#28a745'],
+                    legend: {
+                        show: true,
+                        position: 'bottom'
+                    },
+                    dataLabels: {
+                        enabled: false
+                    },
+                    tooltip: {
+                        y: {
+                            formatter: function (val) {
+                                return val + ' Audits';
+                            }
+                        }
+                    }
+                };
+                $('#statusChart').empty();
+                var statusChart = new ApexCharts(document.querySelector("#statusChart"), statusOptions);
+                statusChart.render();
 
-//                // Initialize Audit Types Bar Chart
-//                var typesOptions = {
-//                    series: [{
-//                        name: 'Count',
-//                        data: [data.financial, data.operational]
-//                    }],
-//                    chart: {
-//                        type: 'bar',
-//                        height: 160,
-//                        toolbar: {
-//                            show: false
-//                        }
-//                    },
-//                    plotOptions: {
-//                        bar: {
-//                            horizontal: false,
-//                            columnWidth: '50%',
-//                            borderRadius: 4
-//                        }
-//                    },
-//                    dataLabels: {
-//                        enabled: true,
-//                        style: {
-//                            fontSize: '12px',
-//                            colors: ['#fff']
-//                        }
-//                    },
-//                    xaxis: {
-//                        categories: ['Financial', 'Operational'],
-//                        labels: {
-//                            show: false
-//                        }
-//                    },
-//                    colors: ['#17a2b8'],
-//                    yaxis: {
-//                        show: false
-//                    },
-//                    grid: {
-//                        show: false
-//                    },
-//                    tooltip: {
-//                        y: {
-//                            formatter: function (val) {
-//                                return val + ' Audits';
-//                            }
-//                        }
-//                    }
-//                };
-//                $('#typesChart').empty();
-//                var typesChart = new ApexCharts(document.querySelector("#typesChart"), typesOptions);
-//                typesChart.render();
+                // Initialize Audit Types Bar Chart
+                var typesOptions = {
+                    series: [{
+                        name: 'Count',
+                        data: [data.financial, data.operational]
+                    }],
+                    chart: {
+                        type: 'bar',
+                        height: 120,
+                        toolbar: {
+                            show: false
+                        }
+                    },
+                    plotOptions: {
+                        bar: {
+                            horizontal: false,
+                            columnWidth: '50%',
+                            borderRadius: 4
+                        }
+                    },
+                    dataLabels: {
+                        enabled: true,
+                        style: {
+                            fontSize: '12px',
+                            colors: ['#fff']
+                        }
+                    },
+                    xaxis: {
+                        categories: ['Financial', 'Operational'],
+                        labels: {
+                            show: true
+                        }
+                    },
+                    colors: ['#341F97'],
+                    yaxis: {
+                        show: true
+                    },
+                    grid: {
+                        show: false
+                    },
+                    tooltip: {
+                        y: {
+                            formatter: function (val) {
+                                return val + ' Audits';
+                            }
+                        }
+                    }
+                };
+                $('#typesChart').empty();
+                var typesChart = new ApexCharts(document.querySelector("#typesChart"), typesOptions);
+                typesChart.render();
 
-//            } else {
-//                abp.notify.error('Failed to load dashboard statistics');
-//                console.error('Dashboard stats error:', response.message);
-//            }
-//        },
-//        error: function (xhr, status, error) {
-//            abp.notify.error('Failed to load dashboard statistics');
-//            console.error('AJAX error:', error);
-//            $('#ncChart, #statusChart, #typesChart').html('<p class="text-danger">Failed to load data</p>');
-//        }
-//    });
-//});
+            } else {
+                abp.notify.error('Failed to load dashboard statistics');
+                console.error('Dashboard stats error:', response.message);
+            }
+        },
+        error: function (xhr, status, error) {
+            abp.notify.error('Failed to load dashboard statistics');
+            console.error('AJAX error:', error);
+            $('#ncChart, #statusChart, #typesChart').html('<p class="text-danger">Failed to load data</p>');
+        }
+    });
+});

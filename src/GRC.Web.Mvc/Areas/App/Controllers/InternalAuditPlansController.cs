@@ -546,12 +546,21 @@ namespace GRC.Web.Areas.App.Controllers
 
             ViewData["Data"] = viewData;
 
+            // Get AuditCode from InternalAuditSchedule
+            string auditCode = "";
+            if (auditscheduleId.HasValue)
+            {
+                var schedule = await _internalAuditScheduleRepository.FirstOrDefaultAsync(auditscheduleId.Value);
+                auditCode = schedule?.AutoCode ?? "";
+            }
+
             var viewModel = new CreateOrEditChecklistDetailViewModel()
             {
                 InternalAuditChecklistId = result.InternalAuditChecklistId,
                 InternalAuditPlanId = result.InternalAuditPlanId.Value,
                 AuditScheduleId = result.AuditScheduleId,
-                ChecklistType = result.ChecklistType
+                ChecklistType = result.ChecklistType,
+                AuditCode = auditCode
             };
 
             return View(viewModel);
@@ -566,6 +575,15 @@ namespace GRC.Web.Areas.App.Controllers
             GetChecklistQuestionForEditOutput getChecklistQuestionForEditOutput;
             getChecklistQuestionForEditOutput = await _internalAuditPlansAppService.AddEditQuestion(id, ChecklistSubClauseId, PlanId,
                  InternalAuditPlanChecklistId, flow, CLC, PageNumber, SubClauseGuid);
+
+            // Get AuditCode from InternalAuditSchedule
+            string auditCode = "";
+            var plan = await _internalAuditPlanRepository.FirstOrDefaultAsync(PlanId);
+            if (plan != null)
+            {
+                var schedule = await _internalAuditScheduleRepository.FirstOrDefaultAsync(plan.InternalAuditScheduleId);
+                auditCode = schedule?.AutoCode ?? "";
+            }
 
                       // Create and return the view model
             var model = new CreateOrEditAuditQuestionViewModel()
@@ -587,7 +605,15 @@ namespace GRC.Web.Areas.App.Controllers
                 // JSON-based checklist properties
                 QuestionGuid = getChecklistQuestionForEditOutput.AuditQuestion?.QuestionGuid,
                 SaveToJson = !string.IsNullOrEmpty(getChecklistQuestionForEditOutput.AuditQuestion?.QuestionGuid),
-                SubClauseGuid = getChecklistQuestionForEditOutput.SubClauseGuid
+                SubClauseGuid = getChecklistQuestionForEditOutput.SubClauseGuid,
+
+                // Overall audit progress (for JSON-based checklists)
+                OverallTotalQuestions = getChecklistQuestionForEditOutput.OverallTotalQuestions,
+                OverallAnsweredQuestions = getChecklistQuestionForEditOutput.OverallAnsweredQuestions,
+                OverallCompletionPercent = getChecklistQuestionForEditOutput.OverallCompletionPercent,
+
+                // Audit Schedule Info
+                AuditCode = auditCode
             };
 
             return PartialView(model);
@@ -837,13 +863,22 @@ namespace GRC.Web.Areas.App.Controllers
 
             ViewData["Data"] = viewData;
 
+            // Get AuditCode from InternalAuditSchedule
+            string auditCode = "";
+            if (auditscheduleId.HasValue)
+            {
+                var schedule = await _internalAuditScheduleRepository.FirstOrDefaultAsync(auditscheduleId.Value);
+                auditCode = schedule?.AutoCode ?? "";
+            }
+
             var viewModel = new CreateOrEditChecklistDetailViewModel()
             {
                 ChecklistDetail = null,
                 InternalAuditPlanId = result.InternalAuditPlanId,
                 AuditScheduleId = result.AuditScheduleId,
                 ChecklistType = result.ChecklistType,
-                InternalAuditChecklistId = result.InternalAuditChecklistId
+                InternalAuditChecklistId = result.InternalAuditChecklistId,
+                AuditCode = auditCode
             };
 
             return View(viewModel);
@@ -1136,6 +1171,15 @@ namespace GRC.Web.Areas.App.Controllers
                 planId
             );
 
+            // Get AuditCode from InternalAuditSchedule
+            string auditCode = "";
+            var plan = await _internalAuditPlanRepository.FirstOrDefaultAsync(planId);
+            if (plan != null)
+            {
+                var schedule = await _internalAuditScheduleRepository.FirstOrDefaultAsync(plan.InternalAuditScheduleId);
+                auditCode = schedule?.AutoCode ?? "";
+            }
+
             // Prepare view model with pagination properties
             var model = new CreateOrEditAuditQuestionViewModel()
             {
@@ -1159,6 +1203,14 @@ namespace GRC.Web.Areas.App.Controllers
                 // JSON-based checklist properties
                 QuestionGuid = getChecklistQuestionForEditOutput.AuditQuestion?.QuestionGuid,
                 SaveToJson = !string.IsNullOrEmpty(getChecklistQuestionForEditOutput.AuditQuestion?.QuestionGuid),
+
+                // Overall audit progress (for JSON-based checklists)
+                OverallTotalQuestions = getChecklistQuestionForEditOutput.OverallTotalQuestions,
+                OverallAnsweredQuestions = getChecklistQuestionForEditOutput.OverallAnsweredQuestions,
+                OverallCompletionPercent = getChecklistQuestionForEditOutput.OverallCompletionPercent,
+
+                // Audit Schedule Info
+                AuditCode = auditCode,
 
                 CLQ = 0, // Not used in pagination mode
                 AQ = 0   // Not used in pagination mode
@@ -1566,8 +1618,20 @@ namespace GRC.Web.Areas.App.Controllers
             var data = await _internalAuditPlansAppService.GetPlanActivitiesForReport(id);
             var internalAuditSchedules = await _internalAuditPlansAppService.GetAuditPlanReportData(id, AbpSession.UserId, AbpSession.TenantId);
 
+            // Null check - return error view if plan data not found
+            if (internalAuditSchedules == null)
+            {
+                return RedirectToAction("Index", new { error = "Audit plan not found" });
+            }
+
             internalAuditSchedules.LoginInformations = await _sessionCache.GetCurrentLoginInformationsAsync();
-            internalAuditSchedules.InternalAuditPlan.InternalAuditActivities = data;
+
+            // Ensure InternalAuditPlan is not null before setting activities
+            if (internalAuditSchedules.InternalAuditPlan != null)
+            {
+                internalAuditSchedules.InternalAuditPlan.InternalAuditActivities = data ?? new List<InternalAuditActivityDto>();
+            }
+
             var report = new PredefinedReports.AuditPlanReport();
             report.DataSource = new List<GetInternalAuditScheduleForViewDto> { internalAuditSchedules };
            

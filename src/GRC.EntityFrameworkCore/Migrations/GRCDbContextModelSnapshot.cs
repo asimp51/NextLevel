@@ -11118,6 +11118,9 @@ namespace GRC.Migrations
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
+                    b.Property<string>("ActivitiesJson")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("ContentType")
                         .HasColumnType("nvarchar(max)");
 
@@ -12986,6 +12989,9 @@ namespace GRC.Migrations
                     b.Property<string>("OrganizationUnitIds")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<long?>("PersonnelUserId")
+                        .HasColumnType("bigint");
+
                     b.Property<string>("PostEvaluationMethod")
                         .HasColumnType("nvarchar(max)");
 
@@ -13054,6 +13060,8 @@ namespace GRC.Migrations
                     b.HasIndex("MOCSubCategoryId");
 
                     b.HasIndex("OrganizationUnitId");
+
+                    b.HasIndex("PersonnelUserId");
 
                     b.HasIndex("ProcessId");
 
@@ -21420,6 +21428,10 @@ namespace GRC.Migrations
                     b.HasOne("Abp.Organizations.OrganizationUnit", "OrganizationUnitFk")
                         .WithMany()
                         .HasForeignKey("OrganizationUnitId");
+
+                    b.HasOne("GRC.Authorization.Users.User", "PersonnelUserFk")
+                        .WithMany()
+                        .HasForeignKey("PersonnelUserId");
 
                     b.HasOne("GRC.BCM.BIProcess", "BIProcessFk")
                         .WithMany()

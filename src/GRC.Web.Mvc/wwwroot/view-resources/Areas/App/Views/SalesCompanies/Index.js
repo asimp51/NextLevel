@@ -77,60 +77,6 @@
                 }
             },
             columnDefs: [
-                //{
-                //    className: 'control responsive',
-                //    orderable: false,
-                //    render: function () {
-                //        return '';
-                //    },
-                //    targets: 0
-                //},
-                {
-                    width: 120,
-                    targets: 14,
-                    data: null,
-                    orderable: false,
-                    autoWidth: false,
-                    defaultContent: '',
-                    rowAction: {
-                        cssClass: 'btn btn-brand dropdown-toggle',
-                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
-                        items: [
-                            {
-                                text: app.localize('Edit'),
-                                iconStyle: 'far fa-edit mr-2',
-                                visible: function () {
-                                    return _permissions.edit;
-                                },
-                                action: function (data) {
-                                    _createOrEditModal.open({ id: data.record.salesCompany.id });
-                                }
-                            },
-                            {
-                                text: app.localize('History'),
-                                iconStyle: 'fas fa-history mr-2',
-                                visible: function () {
-                                    return entityHistoryIsEnabled();
-                                },
-                                action: function (data) {
-                                    _entityTypeHistoryModal.open({
-                                        entityTypeFullName: _entityTypeFullName,
-                                        entityId: data.record.salesCompany.id
-                                    });
-                                }
-                            },
-                            {
-                                text: app.localize('Delete'),
-                                iconStyle: 'far fa-trash-alt mr-2',
-                                visible: function () {
-                                    return _permissions.delete;
-                                },
-                                action: function (data) {
-                                    deleteSalesCompany(data.record.salesCompany);
-                                }
-                            }]
-                    }
-                },
                 {
                     targets: 0,
                     data: "salesCompany.name",
@@ -138,82 +84,67 @@
                 },
                 {
                     targets: 1,
-                    data: "salesCompany.address",
-                    name: "address"
-                },
-                {
-                    targets: 2,
-                    data: "salesCompany.contactPerson",
-                    name: "contactPerson"
-                },
-                {
-                    targets: 3,
-                    data: "salesCompany.designation",
-                    name: "designation"
-                },
-                {
-                    targets: 4,
-                    data: "salesCompany.phone",
-                    name: "phone"
-                },
-                {
-                    targets: 5,
-                    data: "salesCompany.email",
-                    name: "email"
-                },
-                {
-                    targets: 6,
-                    data: "salesCompany.interestLevel",
-                    name: "interestLevel"
-                },
-                {
-                    targets: 7,
-                    data: "salesCompany.latitude",
-                    name: "latitude"
-                },
-                {
-                    targets: 8,
-                    data: "salesCompany.longitude",
-                    name: "longitude"
-                },
-                {
-                    targets: 9,
-                    data: "salesCompany.lastVisitDate",
-                    name: "lastVisitDate",
-                    render: function (lastVisitDate) {
-                        if (lastVisitDate) {
-                            return moment(lastVisitDate).format('L');
-                        }
-                        return "";
-                    }
-
-                },
-                {
-                    targets: 10,
-                    data: "salesCompany.notes",
-                    name: "notes"
-                },
-                {
-                    targets: 11,
-                    data: "salesCompany.isActive",
-                    name: "isActive",
-                    render: function (isActive) {
-                        if (isActive) {
-                            return '<div class="text-center"><i class="fa fa-check kt--font-success" title="True"></i></div>';
-                        }
-                        return '<div class="text-center"><i class="fa fa-times-circle" title="False"></i></div>';
-                    }
-
-                },
-                {
-                    targets: 12,
                     data: "salesAreaName",
                     name: "salesAreaFk.name"
                 },
                 {
-                    targets: 13,
+                    targets: 2,
                     data: "salesCompanyTypeName",
                     name: "salesCompanyTypeFk.name"
+                },
+                {
+                    targets: 3,
+                    data: "salesCompany.lastVisitDate",
+                    name: "lastVisitDate",
+                    render: function (lastVisitDate) {
+                        if (lastVisitDate) {
+                            return moment(lastVisitDate).format('YYYY-MM-DD');
+                        }
+                        return "";
+                    }
+                },
+                {
+                    targets: 4,
+                    data: "salesCompany.interestLevel",
+                    name: "interestLevel",
+                    render: function (interestLevel) {
+                        if (interestLevel === null || interestLevel === undefined) {
+                            return '';
+                        }
+                        var badgeClass = 'badge-secondary';
+                        var badgeText = interestLevel;
+
+                        if (interestLevel >= 8) {
+                            badgeClass = 'badge-success';
+                            badgeText = 'High';
+                        } else if (interestLevel >= 5) {
+                            badgeClass = 'badge-warning';
+                            badgeText = 'Medium';
+                        } else if (interestLevel >= 1) {
+                            badgeClass = 'badge-info';
+                            badgeText = 'Some';
+                        } else {
+                            badgeClass = 'badge-secondary';
+                            badgeText = 'None';
+                        }
+
+                        return '<span class="badge ' + badgeClass + '">' + badgeText + '</span>';
+                    }
+                },
+                {
+                    targets: 5,
+                    data: null,
+                    orderable: false,
+                    autoWidth: false,
+                    defaultContent: '',
+                    render: function (data, type, row) {
+                        var actions = '';
+                        actions += '<button class="btn btn-sm btn-outline-primary view-btn mr-1" title="View"><i class="far fa-eye"></i></button>';
+                        if (_permissions.edit) {
+                            actions += '<button class="btn btn-sm btn-outline-secondary edit-btn" title="Edit"><i class="far fa-edit"></i></button>';
+                        }
+                        return actions;
+                    }
                 }
             ]
         });
@@ -221,6 +152,20 @@
         function getSalesCompanies() {
             dataTable.ajax.reload();
         }
+
+        // View button click handler
+        _$salesCompaniesTable.on('click', '.view-btn', function (e) {
+            e.preventDefault();
+            var data = dataTable.row($(this).closest('tr')).data();
+            _createOrEditModal.open({ id: data.salesCompany.id });
+        });
+
+        // Edit button click handler
+        _$salesCompaniesTable.on('click', '.edit-btn', function (e) {
+            e.preventDefault();
+            var data = dataTable.row($(this).closest('tr')).data();
+            _createOrEditModal.open({ id: data.salesCompany.id });
+        });
 
         function deleteSalesCompany(salesCompany) {
             abp.message.confirm(

@@ -281,7 +281,10 @@
     background: #fff;
     border-radius: 12px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-    overflow: hidden;
+    overflow: visible; /* Changed from hidden to allow dropdowns/popups */
+    position: relative;
+    z-index: 1;
+    margin-bottom: 16px;
 }
 
 .checklist-page.title-page {
@@ -292,14 +295,24 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 12px 15px;
-    border-bottom: 1px solid #f0f0f0;
-    background: #fafafa;
+    padding: 14px 18px;
+    border-bottom: 1px solid #e8e8e8;
+    background: linear-gradient(to bottom, #ffffff, #fafafa);
+    border-radius: 12px 12px 0 0;
+    position: relative;
+    z-index: 2;
 }
 
 .page-collapse-btn {
-    padding: 5px;
+    padding: 8px;
     color: #666;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+}
+
+.page-collapse-btn:hover {
+    background: #f0f0f0;
+    color: #333;
 }
 
 .page-collapse-btn i {
@@ -313,11 +326,23 @@
 .page-title-input {
     flex: 1;
     border: none;
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 600;
     background: transparent;
     outline: none;
-    padding: 5px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    transition: background 0.2s ease;
+    color: #333;
+}
+
+.page-title-input:focus {
+    background: #f5f5f5;
+}
+
+.page-title-input::placeholder {
+    color: #999;
+    font-weight: 500;
 }
 
 .page-edit-btn {
@@ -331,19 +356,41 @@
 }
 
 .page-description {
-    padding: 10px 15px;
-    color: #999;
-    font-size: 12px;
+    padding: 12px 18px;
+    color: #888;
+    font-size: 13px;
+    font-style: italic;
     background: #fafafa;
     border-bottom: 1px solid #f0f0f0;
 }
 
+.page-description input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    outline: none;
+    font-size: 13px;
+    color: #666;
+}
+
+.page-description input::placeholder {
+    color: #aaa;
+    font-style: italic;
+}
+
 .page-content {
-    padding: 15px;
+    padding: 18px;
+    background: #fff;
+    border-radius: 0 0 12px 12px;
 }
 
 .checklist-page.collapsed .page-content {
     display: none;
+}
+
+/* Clear separation between page header and content */
+.checklist-page .page-content > *:first-child {
+    margin-top: 0;
 }
 
 /* =====================================================
@@ -352,13 +399,22 @@
 .sections-container {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 14px;
 }
 
 .checklist-section {
-    border: 1px solid #e8e8e8;
-    border-radius: 8px;
+    border: 1px solid #e0e0e0;
+    border-radius: 10px;
     background: #fafafa;
+    position: relative;
+    z-index: 1;
+    overflow: visible; /* Allow popups to overflow */
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.checklist-section:hover {
+    border-color: #d0d0d0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
 .checklist-section.repeat-section {
@@ -370,32 +426,53 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 10px 12px;
+    padding: 12px 14px;
     border-bottom: 1px solid #e8e8e8;
-    background: #f5f5f5;
+    background: linear-gradient(to bottom, #f8f8f8, #f2f2f2);
+    border-radius: 10px 10px 0 0;
+    position: relative;
+    z-index: 2;
 }
 
 .section-title-input {
     flex: 1;
     border: none;
-    font-size: 13px;
-    font-weight: 500;
+    font-size: 14px;
+    font-weight: 600;
     background: transparent;
     outline: none;
+    padding: 4px 6px;
+    border-radius: 4px;
+    transition: background 0.2s ease;
+    color: #444;
+}
+
+.section-title-input:focus {
+    background: #fff;
+}
+
+.section-title-input::placeholder {
+    color: #999;
+    font-weight: 500;
 }
 
 .section-badges {
     display: flex;
-    gap: 5px;
+    gap: 6px;
+    align-items: center;
 }
 
 .repeat-badge {
     font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 10px;
 }
 
 .section-questions {
-    padding: 10px;
-    min-height: 50px;
+    padding: 12px;
+    min-height: 60px;
+    background: #fff;
+    border-radius: 0 0 10px 10px;
 }
 
 /* =====================================================
@@ -1100,7 +1177,7 @@
     border-radius: 32px;
     min-height: 480px;
     max-height: 540px;
-    overflow: hidden;
+    overflow: visible; /* Allow internal scroll to work */
     position: relative;
     display: flex;
     flex-direction: column;
@@ -1108,11 +1185,13 @@
 
 .preview-content {
     height: 100%;
+    max-height: 540px;
     display: flex;
     flex-direction: column;
     flex: 1;
     min-height: 0; /* Critical for flex + overflow to work */
-    overflow: hidden; /* Clip at container level, scroll happens in scroll-area */
+    overflow: hidden; /* Clip at container level */
+    border-radius: 32px;
 }
 
 .device-home-indicator {
@@ -1199,24 +1278,27 @@
     padding: 12px;
     background: #f5f5f5;
     min-height: 0; /* Important for flex scroll to work */
+    max-height: 340px; /* Ensure fixed height to enable scroll */
+    -webkit-overflow-scrolling: touch; /* Smooth scroll on iOS */
 }
 
 .preview-scroll-area::-webkit-scrollbar {
-    width: 4px;
+    width: 6px;
 }
 
 .preview-scroll-area::-webkit-scrollbar-track {
     background: rgba(0, 0, 0, 0.05);
-    border-radius: 4px;
+    border-radius: 6px;
+    margin: 4px 0;
 }
 
 .preview-scroll-area::-webkit-scrollbar-thumb {
-    background: #9ca3af;
-    border-radius: 4px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 6px;
 }
 
 .preview-scroll-area::-webkit-scrollbar-thumb:hover {
-    background: #6b7280;
+    background: linear-gradient(135deg, #5a6fd6 0%, #6a4190 100%);
 }
 
 /* Preview Page Styles */
@@ -1845,6 +1927,8 @@
     padding: 0;
     overflow: hidden;
     height: 100%;
+    display: flex;
+    flex-direction: column;
     max-height: calc(100vh - 250px);
     display: flex;
     flex-direction: column;
@@ -1858,6 +1942,9 @@
 .preview-screen-content .preview-scroll-area {
     flex: 1;
     overflow-y: auto;
+    min-height: 0;
+    max-height: calc(100% - 120px); /* Account for header, progress, and dots */
+    -webkit-overflow-scrolling: touch;
 }
 
 .preview-screen-content .preview-page-dots {
@@ -2098,59 +2185,112 @@
     opacity: 0.8;
 }
 
-/* AI Suggestions Popup */
-.ai-suggestions-popup {
-    position: absolute;
-    top: 100%;
+/* AI Suggestions Popup - Centered Draggable Modal */
+.ai-suggestions-overlay {
+    position: fixed;
+    top: 0;
     left: 0;
     right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.4);
+    z-index: 1050;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ai-suggestions-popup {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 500px;
+    max-width: 90vw;
     background: white;
-    border: 1px solid #e0e0e0;
-    border-radius: 12px;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    border: none;
+    border-radius: 16px;
+    box-shadow: 0 25px 80px rgba(0, 0, 0, 0.3);
     padding: 0;
-    z-index: 1000;
-    max-height: 450px;
+    z-index: 1060;
+    max-height: 70vh;
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    animation: suggestionPopupIn 0.3s ease-out;
+}
+
+@keyframes suggestionPopupIn {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+}
+
+.ai-suggestions-popup.dragging {
+    transition: none;
+    transform: none;
 }
 
 .ai-suggestions-popup .suggestions-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 12px 15px;
+    padding: 16px 20px;
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     color: white;
+    cursor: move;
+    user-select: none;
+    border-radius: 16px 16px 0 0;
 }
 
 .ai-suggestions-popup .suggestions-header h6 {
     margin: 0;
-    font-size: 14px;
+    font-size: 16px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.ai-suggestions-popup .suggestions-header h6 i {
+    font-size: 18px;
 }
 
 .ai-suggestions-popup .suggestions-header .close-suggestions {
     color: white;
     opacity: 0.8;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    transition: all 0.2s ease;
 }
 
 .ai-suggestions-popup .suggestions-header .close-suggestions:hover {
     opacity: 1;
+    background: rgba(255, 255, 255, 0.25);
 }
 
 .ai-suggestions-popup .suggestions-list {
     flex: 1;
     overflow-y: auto;
-    padding: 10px;
-    max-height: 300px;
+    padding: 16px;
+    max-height: 350px;
 }
 
 .ai-suggestions-popup .suggestion-item {
-    padding: 12px;
-    border: 1px solid #e9ecef;
-    border-radius: 8px;
-    margin-bottom: 8px;
+    padding: 14px 16px;
+    border: 2px solid #e9ecef;
+    border-radius: 10px;
+    margin-bottom: 10px;
     transition: all 0.2s ease;
     background: #fafafa;
 }
@@ -2158,6 +2298,7 @@
 .ai-suggestions-popup .suggestion-item:hover {
     background: #f0f4ff;
     border-color: #667eea;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
 }
 
 .ai-suggestions-popup .suggestion-item:last-child {
@@ -2165,25 +2306,47 @@
 }
 
 .ai-suggestions-popup .suggestion-meta {
-    margin-top: 8px;
+    margin-top: 10px;
     padding-left: 28px;
+}
+
+.ai-suggestions-popup .suggestion-meta .badge {
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 12px;
 }
 
 .ai-suggestions-popup .suggestions-actions {
     display: flex;
     justify-content: flex-end;
-    gap: 10px;
-    padding: 12px 15px;
+    gap: 12px;
+    padding: 16px 20px;
     background: #f8f9fa;
     border-top: 1px solid #e0e0e0;
 }
 
+.ai-suggestions-popup .suggestions-actions .btn {
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: 500;
+}
+
+.ai-suggestions-popup .suggestions-actions .btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+}
+
+.ai-suggestions-popup .suggestions-actions .btn-primary:hover {
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+}
+
 /* Custom checkbox styling for suggestions */
 .ai-suggestions-popup .custom-control-label {
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 500;
     color: #333;
     cursor: pointer;
+    line-height: 1.5;
 }
 
 .ai-suggestions-popup .custom-control-input:checked ~ .custom-control-label {
@@ -3022,8 +3185,8 @@
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
-/* Preview Sections - Animated Transitions */
-.preview-section {
+/* Preview Sections - Animated Transitions (Report Preview Only) */
+.preview-document .preview-section {
     padding: 12px 16px;
     border-bottom: 1px solid #f3f4f6;
     opacity: 1;
@@ -3034,16 +3197,26 @@
     overflow: hidden;
 }
 
-.preview-section:last-child {
+.preview-document .preview-section:last-child {
     border-bottom: none;
 }
 
-.preview-section.hidden {
+.preview-document .preview-section.hidden {
     opacity: 0;
     max-height: 0;
     padding: 0 16px;
     border-bottom: none;
     transform: scaleY(0);
+}
+
+/* Mobile Preview Sections - No Height Restriction */
+.preview-scroll-area .preview-section {
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+    border-bottom: none;
+    transform: none;
+    transition: none;
 }
 
 /* Header Preview */

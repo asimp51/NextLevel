@@ -41,6 +41,16 @@ namespace GRC.InternalAudit
 
         Task Delete(EntityDto input);
 
+        /// <summary>
+        /// Archive an internal audit schedule
+        /// </summary>
+        Task ArchiveAudit(EntityDto input);
+
+        /// <summary>
+        /// Unarchive an internal audit schedule
+        /// </summary>
+        Task UnarchiveAudit(EntityDto input);
+
 		Task<FileDto> GetInternalAuditSchedulesToExcel(GetAllInternalAuditSchedulesForExcelInput input);
 
         Task<GetReportForViewDto> GetTestReport();

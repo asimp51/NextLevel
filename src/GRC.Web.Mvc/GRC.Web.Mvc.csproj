@@ -1418,6 +1418,7 @@
     <Content Include="Areas\App\Views\InternalAuditSchedules\_AuditChartYTD.cshtml" />
     <Content Include="Areas\App\Views\InternalAuditSchedules\_CreateMultipleAuditsModal.cshtml" />
     <Content Include="Areas\App\Views\InternalAuditSchedules\_SendEmail.cshtml" />
+    <Content Include="Areas\App\Views\InternalAuditSchedules\_SendPlanFileEmail.cshtml" />
     <Content Include="Areas\App\Views\InternalAuditSchedules\_AuditCount.cshtml" />
     <Content Include="Areas\App\Views\InternalAuditSchedules\_ByAuditFindingClassification.cshtml" />
     <Content Include="Areas\App\Views\InternalAuditSchedules\_CreateOrEditByAudit.cshtml" />

@@ -2241,13 +2241,17 @@
             });
         }
 
-        // Show suggestion popup for a section
+        // Show suggestion popup for a section - Centered Draggable Modal
         function showSuggestionPopup($section, suggestions) {
-            // Remove any existing popup
-            $('.ai-suggestions-popup').remove();
+            // Remove any existing popup and overlay
+            $('.ai-suggestions-popup, .ai-suggestions-overlay').remove();
+
+            // Create overlay
+            var $overlay = $('<div class="ai-suggestions-overlay"></div>');
+            $('body').append($overlay);
 
             var html = '<div class="ai-suggestions-popup">';
-            html += '<div class="suggestions-header"><h6><i class="fas fa-lightbulb mr-2 text-warning"></i>' + (app.localize('AISuggestions') || 'AI Suggestions') + '</h6>';
+            html += '<div class="suggestions-header"><h6><i class="fas fa-lightbulb text-warning"></i>' + (app.localize('AISuggestions') || 'AI Suggestions') + ' <small>(' + suggestions.length + ')</small></h6>';
             html += '<button type="button" class="btn btn-sm btn-link close-suggestions"><i class="fas fa-times"></i></button></div>';
             html += '<div class="suggestions-list">';
 
@@ -2268,8 +2272,8 @@
 
             html += '</div>';
             html += '<div class="suggestions-actions">';
-            html += '<button class="btn btn-sm btn-secondary cancel-suggestions">' + (app.localize('Cancel') || 'Cancel') + '</button>';
-            html += '<button class="btn btn-sm btn-primary add-selected-suggestions"><i class="fas fa-plus mr-1"></i>' + (app.localize('AddSelected') || 'Add Selected') + '</button>';
+            html += '<button class="btn btn-secondary cancel-suggestions">' + (app.localize('Cancel') || 'Cancel') + '</button>';
+            html += '<button class="btn btn-primary add-selected-suggestions"><i class="fas fa-plus mr-1"></i>' + (app.localize('AddSelected') || 'Add Selected') + '</button>';
             html += '</div>';
             html += '</div>';
 
@@ -2278,13 +2282,28 @@
             $popup.data('suggestions', suggestions);
             $popup.data('section', $section);
 
-            // Position the popup
-            $section.css('position', 'relative');
-            $section.append($popup);
+            // Append to body for proper centering
+            $('body').append($popup);
+
+            // Make header draggable
+            initDraggablePopup($popup);
+
+            // Close function
+            function closePopup() {
+                $popup.remove();
+                $overlay.remove();
+            }
 
             // Bind events
-            $popup.find('.close-suggestions, .cancel-suggestions').on('click', function () {
-                $popup.remove();
+            $popup.find('.close-suggestions, .cancel-suggestions').on('click', closePopup);
+            $overlay.on('click', closePopup);
+
+            // ESC key to close
+            $(document).on('keydown.aiSuggestions', function (e) {
+                if (e.keyCode === 27) {
+                    closePopup();
+                    $(document).off('keydown.aiSuggestions');
+                }
             });
 
             $popup.find('.add-selected-suggestions').on('click', function () {
@@ -2294,6 +2313,7 @@
 
                 saveState();
 
+                var addedCount = 0;
                 $popup.find('.suggestion-item').each(function () {
                     var $item = $(this);
                     var index = $item.data('index');
@@ -2316,13 +2336,68 @@
                         if ($optionsList.length > 0) {
                             initSortable($optionsList[0], 'option');
                         }
+                        addedCount++;
                     }
                 });
 
-                $popup.remove();
+                closePopup();
+                $(document).off('keydown.aiSuggestions');
                 updatePreview();
                 updateDataFromDOM();
-                abp.notify.success(app.localize('QuestionsAdded') || 'Questions added successfully!');
+                abp.notify.success((app.localize('QuestionsAddedCount') || '{0} questions added successfully!').replace('{0}', addedCount));
+            });
+        }
+
+        // Make popup draggable by header
+        function initDraggablePopup($popup) {
+            var $header = $popup.find('.suggestions-header');
+            var isDragging = false;
+            var dragOffsetX = 0;
+            var dragOffsetY = 0;
+
+            $header.on('mousedown', function (e) {
+                if ($(e.target).closest('.close-suggestions').length) return;
+
+                isDragging = true;
+                $popup.addClass('dragging');
+
+                var rect = $popup[0].getBoundingClientRect();
+                dragOffsetX = e.clientX - rect.left;
+                dragOffsetY = e.clientY - rect.top;
+
+                // Set initial position when starting drag
+                $popup.css({
+                    left: rect.left + 'px',
+                    top: rect.top + 'px',
+                    transform: 'none'
+                });
+
+                e.preventDefault();
+            });
+
+            $(document).on('mousemove.dragPopup', function (e) {
+                if (!isDragging) return;
+
+                var newX = e.clientX - dragOffsetX;
+                var newY = e.clientY - dragOffsetY;
+
+                // Keep within viewport bounds
+                var maxX = window.innerWidth - $popup.outerWidth();
+                var maxY = window.innerHeight - $popup.outerHeight();
+                newX = Math.max(0, Math.min(newX, maxX));
+                newY = Math.max(0, Math.min(newY, maxY));
+
+                $popup.css({
+                    left: newX + 'px',
+                    top: newY + 'px'
+                });
+            });
+
+            $(document).on('mouseup.dragPopup', function () {
+                if (isDragging) {
+                    isDragging = false;
+                    $popup.removeClass('dragging');
+                }
             });
         }
 
@@ -2646,14 +2721,31 @@
             // Initialize preview state from current checkbox states
             initReportPreviewState();
 
-            // Logo upload
-            $('#reportLogoUpload').off('click.logo').on('click.logo', function () {
-                $('#reportLogoInput').click();
+            // Logo upload - Fixed: Use event delegation and proper click triggering
+            $('#reportLogoUpload').off('click.logo').on('click.logo', function (e) {
+                // Prevent triggering if clicking on the input itself
+                if ($(e.target).is('#reportLogoInput')) return;
+
+                e.preventDefault();
+                e.stopPropagation();
+
+                // Use native click to avoid jQuery issues
+                var fileInput = document.getElementById('reportLogoInput');
+                if (fileInput) {
+                    fileInput.value = ''; // Reset to allow re-selecting same file
+                    fileInput.click();
+                }
             });
 
             $('#reportLogoInput').off('change.logo').on('change.logo', function () {
                 var file = this.files[0];
                 if (file) {
+                    // Validate file type
+                    if (!file.type.startsWith('image/')) {
+                        abp.notify.warn(app.localize('InvalidFileType') || 'Please select an image file');
+                        return;
+                    }
+                    // Validate file size (2MB max)
                     if (file.size > 2 * 1024 * 1024) {
                         abp.notify.warn(app.localize('FileSizeTooLarge') || 'File size must be less than 2MB');
                         return;
@@ -2663,8 +2755,12 @@
                         checklistData.reportSettings.branding.logoUrl = e.target.result;
                         $('#reportLogoPlaceholder')
                             .addClass('has-logo')
-                            .html('<img src="' + e.target.result + '" class="report-logo-preview" />');
+                            .html('<img src="' + e.target.result + '" class="report-logo-preview" alt="Logo" />');
                         markUnsavedChanges();
+                        abp.notify.success(app.localize('LogoUploaded') || 'Logo uploaded successfully');
+                    };
+                    reader.onerror = function () {
+                        abp.notify.error(app.localize('UploadFailed') || 'Failed to upload logo');
                     };
                     reader.readAsDataURL(file);
                 }

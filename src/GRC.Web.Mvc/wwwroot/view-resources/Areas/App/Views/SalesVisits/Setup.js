@@ -5,7 +5,7 @@
         var _$salesAreasTable = $('#SalesAreasTable');
         var _salesAreasService = abp.services.app.salesAreas;
 
-        var _permissions = {
+        var _salesAreasPermissions = {
             create: abp.auth.hasPermission('Pages.SalesAreas.Create'),
             edit: abp.auth.hasPermission('Pages.SalesAreas.Edit'),
             'delete': abp.auth.hasPermission('Pages.SalesAreas.Delete')
@@ -47,7 +47,7 @@
                             {
                                 text: app.localize('Edit'),
                                 visible: function () {
-                                    return _permissions.edit;
+                                    return _salesAreasPermissions.edit;
                                 },
                                 action: function (data) {
                                     _createOrEditSalesAreaModal.open({ id: data.record.salesArea.id });
@@ -56,7 +56,7 @@
                             {
                                 text: app.localize('Delete'),
                                 visible: function () {
-                                    return _permissions.delete;
+                                    return _salesAreasPermissions.delete;
                                 },
                                 action: function (data) {
                                     deleteSalesArea(data.record.salesArea);
@@ -110,6 +110,12 @@
         var _$salesServicesTable = $('#SalesServicesTable');
         var _salesServicesService = abp.services.app.salesServices;
 
+        var _salesServicesPermissions = {
+            create: abp.auth.hasPermission('Pages.SalesServices.Create'),
+            edit: abp.auth.hasPermission('Pages.SalesServices.Edit'),
+            'delete': abp.auth.hasPermission('Pages.SalesServices.Delete')
+        };
+
         var _createOrEditSalesServiceModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/SalesServices/CreateOrEditModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/SalesServices/_CreateOrEditModal.js',
@@ -146,7 +152,7 @@
                             {
                                 text: app.localize('Edit'),
                                 visible: function () {
-                                    return _permissions.edit;
+                                    return _salesServicesPermissions.edit;
                                 },
                                 action: function (data) {
                                     _createOrEditSalesServiceModal.open({ id: data.record.salesService.id });
@@ -155,7 +161,7 @@
                             {
                                 text: app.localize('Delete'),
                                 visible: function () {
-                                    return _permissions.delete;
+                                    return _salesServicesPermissions.delete;
                                 },
                                 action: function (data) {
                                     deleteSalesService(data.record.salesService);
@@ -214,6 +220,12 @@
         var _$salesCompanyTypesTable = $('#SalesCompanyTypesTable');
         var _salesCompanyTypesService = abp.services.app.salesCompanyTypes;
 
+        var _salesCompanyTypesPermissions = {
+            create: abp.auth.hasPermission('Pages.SalesCompanyTypes.Create'),
+            edit: abp.auth.hasPermission('Pages.SalesCompanyTypes.Edit'),
+            'delete': abp.auth.hasPermission('Pages.SalesCompanyTypes.Delete')
+        };
+
         var _createOrEditSalesCompanyTypeModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/SalesCompanyTypes/CreateOrEditModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/SalesCompanyTypes/_CreateOrEditModal.js',
@@ -250,7 +262,7 @@
                             {
                                 text: app.localize('Edit'),
                                 visible: function () {
-                                    return _permissions.edit;
+                                    return _salesCompanyTypesPermissions.edit;
                                 },
                                 action: function (data) {
                                     _createOrEditSalesCompanyTypeModal.open({ id: data.record.salesCompanyType.id });
@@ -259,7 +271,7 @@
                             {
                                 text: app.localize('Delete'),
                                 visible: function () {
-                                    return _permissions.delete;
+                                    return _salesCompanyTypesPermissions.delete;
                                 },
                                 action: function (data) {
                                     deleteSalesCompanyType(data.record.salesCompanyType);

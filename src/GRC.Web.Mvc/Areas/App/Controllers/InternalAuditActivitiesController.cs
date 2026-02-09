@@ -73,12 +73,15 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
         [IgnoreAntiforgeryToken]
-        public async Task<PartialViewResult> GetAuditPlanActivityModel(int? id, int? auditPlanid,bool? isFinished, int? aSId )
+        public async Task<PartialViewResult> GetAuditPlanActivityModel(int? id, int? auditPlanid, bool? isFinished, int? aSId, string selectedAuditorId = null, string selectedAuditTeamIds = null)
         {
             ViewBag.ActivityId = id;
             ViewBag.PlanId = auditPlanid;
             ViewBag.isFinished = isFinished;
             ViewBag.aSId = aSId;
+            // Pass selected auditor/team for new plans (backward compatibility - these are only used when auditPlanid is null)
+            ViewBag.SelectedAuditorId = selectedAuditorId;
+            ViewBag.SelectedAuditTeamIds = selectedAuditTeamIds;
 
             return PartialView("_GetAuditPlanActivityModel");
         }

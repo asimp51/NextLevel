@@ -99,6 +99,9 @@ namespace GRC.MOC.Dtos
 
         public long? VerifiedById { get; set; }
 
+        // Personnel Change - User affected by the change
+        public long? PersonnelUserId { get; set; }
+
         public int? TypeOfChangeId { get; set; }
 
         public long? OrganizationUnitId { get; set; }

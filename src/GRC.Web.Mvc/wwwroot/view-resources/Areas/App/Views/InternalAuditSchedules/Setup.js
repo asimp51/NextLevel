@@ -401,19 +401,37 @@
                         cssClass: '',
                         text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [
-                            //{
-                            //    text: app.localize('View'),
-                            //    action: function (data) {
-                            //        window.location = "/App/ChecklistDetails/CreateOrEdit/" + data.record.checklistDetail.id;
-                            //    }
-                            //},
                             {
-                                text: app.localize('Edit'),
-                                visible: function () {
-                                    return _permissions.edit;
+                                text: app.localize('CreateChecklist'),
+                                visible: function (data) {
+                                    return !data.record.checklistDetail.hasChecklistMasters && data.record.checklistDetail.jsonData == null && _permissions.create;
                                 },
                                 action: function (data) {
                                     window.location = "/App/ChecklistDetails/CreateOrEdit/" + data.record.checklistDetail.id;
+                                }
+                            },
+                            {
+                                text: app.localize('Edit'),
+                                visible: function (data) {
+                                    var hasJsonData = data.record.checklistDetail.jsonData != null && data.record.checklistDetail.jsonData !== '';
+                                    return (hasJsonData || (data.record.checklistDetail.hasChecklistMasters &&
+                                        !data.record.checklistDetail.isAttachedToAuditPlan)) &&
+                                        _permissions.edit;
+                                },
+                                action: function (data) {
+                                    window.location = "/App/ChecklistDetails/CreateOrEdit/" + data.record.checklistDetail.id;
+                                }
+                            },
+                            {
+                                text: app.localize('Clone'),
+                                visible: function (data) {
+                                    // Clone is available for all checklists that have content (masters or JSON)
+                                    var hasContent = data.record.checklistDetail.hasChecklistMasters ||
+                                                     (data.record.checklistDetail.jsonData != null && data.record.checklistDetail.jsonData !== '');
+                                    return hasContent && _permissions.create;
+                                },
+                                action: function (data) {
+                                    cloneChecklistDetail(data.record.checklistDetail.id);
                                 }
                             },
                             {
@@ -542,6 +560,32 @@
                 }
             );
         }
+
+        function cloneChecklistDetail(checklistDetailId) {
+            abp.message.confirm(
+                app.localize('CloneChecklistConfirmMessage') || 'This will create a copy of the checklist with all its clauses and questions. Do you want to proceed?',
+                app.localize('CloneChecklist') || 'Clone Checklist',
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        abp.ui.setBusy();
+                        _checklistDetailsService.cloneChecklistDetail({
+                            id: checklistDetailId
+                        }).done(function (newId) {
+                            abp.notify.success(app.localize('ChecklistClonedSuccessfully') || 'Checklist cloned successfully.');
+                            // Navigate to the cloned checklist for editing
+                            window.location = "/App/ChecklistDetails/CreateOrEdit/" + newId;
+                        }).always(function () {
+                            abp.ui.clearBusy();
+                        });
+                    }
+                }
+            );
+        }
+
+        $('#CreateNewChecklistButton').click(function () {
+            // Navigate to checklist creation page instead of modal
+            window.location = "/App/ChecklistDetails/CreateOrEdit/";
+        });
 
         $('#ShowAdvancedFiltersSpan').click(function () {
             $('#ShowAdvancedFiltersSpan').hide();

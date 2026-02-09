@@ -70,9 +70,9 @@
     /*  background-color: #ccc;*/
 }
 
-/* When the checkbox is checked, add a blue background */
+/* When the checkbox is checked, add a darker background for better visibility */
 .boxcheck input:checked ~ .checkmark01 {
-    background-color: rgba(0,0,0,0.20);
+    background-color: rgba(0,0,0,0.50);
 }
 
 /* Create the checkmark/indicator (hidden when not checked) */

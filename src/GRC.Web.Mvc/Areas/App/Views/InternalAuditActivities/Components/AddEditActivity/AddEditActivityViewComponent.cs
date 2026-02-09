@@ -20,143 +20,92 @@ namespace GRC.Web.Areas.App.Views.Objectives.Components.AddEditActivity
 {
     public class AddEditActivityViewComponent : GRCViewComponent
     {
-        private readonly IRepository<InternalAuditActivity> _internalAuditActivityRepository;
-        		private readonly IRepository<InternalAuditSchedule> _internalAuditScheduleRepository;
         private readonly IInternalAuditActivitiesAppService _internalAuditActivitiesAppService;
         private readonly IRepository<User, long> _userRepository;
-        private readonly IRepository<InternalAuditPlanAuditor> _internalAuditPlanAuditorRepository;
-        private readonly IRepository<InternalAuditPlanAuditTeam> _internalAuditPlanAuditTeamRepository;
-        private readonly IRepository<InternalAuditActivityAuditor> _internalAuditActivityAuditorRepository;
-        private readonly IRepository<InternalAuditActivityAuditTeam> _internalAuditActivityAuditTeamRepository;
-        private readonly IRepository<OrganizationUnit, long> _organizationUnitRepository;
-        private readonly IRepository<InternalAuditScheduleDepartments> _internalAuditScheduleDepartmentsRepository;
-        private readonly IRepository<InternalAuditActivityDepartment> _internalAuditActivityDepartmentRepository;
 
-        public AddEditActivityViewComponent(IRepository<InternalAuditActivityDepartment> internalAuditActivityDepartmentRepository ,IRepository<InternalAuditScheduleDepartments> internalAuditScheduleDepartmentsRepository,IRepository<OrganizationUnit, long> organizationUnitRepository,IRepository<InternalAuditActivityAuditTeam> internalAuditActivityAuditTeamRepository,IRepository<InternalAuditActivityAuditor> internalAuditActivityAuditorRepository,IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository,IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository,IRepository<User, long> userRepository,IInternalAuditActivitiesAppService internalAuditActivitiesAppService,IRepository<InternalAuditSchedule> internalAuditScheduleRepository,IRepository<InternalAuditActivity> internalAuditActivityRepository)
+        public AddEditActivityViewComponent(
+            IRepository<User, long> userRepository,
+            IInternalAuditActivitiesAppService internalAuditActivitiesAppService)
         {
-            _internalAuditScheduleRepository = internalAuditScheduleRepository;
-            _internalAuditActivitiesAppService = internalAuditActivitiesAppService;
             _userRepository = userRepository;
-            _organizationUnitRepository = organizationUnitRepository;
-            _internalAuditScheduleDepartmentsRepository = internalAuditScheduleDepartmentsRepository;
-            _internalAuditPlanAuditorRepository = internalAuditPlanAuditorRepository;
-            _internalAuditPlanAuditTeamRepository = internalAuditPlanAuditTeamRepository;
-            _internalAuditActivityAuditTeamRepository = internalAuditActivityAuditTeamRepository;
-            _internalAuditActivityAuditorRepository = internalAuditActivityAuditorRepository;
-            _internalAuditActivityDepartmentRepository = internalAuditActivityDepartmentRepository;
+            _internalAuditActivitiesAppService = internalAuditActivitiesAppService;
         }
 
 
-        public async Task<IViewComponentResult> InvokeAsync(int? id, int? auditPlanid, int? aSID)
+        /// <summary>
+        /// Renders the AddEditActivity form.
+        /// NO database query for activities - data comes from JavaScript activitiesArray.
+        /// Only queries: User repository (for auditor dropdown) and Organization Units (for department dropdown).
+        /// </summary>
+        /// <param name="aSID">Schedule ID (for organization unit dropdown)</param>
+        /// <param name="selectedAuditorId">Auditor ID from parent page's dropdown</param>
+        /// <param name="selectedAuditTeamIds">Comma-separated team IDs from parent page's dropdown</param>
+        public async Task<IViewComponentResult> InvokeAsync(int? aSID, string selectedAuditorId = null, string selectedAuditTeamIds = null)
         {
-            GetInternalAuditActivityForEditOutput getInternalAuditActivityForEditOutput = null;
+            // Build auditor list from passed IDs (from parent page's Select2 dropdowns)
             User Auditor = null;
-            List<User> AuditTeam = null;
-            long? MemberedAuditor = null;
-            List<long> MemberedAuditTeam = null;
-            long?[] MemberedOrganizationUnit =null;
+            List<User> AuditTeam = new List<User>();
 
-            IEnumerable<SelectListItem> Auditors = null;
-
-            if (id.HasValue)
+            // Parse the selected auditor ID from parent page
+            if (!string.IsNullOrEmpty(selectedAuditorId) && long.TryParse(selectedAuditorId, out long auditorId))
             {
-                getInternalAuditActivityForEditOutput = await _internalAuditActivitiesAppService.GetInternalAuditActivityForEdit(new EntityDto { Id = (int)id });
-                Auditor = (from o in await _userRepository.GetAllListAsync()
-                           join o1 in await _internalAuditPlanAuditorRepository.GetAllListAsync() on o.Id equals o1.AuditorId
-                           where o1.InternalAuditPlanId == getInternalAuditActivityForEditOutput.InternalAuditActivity.InternalAuditPlanId
-                           select o).FirstOrDefault();
-                AuditTeam = (from o in await _userRepository.GetAllListAsync()
-                             join o1 in await _internalAuditPlanAuditTeamRepository.GetAllListAsync() on o.Id equals o1.AuditTeamId
-                             where  o1.InternalAuditPlanId == getInternalAuditActivityForEditOutput.InternalAuditActivity.InternalAuditPlanId
-                             select o).ToList();
-                AuditTeam.Add(Auditor);
-                Auditors= AuditTeam.Select(user => new SelectListItem
+                Auditor = await _userRepository.FirstOrDefaultAsync(auditorId);
+                if (Auditor != null)
                 {
-                    Value = user.Id.ToString(),
-                    Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
-                });
-
-                MemberedAuditor = (from o in await _internalAuditActivityAuditorRepository.GetAllListAsync()
-                                   where o.InternalAuditActivityId == id
-                                   select o.AuditorId).FirstOrDefault();
-
-                MemberedAuditTeam = (from o in await _internalAuditActivityAuditTeamRepository.GetAllListAsync()
-                                     where o.InternalAuditActivityId == id
-                                     select o.AuditTeamId).ToList();
-                MemberedOrganizationUnit = (from o in await _internalAuditActivityDepartmentRepository.GetAllListAsync()
-                                     where o.InternalAuditActivityId == id
-                                     select o.OrganizationUnitId).ToArray();
-                //if (getInternalAuditActivityForEditOutput.InternalAuditActivity.Departments != null)
-                //{
-                //    MemberedOrganizationUnit = getInternalAuditActivityForEditOutput.InternalAuditActivity.Departments.Split(',').Select(long.Parse).ToArray();
-                //}
-            }
-            else
-            {
-                Auditor = (from o in await _userRepository.GetAllListAsync()
-                           join o1 in await _internalAuditPlanAuditorRepository.GetAllListAsync() on o.Id equals o1.AuditorId
-                           where  o1.InternalAuditPlanId == auditPlanid
-                           select o).FirstOrDefault();
-                AuditTeam = (from o in await _userRepository.GetAllListAsync()
-                             join o1 in await _internalAuditPlanAuditTeamRepository.GetAllListAsync() on o.Id equals o1.AuditTeamId
-                             where o1.InternalAuditPlanId == auditPlanid
-                             select o).ToList();
-                AuditTeam.Add(Auditor);
-                Auditors = AuditTeam.Select(user => new SelectListItem
-                {
-                    Value = user.Id.ToString(),
-                    Text = user == null || user.FullName == null ? "" : user.FullName.ToString(),
-                });
-
-                getInternalAuditActivityForEditOutput = new GetInternalAuditActivityForEditOutput
-                {
-                    InternalAuditActivity = new CreateOrEditInternalAuditActivityDto
-                    {
-                        InternalAuditPlanId = auditPlanid.Value
-                    }
-                };
-
-            }
-
-            //  getInternalAuditPlanForEditOutput.InternalAuditPlan.EndTime = DateTime.Now;
-            //getInternalAuditPlanForEditOutput.InternalAuditPlan.StartTime = DateTime.Now;
-
-            // Get aSID value - in edit mode, get it from the activity's schedule if not provided
-            int scheduleId = 0;
-            if (aSID.HasValue)
-            {
-                scheduleId = aSID.Value;
-            }
-            else if (id.HasValue && getInternalAuditActivityForEditOutput?.InternalAuditActivity?.InternalAuditPlanId > 0)
-            {
-                // In edit mode, get the schedule ID from the audit plan
-                var plan = await _internalAuditActivityRepository.GetAll()
-                    .Where(a => a.Id == id.Value)
-                    .Select(a => a.InternalAuditPlanFk).FirstOrDefaultAsync();
-                if (plan != null)
-                {
-                    scheduleId = plan.InternalAuditScheduleId;
+                    AuditTeam.Add(Auditor);
                 }
             }
 
+            // Parse the selected audit team IDs from parent page
+            if (!string.IsNullOrEmpty(selectedAuditTeamIds))
+            {
+                var teamIds = selectedAuditTeamIds.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+                    .Select(s => long.TryParse(s.Trim(), out long tid) ? tid : 0)
+                    .Where(tid => tid > 0)
+                    .ToList();
+
+                if (teamIds.Any())
+                {
+                    var teamMembers = await _userRepository.GetAllListAsync(u => teamIds.Contains(u.Id));
+                    foreach (var member in teamMembers)
+                    {
+                        // Avoid duplicates (auditor might also be in team)
+                        if (!AuditTeam.Any(u => u.Id == member.Id))
+                        {
+                            AuditTeam.Add(member);
+                        }
+                    }
+                }
+            }
+
+            // Create SelectListItems from combined auditor + team list
+            var Auditors = AuditTeam.Where(user => user != null).Select(user => new SelectListItem
+            {
+                Value = user.Id.ToString(),
+                Text = user.FullName ?? "",
+            });
+
+            // Get organization units for the schedule (still needed for dropdown)
+            int scheduleId = aSID ?? 0;
+            var organizationUnits = scheduleId > 0
+                ? await _internalAuditActivitiesAppService.GetAllOrganizationUnitForTableDropdown(scheduleId)
+                : new List<SelectListItem>();
+
+            // Create empty activity DTO - JavaScript will populate form fields from activitiesArray
             var viewModel = new CreateOrEditInternalAuditActivityViewModel()
             {
-                InternalAuditActivity = getInternalAuditActivityForEditOutput.InternalAuditActivity,
+                InternalAuditActivity = new CreateOrEditInternalAuditActivityDto(),
                 Auditor = Auditor,
-                AuditActivityOrganizationUnitList = scheduleId > 0
-                    ? await _internalAuditActivitiesAppService.GetAllOrganizationUnitForTableDropdown(scheduleId)
-                    : new List<SelectListItem>(),
+                AuditActivityOrganizationUnitList = organizationUnits,
                 AuditTeam = Auditors,
-                MemberedPlanAuditor = MemberedAuditor,
-                MemberedPlanAuditTeam = MemberedAuditTeam,
-                MemberedOrganizationUnit = MemberedOrganizationUnit
+                // These will be set by JavaScript from activitiesArray for edit mode
+                MemberedPlanAuditor = null,
+                MemberedPlanAuditTeam = null,
+                MemberedOrganizationUnit = null
             };
 
-
-
+            // Form populated by JavaScript from activitiesArray (no database query needed)
             return View(viewModel);
-            
-
         }
     }
 }

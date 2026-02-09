@@ -74,20 +74,26 @@ namespace GRC.InternalAudit
             bool hasJsonData = planChecklist != null && !string.IsNullOrWhiteSpace(planChecklist.JsonData);
 
             // Get JSON-based findings if available
+            bool jsonFindingsLoaded = false;
             if (hasJsonData)
             {
                 try
                 {
                     var jsonFindings = await GetFindingsFromJson(planChecklist, input.MinInternalAuditPlanIdFilter.Value);
                     allFindings.AddRange(jsonFindings);
+                    jsonFindingsLoaded = true; // Successfully loaded from JSON
                 }
                 catch
                 {
                     // If JSON parsing fails, continue to database findings
+                    jsonFindingsLoaded = false;
                 }
             }
 
-            // Get database-based findings (always include for backward compatibility)
+            // Get database-based findings ONLY if this is NOT a JSON-based checklist
+            // For JSON-based checklists, all findings are in the JSON, not in the database
+            if (!jsonFindingsLoaded)
+            {
             var filteredAuditFindings = _auditFindingRepository.GetAll()
                         .Include(e => e.ChecklistQuestionFk)
                         .Include(e => e.OrganizationProcessFk)
@@ -154,12 +160,12 @@ namespace GRC.InternalAudit
             // Wait for all tasks to complete and gather results
             var dbFindings = await Task.WhenAll(tasks);
             allFindings.AddRange(dbFindings);
+            } // End of if (!jsonFindingsLoaded)
 
-            // Calculate total count from both sources
-            var dbCount = await filteredAuditFindings.CountAsync();
-            totalCount = allFindings.Count; // Total from JSON + Database
+            // Calculate total count
+            totalCount = allFindings.Count;
 
-            // Apply pagination manually to combined results
+            // Apply pagination manually to results
             var pagedFindings = allFindings
                 .Skip(input.SkipCount)
                 .Take(input.MaxResultCount)

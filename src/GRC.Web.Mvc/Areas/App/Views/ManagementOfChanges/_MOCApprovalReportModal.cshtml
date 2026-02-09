@@ -1,0 +1,581 @@
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.ManagementOfChanges
+@model MOCApprovalReportViewModel
+
+@{
+    var approvalStatusClass = Model.ManagementOfChange.IsApproved switch
+    {
+        1 => "status-approved",
+        0 => "status-rejected",
+        _ => "status-initiated"
+    };
+
+    var approvalStatusText = Model.ManagementOfChange.IsApproved switch
+    {
+        1 => L("Approved"),
+        0 => L("Rejected"),
+        _ => L("Initiated")
+    };
+
+    var priorityText = Model.ManagementOfChange.ChangePriority switch
+    {
+        1 => L("Low"),
+        2 => L("Medium"),
+        3 => L("High"),
+        4 => L("Critical"),
+        _ => "-"
+    };
+
+    var durationText = Model.ManagementOfChange.ChangeDuration switch
+    {
+        1 => L("Permanent"),
+        2 => L("Temporary"),
+        _ => "-"
+    };
+
+    var formalStudyText = Model.ManagementOfChange.IsFormalStudy switch
+    {
+        1 => L("Yes"),
+        2 => L("No"),
+        _ => "-"
+    };
+
+    var trainingText = Model.ManagementOfChange.IsFormalTraining switch
+    {
+        1 => L("Yes"),
+        2 => L("No"),
+        _ => "-"
+    };
+}
+
+<link rel="stylesheet" href="~/view-resources/Areas/App/Views/ManagementOfChanges/_CreateOrEditModal.css" />
+
+<style>
+    .moc-report-modal .report-section {
+        margin-bottom: 24px;
+    }
+    .moc-report-modal .report-section-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: #341F97;
+        border-bottom: 2px solid #E8E4F9;
+        padding-bottom: 8px;
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .moc-report-modal .report-section-title i {
+        font-size: 18px;
+    }
+    .moc-report-modal .report-field {
+        margin-bottom: 12px;
+    }
+    .moc-report-modal .report-field-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: #666;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 2px;
+    }
+    .moc-report-modal .report-field-value {
+        font-size: 14px;
+        color: #333;
+        padding: 6px 10px;
+        background: #f8f9fa;
+        border-radius: 4px;
+        border-left: 3px solid #E8E4F9;
+        min-height: 32px;
+    }
+    .moc-report-modal .report-field-value.empty {
+        color: #999;
+        font-style: italic;
+    }
+    .moc-report-modal .impact-item {
+        padding: 8px 12px;
+        background: #f8f9fa;
+        border-radius: 6px;
+        margin-bottom: 8px;
+        border-left: 3px solid #5D3FD3;
+    }
+    .moc-report-modal .cost-item {
+        padding: 8px 12px;
+        background: #f8f9fa;
+        border-radius: 6px;
+        margin-bottom: 8px;
+        border-left: 3px solid #28a745;
+    }
+    .moc-report-modal .training-item {
+        padding: 8px 12px;
+        background: #f8f9fa;
+        border-radius: 6px;
+        margin-bottom: 8px;
+        border-left: 3px solid #17a2b8;
+    }
+    .moc-report-modal .file-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 12px;
+        background: #f8f9fa;
+        border-radius: 6px;
+        margin-bottom: 6px;
+    }
+    .moc-report-modal .file-item i {
+        font-size: 20px;
+        color: #5D3FD3;
+    }
+    .moc-report-modal .file-item .file-info {
+        flex: 1;
+    }
+    .moc-report-modal .file-item .file-name {
+        font-weight: 500;
+        font-size: 13px;
+    }
+    .moc-report-modal .file-item .file-size {
+        font-size: 11px;
+        color: #999;
+    }
+    .moc-report-modal .approval-actions {
+        padding: 16px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        border: 1px solid #e1e5eb;
+    }
+</style>
+
+<div class="view-moc-modal moc-report-modal">
+    <!-- Modal Header -->
+    <div class="modal-header">
+        <h3 class="modal-title">
+            <i class="fa fa-file-alt"></i>
+            <span>@L("ManagementOfChange") - @L("ApprovalReport")</span>
+        </h3>
+        <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+
+        <div class="header-info">
+            <span class="moc-code-badge">
+                <i class="fa fa-hashtag"></i> MOC-@(Model.ManagementOfChange.AutoCode ?? "N/A")
+            </span>
+            <span class="moc-status-badge @approvalStatusClass">
+                <i class="fa fa-info-circle"></i> @approvalStatusText
+            </span>
+        </div>
+    </div>
+
+    <!-- Modal Body -->
+    <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
+        <input type="hidden" id="MOCReport_ProjectFileId" value="@Model.ProjectFileId" />
+        <input type="hidden" id="MOCReport_MOCId" value="@Model.ManagementOfChange.Id" />
+
+        <!-- Section 1: Basic Information -->
+        <div class="report-section">
+            <div class="report-section-title">
+                <i class="fa fa-info-circle"></i> @L("BasicInformation")
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="report-field">
+                        <div class="report-field-label">@L("TypeOfChange")</div>
+                        <div class="report-field-value">@(Model.TypeOfChangeTitle ?? "-")</div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="report-field">
+                        <div class="report-field-label">@L("ChangePriority")</div>
+                        <div class="report-field-value">@priorityText</div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="report-field">
+                        <div class="report-field-label">@L("ExpectedDuration")</div>
+                        <div class="report-field-value">
+                            @durationText
+                            @if (Model.ManagementOfChange.ChangeDuration == 2 && Model.ManagementOfChange.ImplementationDate.HasValue)
+                            {
+                                <span class="ml-2 text-muted">(@L("Until"): @Model.ManagementOfChange.ImplementationDate.Value.ToString("dd/MM/yyyy"))</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="report-field">
+                        <div class="report-field-label">@L("Departments")</div>
+                        <div class="report-field-value">@(Model.OrganizationUnitDisplayName ?? "-")</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Conditional Fields (shown only when they have values) -->
+            <div class="row mt-2">
+                @if (!string.IsNullOrEmpty(Model.ProcessNames))
+                {
+                    <div class="col-md-6">
+                        <div class="report-field">
+                            <div class="report-field-label">@L("Processes")</div>
+                            <div class="report-field-value">@Model.ProcessNames</div>
+                        </div>
+                    </div>
+                }
+                @if (!string.IsNullOrEmpty(Model.DocumentName))
+                {
+                    <div class="col-md-6">
+                        <div class="report-field">
+                            <div class="report-field-label">@L("Documents")</div>
+                            <div class="report-field-value">@Model.DocumentName</div>
+                        </div>
+                    </div>
+                }
+                @if (!string.IsNullOrEmpty(Model.VendorName))
+                {
+                    <div class="col-md-6">
+                        <div class="report-field">
+                            <div class="report-field-label">@L("Suppliers")</div>
+                            <div class="report-field-value">@Model.VendorName</div>
+                        </div>
+                    </div>
+                }
+                @if (!string.IsNullOrEmpty(Model.SoftwareName))
+                {
+                    <div class="col-md-6">
+                        <div class="report-field">
+                            <div class="report-field-label">@L("SoftwareApplications")</div>
+                            <div class="report-field-value">@Model.SoftwareName</div>
+                        </div>
+                    </div>
+                }
+                @if (!string.IsNullOrEmpty(Model.PersonnelUserName))
+                {
+                    <div class="col-md-6">
+                        <div class="report-field">
+                            <div class="report-field-label">@L("AffectedPersonnel")</div>
+                            <div class="report-field-value">@Model.PersonnelUserName</div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Initiator Info -->
+            <div class="row mt-2">
+                <div class="col-md-4">
+                    <div class="report-field">
+                        <div class="report-field-label">@L("InitiatorName")</div>
+                        <div class="report-field-value">@(Model.ManagementOfChange.InitiatorName ?? "-")</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="report-field">
+                        <div class="report-field-label">@L("Department")</div>
+                        <div class="report-field-value">@(Model.ManagementOfChange.InitiatorDepartment ?? "-")</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="report-field">
+                        <div class="report-field-label">@L("InitiationDate")</div>
+                        <div class="report-field-value">@(Model.ManagementOfChange.InitiationDate?.ToString("dd/MM/yyyy HH:mm") ?? "-")</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Description, Reason, Benefits -->
+            <div class="row mt-2">
+                <div class="col-md-12">
+                    <div class="report-field">
+                        <div class="report-field-label">@L("Description")</div>
+                        <div class="report-field-value @(string.IsNullOrEmpty(Model.ManagementOfChange.Description) ? "empty" : "")">
+                            @(Model.ManagementOfChange.Description ?? "-")
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="report-field">
+                        <div class="report-field-label">@L("ReasonForChange")</div>
+                        <div class="report-field-value @(string.IsNullOrEmpty(Model.ManagementOfChange.Reason) ? "empty" : "")">
+                            @(Model.ManagementOfChange.Reason ?? "-")
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="report-field">
+                        <div class="report-field-label">@L("Benefits")</div>
+                        <div class="report-field-value @(string.IsNullOrEmpty(Model.ManagementOfChange.Benefit) ? "empty" : "")">
+                            @(Model.ManagementOfChange.Benefit ?? "-")
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 2: Impact Assessment -->
+        <div class="report-section">
+            <div class="report-section-title">
+                <i class="fa fa-chart-bar"></i> @L("ImpactAssessment")
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.MOCCategoryTitle) || !string.IsNullOrEmpty(Model.MOCSubCategoryTitle))
+            {
+                <div class="row mb-3">
+                    @if (!string.IsNullOrEmpty(Model.MOCCategoryTitle))
+                    {
+                        <div class="col-md-6">
+                            <div class="report-field">
+                                <div class="report-field-label">@L("ImpactCategory")</div>
+                                <div class="report-field-value">@Model.MOCCategoryTitle</div>
+                            </div>
+                        </div>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.MOCSubCategoryTitle))
+                    {
+                        <div class="col-md-6">
+                            <div class="report-field">
+                                <div class="report-field-label">@L("ImpactSubCategory")</div>
+                                <div class="report-field-value">@Model.MOCSubCategoryTitle</div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+
+            @if (Model.ImpactItems != null && Model.ImpactItems.Any())
+            {
+                foreach (var item in Model.ImpactItems)
+                {
+                    <div class="impact-item">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span><strong>@(item.CategoryId ?? "-")</strong> &raquo; @(item.SubCategoryId ?? "-")</span>
+                            <span class="badge badge-info">@(item.ImpactLevel ?? "-")</span>
+                        </div>
+                        @if (!string.IsNullOrEmpty(item.Comments))
+                        {
+                            <div class="text-muted mt-1" style="font-size: 12px;">@item.Comments</div>
+                        }
+                    </div>
+                }
+            }
+            else
+            {
+                <p class="text-muted">@L("NoImpactItemsAdded")</p>
+            }
+
+            <div class="row mt-3">
+                <div class="col-md-12">
+                    <div class="report-field">
+                        <div class="report-field-label">@L("AffectedStakeholders")</div>
+                        <div class="report-field-value @(string.IsNullOrEmpty(Model.ManagementOfChange.AffectedStakeholders) ? "empty" : "")">
+                            @(Model.ManagementOfChange.AffectedStakeholders ?? "-")
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="report-field">
+                        <div class="report-field-label">@L("FormalStudyRequired")</div>
+                        <div class="report-field-value">@formalStudyText</div>
+                    </div>
+                </div>
+                @if (Model.ManagementOfChange.IsFormalStudy == 1)
+                {
+                    <div class="col-md-6">
+                        <div class="report-field">
+                            <div class="report-field-label">@L("StudyDetails")</div>
+                            <div class="report-field-value">@(Model.ManagementOfChange.StudyDetails ?? "-")</div>
+                        </div>
+                    </div>
+                }
+                <div class="col-md-12">
+                    <div class="report-field">
+                        <div class="report-field-label">@L("RiskAssessment")</div>
+                        <div class="report-field-value @(string.IsNullOrEmpty(Model.ManagementOfChange.RiskAssessment) ? "empty" : "")">
+                            @(Model.ManagementOfChange.RiskAssessment ?? "-")
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 3: Implementation Plan -->
+        <div class="report-section">
+            <div class="report-section-title">
+                <i class="fa fa-clipboard-list"></i> @L("ImplementationPlan")
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="report-field">
+                        <div class="report-field-label">@L("ImplementationPlan")</div>
+                        <div class="report-field-value @(string.IsNullOrEmpty(Model.ManagementOfChange.ImplementationPlan) ? "empty" : "")">
+                            @(Model.ManagementOfChange.ImplementationPlan ?? "-")
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="report-field">
+                        <div class="report-field-label">@L("ResourcesRequired")</div>
+                        <div class="report-field-value @(string.IsNullOrEmpty(Model.ManagementOfChange.ResourceRequired) ? "empty" : "")">
+                            @(Model.ManagementOfChange.ResourceRequired ?? "-")
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <div class="report-field">
+                        <div class="report-field-label">@L("CommunicationPlan")</div>
+                        <div class="report-field-value @(string.IsNullOrEmpty(Model.ManagementOfChange.CommunicationPlan) ? "empty" : "")">
+                            @(Model.ManagementOfChange.CommunicationPlan ?? "-")
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="report-field">
+                        <div class="report-field-label">@L("TrainingRequired")</div>
+                        <div class="report-field-value">@trainingText</div>
+                    </div>
+                </div>
+            </div>
+
+            @if (Model.ManagementOfChange.IsFormalTraining == 1 && Model.TrainingItems != null && Model.TrainingItems.Any())
+            {
+                <div class="mt-2">
+                    <div class="report-field-label mb-2">@L("TrainingItems")</div>
+                    @foreach (var item in Model.TrainingItems)
+                    {
+                        <div class="training-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <strong>@(item.Description ?? "-")</strong>
+                                <span class="badge badge-secondary">@(item.Type ?? "-")</span>
+                            </div>
+                            <div class="text-muted" style="font-size: 12px;">
+                                @L("Duration"): @(item.Duration ?? "-") | @L("Trainees"): @item.NumberOfTrainees
+                                @if (!string.IsNullOrEmpty(item.Notes))
+                                {
+                                    <span>| @item.Notes</span>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+
+            <div class="row mt-2">
+                <div class="col-md-12">
+                    <div class="report-field">
+                        <div class="report-field-label">@L("DocumentationUpdates")</div>
+                        <div class="report-field-value @(string.IsNullOrEmpty(Model.ManagementOfChange.DocumentationUpdates) ? "empty" : "")">
+                            @(Model.ManagementOfChange.DocumentationUpdates ?? "-")
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 4: Cost Estimation -->
+        <div class="report-section">
+            <div class="report-section-title">
+                <i class="fa fa-dollar-sign"></i> @L("CostEstimation")
+            </div>
+
+            @if (Model.CostItems != null && Model.CostItems.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>@L("Description")</th>
+                                <th style="width: 120px;">@L("Amount")</th>
+                                <th>@L("Comments")</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{ decimal totalCost = 0; }
+                            @foreach (var item in Model.CostItems)
+                            {
+                                totalCost += item.Amount;
+                                <tr>
+                                    <td>@(item.Description ?? "-")</td>
+                                    <td class="text-right">@item.Amount.ToString("N2")</td>
+                                    <td>@(item.Comments ?? "-")</td>
+                                </tr>
+                            }
+                            <tr class="font-weight-bold">
+                                <td>@L("Total")</td>
+                                <td class="text-right">@totalCost.ToString("N2")</td>
+                                <td></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <p class="text-muted">@L("NoCostItemsAdded")</p>
+            }
+        </div>
+
+        <!-- Section 5: Attached Documents -->
+        <div class="report-section">
+            <div class="report-section-title">
+                <i class="fa fa-paperclip"></i> @L("AttachedDocuments")
+            </div>
+
+            @if (Model.MOCFiles != null && Model.MOCFiles.Any())
+            {
+                foreach (var file in Model.MOCFiles)
+                {
+                    var fileIcon = file.FileExtension switch
+                    {
+                        ".pdf" => "fa-file-pdf text-danger",
+                        ".doc" or ".docx" => "fa-file-word text-primary",
+                        ".xls" or ".xlsx" => "fa-file-excel text-success",
+                        ".jpg" or ".jpeg" or ".png" => "fa-file-image text-info",
+                        ".ppt" or ".pptx" => "fa-file-powerpoint text-warning",
+                        _ => "fa-file text-secondary"
+                    };
+
+                    <div class="file-item">
+                        <i class="fa @fileIcon"></i>
+                        <div class="file-info">
+                            <div class="file-name">@file.FileName</div>
+                            <div class="file-size">@(file.FileSize > 1048576 ? $"{(file.FileSize / 1048576):N1} MB" : $"{(file.FileSize / 1024):N0} KB")</div>
+                        </div>
+                        <a href="@Url.Action("ViewFile", "ManagementOfChanges", new { url = file.URL, ext = file.FileExtension })" target="_blank" class="btn btn-sm btn-outline-primary" title="@L("View")">
+                            <i class="fa fa-eye"></i>
+                        </a>
+                    </div>
+                }
+            }
+            else
+            {
+                <p class="text-muted">@L("NoDocumentsUploaded")</p>
+            }
+        </div>
+
+        <!-- Section 6: Workflow Status -->
+        <div class="report-section">
+            <div class="report-section-title">
+                <i class="fa fa-project-diagram"></i> @L("WorkflowStatus")
+            </div>
+
+            @if (Model.ProjectFileId > 0)
+            {
+                @await Component.InvokeAsync("Workflow", new { id = Model.ProjectFileId })
+            }
+            else
+            {
+                <p class="text-muted">@L("NoApproversAssignedYet")</p>
+            }
+        </div>
+    </div>
+
+    <!-- Modal Footer with Approve/Reject -->
+    <div class="modal-footer" style="justify-content: space-between;">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">
+            <i class="fa fa-times"></i> @L("Close")
+        </button>
+        <div>
+            <button type="button" class="btn btn-danger" id="btnRejectMOC">
+                <i class="fa fa-times-circle"></i> @L("Reject")
+            </button>
+            <button type="button" class="btn btn-success ml-2" id="btnApproveMOC">
+                <i class="fa fa-check-circle"></i> @L("Approve")
+            </button>
+        </div>
+    </div>
+</div>

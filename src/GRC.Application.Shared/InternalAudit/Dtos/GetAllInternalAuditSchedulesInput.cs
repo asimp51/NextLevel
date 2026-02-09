@@ -25,7 +25,15 @@ namespace GRC.InternalAudit.Dtos
 		public int? MaxSupplierIdFilter { get; set; }
 		public int? MinSupplierIdFilter { get; set; }
 
+		/// <summary>
+		/// Filter by archive status. If null, shows non-archived only. If true, shows archived only. If false, shows non-archived only.
+		/// </summary>
+		public bool? IsArchiveFilter { get; set; }
 
+		/// <summary>
+		/// Filter by audit schedule status (1=New, 2=InProgress, 3=OnHold, 4=Completed, 5=Cancelled, 6=Closed, 7=Rejected)
+		/// </summary>
+		public int? StatusFilter { get; set; }
 
     }
 }

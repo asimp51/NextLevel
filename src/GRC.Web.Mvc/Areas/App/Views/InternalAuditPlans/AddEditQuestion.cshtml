@@ -290,6 +290,140 @@
             width: 100%;
         }
     }
+
+    /* File Upload Zone Styles */
+    .file-upload-zone {
+        text-align: center;
+    }
+    .upload-area {
+        border: 2px dashed #dee2e6;
+        border-radius: 8px;
+        padding: 25px;
+        background: #f8f9fa;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    .upload-area:hover, .upload-area.drag-over {
+        border-color: #007bff;
+        background: #e8f4ff;
+    }
+    .upload-area.drag-over {
+        transform: scale(1.02);
+    }
+
+    /* View Toggle Styles */
+    .view-toggle-options .btn {
+        padding: 0.25rem 0.5rem;
+    }
+    .view-toggle-options .btn i {
+        font-size: 12px;
+    }
+
+    /* Grid View Styles */
+    .evidence-files-grid #evidenceFilesList {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        gap: 12px;
+    }
+    .evidence-files-grid .file-item {
+        position: relative;
+        background: #fff;
+        border-radius: 6px;
+        padding: 12px;
+        text-align: center;
+        box-shadow: 0 1px 10px 1px rgba(69,65,78,.08);
+        transition: all 0.3s ease;
+        border: 1px solid #f0f0f0;
+    }
+    .evidence-files-grid .file-item:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 16px rgba(0,0,0,.1);
+    }
+    .evidence-files-grid .file-preview {
+        height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f8f9fa;
+        border-radius: 4px;
+        margin-bottom: 8px;
+    }
+    .evidence-files-grid .file-preview i {
+        font-size: 28px;
+    }
+    .evidence-files-grid .file-preview img {
+        max-width: 100%;
+        max-height: 60px;
+        border-radius: 4px;
+        object-fit: cover;
+    }
+    .evidence-files-grid .file-name {
+        font-size: 11px;
+        font-weight: 500;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: #575962;
+    }
+    .evidence-files-grid .file-actions {
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+    .evidence-files-grid .file-item:hover .file-actions {
+        opacity: 1;
+    }
+
+    /* List View Styles */
+    .evidence-files-list #evidenceFilesList {
+        display: block;
+    }
+    .evidence-files-list .file-item {
+        display: flex;
+        align-items: center;
+        padding: 8px 12px;
+        margin-bottom: 6px;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        background: #fff;
+    }
+    .evidence-files-list .file-preview {
+        width: 32px;
+        height: 32px;
+        margin-right: 12px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f8f9fa;
+        border-radius: 4px;
+    }
+    .evidence-files-list .file-preview i {
+        font-size: 18px;
+    }
+    .evidence-files-list .file-name {
+        flex: 1;
+        font-size: 13px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .evidence-files-list .file-actions {
+        margin-left: auto;
+        opacity: 1;
+    }
+
+    /* RTL Support for File Upload */
+    [dir="rtl"] .evidence-files-list .file-preview {
+        margin-right: 0;
+        margin-left: 12px;
+    }
+    [dir="rtl"] .evidence-files-list .file-actions {
+        margin-left: 0;
+        margin-right: auto;
+    }
 </style>
 
 <div id="panel-8" class="">
@@ -297,6 +431,24 @@
         <!-- Checklist Progress - Inline (replaced ViewComponent for performance) -->
         <div class="panel-hdr">
             <h2></h2>
+            @if (Model.SaveToJson)
+            {
+                <!-- Overall Audit Progress (JSON-based checklists only) -->
+                <div class="d-flex align-items-center mr-4">
+                    <span class="text-muted mr-2" style="font-size: 12px; white-space: nowrap;">@L("OverallAuditProgress"):</span>
+                    <div class="progress progress-md rounded bg-success-200" style="width: 120px; height: 20px;">
+                        <div id="OverallAuditProgress" class="progress-bar progress-bar-striped bg-success progress-bar-animated"
+                             role="progressbar"
+                             style="width: @Model.OverallCompletionPercent%;"
+                             aria-valuenow="@Model.OverallCompletionPercent"
+                             aria-valuemin="0"
+                             aria-valuemax="100">
+                            @Model.OverallCompletionPercent%
+                        </div>
+                    </div>
+                    <span class="ml-2 text-muted" style="font-size: 11px;">(@Model.OverallAnsweredQuestions/@Model.OverallTotalQuestions)</span>
+                </div>
+            }
             <div class="progress progress-md mr-3 width-sm rounded bg-warning-200">
                 <div id="ChecklistProgress" class="progress-bar progress-bar-striped bg-primary-500 progress-bar-animated"
                      role="progressbar"
@@ -344,6 +496,14 @@
                         <input type="hidden" id="TotalPages" value="@(Model.TotalPages ?? 0)" />
                         <input type="hidden" id="HasPrevious" value="@(Model.HasPrevious ? "1" : "0")" />
                         <input type="hidden" id="HasNext" value="@(Model.HasNext ? "1" : "0")" />
+
+                        <!-- Overall Audit Progress Data (JSON-based checklists only) -->
+                        @if (Model.SaveToJson)
+                        {
+                            <input type="hidden" id="OverallTotalQuestions" value="@Model.OverallTotalQuestions" />
+                            <input type="hidden" id="OverallAnsweredQuestions" value="@Model.OverallAnsweredQuestions" />
+                            <input type="hidden" id="OverallCompletionPercent" value="@Model.OverallCompletionPercent" />
+                        }
 
                         <!-- Response Area with new design -->
                         <div class="response-area">
@@ -435,14 +595,22 @@
                                         <div class="tab-pane fade show active" id="tabEvidenceUpload" role="tabpanel">
                                             <div class="form-group">
                                                 <label class="form-label">@L("AttachEvidenceFiles") <small class="text-muted">(@L("Optional"))</small></label>
-                                                <div class="custom-file">
-                                                    <input type="file" class="custom-file-input" id="evidenceFiles" name="evidenceFiles" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png">
-                                                    <label class="custom-file-label" for="evidenceFiles">@L("ChooseFiles")</label>
+                                                <!-- Drag and Drop Zone with File Input -->
+                                                <div class="file-upload-zone" id="evidenceUploadZone">
+                                                    <div class="upload-area" id="evidenceDropArea">
+                                                        <i class="fal fa-cloud-upload fa-2x text-muted mb-2"></i>
+                                                        <p class="mb-2">@L("DragAndDropFilesHere")</p>
+                                                        <span class="text-muted">@L("Or")</span>
+                                                        <div class="custom-file mt-2" style="max-width: 300px; margin: 0 auto;">
+                                                            <input type="file" class="custom-file-input" id="evidenceFiles" name="evidenceFiles" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png">
+                                                            <label class="custom-file-label" for="evidenceFiles">@L("ChooseFiles")</label>
+                                                        </div>
+                                                        <small class="form-text text-muted mt-2">@L("AllowedFileTypes"): PDF, Word, Excel, Images (Max 10MB each)</small>
+                                                    </div>
+                                                    <button type="button" class="btn btn-primary btn-sm mt-2" id="uploadFilesBtn">
+                                                        <i class="fal fa-upload"></i> @L("Upload")
+                                                    </button>
                                                 </div>
-                                                <small class="form-text text-muted">@L("AllowedFileTypes"): PDF, Word, Excel, Images (Max 10MB each)</small>
-                                                <button type="button" class="btn btn-primary btn-sm mt-2" id="uploadFilesBtn">
-                                                    <i class="fal fa-upload"></i> @L("Upload")
-                                                </button>
                                             </div>
 
                                             <!-- Uploaded Files Section -->
@@ -813,8 +981,29 @@
         questionId: @Model.QuestionId,
         checklistSubClauseId: @Model.ChecklistSubClauseId,
         internalAuditPlanChecklistId: @Model.InternalAuditPlanChecklistId,
-        isView: $("#isView").val()
+        isView: $("#isView").val(),
+        // Overall audit progress (JSON-based checklists only)
+        saveToJson: @(Model.SaveToJson ? "true" : "false"),
+        overallTotalQuestions: @Model.OverallTotalQuestions,
+        overallAnsweredQuestions: @Model.OverallAnsweredQuestions,
+        overallCompletionPercent: @Model.OverallCompletionPercent
     };
+
+    // Update overall progress bar if JSON-based checklist
+    if (window.AuditQuestionPaginationData.saveToJson) {
+        var overallPercent = window.AuditQuestionPaginationData.overallCompletionPercent;
+        var $progressBar = $('#OverallAuditProgress');
+        if ($progressBar.length) {
+            $progressBar.css('width', overallPercent + '%')
+                       .attr('aria-valuenow', overallPercent)
+                       .text(overallPercent + '%');
+            // Update the count display
+            var $countDisplay = $progressBar.parent().next('span');
+            if ($countDisplay.length) {
+                $countDisplay.text('(' + window.AuditQuestionPaginationData.overallAnsweredQuestions + '/' + window.AuditQuestionPaginationData.overallTotalQuestions + ')');
+            }
+        }
+    }
 
     // DEBUG: Log pagination data
     console.log('Pagination Data:', window.AuditQuestionPaginationData);

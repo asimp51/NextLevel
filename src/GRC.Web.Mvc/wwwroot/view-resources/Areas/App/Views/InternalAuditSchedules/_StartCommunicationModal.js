@@ -69,7 +69,7 @@
             );
         };
 
-        function sendCommunications(checklistId, questionGuids, userIds, message, files) {
+        async function sendCommunications(checklistId, questionGuids, userIds, message, files) {
             abp.ui.setBusy();
 
             console.log('sendCommunications called with:');
@@ -77,52 +77,55 @@
             console.log('  questionGuids:', questionGuids);
             console.log('  userIds:', userIds);
 
-            var promises = [];
+            var totalToSend = questionGuids.length * userIds.length;
+            var sentCount = 0;
 
-            // Send communication to each selected user for each selected question
-            questionGuids.forEach(function (questionGuid) {
-                userIds.forEach(function (userId) {
-                    var receiverId = parseInt(userId.split("-").pop());
-                    console.log('Creating communication for question:', questionGuid, 'to user:', receiverId);
+            console.log('Total communications to send (sequentially):', totalToSend);
 
-                    var input = {
-                        internalAuditPlanChecklistId: parseInt(checklistId),
-                        questionGuid: questionGuid,
-                        receiverId: receiverId,
-                        message: message,
-                        files: files // File handling to be implemented
-                    };
+            try {
+                // Send communications SEQUENTIALLY to avoid race condition
+                // Each request must complete before the next one starts
+                for (var i = 0; i < questionGuids.length; i++) {
+                    var questionGuid = questionGuids[i];
+                    for (var j = 0; j < userIds.length; j++) {
+                        var userId = userIds[j];
+                        var receiverId = parseInt(userId.split("-").pop());
+                        console.log('Creating communication for question:', questionGuid, 'to user:', receiverId);
 
-                    promises.push(_auditQuestionJsonService.addCommunication(input));
+                        var input = {
+                            internalAuditPlanChecklistId: parseInt(checklistId),
+                            questionGuid: questionGuid,
+                            receiverId: receiverId,
+                            message: message,
+                            files: files // File handling to be implemented
+                        };
+
+                        // Wait for each communication to complete before sending the next
+                        await _auditQuestionJsonService.addCommunication(input);
+                        sentCount++;
+                        console.log('Communication sent:', sentCount, '/', totalToSend);
+                    }
+                }
+
+                abp.notify.success(app.localize('CommunicationsSentSuccessfully', sentCount));
+
+                // Trigger event to refresh data
+                abp.event.trigger('app.auditCommunicationStarted', {
+                    checklistId: checklistId,
+                    questionCount: questionGuids.length,
+                    userCount: userIds.length
                 });
-            });
 
-            console.log('Total communications to send:', promises.length);
+                _modalManager.close();
 
-            Promise.all(promises)
-                .then(function (results) {
-                    var totalSent = results.length;
-                    abp.notify.success(app.localize('CommunicationsSentSuccessfully', totalSent));
-
-                    // Trigger event to refresh data
-                    abp.event.trigger('app.auditCommunicationStarted', {
-                        checklistId: checklistId,
-                        questionCount: questionGuids.length,
-                        userCount: userIds.length
-                    });
-
-                    _modalManager.close();
-
-                    // Optionally switch to Conversation Timeline tab
-                    $('a[href="#tab_direction-3"]').tab('show');
-                })
-                .catch(function (error) {
-                    console.error('Error sending communications:', error);
-                    abp.message.error(app.localize('ErrorSendingCommunications'));
-                })
-                .finally(function () {
-                    abp.ui.clearBusy();
-                });
+                // Optionally switch to Conversation Timeline tab
+                $('a[href="#tab_direction-3"]').tab('show');
+            } catch (error) {
+                console.error('Error sending communications:', error);
+                abp.message.error(app.localize('ErrorSendingCommunications'));
+            } finally {
+                abp.ui.clearBusy();
+            }
         }
     };
 })(jQuery);

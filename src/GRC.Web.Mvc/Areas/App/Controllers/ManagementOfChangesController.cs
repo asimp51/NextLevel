@@ -38,15 +38,19 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly IProjectFilesAppService _projectFilesAppService;
         private readonly IRepository<ProjectFile> _projectFileRepository;
         private readonly IRepository<DocumentManagement> _documentManagementRepository;
+        private readonly IRepository<GRC.Authorization.Users.User, long> _userRepository;
+        private readonly IRepository<OrganizationUnit, long> _organizationUnitRepository;
 
 
-        public ManagementOfChangesController(IRepository<DocumentManagement> documentManagementRepository,IRepository<ProjectFile> projectFileRepository,IProjectsAppService projectsAppService,IRepository<Project> projectRepository,IProjectFilesAppService projectFilesAppService,IRiskIdentificationsAppService riskIdentificationsAppService,IManagementOfChangesAppService managementOfChangesAppService)
+        public ManagementOfChangesController(IRepository<DocumentManagement> documentManagementRepository,IRepository<ProjectFile> projectFileRepository,IProjectsAppService projectsAppService,IRepository<Project> projectRepository,IProjectFilesAppService projectFilesAppService,IRiskIdentificationsAppService riskIdentificationsAppService,IManagementOfChangesAppService managementOfChangesAppService, IRepository<GRC.Authorization.Users.User, long> userRepository, IRepository<OrganizationUnit, long> organizationUnitRepository)
         {
             _managementOfChangesAppService = managementOfChangesAppService;
             _riskIdentificationsAppService = riskIdentificationsAppService;
             _projectFilesAppService = projectFilesAppService;
             _projectFileRepository = projectFileRepository;
             _documentManagementRepository = documentManagementRepository;
+            _userRepository = userRepository;
+            _organizationUnitRepository = organizationUnitRepository;
 
 
         }
@@ -142,7 +146,28 @@ namespace GRC.Web.Areas.App.Controllers
                 getManagementOfChangeForEditOutput.ManagementOfChange.OrganizationUnitId = OuId;
 
                 getManagementOfChangeForEditOutput.ManagementOfChange.ModuleId = (RecordId==null ? null :(int?)GRC.Status.ModuleStatusNames.ChatModuleName.Document);
-                
+
+                // Set Initiator Information from current user
+                if (AbpSession.UserId.HasValue)
+                {
+                    var currentUser = await _userRepository.FirstOrDefaultAsync(AbpSession.UserId.Value);
+                    if (currentUser != null)
+                    {
+                        getManagementOfChangeForEditOutput.ManagementOfChange.InitiatorName = currentUser.FullName;
+                        getManagementOfChangeForEditOutput.ManagementOfChange.InitiationDate = DateTime.Now;
+
+                        // Get user's department
+                        if (currentUser.OrganizationUnitId.HasValue)
+                        {
+                            var department = await _organizationUnitRepository.FirstOrDefaultAsync(currentUser.OrganizationUnitId.Value);
+                            if (department != null)
+                            {
+                                getManagementOfChangeForEditOutput.ManagementOfChange.InitiatorDepartment = department.DisplayName;
+                            }
+                        }
+                    }
+                }
+
                 // Initialize empty collections for create mode
                 getManagementOfChangeForEditOutput.ManagementOfChange.ImpactItems = new List<ImpactItemDto>();
                 getManagementOfChangeForEditOutput.ManagementOfChange.CostItems = new List<CostItemDto>();
@@ -311,6 +336,109 @@ namespace GRC.Web.Areas.App.Controllers
             };
 
             return PartialView("_ViewManagementOfChangeModal", viewModel);
+        }
+
+        [AbpMvcAuthorize(AppPermissions.Pages_ManagementOfChanges)]
+        public async Task<PartialViewResult> MOCApprovalReportModal(int mocId, int projectFileId)
+        {
+            var getManagementOfChangeForEditOutput = await _managementOfChangesAppService.GetManagementOfChangeForEdit(new EntityDto { Id = mocId });
+            var moc = getManagementOfChangeForEditOutput.ManagementOfChange;
+
+            // Deserialize JSON fields
+            var impactItems = new List<ImpactItemDto>();
+            var costItems = new List<CostItemDto>();
+            var trainingItems = new List<TrainingItemDto>();
+
+            try
+            {
+                if (!string.IsNullOrEmpty(moc.ImpactItemsJson))
+                    impactItems = JsonConvert.DeserializeObject<List<ImpactItemDto>>(moc.ImpactItemsJson) ?? new List<ImpactItemDto>();
+
+                if (!string.IsNullOrEmpty(moc.CostItemsJson))
+                    costItems = JsonConvert.DeserializeObject<List<CostItemDto>>(moc.CostItemsJson) ?? new List<CostItemDto>();
+
+                if (!string.IsNullOrEmpty(moc.TrainingItemsJson))
+                    trainingItems = JsonConvert.DeserializeObject<List<TrainingItemDto>>(moc.TrainingItemsJson) ?? new List<TrainingItemDto>();
+            }
+            catch (JsonException ex)
+            {
+                Logger.Error("Error deserializing MOC JSON fields for report", ex);
+            }
+
+            var mocFiles = await _managementOfChangesAppService.GetMOCFiles(mocId);
+
+            // Resolve process names from comma-separated IDs
+            string processNames = null;
+            if (!string.IsNullOrEmpty(moc.ProcessIds))
+            {
+                var allProcesses = await _managementOfChangesAppService.GetAllBIProcessForTableDropdown();
+                var processIdList = moc.ProcessIds.Split(',').Select(p => p.Trim()).ToList();
+                var names = allProcesses.Where(p => processIdList.Contains(p.Id.ToString())).Select(p => p.DisplayName);
+                processNames = string.Join(", ", names);
+            }
+
+            // Resolve document name
+            string documentName = null;
+            if (moc.DocumentManagementId.HasValue)
+            {
+                var doc = _documentManagementRepository.FirstOrDefault(moc.DocumentManagementId.Value);
+                documentName = doc?.DocumentName;
+            }
+
+            // Resolve vendor name
+            string vendorName = null;
+            if (moc.VendorId.HasValue)
+            {
+                var allVendors = await _managementOfChangesAppService.GetAllVendorForTableDropdown();
+                vendorName = allVendors.FirstOrDefault(v => v.Id == moc.VendorId.Value)?.DisplayName;
+            }
+
+            // Resolve software name
+            string softwareName = null;
+            if (moc.SoftwareId.HasValue)
+            {
+                var allSoftware = await _managementOfChangesAppService.GetAllSoftwareForTableDropdown();
+                softwareName = allSoftware.FirstOrDefault(s => s.Id == moc.SoftwareId.Value)?.DisplayName;
+            }
+
+            // Resolve personnel user name
+            string personnelUserName = null;
+            if (moc.PersonnelUserId.HasValue)
+            {
+                var user = await _userRepository.FirstOrDefaultAsync(moc.PersonnelUserId.Value);
+                personnelUserName = user?.FullName;
+            }
+
+            // Resolve verified by name
+            string verifiedByName = null;
+            if (moc.VerifiedById.HasValue)
+            {
+                var user = await _userRepository.FirstOrDefaultAsync(moc.VerifiedById.Value);
+                verifiedByName = user?.FullName;
+            }
+
+            var viewModel = new MOCApprovalReportViewModel
+            {
+                ManagementOfChange = moc,
+                TypeOfChangeTitle = getManagementOfChangeForEditOutput.TypeOfChangeTitle,
+                OrganizationUnitDisplayName = getManagementOfChangeForEditOutput.OrganizationUnitDisplayName,
+                UserName = getManagementOfChangeForEditOutput.UserName,
+                MOCCategoryTitle = getManagementOfChangeForEditOutput.MOCCategoryTitle,
+                MOCSubCategoryTitle = getManagementOfChangeForEditOutput.MOCSubCategoryTitle,
+                ProjectFileId = projectFileId,
+                MOCFiles = mocFiles,
+                ImpactItems = impactItems,
+                CostItems = costItems,
+                TrainingItems = trainingItems,
+                ProcessNames = processNames,
+                DocumentName = documentName,
+                VendorName = vendorName,
+                SoftwareName = softwareName,
+                PersonnelUserName = personnelUserName,
+                VerifiedByName = verifiedByName
+            };
+
+            return PartialView("_MOCApprovalReportModal", viewModel);
         }
 
         [HttpGet]

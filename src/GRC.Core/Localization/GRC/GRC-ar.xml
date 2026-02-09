@@ -3312,6 +3312,7 @@
 				<text name="EditInternalAuditPlan">تعديل خطة التدقيق</text>
 				<text name="DeleteInternalAuditPlan">حذف خطة التدقيق</text>
 				<text name="InternalAuditPlans">خطط التدقيق</text>
+				<text name="OverallAuditProgress">التقدم الكلي للتدقيق</text>
 				<text name="Departments">الأقسام</text>
 				<text name="ManDays">أيام العمل</text>
 				<text name="LeadAuditor">المدقق الرئيسي</text>
@@ -3569,6 +3570,7 @@
 				<text name="ObjectivesReport">تقرير الأهداف</text>
 				<text name="Page">صفحة</text>
 				<text name="Of">من</text>
+				<text name="SelectObjectivesForPdf">اختر الأهداف للتصدير</text>
 				<text name="SelectObjectiveTypeToViewReport">اختر نوع الهدف لعرض التقرير</text>
 				<text name="SelectFromDropdownAbove">اختر من القائمة أعلاه</text>
 				<text name="KeyResultsAndProgress">النتائج الرئيسية والتقدم</text>
@@ -3582,6 +3584,13 @@
 				<text name="CreateNewInternalAuditSchedule">إنشاء جدول تدقيق</text>
 				<text name="EditInternalAuditSchedule">تعديل جدول التدقيق</text>
 				<text name="DeleteInternalAuditSchedule">حذف جدول التدقيق</text>
+				<text name="ArchiveAudit">أرشفة التدقيق</text>
+				<text name="UnarchiveAudit">إلغاء أرشفة التدقيق</text>
+				<text name="ShowArchivedAudits">إظهار التدقيقات المؤرشفة</text>
+				<text name="ArchiveAuditConfirmation">هل أنت متأكد من أرشفة هذا التدقيق؟</text>
+				<text name="UnarchiveAuditConfirmation">هل أنت متأكد من إلغاء أرشفة هذا التدقيق؟</text>
+				<text name="AuditArchived">تم أرشفة التدقيق بنجاح</text>
+				<text name="AuditUnarchived">تم إلغاء أرشفة التدقيق بنجاح</text>
 				<text name="InternalAuditSchedules">جداول التدقيق</text>
 				<text name="LTMeetingType">نوع الاجتماع</text>
 				<text name="GRC.LookUps.LTMeetingType">نوع الاجتماع</text>
@@ -4091,6 +4100,10 @@
 				<text name="CacheSuccessfullyCleared">تم مسح ذاكرة التخزين المؤقت بنجاح.</text>
 				<text name="AllCachesSuccessfullyCleared">تم مسح جميع ذاكرات التخزين المؤقت بنجاح.</text>
 				<text name="ClearAll">مسح الكل</text>
+				<text name="Mentioning">الإشارة إلى</text>
+				<text name="TypeYourReplyOrMention">اكتب ردك هنا أو استخدم @ للإشارة إلى شخص...</text>
+				<text name="NoUsersFound">لم يتم العثور على مستخدمين</text>
+				<text name="IsAlreadyMentioned">تمت الإشارة إليه مسبقاً</text>
 				<text name="CachesHeaderInfo">يمكنك مسح ذاكرات التخزين المؤقت في التطبيق في هذه الصفحة.</text>
 				<text name="TestEmailSettingsHeader">اختبار إعدادات البريد الإلكتروني</text>
 				<text name="SendTestEmail">إرسال بريد إلكتروني اختباري</text>
@@ -6155,6 +6168,7 @@
 			<text name="QuestionNotFound">السؤال غير موجود</text>
 			<text name="AttachEvidenceFiles">إرفاق ملفات دليل</text>
 			<text name="ChooseFiles">اختر الملفات</text>
+			<text name="DragAndDropFilesHere">اسحب وأفلت الملفات هنا</text>
 			<text name="UploadedEvidenceFiles">ملفات الدليل المرفوعة</text>
 			<text name="UploadedBy">رفع بواسطة</text>
 			<text name="UploadedOn">تاريخ الرفع</text>
@@ -8689,6 +8703,13 @@
 			<text name="CreateNewInternalAuditSchedule">إنشاء جدولة تدقيق</text>
 			<text name="EditInternalAuditSchedule">تحرير جدولة التدقيق</text>
 			<text name="DeleteInternalAuditSchedule">حذف جدولة التدقيق</text>
+			<text name="ArchiveAudit">أرشفة التدقيق</text>
+			<text name="UnarchiveAudit">إلغاء أرشفة التدقيق</text>
+			<text name="ShowArchivedAudits">إظهار التدقيقات المؤرشفة</text>
+			<text name="ArchiveAuditConfirmation">هل أنت متأكد من أرشفة هذا التدقيق؟</text>
+			<text name="UnarchiveAuditConfirmation">هل أنت متأكد من إلغاء أرشفة هذا التدقيق؟</text>
+			<text name="AuditArchived">تم أرشفة التدقيق بنجاح</text>
+			<text name="AuditUnarchived">تم إلغاء أرشفة التدقيق بنجاح</text>
 			<text name="InternalAuditSchedules">جداول التدقيق</text>
 			<text name="LTMeetingType">نوع الاجتماع</text>
 			<text name="GRC.LookUps.LTMeetingType">نوع الاجتماع</text>
@@ -8915,6 +8936,7 @@
 			<text name="InternalAuditSchedule">جدول التدقيق الداخلي</text>
 			<text name="InternalAuditReport">تقرير التدقيق الداخلي</text>
 			<text name="InternalAuditChecklist">قائمة مراجعة التدقيق الداخلي</text>
+			<text name="AuditChecklist">قائمة التدقيق</text>
 			<text name="InternalAuditChecklistMaster">قائمة مراجعة التدقيق الداخلي الرئيسية</text>
 			<text name="Task">المهمة</text>
 			<text name="AuditReport">تقرير التدقيق</text>
@@ -9016,7 +9038,14 @@
 			<text name="GenerateWithAI">إنشاء بالذكاء الاصطناعي</text>
 			<text name="SelectSuggestions">اختر الاقتراحات للإضافة</text>
 			<text name="ConfirmDelete">هل أنت متأكد من حذف هذا العنصر؟</text>
-			<text name="UnsavedChanges">لديك تغييرات غير محفوظة. هل تريد المتابعة؟</text>
+			<text name="UnsavedChanges">تغييرات غير محفوظة</text>
+			<text name="UnsavedChangesMessage">لديك تغييرات غير محفوظة. هل تريد الحفظ قبل المغادرة؟</text>
+			<text name="UnsavedChangesWarning">لديك تغييرات غير محفوظة. هل أنت متأكد من المغادرة؟</text>
+			<text name="SaveAndLeave">حفظ ومغادرة</text>
+			<text name="LeaveWithoutSaving">مغادرة بدون حفظ</text>
+			<text name="AutoSavedSuccessfully">تم حفظ التغييرات تلقائياً.</text>
+			<text name="ErrorSavingChanges">خطأ في حفظ التغييرات.</text>
+			<text name="PleaseFillRequiredFields">يرجى ملء الحقول المطلوبة قبل المغادرة.</text>
 			<text name="EnvironmentalScan">المسح البيئي</text>
 
 			<!-- RiskVC Section Titles -->
@@ -10054,6 +10083,9 @@
 		<text name="DragDropOrClickToUpload">اسحب وأسقط الملفات هنا أو انقر للرفع</text>
 		<text name="SupportedFormats">تنسيقات الملفات المدعومة: PDF، Word، Excel، PowerPoint، الصور</text>
 
+		<!-- MOC Personnel Change -->
+		<text name="AffectedPersonnel">الموظف المتأثر</text>
+
 		<!-- Dynamic Report Builder -->
 		<text name="ReportBuilder">منشئ التقارير</text>
 		<text name="ReportSections">أقسام التقرير</text>
@@ -10109,6 +10141,8 @@
 		<text name="ScoreDescription">درجة الفحص ونسبة الامتثال</text>
 		<text name="Branding">العلامة التجارية</text>
 		<text name="UploadLogo">رفع الشعار</text>
+		<text name="LogoUploaded">تم رفع الشعار بنجاح</text>
+		<text name="InvalidFileType">يرجى اختيار ملف صورة صالح</text>
 		<text name="PrimaryColor">اللون الأساسي</text>
 		<text name="SecondaryColor">اللون الثانوي</text>
 		<text name="FormatOptions">خيارات التنسيق</text>
@@ -10138,6 +10172,7 @@
 		<text name="AISuggestionFailed">فشل في الحصول على اقتراحات الذكاء الاصطناعي. يرجى المحاولة مرة أخرى.</text>
 		<text name="AddSelected">إضافة المحدد</text>
 		<text name="QuestionsAdded">تمت إضافة الأسئلة</text>
+		<text name="QuestionsAddedCount">تمت إضافة {0} أسئلة بنجاح!</text>
 		<text name="AISuggestQuestions">اقتراحات أسئلة الذكاء الاصطناعي</text>
 		<text name="ChecklistGenerated">تم إنشاء قائمة التحقق بنجاح!</text>
 		<text name="PleaseProvideDescription">يرجى تقديم وصف من 10 أحرف على الأقل.</text>
@@ -10213,6 +10248,15 @@
 		<text name="NoPublishedVersion">لا يوجد إصدار منشور متاح.</text>
 		<text name="AllQuestionsMarkedRequired">تم تحديد {0} سؤال كإلزامي</text>
 		<text name="AllQuestionsMarkedOptional">تم تحديد {0} سؤال كاختياري</text>
+		<text name="ApprovalReport">تقرير الموافقة</text>
+		<text name="NoImpactItemsAdded">لم تتم إضافة عناصر تأثير</text>
+		<text name="NoCostItemsAdded">لم تتم إضافة عناصر تكلفة</text>
+		<text name="NoDocumentsUploaded">لم يتم تحميل مستندات</text>
+		<text name="WorkflowStatus">حالة سير العمل</text>
+		<text name="NoActiveWorkflowStepForYou">لا توجد خطوة سير عمل نشطة لك</text>
+		<text name="TrainingItems">عناصر التدريب</text>
+		<text name="Trainees">المتدربون</text>
+		<text name="Until">حتى</text>
 
 	</texts>
 </localizationDictionary>

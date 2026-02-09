@@ -58,6 +58,7 @@ namespace GRC.InternalAudit.Dtos
 
 		public virtual string Objective { get; set; }
 		public virtual string AutoCode { get; set; }
+		public virtual bool IsArchive { get; set; }
         public InternalAuditPlanDto InternalAuditPlan { get; set; }
 
     }

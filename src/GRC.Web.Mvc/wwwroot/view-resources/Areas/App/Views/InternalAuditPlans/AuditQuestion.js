@@ -24,7 +24,48 @@
             currentSubClauseId = parseInt($("#ChecklistSubClauseId").val()) || 0;
             previousSubClauseId = parseInt($("#OldChecklistSubClauseId").val()) || 0;
             console.log('âœ… Clause-based audit initialized:', { currentSubClauseId, previousSubClauseId });
+
+            // Initialize drag-and-drop file upload zone
+            initEvidenceUploadZone();
         });
+
+        // ===== Drag-and-Drop File Upload Zone =====
+        function initEvidenceUploadZone() {
+            var $uploadArea = $('#evidenceDropArea');
+            var $fileInput = $('#evidenceFiles');
+
+            if (!$uploadArea.length) return;
+
+            // Drag and drop events
+            $uploadArea.on('dragenter dragover', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                $(this).addClass('drag-over');
+            });
+
+            $uploadArea.on('dragleave drop', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                $(this).removeClass('drag-over');
+            });
+
+            $uploadArea.on('drop', function(e) {
+                var files = e.originalEvent.dataTransfer.files;
+                if (files.length > 0) {
+                    // Set files to the file input
+                    $fileInput[0].files = files;
+                    // Trigger change event to update label
+                    $fileInput.trigger('change');
+                }
+            });
+
+            // Click anywhere in upload area to trigger file input
+            $uploadArea.on('click', function(e) {
+                if (!$(e.target).hasClass('custom-file-input') && !$(e.target).hasClass('custom-file-label') && !$(e.target).closest('.custom-file').length) {
+                    $fileInput.trigger('click');
+                }
+            });
+        }
 
         // ===== Multiple Evidence Files Event Handlers =====
 
@@ -392,22 +433,27 @@
         }
 
         // SignalR handler for real-time communication updates
-        if (typeof abp.signalr !== 'undefined' && abp.signalr.hubs && abp.signalr.hubs.chat) {
-            abp.event.on('app.auditCommunicationReceived', function(data) {
-                var currentQuestionGuid = $("#QuestionGuid").val() || $("#currentQuestionGuid").val();
+        // Event triggered from chat.signalr.js when getAuditCommunication is received
+        abp.event.on('app.audit.communicationReceived', function(data) {
+            var currentQuestionGuid = $("#QuestionGuid").val() || $("#currentQuestionGuid").val();
+            var currentChecklistId = $("#InternalAuditPlanChecklistId").val() || $("#InternalAuditPlanChecklistId1").val();
 
-                // If the received communication is for the current question, refresh the panel
-                if (data.questionGuid === currentQuestionGuid && typeof CommunicationPanel !== 'undefined') {
-                    CommunicationPanel.refresh();
+            console.log('SignalR: Audit communication received in AuditQuestion', data);
 
-                    // Update unread badge
-                    var unreadCount = CommunicationPanel.getUnreadCount();
-                    if (unreadCount > 0) {
-                        $('#commUnreadBadge').text(unreadCount).show();
-                    }
+            // If the received communication is for the current question, refresh the panel
+            if (data.questionGuid === currentQuestionGuid && typeof CommunicationPanel !== 'undefined') {
+                CommunicationPanel.refresh();
+
+                // Update unread badge
+                var unreadCount = CommunicationPanel.getUnreadCount ? CommunicationPanel.getUnreadCount() : 0;
+                if (unreadCount > 0) {
+                    $('#commUnreadBadge').text(unreadCount).show();
                 }
-            });
-        }
+
+                // Show notification toast
+                abp.notify.info('New message received', 'Communication Update');
+            }
+        });
 
         var config = {
             switchBarSimple: 'Basic',
@@ -1613,8 +1659,8 @@
                 });
             });
 
-            // Report finding change handler
-            var _createOrEditModal = new app.ModalManager({
+            // Report finding change handler - using XLModalManager for full screen option
+            var _createOrEditModal = new app.XLModalManager({
                 viewUrl: abp.appPath + 'App/AuditFindings/CreateOrEditModal',
                 scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AuditFindings/_CreateOrEditModal.js',
                 modalClass: 'CreateOrEditAuditFindingModal'

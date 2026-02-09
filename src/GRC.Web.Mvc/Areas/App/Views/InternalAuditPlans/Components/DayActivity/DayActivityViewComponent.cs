@@ -15,28 +15,23 @@ namespace GRC.Web.Areas.App.Views.InternalAuditPlans.Components.DayActivity
 {
     public class DayActivityViewComponent : GRCViewComponent
     {
-        private readonly IRepository<InternalAuditActivity> _internalAuditActivityRepository;
-
-
-        public DayActivityViewComponent(IRepository<InternalAuditActivity> internalAuditActivityRepository)
+        // NO database repository needed - data comes from JavaScript activitiesArray
+        public DayActivityViewComponent()
         {
-            _internalAuditActivityRepository = internalAuditActivityRepository;
         }
 
 
-        public async Task<IViewComponentResult> InvokeAsync(DateTime Startdate, DateTime Enddate,int? planId)
+        public IViewComponentResult Invoke(DateTime Startdate, DateTime Enddate)
         {
-           
-                var viewModel = ObjectMapper.Map<List<InternalAuditActivityDto>>((from a in await _internalAuditActivityRepository.GetAllListAsync()
-                                                                                  where a.InternalAuditPlanId == planId
-                                                                                  select a).ToList());
-                int diff = (Enddate.Date - Startdate.Date).Days;
+            // NO database query - just calculate total days and render empty UI
+            // JavaScript will populate activity data from activitiesArray
+            int diff = (Enddate.Date - Startdate.Date).Days;
 
-                ViewBag.TotalActivities = diff + 1;
+            ViewBag.TotalActivities = diff + 1;
+            ViewBag.StartDate = Startdate;
 
-                return View(viewModel.ToList());
-           
-
+            // Return empty model - JavaScript populates data from activitiesArray
+            return View(new List<InternalAuditActivityDto>());
         }
     //    public class LambdaEqualityComparer<TSource, TDest> :
     //IEqualityComparer<TSource>

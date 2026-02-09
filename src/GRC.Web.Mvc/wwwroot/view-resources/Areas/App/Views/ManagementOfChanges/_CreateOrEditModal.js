@@ -401,64 +401,74 @@
             //    templateResult: formatState,
             //    templateSelection: formatState
             //});
-            // Function to check and toggle DocumentManagementId visibility and load approved documents
-            function toggleDocumentManagementVisibility() {
-                var selectedText = $("#ManagementOfChange_TypeOfChangeId").find('option:selected').text();
-                var documentContainer = $("#ManagementOfChange_DocumentManagementId").closest('.form-group');
-                var isDocumentChange = selectedText && selectedText.toLowerCase().includes('document');
+            // Function to toggle all conditional fields based on Type of Change
+            function toggleConditionalFields() {
+                var selectedText = $("#ManagementOfChange_TypeOfChangeId").find('option:selected').text().toLowerCase();
 
-                if (moduleId == "6" || isDocumentChange) {
-                    documentContainer.show();
+                // Get all conditional containers
+                var documentContainer = $("#document-container");
+                var vendorContainer = $("#vendor-container");
+                var softwareContainer = $("#software-container");
+                var personnelContainer = $("#personnel-container");
 
-                    // Load approved and current documents when "Document Change" is selected
-                    if (isDocumentChange) {
+                // Hide all conditional fields first
+                documentContainer.hide();
+                vendorContainer.hide();
+                softwareContainer.hide();
+                personnelContainer.hide();
+
+                // Clear values when hiding (optional - prevents stale data)
+                // Only clear if not editing existing record
+                var isNewRecord = !$("#ManagementOfChange_Id").val();
+
+                // Show specific fields based on Type of Change
+                if (selectedText) {
+                    // Document Change → Show Document dropdown
+                    if (selectedText.includes('document')) {
+                        documentContainer.show();
                         loadApprovedAndCurrentDocuments();
+                    } else if (isNewRecord) {
+                        $("#ManagementOfChange_DocumentManagementId").val('').trigger('change');
                     }
-                } else {
-                    documentContainer.hide();
-                    $("#ManagementOfChange_DocumentManagementId").val('').trigger('change');
+
+                    // Vendor/Supplier Change → Show Vendor dropdown
+                    if (selectedText.includes('vendor') || selectedText.includes('supplier')) {
+                        vendorContainer.show();
+                    } else if (isNewRecord) {
+                        $("#ManagementOfChange_VendorId").val('').trigger('change');
+                    }
+
+                    // Software/IT Change → Show Software dropdown
+                    if (selectedText.includes('software') || selectedText.includes('it change')) {
+                        softwareContainer.show();
+                    } else if (isNewRecord) {
+                        $("#ManagementOfChange_SoftwareId").val('').trigger('change');
+                    }
+
+                    // Personnel Change → Show Personnel User dropdown
+                    if (selectedText.includes('personnel')) {
+                        personnelContainer.show();
+                    } else if (isNewRecord) {
+                        // Clear ejs-dropdowntree value
+                        var personnelDropdown = ej.base.getComponent(document.getElementById('ManagementOfChange_PersonnelUserId'), 'dropdowntree');
+                        if (personnelDropdown) {
+                            personnelDropdown.value = null;
+                        }
+                    }
+                }
+
+                // Special case: If opened from DMS (moduleId == 6), always show document
+                if (moduleId == "6") {
+                    documentContainer.show();
                 }
             }
 
-            // Function to load approved and current documents
-            function loadApprovedAndCurrentDocuments() {
-                var documentDropdown = $("#ManagementOfChange_DocumentManagementId");
-                var preSelectedDocumentId = $("#ManagementOfChange_RecordId").val();
-
-                // Disable while loading
-                documentDropdown.prop('disabled', true);
-
-                $.ajax({
-                    url: abp.appPath + 'App/ManagementOfChanges/GetApprovedAndCurrentDocuments',
-                    type: 'GET',
-                    success: function(response) {
-                        // Clear current options
-                        documentDropdown.empty();
-                        documentDropdown.append('<option value="">' + (app.localize('SelectDocument') || 'Select Document') + '</option>');
-
-                        // Add approved documents
-                        if (response.result && response.result.length > 0) {
-                            $.each(response.result, function(index, item) {
-                                documentDropdown.append(
-                                    $('<option></option>').val(item.id).text(item.displayName)
-                                );
-                            });
-                        }
-
-                        // Enable dropdown
-                        documentDropdown.prop('disabled', false);
-
-                        // Pre-select document if coming from DMS
-                        if (preSelectedDocumentId && preSelectedDocumentId !== '') {
-                            documentDropdown.val(preSelectedDocumentId).trigger('change');
-                        }
-                    },
-                    error: function() {
-                        documentDropdown.prop('disabled', false);
-                        abp.notify.error('Error loading documents');
-                    }
-                });
+            // Legacy function name for backward compatibility
+            function toggleDocumentManagementVisibility() {
+                toggleConditionalFields();
             }
+
+            // Note: loadApprovedAndCurrentDocuments() is now defined in outer scope
 
             // Auto-select "Document Change" if coming from DMS (RecordId has value)
             var recordId = $("#ManagementOfChange_RecordId").val();
@@ -472,14 +482,7 @@
                 });
             }
 
-            // Hide DocumentManagementId field by default and check initial state
-            $("#ManagementOfChange_DocumentManagementId").closest('.form-group').hide();
-            toggleDocumentManagementVisibility();
-
-            // Handle TypeOfChange change to show/hide DocumentManagementId
-            $("#ManagementOfChange_TypeOfChangeId").off('change.docVisibility').on('change.docVisibility', function() {
-                toggleDocumentManagementVisibility();
-            });
+            // Note: Conditional field visibility is handled by initializeTypeOfChangeConditional() in initializeNewMOCFunctionality()
 
             // Initialize MOC multiselect functionality
             initializeMOCMultiselect();
@@ -664,6 +667,16 @@
                     const subcatText = $(`#ManagementOfChange_MOCSubCategoryId option[value="${subcatId}"]`).text();
                     const itemIndex = $('.impact-item-card').length;
 
+                    // Add to impactItems array for JSON serialization
+                    impactItems.push({
+                        categoryId: category,
+                        categoryName: categoryText,
+                        subCategoryId: subcatId,
+                        subCategoryName: subcatText,
+                        impactLevel: '0',
+                        comments: ''
+                    });
+
                     const newItem = `
                         <div class="impact-item-card" data-category="${category}" data-subcategory="${subcatId}" data-index="${itemIndex}">
                             <div class="impact-item-header">
@@ -694,7 +707,7 @@
                                 <div class="col-md-6">
                                     <div class="form-group">
                                         <label>${app.localize('ImpactLevel')}</label>
-                                        <select class="form-control impact-level" name="impactItems[${itemIndex}].impactLevel">
+                                        <select class="form-control impact-level" data-index="${itemIndex}">
                                             <option value="0">${app.localize('NoImpact')}</option>
                                             <option value="1">${app.localize('Low')}</option>
                                             <option value="2">${app.localize('Medium')}</option>
@@ -705,7 +718,7 @@
                                 <div class="col-md-6">
                                     <div class="form-group">
                                         <label>${app.localize('Comments')}</label>
-                                        <input type="text" class="form-control impact-comments" name="impactItems[${itemIndex}].comments" placeholder="${app.localize('EnterComments')}">
+                                        <input type="text" class="form-control impact-comments" data-index="${itemIndex}" placeholder="${app.localize('EnterComments')}">
                                     </div>
                                 </div>
                             </div>
@@ -718,7 +731,28 @@
                 // Reset subcategory dropdown
                 $('#ManagementOfChange_MOCSubCategoryId').val(null).trigger('change');
 
+                // Update the hidden JSON field
+                updateImpactItemsJson();
                 updateImpactChart();
+            });
+
+            // Update impactItems array when impact level changes
+            $(document).on('change', '.impact-level', function() {
+                var index = $(this).data('index');
+                if (index !== undefined && impactItems[index]) {
+                    impactItems[index].impactLevel = $(this).val();
+                    updateImpactItemsJson();
+                    updateImpactChart();
+                }
+            });
+
+            // Update impactItems array when comments change
+            $(document).on('change blur', '.impact-comments', function() {
+                var index = $(this).data('index');
+                if (index !== undefined && impactItems[index]) {
+                    impactItems[index].comments = $(this).val();
+                    updateImpactItemsJson();
+                }
             });
 
             // Legacy code below - keeping for backwards compatibility
@@ -794,7 +828,19 @@
           
             // Remove impact item (supports both old .impact-item and new .impact-item-card)
             $(document).on('click', '.remove-impact, .btn-remove-impact', function() {
-                $(this).closest('.impact-item, .impact-item-card').remove();
+                var $card = $(this).closest('.impact-item, .impact-item-card');
+                var index = $card.data('index');
+
+                // Remove from impactItems array
+                if (index !== undefined && impactItems[index]) {
+                    impactItems.splice(index, 1);
+                    // Rebuild UI to fix indices
+                    rebuildImpactItemCards();
+                } else {
+                    $card.remove();
+                }
+
+                updateImpactItemsJson();
                 updateImpactChart();
             });
 
@@ -1854,115 +1900,47 @@
                 }
             });
         }
-        $('.save-button').click(function (e) {
-            e.preventDefault();
-            $("#ManagementOfChangeInformationsForm").submit();
-        });
+        // Note: Do NOT add a separate .save-button click handler here.
+        // The ModalManager calls this.save() which triggers form submit.
+        // Having both causes double-save.
 
             $("#ManagementOfChangeInformationsForm").submit(function (e) {
             e.preventDefault();
                 e.stopImmediatePropagation();
                 $("#typeOfChangeId").prop("disabled", false);
 
-            //    _modalManager.setBusy(true);
-
             if (!_$managementOfChangeInformationForm.valid()) {
                 return;
-            }
+                }
+
             var managementOfChange = _$managementOfChangeInformationForm.serializeFormToObject();
 
-            var Approvers = [];
-                var elements = document.getElementsByClassName('aprrover');
-
-                // Initialize an array to hold the DropDownTree instances  
-
-                // Iterate through the elements and get each DropDownTree instance  
-                for (var i = 0; i < elements.length; i++) {
-                    var instance = ej.base.getComponent(elements[i], 'dropdowntree');
-                    var selectedItem = instance.value[0].split("-");
-                    Approvers.push(selectedItem[1]);
-                }
-
-                var Communicated = [];
-                var elements = document.getElementById('communicatedTo');
-                if (elements) {
-                    var dropDownTreeInstance = ej.base.getComponent(document.getElementById('communicatedTo'), 'dropdowntree');
-                    if (dropDownTreeInstance.value != null) {
-                        var selectedIds = dropDownTreeInstance.value;
-                        var transformedValues = selectedIds.map(function (val) {
-                            var parts = val.split('-');
-                            return parts.length > 1 ? parts[1] : null;
-                        }).filter(function (val) {
-                            return val !== null;
-                        });
-                        managementOfChange.Communicated = transformedValues;
-
+                // Get PersonnelUserId from ejs-dropdowntree
+                var personnelElement = document.getElementById('ManagementOfChange_PersonnelUserId');
+                if (personnelElement) {
+                    var personnelDropdown = ej.base.getComponent(personnelElement, 'dropdowntree');
+                    if (personnelDropdown && personnelDropdown.value != null && personnelDropdown.value.length > 0) {
+                        var selectedPersonnel = personnelDropdown.value[0];
+                        var parts = selectedPersonnel.split('-');
+                        managementOfChange.PersonnelUserId = parts.length > 1 ? parseInt(parts[1]) : parseInt(selectedPersonnel);
+                    } else {
+                        managementOfChange.PersonnelUserId = null;
                     }
                 }
-                // Initialize an array to hold the DropDownTree instances  
 
-                // Iterate through the elements and get each DropDownTree instance  
-                //for (var i = 0; i < elements.length; i++) {
-                //    var instance = ej.base.getComponent(elements[i], 'dropdowntree');
-                //    var selectedItem = instance.value[0].split("-");
-                //    Communicated.push(selectedItem[1]);
-                //}
-
-                //$("#communicatedTo :selected").each(function () {
-                  
-                //    Communicated.push(this.value);
-                //});
-
-            Control = [];
-            for (i in managementOfChange.Repeated) {
-                var json = {};
-                json["Id"] = managementOfChange.Repeated[i].RiskIdentificationId || '0';
-                json["RiskCategoryId"] = managementOfChange.Repeated[i].riskCategoryId || '0';
-                json["ControlLimit"] = managementOfChange.Repeated[i].controlLimit || '0';
-                json["Remarks"] = managementOfChange.Repeated[i].remarks || '';
-                //if (riskHazard.Repeated1[i].description != "")
-                   Control.push(json);
-                }
-            //    managementOfChange.ImplementedById = managementOfChange["ManagementOfChange.ImplementedById"];
-                managementOfChange.Approvers = Approvers;
-                managementOfChange.RiskIdentification = Control;
-                
-                // Use JSON values from hidden inputs (updated by the accordion form handlers)
+                // Use JSON values from hidden inputs
                 managementOfChange.CostItemsJson = $('#ManagementOfChange_CostItemsJson').val() || '[]';
                 managementOfChange.TrainingItemsJson = $('#ManagementOfChange_TrainingItemsJson').val() || '[]';
                 managementOfChange.ImpactItemsJson = $('#ManagementOfChange_ImpactItemsJson').val() || '[]';
 
                 _modalManager.setBusy(true);
 
-                // Convert to FormData for the AddFile action (handles MOC + RiskIdentification + ProjectFile)
-                var options = {
-                    initialFormData: new FormData(),
-                    showLeafArrayIndexes: true,
-                    includeNullValues: true,
-                    mapping: function (value) {
-                        if (typeof value === 'boolean') {
-                            return +value ? '1' : '0';
-                        }
-                        return value;
-                    }
-                };
-                var Form = window.jsonToFormData(managementOfChange, options);
-
-                // Step 1: Save MOC data (without files) via AddFile action
-                $.ajax({
-                    method: 'POST',
-                    url: abp.appPath + 'App/ManagementOfChanges/AddFile',
-                    data: Form,
-                    processData: false,
-                    contentType: false,
-                    success: function (response) {
-                        // Get MOC ID from response or form
-                        var mocId = (response && response.result && response.result.id)
-                            ? response.result.id
-                            : $('#ManagementOfChange_Id').val();
-
+                // Step 1: Save MOC data via AppService
+                _managementOfChangesService.createOrEdit(managementOfChange)
+                    .done(function (mocId) {
                         if (mocId) {
                             $('#ManagementOfChange_Id').val(mocId);
+                            managementOfChange.Id = mocId;
                         }
 
                         // Step 2: If there are files, upload them separately
@@ -1971,12 +1949,11 @@
                         } else {
                             onSaveComplete(mocId);
                         }
-                    },
-                    error: function (xhr, status, error) {
+                    })
+                    .fail(function (error) {
                         _modalManager.setBusy(false);
                         abp.notify.error(app.localize('SaveFailed') || 'Save failed');
-                    }
-                });
+                    });
 
             // Function to upload files after MOC is saved
             function uploadMOCFiles(mocId) {
@@ -1997,7 +1974,6 @@
                         onSaveComplete(mocId);
                     },
                     error: function () {
-                        // Files failed but MOC was saved
                         abp.notify.warn(app.localize('MOCSavedButFileUploadFailed') || 'MOC saved but file upload failed');
                         onSaveComplete(mocId);
                     }
@@ -2308,6 +2284,12 @@
                 width: '100%',
                 dropdownParent: _modalManager.getModal()
             });
+
+            // Update hidden ProcessIds field when mocProcesses changes
+            $('#mocProcesses').on('change', function() {
+                var selectedValues = $(this).val() || [];
+                $('#ManagementOfChange_ProcessIds').val(selectedValues.join(','));
+            });
         }
 
         function initializeMOCEventHandlers() {
@@ -2431,119 +2413,76 @@
             }
         }
 
+        // Function to load approved and current documents (moved to outer scope)
+        function loadApprovedAndCurrentDocuments() {
+            var documentDropdown = $("#ManagementOfChange_DocumentManagementId");
+            var preSelectedDocumentId = $("#ManagementOfChange_RecordId").val();
+
+            // Disable while loading
+            documentDropdown.prop('disabled', true);
+
+            $.ajax({
+                url: abp.appPath + 'App/ManagementOfChanges/GetApprovedAndCurrentDocuments',
+                type: 'GET',
+                success: function(response) {
+                    // Clear current options
+                    documentDropdown.empty();
+                    documentDropdown.append('<option value="">' + (app.localize('SelectDocument') || 'Select Document') + '</option>');
+
+                    // Add approved documents
+                    if (response.result && response.result.length > 0) {
+                        $.each(response.result, function(index, item) {
+                            documentDropdown.append(
+                                $('<option></option>').val(item.id).text(item.displayName)
+                            );
+                        });
+                    }
+
+                    // Enable dropdown
+                    documentDropdown.prop('disabled', false);
+
+                    // Pre-select document if coming from DMS
+                    if (preSelectedDocumentId && preSelectedDocumentId !== '') {
+                        documentDropdown.val(preSelectedDocumentId).trigger('change');
+                    }
+                },
+                error: function() {
+                    documentDropdown.prop('disabled', false);
+                    abp.notify.error('Error loading documents');
+                }
+            });
+        }
+
         // TypeOfChange conditional field handling
         function initializeTypeOfChangeConditional() {
             $('#ManagementOfChange_TypeOfChangeId').on('change', function() {
                 var selectedText = $(this).find('option:selected').text().toLowerCase();
 
-                // Default: show all standard fields, hide conditional fields
+                // Default: hide all conditional fields (Document, Vendor, Software, Personnel)
                 var showDepartment = true;
                 var showProcess = true;
-                var showDocument = true;
+                var showDocument = false;
                 var showVendor = false;
                 var showSoftware = false;
+                var showPersonnel = false;
 
                 // Apply rules based on TypeOfChange
-                // Match: "Org. Structure Change", "Organizational Change", etc.
-                if (selectedText.includes('structure') || selectedText.includes('organizational') || selectedText.includes('organization')) {
-                    // Organizational/Structure Change: Show Department, Process; Hide Document, Vendor, Software
-                    showDepartment = true;
-                    showProcess = true;
-                    showDocument = false;
-                    showVendor = false;
-                    showSoftware = false;
-                }
-                // Match: "Process Change"
-                else if (selectedText.includes('process')) {
-                    // Process Change: Show Department, Process, Document; Hide Vendor, Software
-                    showDepartment = true;
-                    showProcess = true;
+                // Document Change → Only show Document dropdown
+                if (selectedText.includes('document')) {
                     showDocument = true;
-                    showVendor = false;
-                    showSoftware = false;
+                    loadApprovedAndCurrentDocuments();
                 }
-                else if (selectedText.includes('equipment')) {
-                    // Equipment Change: Show Department, Process, Document; Hide Vendor, Software
-                    showDepartment = true;
-                    showProcess = true;
-                    showDocument = true;
-                    showVendor = false;
-                    showSoftware = false;
-                }
-                else if (selectedText.includes('material')) {
-                    // Material Change: Show Department, Process, Document, Vendor; Hide Software
-                    showDepartment = true;
-                    showProcess = true;
-                    showDocument = true;
+                // Vendor/Supplier Change → Only show Vendor dropdown
+                else if (selectedText.includes('vendor') || selectedText.includes('supplier')) {
                     showVendor = true;
-                    showSoftware = false;
                 }
-                else if (selectedText.includes('vendor') || selectedText.includes('supplier') || selectedText.includes('third party')) {
-                    // Vendor/Supplier Change: Show Department, Process, Document, Vendor; Hide Software
-                    showDepartment = true;
-                    showProcess = true;
-                    showDocument = true;
-                    showVendor = true;
-                    showSoftware = false;
-                }
-                else if (selectedText.includes('document')) {
-                    // Documentation Change: Hide Department; Show Process, Document; Hide Vendor, Software
-                    showDepartment = false;
-                    showProcess = true;
-                    showDocument = true;
-                    showVendor = false;
-                    showSoftware = false;
-                }
-                else if (selectedText.includes('software') || selectedText.includes('technology') || selectedText.includes('application') || selectedText.includes('system') || selectedText.includes('it ')) {
-                    // Software/Technology Change: Show Department, Process, Document, Software; Hide Vendor
-                    showDepartment = true;
-                    showProcess = true;
-                    showDocument = true;
-                    showVendor = false;
+                // Software/IT Change → Only show Software dropdown
+                else if (selectedText.includes('software') || selectedText.includes('it change')) {
                     showSoftware = true;
                 }
-                else if (selectedText.includes('regulatory') || selectedText.includes('compliance')) {
-                    // Regulatory Change: Show Department, Process, Document; Hide Vendor, Software
-                    showDepartment = true;
-                    showProcess = true;
-                    showDocument = true;
-                    showVendor = false;
-                    showSoftware = false;
-                }
-                else if (selectedText.includes('safety') || selectedText.includes('environment')) {
-                    // Safety/Environmental Change: Show Department, Process, Document; Hide Vendor, Software
-                    showDepartment = true;
-                    showProcess = true;
-                    showDocument = true;
-                    showVendor = false;
-                    showSoftware = false;
-                }
-                // Match: "Key Personnel Change"
-                else if (selectedText.includes('personnel') || selectedText.includes('staff') || selectedText.includes('employee')) {
-                    // Personnel Change: Show Department; Hide Process, Document, Vendor, Software
-                    showDepartment = true;
-                    showProcess = false;
-                    showDocument = false;
-                    showVendor = false;
-                    showSoftware = false;
-                }
-                // Match: "Policy Change"
-                else if (selectedText.includes('policy')) {
-                    // Policy Change: Show Department, Document; Hide Process, Vendor, Software
-                    showDepartment = true;
-                    showProcess = false;
-                    showDocument = true;
-                    showVendor = false;
-                    showSoftware = false;
-                }
-                // Match: "Leadership Change"
-                else if (selectedText.includes('leadership')) {
-                    // Leadership Change: Show Department; Hide Process, Document, Vendor, Software
-                    showDepartment = true;
-                    showProcess = false;
-                    showDocument = false;
-                    showVendor = false;
-                    showSoftware = false;
+                // Personnel Change → Only show Personnel dropdown
+                else if (selectedText.includes('personnel')) {
+                    showPersonnel = true;
                 }
 
                 // Apply visibility with animation
@@ -2558,7 +2497,8 @@
                     $('#process-container').slideDown();
                 } else {
                     $('#process-container').slideUp();
-                    $('#ManagementOfChange_ProcessId').val('').trigger('change');
+                    $('#mocProcesses').val(null).trigger('change');
+                    $('#ManagementOfChange_ProcessIds').val('');
                 }
 
                 if (showDocument) {
@@ -2580,6 +2520,25 @@
                 } else {
                     $('#software-container').slideUp();
                     $('#ManagementOfChange_SoftwareId').val('').trigger('change');
+                }
+
+                if (showPersonnel) {
+                    $('#personnel-container').slideDown();
+                } else {
+                    $('#personnel-container').slideUp();
+                    // Clear ejs-dropdowntree value
+                    var personnelDropdown = ej.base.getComponent(document.getElementById('ManagementOfChange_PersonnelUserId'), 'dropdowntree');
+                    if (personnelDropdown) {
+                        personnelDropdown.value = null;
+                        personnelDropdown.dataBind();
+                    }
+                }
+
+                // Special case: If opened from DMS (moduleId == 6), always show document
+                var moduleId = $('#ManagementOfChange_ModuleId').val();
+                if (moduleId == "6") {
+                    $('#document-container').slideDown();
+                    loadApprovedAndCurrentDocuments();
                 }
             });
 
@@ -2679,6 +2638,67 @@
 
         function updateImpactItemsJson() {
             $('#ManagementOfChange_ImpactItemsJson').val(JSON.stringify(impactItems));
+        }
+
+        // Rebuild impact item cards after removal (to fix indices)
+        function rebuildImpactItemCards() {
+            $('#impact-items-container').empty();
+            impactItems.forEach(function(item, index) {
+                var categoryText = item.categoryName || '';
+                var subcatText = item.subCategoryName || '';
+                var impactLevel = item.impactLevel || '0';
+                var comments = item.comments || '';
+
+                var newItem = `
+                    <div class="impact-item-card" data-category="${item.categoryId}" data-subcategory="${item.subCategoryId}" data-index="${index}">
+                        <div class="impact-item-header">
+                            <h5 class="impact-item-title">${subcatText}</h5>
+                            <button type="button" class="btn btn-outline-danger btn-sm btn-remove-impact">
+                                <i class="fa fa-trash"></i> ${app.localize('Remove')}
+                            </button>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>${app.localize('Category')}</label>
+                                    <select class="form-control impact-category" disabled>
+                                        <option value="${item.categoryId}" selected>${categoryText}</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>${app.localize('SubCategory')}</label>
+                                    <select class="form-control impact-subcategory" disabled>
+                                        <option value="${item.subCategoryId}" selected>${subcatText}</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>${app.localize('ImpactLevel')}</label>
+                                    <select class="form-control impact-level" data-index="${index}">
+                                        <option value="0" ${impactLevel == '0' ? 'selected' : ''}>${app.localize('NoImpact')}</option>
+                                        <option value="1" ${impactLevel == '1' ? 'selected' : ''}>${app.localize('Low')}</option>
+                                        <option value="2" ${impactLevel == '2' ? 'selected' : ''}>${app.localize('Medium')}</option>
+                                        <option value="3" ${impactLevel == '3' ? 'selected' : ''}>${app.localize('High')}</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label>${app.localize('Comments')}</label>
+                                    <input type="text" class="form-control impact-comments" data-index="${index}" value="${comments}" placeholder="${app.localize('EnterComments')}">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                $('#impact-items-container').append(newItem);
+            });
         }
 
         // ============= COST ITEMS MANAGEMENT =============
@@ -3347,6 +3367,7 @@
                 );
             });
         }
+
 
         // ============= INITIALIZE ALL NEW FUNCTIONALITY =============
         function initializeNewMOCFunctionality() {

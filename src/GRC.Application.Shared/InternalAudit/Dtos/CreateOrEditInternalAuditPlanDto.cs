@@ -30,5 +30,10 @@ namespace GRC.InternalAudit.Dtos
 		public List<long> MemberedAuditTeam { get; set; }
 
 		public string TemplateMRM { get; set; }
+
+		/// <summary>
+		/// JSON string containing all activities for this plan
+		/// </summary>
+		public string ActivitiesJson { get; set; }
 	}
 }

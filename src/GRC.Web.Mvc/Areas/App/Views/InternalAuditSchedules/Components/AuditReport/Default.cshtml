@@ -2249,43 +2249,24 @@ else
                                 }
                                 return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
                             }
-                            debugger;
-                                                        var dataTable = _$auditFindingsTable.DataTable({
+
+                            var dataTable = _$auditFindingsTable.DataTable({
                                 paging: true,
                                 serverSide: true,
                                 processing: true,
-                                                            responsive: true,
-                                                            bFilter: false,
-                                                           // scrollY: 300,
-                                                           //// scrollCollapse: true,
-                                                           // deferRender: true,
-                                                           // scroller: true,
-
-                                createdRow: function (row, data, dataIndex) {
-
-                                    if (data.auditFinding.classification == 4) {
-                                        $(row).css('background-color',"#ffc241");
-                                    }
-                                },
+                                responsive: true,
+                                bFilter: false,
                                 listAction: {
                                     ajaxFunction: _auditFindingsService.getAll,
                                     inputFilter: function () {
                                         return {
-                                            filter: $('#AuditFindingsTableFilter').val(),
-                                            minStandardFilter: $('#MinStandardFilterId').val(),
-                                            maxStandardFilter: $('#MaxStandardFilterId').val(),
-                                            requirementFilter: $('#RequirementFilterId').val(),
-                                            findingFilter: $('#FindingFilterId').val(),
-                                            evidenceFilter: $('#EvidenceFilterId').val(),
-                                            filePathFilter: $('#FilePathFilterId').val(),
-                                            minClassificationFilter: $('#MinClassificationFilterId').val(),
-                                            maxClassificationFilter: $('#MaxClassificationFilterId').val(),
-                                            minInternalAuditPlanIdFilter:@auditPlanId,
-                                            maxInternalAuditPlanIdFilter: $('#MaxInternalAuditPlanIdFilterId').val(),
-                                            checklistQuestionQuestionFilter: $('#ChecklistQuestionQuestionFilterId').val(),
-                                            organizationProcessOrganizationProcessNameFilter: $('#OrganizationProcessOrganizationProcessNameFilterId').val(),
-                                            organizationUnitDisplayNameFilter: $('#OrganizationUnitDisplayNameFilterId').val()
+                                            minInternalAuditPlanIdFilter: @auditPlanId
                                         };
+                                    }
+                                },
+                                createdRow: function (row, data, dataIndex) {
+                                    if (data.auditFinding && data.auditFinding.classification == 4) {
+                                        $(row).css('background-color', "#ffc241");
                                     }
                                 },
                                 columnDefs: [

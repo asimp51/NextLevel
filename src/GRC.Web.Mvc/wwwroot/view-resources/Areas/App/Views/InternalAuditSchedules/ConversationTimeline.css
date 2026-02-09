@@ -489,6 +489,185 @@
 }
 
 /* ============================================
+   Chat-Style Message Cards (Screenshot Design)
+   ============================================ */
+
+/* Message card container */
+.chat-message-card {
+    display: flex;
+    padding: 15px 20px;
+    margin-bottom: 15px;
+    background-color: #fff;
+    border-radius: 8px;
+    border-left: 4px solid #6f42c1; /* Default purple border */
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    transition: box-shadow 0.2s ease;
+}
+
+.chat-message-card:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+/* Current user (You) message styling */
+.chat-message-card.is-current-user {
+    background-color: #e3f2fd;
+    border-left-color: #2196f3;
+    margin-left: 30px;
+}
+
+/* Auditee messages */
+.chat-message-card.auditee-card {
+    border-left-color: #6f42c1;
+}
+
+/* Auditor messages */
+.chat-message-card.auditor-card {
+    border-left-color: #007bff;
+}
+
+/* Profile picture */
+.chat-avatar {
+    flex-shrink: 0;
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    margin-right: 15px;
+    object-fit: cover;
+    background-color: #6f42c1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+    font-size: 1.1rem;
+}
+
+.chat-message-card.is-current-user .chat-avatar {
+    background-color: #2196f3;
+}
+
+.chat-avatar img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+/* Message content wrapper */
+.chat-message-content {
+    flex: 1;
+    min-width: 0;
+}
+
+/* User info row - name and role */
+.chat-user-info {
+    margin-bottom: 8px;
+}
+
+.chat-user-name {
+    font-weight: 600;
+    font-size: 1rem;
+    color: #212529;
+    margin-bottom: 2px;
+}
+
+.chat-user-role {
+    font-size: 0.8rem;
+    color: #6c757d;
+}
+
+.chat-user-role.role-you {
+    color: #2196f3;
+}
+
+.chat-user-role.role-auditee {
+    color: #6f42c1;
+}
+
+.chat-user-role.role-auditor {
+    color: #007bff;
+}
+
+/* Message text */
+.chat-message-text {
+    font-size: 0.95rem;
+    color: #495057;
+    line-height: 1.5;
+    word-wrap: break-word;
+}
+
+/* Date/time - positioned on right */
+.chat-message-time {
+    flex-shrink: 0;
+    text-align: right;
+    font-size: 0.8rem;
+    color: #6c757d;
+    margin-left: 15px;
+    white-space: nowrap;
+}
+
+/* Attachments in chat message */
+.chat-attachments {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.chat-attachment-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background-color: rgba(0, 0, 0, 0.04);
+    border-radius: 6px;
+    margin: 4px 4px 4px 0;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    color: #495057;
+}
+
+.chat-attachment-item:hover {
+    background-color: rgba(0, 0, 0, 0.08);
+}
+
+.chat-attachment-item i {
+    color: #007bff;
+}
+
+/* Actions in chat message */
+.chat-message-actions {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+/* Delete button in chat message */
+.chat-delete-btn {
+    margin-left: 10px;
+    padding: 0;
+    color: #dc3545;
+    background: none;
+    border: none;
+    cursor: pointer;
+    opacity: 0.6;
+    transition: opacity 0.2s;
+}
+
+.chat-delete-btn:hover {
+    opacity: 1;
+}
+
+/* Thread container update */
+.thread.chat-style {
+    padding: 20px;
+    background-color: #f8f9fa;
+}
+
+/* ============================================
    @ Mention Dropdown Styles
    ============================================ */
 

@@ -1056,6 +1056,7 @@ namespace GRC.MOC
         /// </summary>
         private async Task<List<MOCFileDto>> GetFilesInSubfolder(string directoryName)
         {
+            await _blobMethods.SetUpContainer();
             var blobs = await _blobMethods.GetFilesInSubfolder(directoryName);
             var model = new List<MOCFileDto>();
 

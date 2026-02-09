@@ -1624,6 +1624,10 @@ namespace GRC.QMS.InternalAudit.Question
             {
                 throw new UserFriendlyException($"Question with GUID {questionGuid} not found");
             }
+
+            // Explicitly save changes to ensure the update is persisted before the next request reads
+            // This prevents race condition when multiple communications are added in rapid succession
+            await CurrentUnitOfWork.SaveChangesAsync();
         }
 
         private bool AddCommunicationInClauseStructure(List<MastersDto> masters, string questionGuid, CommunicationDto communication)
@@ -2010,7 +2014,7 @@ new LocalizableString("NewAuditCommunication", GRCConsts.LocalizationSourceName)
                 NotificationSeverity.Info
             );
 
-            // Update online users count
+            // Update online users count and send real-time communication via SignalR
             var clients = _onlineClientManager.GetAllByUserId(receiver);
             if (clients.Any())
             {
@@ -2018,6 +2022,28 @@ new LocalizableString("NewAuditCommunication", GRCConsts.LocalizationSourceName)
                 {
                     Message = $"New audit communication: {communication.Message?.Substring(0, Math.Min(50, communication.Message?.Length ?? 0))}...",
                     UserId = receiverId
+                });
+
+                // Send real-time audit communication via SignalR
+                await _chatCommunicator.SendAuditCommunication(clients, new AuditCommunicationMessageDto
+                {
+                    InternalAuditPlanChecklistId = planChecklist.Id,
+                    QuestionGuid = questionGuid,
+                    ChatGuid = communication.ChatGuid,
+                    Message = communication.Message,
+                    SenderId = communication.SenderId ?? 0,
+                    SenderName = communication.SenderName,
+                    SenderRole = "Auditor", // Will be determined by frontend based on auditor list
+                    SentDate = communication.CreatedDate,
+                    TimeAgo = "Just now",
+                    HasAttachments = communication.Files != null && communication.Files.Any(),
+                    Attachments = communication.Files?.Select(f => new AuditCommunicationAttachmentDto
+                    {
+                        FileGuid = f.FileGuid,
+                        FileName = f.FileName,
+                        FilePath = f.FilePath,
+                        FileIcon = GetFileIcon(f.FileName)
+                    }).ToList() ?? new List<AuditCommunicationAttachmentDto>()
                 });
             }
 
@@ -2036,6 +2062,30 @@ new LocalizableString("NewAuditCommunication", GRCConsts.LocalizationSourceName)
                     ReceiverId = receiverId,
                     SenderId = AbpSession.UserId.Value
                 });
+        }
+
+        /// <summary>
+        /// Gets the Font Awesome icon class for a file based on its extension
+        /// </summary>
+        private string GetFileIcon(string fileName)
+        {
+            if (string.IsNullOrEmpty(fileName))
+                return "fa-file";
+
+            var ext = System.IO.Path.GetExtension(fileName).ToLower();
+            switch (ext)
+            {
+                case ".pdf": return "fa-file-pdf";
+                case ".doc":
+                case ".docx": return "fa-file-word";
+                case ".xls":
+                case ".xlsx": return "fa-file-excel";
+                case ".jpg":
+                case ".jpeg":
+                case ".png":
+                case ".gif": return "fa-file-image";
+                default: return "fa-file";
+            }
         }
 
         #endregion

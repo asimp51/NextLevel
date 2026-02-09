@@ -6,9 +6,11 @@
 
 
 
-   
-        <input type="hidden" name="id" value="@Model.InternalAuditActivity.Id" />
-    
+
+        <input type="hidden" name="id" id="activityId" value="@Model.InternalAuditActivity.Id" />
+        @* Activity GUID for editing from activitiesArray - JavaScript will populate form *@
+        <input type="hidden" id="editActivityGuid" value="" />
+
     <input type="hidden" name="InternalAuditScheduleId" id="Activity_InternalAuditScheduleId" />
     <input type="hidden" name="isFinished" id="isFinished" />
 

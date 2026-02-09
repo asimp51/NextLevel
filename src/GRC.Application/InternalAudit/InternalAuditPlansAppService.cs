@@ -278,8 +278,11 @@ namespace GRC.InternalAudit
                     LastModificationTime = currentQuestion.LastModifiedOn
                 };
 
-                // Set pagination and progress info
-                SetPaginationAndProgress(output, pageNumber, totalQuestions, answeredCount, currentQuestion.FindingId);
+                // Calculate overall progress across all clauses (JSON-based checklists)
+                var (overallTotal, overallAnswered) = CountAllClauseQuestionsInJson(masters);
+
+                // Set pagination and progress info (including overall progress)
+                SetPaginationAndProgress(output, pageNumber, totalQuestions, answeredCount, currentQuestion.FindingId, overallTotal, overallAnswered);
 
                 // Store the SubClause GUID for JavaScript to use
                 output.SubClauseGuid = foundSubClauseGuid;
@@ -658,8 +661,11 @@ namespace GRC.InternalAudit
                     LastModificationTime = lastModifiedOn
                 };
 
-                // Set pagination and progress info
-                SetPaginationAndProgress(output, pageNumber, totalQuestions, answeredCount, findingId);
+                // Calculate overall progress across all departments/processes (JSON-based checklists)
+                var (overallTotal, overallAnswered) = CountAllProcessQuestionsInJson(departments);
+
+                // Set pagination and progress info (including overall progress)
+                SetPaginationAndProgress(output, pageNumber, totalQuestions, answeredCount, findingId, overallTotal, overallAnswered);
             }
             catch (Exception ex)
             {
@@ -742,7 +748,7 @@ namespace GRC.InternalAudit
             return count;
         }
 
-        private void SetPaginationAndProgress(GetChecklistQuestionForEditOutput output, int pageNumber, int totalQuestions, int answeredCount, int? findingId)
+        private void SetPaginationAndProgress(GetChecklistQuestionForEditOutput output, int pageNumber, int totalQuestions, int answeredCount, int? findingId, int overallTotalQuestions = 0, int overallAnsweredQuestions = 0)
         {
             output.CurrentPage = pageNumber;
             output.TotalPages = totalQuestions;
@@ -755,6 +761,60 @@ namespace GRC.InternalAudit
             output.TotalAnswered = answeredCount;
             output.ProgressPercent = totalQuestions > 0 ? (int)Math.Round((decimal)answeredCount / totalQuestions * 100) : 0;
             output.CompletionPercent = output.ProgressPercent;
+
+            // Overall audit progress (for JSON-based checklists)
+            output.OverallTotalQuestions = overallTotalQuestions;
+            output.OverallAnsweredQuestions = overallAnsweredQuestions;
+            output.OverallCompletionPercent = overallTotalQuestions > 0 ? (int)Math.Round((decimal)overallAnsweredQuestions / overallTotalQuestions * 100) : 0;
+        }
+
+        /// <summary>
+        /// Count all selected questions across all clauses in JSON-based checklist (for overall progress)
+        /// </summary>
+        private (int totalQuestions, int answeredQuestions) CountAllClauseQuestionsInJson(List<GRC.InternalAudit.Dtos.MastersDto> masters)
+        {
+            int totalQuestions = 0;
+            int answeredQuestions = 0;
+
+            foreach (var master in masters)
+            {
+                if (master.Clauses == null) continue;
+
+                foreach (var clause in master.Clauses)
+                {
+                    if (clause.Questions == null) continue;
+
+                    var selectedQuestions = clause.Questions.Where(q => q.IsClauseSelected == true).ToList();
+                    totalQuestions += selectedQuestions.Count;
+                    answeredQuestions += selectedQuestions.Count(q => q.FindingId.HasValue);
+                }
+            }
+
+            return (totalQuestions, answeredQuestions);
+        }
+
+        /// <summary>
+        /// Count all questions across all departments/processes in JSON-based checklist (for overall progress)
+        /// </summary>
+        private (int totalQuestions, int answeredQuestions) CountAllProcessQuestionsInJson(List<DepartmentDto> departments)
+        {
+            int totalQuestions = 0;
+            int answeredQuestions = 0;
+
+            foreach (var dept in departments)
+            {
+                if (dept.Processes == null) continue;
+
+                foreach (var process in dept.Processes)
+                {
+                    if (process.Questions == null) continue;
+
+                    totalQuestions += process.Questions.Count;
+                    answeredQuestions += process.Questions.Count(q => q.FindingId.HasValue);
+                }
+            }
+
+            return (totalQuestions, answeredQuestions);
         }
         // NEW METHOD: Get answered questions for Process-based audits
         public async Task<AnsweredPagesStatusDto> GetAnsweredQuestionsForProcess(
@@ -1111,131 +1171,192 @@ namespace GRC.InternalAudit
         public async Task<GetInternalAuditPlanForEditOutput> GetInternalAuditPlanForEdit(EntityDto input)
          {
 				var internalAuditPlan = await _internalAuditPlanRepository.FirstOrDefaultAsync(input.Id);
-           
-		    var output = new GetInternalAuditPlanForEditOutput {InternalAuditPlan = ObjectMapper.Map<CreateOrEditInternalAuditPlanDto>(internalAuditPlan)};
-			
+
+				// Ensure ActivitiesJson is populated (migrate from table if needed)
+				var activitiesJson = await EnsureActivitiesJsonAsync(input.Id);
+
+				var output = new GetInternalAuditPlanForEditOutput
+				{
+					InternalAuditPlan = ObjectMapper.Map<CreateOrEditInternalAuditPlanDto>(internalAuditPlan)
+				};
+
+				// Set the ActivitiesJson in the output
+				output.InternalAuditPlan.ActivitiesJson = activitiesJson;
+
             return output;
          }
 		[IgnoreAntiforgeryToken]
 		public async Task<object> CreateOrEdit(CreateOrEditInternalAuditPlanDto input)
-         {
-			//         if(input.Id == null){
-			//	await Create(input);
-			//}
-			//else{
-			//	await Update(input);
-			//}
-			//var IsPlanExist = (from a in _internalAuditPlanRepository.GetAll()
-			//				   where a.InternalAuditScheduleId == input.InternalAuditScheduleId
-			//				   select a).FirstOrDefault();
-			//if(IsPlanExist!=null)
-			//         {
-			//	throw new UserFriendlyException(L("InternalPlanAlreadyExist"));
+		{
+			var isCreateMode = input.Id == null;
+			var tenantId = AbpSession.TenantId.HasValue ? (int?)AbpSession.TenantId : null;
 
-			//}
-			if (input.Id == null)
+			// Update schedule status only in CREATE mode
+			if (isCreateMode)
 			{
 				var internalAuditSchedule = await _internalAuditScheduleRepository.FirstOrDefaultAsync(input.InternalAuditScheduleId);
-				internalAuditSchedule.Status = 2;
-				
-				await _internalAuditScheduleRepository.InsertOrUpdateAsync(internalAuditSchedule);
+				if (internalAuditSchedule != null)
+				{
+					internalAuditSchedule.Status = 2;
+					await _internalAuditScheduleRepository.UpdateAsync(internalAuditSchedule);
+				}
 			}
+
+			// Map and save the audit plan
 			var internalAuditPlan = ObjectMapper.Map<InternalAuditPlan>(input);
-			if (AbpSession.TenantId != null)
-			{
-				internalAuditPlan.TenantId = (int?)AbpSession.TenantId;
-			}
+			internalAuditPlan.TenantId = tenantId;
 			var id = await _internalAuditPlanRepository.InsertOrUpdateAndGetIdAsync(internalAuditPlan);
-            if (input.Id == null)
-            {
-                foreach (var item in input.MemberedAuditor)
-				{
-				//	var Auditor= await _internalAuditPlanAuditorRepository.FirstOrDefaultAsync((int)item);
-					//if (Auditor == null)
-					//{
-						var InternalAuditPlanAuditor = new InternalAuditPlanAuditor();
-						InternalAuditPlanAuditor.InternalAuditPlanId = id;
-						InternalAuditPlanAuditor.AuditorId = Convert.ToInt64(item);
-                    if (AbpSession.TenantId != null)
-                    {
-                        InternalAuditPlanAuditor.TenantId = (int?)AbpSession.TenantId;
-                    }
-                    await _internalAuditPlanAuditorRepository.InsertAsync(InternalAuditPlanAuditor);
-				//	}
-				}
-				if (input.MemberedAuditTeam != null)
-				{
-					foreach (var item in input.MemberedAuditTeam)
-					{
-						//var AuditTeam = await _internalAuditPlanAuditTeamRepository.FirstOrDefaultAsync((int)item);
-						//if (AuditTeam == null)
-						//{
-						var InternalAuditPlanAuditTeam = new InternalAuditPlanAuditTeam();
-						InternalAuditPlanAuditTeam.InternalAuditPlanId = id;
-						InternalAuditPlanAuditTeam.AuditTeamId = Convert.ToInt32(item);
-                        if (AbpSession.TenantId != null)
-                        {
-                            InternalAuditPlanAuditTeam.TenantId = (int?)AbpSession.TenantId;
-                        }
-                        await _internalAuditPlanAuditTeamRepository.InsertAsync(InternalAuditPlanAuditTeam);
-						//	}
-					}
-				}
-            }
-            else
-            {
 
-                var InternalAuditPlanAuditors = (from a in _internalAuditPlanAuditorRepository.GetAll()
-                                                 join i in _internalAuditPlanRepository.GetAll() on a.InternalAuditPlanId equals i.Id
-                                                 where a.InternalAuditPlanId == input.Id
-                                                 select a).ToList();
-                foreach (var item in InternalAuditPlanAuditors)
-                {
-                    _internalAuditPlanAuditorRepository.Delete(item);
+			// In EDIT mode, delete existing auditors and team members first
+			if (!isCreateMode)
+			{
+				await _internalAuditPlanAuditorRepository.DeleteAsync(a => a.InternalAuditPlanId == input.Id);
+				await _internalAuditPlanAuditTeamRepository.DeleteAsync(a => a.InternalAuditPlanId == input.Id);
+			}
 
-                }
-                var InternalAuditPlanAuditTeams = (from a in _internalAuditPlanAuditTeamRepository.GetAll()
-                                                   join i in _internalAuditPlanRepository.GetAll() on a.InternalAuditPlanId equals i.Id
-                                                   where a.InternalAuditPlanId == input.Id
-                                                   select a).ToList();
-                foreach (var item in InternalAuditPlanAuditTeams)
-                {
-                    _internalAuditPlanAuditTeamRepository.Delete(item);
-                }
-				if (input.MemberedAuditor != null)
-				{
-					foreach (var item in input.MemberedAuditor)
-					{
-						var InternalAuditPlanAuditor = new InternalAuditPlanAuditor();
-						InternalAuditPlanAuditor.InternalAuditPlanId = id;
-						InternalAuditPlanAuditor.AuditorId = Convert.ToInt64(item);
-                        if (AbpSession.TenantId != null)
-                        {
-                            InternalAuditPlanAuditor.TenantId = (int?)AbpSession.TenantId;
-                        }
-                        await _internalAuditPlanAuditorRepository.InsertAsync(InternalAuditPlanAuditor);
-					}
-				}
-				if (input.MemberedAuditTeam != null)
-				{
-					foreach (var item in input.MemberedAuditTeam)
-					{
-						var InternalAuditPlanAuditTeam = new InternalAuditPlanAuditTeam();
-						InternalAuditPlanAuditTeam.InternalAuditPlanId = id;
-						InternalAuditPlanAuditTeam.AuditTeamId = Convert.ToInt32(item);
-                        if (AbpSession.TenantId != null)
-                        {
-                            InternalAuditPlanAuditTeam.TenantId = (int?)AbpSession.TenantId;
-                        }
-                        await _internalAuditPlanAuditTeamRepository.InsertAsync(InternalAuditPlanAuditTeam);
-					}
-				}
-            }
+			// Insert auditors
+			await InsertAuditorsAsync(id, input.MemberedAuditor, tenantId);
 
-            return id;
+			// Insert audit team members
+			await InsertAuditTeamAsync(id, input.MemberedAuditTeam, tenantId);
+
+			return id;
 		}
 
-		
+		/// <summary>
+		/// Helper method to insert auditors for an audit plan
+		/// </summary>
+		private async Task InsertAuditorsAsync(int planId, List<long> auditorIds, int? tenantId)
+		{
+			if (auditorIds == null || auditorIds.Count == 0) return;
+
+			foreach (var item in auditorIds)
+			{
+				var auditor = new InternalAuditPlanAuditor
+				{
+					InternalAuditPlanId = planId,
+					AuditorId = item,
+					TenantId = tenantId
+				};
+				await _internalAuditPlanAuditorRepository.InsertAsync(auditor);
+			}
+		}
+
+		/// <summary>
+		/// Helper method to insert audit team members for an audit plan
+		/// </summary>
+		private async Task InsertAuditTeamAsync(int planId, List<long> teamMemberIds, int? tenantId)
+		{
+			if (teamMemberIds == null || teamMemberIds.Count == 0) return;
+
+			foreach (var item in teamMemberIds)
+			{
+				var teamMember = new InternalAuditPlanAuditTeam
+				{
+					InternalAuditPlanId = planId,
+					AuditTeamId = (int)item,
+					TenantId = tenantId
+				};
+				await _internalAuditPlanAuditTeamRepository.InsertAsync(teamMember);
+			}
+		}
+
+		/// <summary>
+		/// Ensures ActivitiesJson is populated. If empty, migrates activities from InternalAuditActivity table.
+		/// Used by: GetInternalAuditPlanForEdit, GetPlan, GetAuditPlanReport
+		/// </summary>
+		private async Task<string> EnsureActivitiesJsonAsync(int planId)
+		{
+			var plan = await _internalAuditPlanRepository.FirstOrDefaultAsync(planId);
+			if (plan == null) return "[]";
+
+			// If JSON already exists, return it
+			if (!string.IsNullOrEmpty(plan.ActivitiesJson))
+			{
+				return plan.ActivitiesJson;
+			}
+
+			// Load activities from InternalAuditActivity table (legacy data)
+			var activities = await _internalAuditActivityRepository
+				.GetAll()
+				.Where(a => a.InternalAuditPlanId == planId && !a.IsDeleted)
+				.ToListAsync();
+
+			if (!activities.Any())
+			{
+				return "[]";
+			}
+
+			// Get all related data (auditors, audit team, departments)
+			var activityIds = activities.Select(a => a.Id).ToList();
+
+			var auditors = await _internalAuditActivityAuditorRepository
+				.GetAll()
+				.Where(a => activityIds.Contains(a.InternalAuditActivityId) && !a.IsDeleted)
+				.ToListAsync();
+
+			var auditTeams = await _internalAuditActivityAuditTeamRepository
+				.GetAll()
+				.Where(a => activityIds.Contains(a.InternalAuditActivityId) && !a.IsDeleted)
+				.ToListAsync();
+
+			var departments = await _internalAuditActivityDepartmentRepository
+				.GetAll()
+				.Where(a => activityIds.Contains(a.InternalAuditActivityId) && !a.IsDeleted)
+				.ToListAsync();
+
+			// Get user names for display
+			var allUserIds = auditors.Select(a => a.AuditorId)
+				.Union(auditTeams.Select(a => a.AuditTeamId))
+				.Distinct()
+				.ToList();
+
+			var users = await _userRepository
+				.GetAll()
+				.Where(u => allUserIds.Contains(u.Id))
+				.Select(u => new { u.Id, u.FullName })
+				.ToListAsync();
+
+			var userDict = users.ToDictionary(u => u.Id, u => u.FullName);
+
+			// Get department names
+			var deptIds = departments.Select(d => d.OrganizationUnitId).Where(id => id.HasValue).Select(id => id.Value).Distinct().ToList();
+			var depts = await _organizationUnitRepository
+				.GetAll()
+				.Where(o => deptIds.Contains(o.Id))
+				.Select(o => new { o.Id, o.DisplayName })
+				.ToListAsync();
+
+			var deptDict = depts.ToDictionary(d => d.Id, d => d.DisplayName);
+
+			// Convert to JSON format
+			var activityDtos = activities.Select(a => new ActivityJsonDto
+			{
+				Guid = Guid.NewGuid().ToString(),
+				Id = a.Id,
+				DayDate = a.DayDate,
+				StartTime = a.StartTime.ToString(@"hh\:mm"),
+				EndTime = a.EndTime.ToString(@"hh\:mm"),
+				Description = a.Description,
+				IsFinished = a.IsFinished ?? false,
+				AuditorIds = auditors.Where(x => x.InternalAuditActivityId == a.Id).Select(x => x.AuditorId).ToList(),
+				AuditTeamIds = auditTeams.Where(x => x.InternalAuditActivityId == a.Id).Select(x => x.AuditTeamId).ToList(),
+				DepartmentIds = departments.Where(x => x.InternalAuditActivityId == a.Id && x.OrganizationUnitId.HasValue).Select(x => x.OrganizationUnitId.Value).ToList(),
+				AuditorNames = auditors.Where(x => x.InternalAuditActivityId == a.Id).Select(x => userDict.ContainsKey(x.AuditorId) ? userDict[x.AuditorId] : "").ToList(),
+				AuditTeamNames = auditTeams.Where(x => x.InternalAuditActivityId == a.Id).Select(x => userDict.ContainsKey(x.AuditTeamId) ? userDict[x.AuditTeamId] : "").ToList(),
+				DepartmentNames = departments.Where(x => x.InternalAuditActivityId == a.Id && x.OrganizationUnitId.HasValue).Select(x => deptDict.ContainsKey(x.OrganizationUnitId.Value) ? deptDict[x.OrganizationUnitId.Value] : "").ToList()
+			}).ToList();
+
+			var activitiesJson = JsonConvert.SerializeObject(activityDtos);
+
+			// SAVE to InternalAuditPlan table (one-time migration)
+			plan.ActivitiesJson = activitiesJson;
+			await _internalAuditPlanRepository.UpdateAsync(plan);
+
+			return activitiesJson;
+		}
+
+
 		 protected virtual async Task Create(CreateOrEditInternalAuditPlanDto input)
          {
             var internalAuditPlan = ObjectMapper.Map<InternalAuditPlan>(input);
@@ -1256,33 +1377,8 @@ namespace GRC.InternalAudit
 
 		public async Task SendAndNotify(EntityDto input)
 		{
-
-            var data = (from a in _internalAuditActivityRepository.GetAll()
-
-                        let Department = (from ad in _internalAuditActivityDepartmentRepository.GetAll()
-                                          join ou in _organizationUnitRepository.GetAll() on ad.OrganizationUnitId equals ou.Id
-                                          where ad.InternalAuditActivityId == a.Id
-                                          select ou.DisplayName).ToList()
-
-                        let Team = ObjectMapper.Map<List<UserListDto>>((from o1 in _internalAuditActivityAuditTeamRepository.GetAll()
-                                                                        join o2 in _userRepository.GetAll() on o1.AuditTeamId equals o2.Id
-                                                                        where o1.InternalAuditActivityId == a.Id
-                                                                        select o2).ToList())
-
-                       
-            where a.InternalAuditPlanId == input.Id
-                        select new InternalAuditActivityDto
-                        {
-                            StartTime = a.StartTime,
-                            EndTime = a.EndTime,
-                            Description = a.Description,
-                            TeamDetailName = Team,
-                            DepartmentName = string.Join(", ", Department),
-                            DayDate = a.DayDate
-                        })
-                                                                  .OrderBy(a => a.DayDate)
-                .ThenBy(a => a.StartTime)
-                .ThenBy(a => a.EndTime).ToList();
+            // Use ActivitiesJson as source of truth
+            var data = await GetPlanActivities(input.Id);
             var internalAuditSchedules = (from o in _internalAuditScheduleRepository.GetAll()
                                           join ia in _internalAuditPlanRepository.GetAll() on o.Id equals ia.InternalAuditScheduleId into ps1
                                           from ia in ps1.DefaultIfEmpty()
@@ -1465,7 +1561,8 @@ namespace GRC.InternalAudit
                         sb.AppendLine($"<td>{itma.Description}</td>");
                         sb.AppendLine($"<td>{itma.DepartmentName}</td>");
 
-                        var teamNames = itma.TeamDetailName.Select(flag => $"{flag.Name} {flag.Surname}").ToList();
+                        // TeamDetailName now contains UserListDto with FullName (from JSON)
+                        var teamNames = itma.TeamDetailName?.Select(flag => flag.FullName ?? "").ToList() ?? new List<string>();
                         var team = string.Join(", ", teamNames);
 
                         sb.AppendLine($"<td>{team}</td>");
@@ -2022,55 +2119,42 @@ namespace GRC.InternalAudit
         }
 
         /// <summary>
-        /// Get plan activities for plan view (Optimized)
+        /// Get plan activities for plan view (Uses ActivitiesJson as source of truth)
         /// </summary>
         public async Task<List<InternalAuditActivityDto>> GetPlanActivities(int planId)
         {
-            // Get all activities for this plan
-            var activities = await _internalAuditActivityRepository.GetAll()
-                .Where(a => a.InternalAuditPlanId == planId)
+            // Get activities from JSON (migrates from InternalAuditActivity table if needed)
+            var activitiesJson = await EnsureActivitiesJsonAsync(planId);
+
+            if (string.IsNullOrEmpty(activitiesJson) || activitiesJson == "[]")
+                return new List<InternalAuditActivityDto>();
+
+            var activityDtos = JsonConvert.DeserializeObject<List<ActivityJsonDto>>(activitiesJson);
+            if (activityDtos == null || !activityDtos.Any())
+                return new List<InternalAuditActivityDto>();
+
+            // Convert ActivityJsonDto to InternalAuditActivityDto
+            var result = activityDtos
                 .OrderBy(a => a.DayDate)
                 .ThenBy(a => a.StartTime)
                 .ThenBy(a => a.EndTime)
-                .ToListAsync();
-
-            if (!activities.Any())
-                return new List<InternalAuditActivityDto>();
-
-            var activityIds = activities.Select(a => a.Id).ToList();
-
-            // Get all departments in one query
-            var departments = await (from ad in _internalAuditActivityDepartmentRepository.GetAll()
-                                    join ou in _organizationUnitRepository.GetAll() on ad.OrganizationUnitId equals ou.Id
-                                    where activityIds.Contains(ad.InternalAuditActivityId)
-                                    select new { ad.InternalAuditActivityId, ou.DisplayName })
-                                    .ToListAsync();
-
-            var departmentGroups = departments
-                .GroupBy(d => d.InternalAuditActivityId)
-                .ToDictionary(g => g.Key, g => string.Join(", ", g.Select(x => x.DisplayName)));
-
-            // Get all team members in one query
-            var teamMembers = await (from o1 in _internalAuditActivityAuditTeamRepository.GetAll()
-                                    join o2 in _userRepository.GetAll() on o1.AuditTeamId equals o2.Id
-                                    where activityIds.Contains(o1.InternalAuditActivityId)
-                                    select new { o1.InternalAuditActivityId, User = o2 })
-                                    .ToListAsync();
-
-            var teamGroups = teamMembers
-                .GroupBy(t => t.InternalAuditActivityId)
-                .ToDictionary(g => g.Key, g => ObjectMapper.Map<List<UserListDto>>(g.Select(x => x.User).ToList()));
-
-            // Build result
-            var result = activities.Select(a => new InternalAuditActivityDto
-            {
-                StartTime = a.StartTime,
-                EndTime = a.EndTime,
-                Description = a.Description,
-                TeamDetailName = teamGroups.ContainsKey(a.Id) ? teamGroups[a.Id] : new List<UserListDto>(),
-                DepartmentName = departmentGroups.ContainsKey(a.Id) ? departmentGroups[a.Id] : "",
-                DayDate = a.DayDate
-            }).ToList();
+                .Select(a => new InternalAuditActivityDto
+                {
+                    StartTime = TimeSpan.TryParse(a.StartTime, out var st) ? st : TimeSpan.Zero,
+                    EndTime = TimeSpan.TryParse(a.EndTime, out var et) ? et : TimeSpan.Zero,
+                    Description = a.Description,
+                    IsFinished = a.IsFinished,
+                    // Department - take first ID if available
+                    Department = a.DepartmentIds != null && a.DepartmentIds.Any() ? (int?)a.DepartmentIds.First() : null,
+                    DepartmentName = a.DepartmentNames != null ? string.Join(", ", a.DepartmentNames) : "",
+                    DayDate = a.DayDate,
+                    // TeamName - list of team member names
+                    TeamName = a.AuditTeamNames ?? new List<string>(),
+                    // AuditTeamName - comma-separated string
+                    AuditTeamName = a.AuditTeamNames != null ? string.Join(", ", a.AuditTeamNames) : "",
+                    // TeamDetailName - UserListDto list (use Name property since FullName is computed)
+                    TeamDetailName = a.AuditTeamNames?.Select(name => new UserListDto { Name = name, Surname = "" }).ToList() ?? new List<UserListDto>()
+                }).ToList();
 
             return result;
         }
@@ -2130,55 +2214,42 @@ namespace GRC.InternalAudit
         }
 
         /// <summary>
-        /// Get plan activities for report (Optimized)
+        /// Get plan activities for report (Uses ActivitiesJson as source of truth)
         /// </summary>
         public async Task<List<InternalAuditActivityDto>> GetPlanActivitiesForReport(int planId)
         {
-            // Get all activities for this plan
-            var activities = await _internalAuditActivityRepository.GetAll()
-                .Where(a => a.InternalAuditPlanId == planId)
+            // Get activities from JSON (migrates from InternalAuditActivity table if needed)
+            var activitiesJson = await EnsureActivitiesJsonAsync(planId);
+
+            if (string.IsNullOrEmpty(activitiesJson) || activitiesJson == "[]")
+                return new List<InternalAuditActivityDto>();
+
+            var activityDtos = JsonConvert.DeserializeObject<List<ActivityJsonDto>>(activitiesJson);
+            if (activityDtos == null || !activityDtos.Any())
+                return new List<InternalAuditActivityDto>();
+
+            // Convert ActivityJsonDto to InternalAuditActivityDto for reports
+            var result = activityDtos
                 .OrderBy(a => a.DayDate)
                 .ThenBy(a => a.StartTime)
                 .ThenBy(a => a.EndTime)
-                .ToListAsync();
-
-            if (!activities.Any())
-                return new List<InternalAuditActivityDto>();
-
-            var activityIds = activities.Select(a => a.Id).ToList();
-
-            // Get all departments in one query
-            var departments = await (from ad in _internalAuditActivityDepartmentRepository.GetAll()
-                                    join ou in _organizationUnitRepository.GetAll() on ad.OrganizationUnitId equals ou.Id
-                                    where activityIds.Contains(ad.InternalAuditActivityId)
-                                    select new { ad.InternalAuditActivityId, ou.DisplayName })
-                                    .ToListAsync();
-
-            var departmentGroups = departments
-                .GroupBy(d => d.InternalAuditActivityId)
-                .ToDictionary(g => g.Key, g => string.Join(", ", g.Select(x => x.DisplayName)));
-
-            // Get all team members in one query
-            var teamMembers = await (from o1 in _internalAuditActivityAuditTeamRepository.GetAll()
-                                    join o2 in _userRepository.GetAll() on o1.AuditTeamId equals o2.Id
-                                    where activityIds.Contains(o1.InternalAuditActivityId)
-                                    select new { o1.InternalAuditActivityId, o2.Name, o2.Surname })
-                                    .ToListAsync();
-
-            var teamGroups = teamMembers
-                .GroupBy(t => t.InternalAuditActivityId)
-                .ToDictionary(g => g.Key, g => string.Join(", ", g.Select(x => $"{x.Name} {x.Surname}")));
-
-            // Build result
-            var result = activities.Select(a => new InternalAuditActivityDto
-            {
-                StartTime = a.StartTime,
-                EndTime = a.EndTime,
-                Description = a.Description,
-                AuditTeamName = teamGroups.ContainsKey(a.Id) ? teamGroups[a.Id] : "",
-                DepartmentName = departmentGroups.ContainsKey(a.Id) ? departmentGroups[a.Id] : "",
-                DayDate = a.DayDate
-            }).ToList();
+                .Select(a => new InternalAuditActivityDto
+                {
+                    StartTime = TimeSpan.TryParse(a.StartTime, out var st) ? st : TimeSpan.Zero,
+                    EndTime = TimeSpan.TryParse(a.EndTime, out var et) ? et : TimeSpan.Zero,
+                    Description = a.Description,
+                    IsFinished = a.IsFinished,
+                    // Department - take first ID if available
+                    Department = a.DepartmentIds != null && a.DepartmentIds.Any() ? (int?)a.DepartmentIds.First() : null,
+                    DepartmentName = a.DepartmentNames != null ? string.Join(", ", a.DepartmentNames) : "",
+                    DayDate = a.DayDate,
+                    // TeamName - list of team member names
+                    TeamName = a.AuditTeamNames ?? new List<string>(),
+                    // AuditTeamName - comma-separated string for display
+                    AuditTeamName = a.AuditTeamNames != null ? string.Join(", ", a.AuditTeamNames) : "",
+                    // TeamDetailName - UserListDto list (use Name property since FullName is computed)
+                    TeamDetailName = a.AuditTeamNames?.Select(name => new UserListDto { Name = name, Surname = "" }).ToList() ?? new List<UserListDto>()
+                }).ToList();
 
             return result;
         }
@@ -4045,6 +4116,37 @@ namespace GRC.InternalAudit
         }
 
         /// <summary>
+        /// Gets all auditor user IDs for the specified audit plan
+        /// Used to determine if a message sender was an auditor
+        /// </summary>
+        private async Task<HashSet<long>> GetAuditorIds(int auditPlanId)
+        {
+            var auditorIds = new HashSet<long>();
+
+            // Get auditors from InternalAuditPlanAuditor table
+            var auditors = await _internalAuditPlanAuditorRepository.GetAll()
+                .Where(a => a.InternalAuditPlanId == auditPlanId)
+                .Select(a => a.AuditorId)
+                .ToListAsync();
+            foreach (var id in auditors)
+            {
+                auditorIds.Add(id);
+            }
+
+            // Get audit team members from InternalAuditPlanAuditTeam table
+            var teamMembers = await _internalAuditPlanAuditTeamRepository.GetAll()
+                .Where(at => at.InternalAuditPlanId == auditPlanId)
+                .Select(at => at.AuditTeamId)
+                .ToListAsync();
+            foreach (var id in teamMembers)
+            {
+                auditorIds.Add(id);
+            }
+
+            return auditorIds;
+        }
+
+        /// <summary>
         /// Checks if the current user is an Auditee for the specified audit plan
         /// </summary>
         private async Task<bool> IsUserAuditee(int auditPlanId)
@@ -4092,6 +4194,9 @@ namespace GRC.InternalAudit
             var isAuditor = await IsUserAuditor(input.AuditPlanId);
             var isAuditee = await IsUserAuditee(input.AuditPlanId);
 
+            // Get list of all auditor IDs for this plan (for checking message sender role)
+            var auditorIds = await GetAuditorIds(input.AuditPlanId);
+
             var output = new ConversationTimelineOutput();
             output.InternalAuditPlanChecklistId = checklist.Id;
 
@@ -4107,7 +4212,7 @@ namespace GRC.InternalAudit
                 // Load active question details if specified
                 if (!string.IsNullOrEmpty(input.ActiveQuestionGuid))
                 {
-                    output.ActiveQuestion = await GetQuestionConversationDetail(masters, input.ActiveQuestionGuid, isAuditor, isAuditee);
+                    output.ActiveQuestion = await GetQuestionConversationDetail(masters, input.ActiveQuestionGuid, isAuditor, isAuditee, auditorIds);
                 }
 
                 output.TotalQuestions = CountTotalQuestions(masters);
@@ -4121,7 +4226,7 @@ namespace GRC.InternalAudit
                 // Load active question details if specified
                 if (!string.IsNullOrEmpty(input.ActiveQuestionGuid))
                 {
-                    output.ActiveQuestion = await GetQuestionConversationDetail(departments, input.ActiveQuestionGuid, isAuditor, isAuditee);
+                    output.ActiveQuestion = await GetQuestionConversationDetail(departments, input.ActiveQuestionGuid, isAuditor, isAuditee, auditorIds);
                 }
 
                 output.TotalQuestions = CountTotalQuestions(departments);
@@ -4450,6 +4555,25 @@ namespace GRC.InternalAudit
                     {
                         if (question.isClauseSelected == true)
                         {
+                            // Count evidence files from communications (where auditees attach files)
+                            int communicationFileCount = 0;
+                            if (question.communications != null)
+                            {
+                                foreach (var comm in (IEnumerable<dynamic>)question.communications)
+                                {
+                                    if (comm.isDeleted != true)
+                                    {
+                                        if (comm.files != null)
+                                            communicationFileCount += ((IEnumerable<dynamic>)comm.files).Count();
+                                        if (comm.attachments != null)
+                                            communicationFileCount += ((IEnumerable<dynamic>)comm.attachments).Count();
+                                    }
+                                }
+                            }
+                            // Also include question-level files (if any)
+                            int questionFileCount = question.files != null ? ((IEnumerable<dynamic>)question.files).Count() : 0;
+                            int totalEvidenceCount = communicationFileCount + questionFileCount;
+
                             rows.Add(new MatrixRowDto
                             {
                                 Department = clause.mainClause?.ToString() ?? "N/A",
@@ -4464,8 +4588,8 @@ namespace GRC.InternalAudit
                                 LastResponseDate = question.communications != null && ((IEnumerable<dynamic>)question.communications).Any()
                                     ? ((IEnumerable<dynamic>)question.communications).Last().createdDate?.ToString("MMM dd") ?? ""
                                     : "",
-                                EvidenceProvided = question.files != null && ((IEnumerable<dynamic>)question.files).Any(),
-                                EvidenceCount = question.files != null ? ((IEnumerable<dynamic>)question.files).Count() : 0,
+                                EvidenceProvided = totalEvidenceCount > 0,
+                                EvidenceCount = totalEvidenceCount,
                                 IsResolved = question.currentStatus == "Compliant" || question.currentStatus == "NonCompliant"
                             });
                         }
@@ -4486,6 +4610,25 @@ namespace GRC.InternalAudit
                 {
                     foreach (var question in process.questions)
                     {
+                        // Count evidence files from communications (where auditees attach files)
+                        int communicationFileCount = 0;
+                        if (question.communications != null)
+                        {
+                            foreach (var comm in (IEnumerable<dynamic>)question.communications)
+                            {
+                                if (comm.isDeleted != true)
+                                {
+                                    if (comm.files != null)
+                                        communicationFileCount += ((IEnumerable<dynamic>)comm.files).Count();
+                                    if (comm.attachments != null)
+                                        communicationFileCount += ((IEnumerable<dynamic>)comm.attachments).Count();
+                                }
+                            }
+                        }
+                        // Also include question-level files (if any)
+                        int questionFileCount = question.files != null ? ((IEnumerable<dynamic>)question.files).Count() : 0;
+                        int totalEvidenceCount = communicationFileCount + questionFileCount;
+
                         rows.Add(new MatrixRowDto
                         {
                             Department = dept.departmentName?.ToString() ?? dept.name?.ToString() ?? "N/A",
@@ -4500,8 +4643,8 @@ namespace GRC.InternalAudit
                             LastResponseDate = question.communications != null && ((IEnumerable<dynamic>)question.communications).Any()
                                 ? ((IEnumerable<dynamic>)question.communications).Last().createdDate?.ToString("MMM dd") ?? ""
                                 : "",
-                            EvidenceProvided = question.files != null && ((IEnumerable<dynamic>)question.files).Any(),
-                            EvidenceCount = question.files != null ? ((IEnumerable<dynamic>)question.files).Count() : 0,
+                            EvidenceProvided = totalEvidenceCount > 0,
+                            EvidenceCount = totalEvidenceCount,
                             IsResolved = question.currentStatus == "Compliant" || question.currentStatus == "NonCompliant"
                         });
                     }
@@ -5148,7 +5291,7 @@ namespace GRC.InternalAudit
             return result;
         }
 
-        private async Task<QuestionConversationDetailDto> GetQuestionConversationDetail(List<MastersDto> masters, string questionGuid, bool currentUserIsAuditor, bool currentUserIsAuditee)
+        private async Task<QuestionConversationDetailDto> GetQuestionConversationDetail(List<MastersDto> masters, string questionGuid, bool currentUserIsAuditor, bool currentUserIsAuditee, HashSet<long> auditorIds)
         {
             var question = FindQuestionByGuid(masters, questionGuid);
 
@@ -5184,7 +5327,8 @@ namespace GRC.InternalAudit
                     }
 
                     var senderName = comm.SenderName ?? "Unknown";
-                    var messageSenderIsAuditor = comm.SenderId.HasValue;
+                    // Check if message sender is an auditor by looking up in the auditor IDs list
+                    var messageSenderIsAuditor = comm.SenderId.HasValue && auditorIds.Contains(comm.SenderId.Value);
                     var hasAttachments = comm.Files != null && comm.Files.Any();
 
                     // Get recipient information
@@ -5257,7 +5401,7 @@ namespace GRC.InternalAudit
             return detail;
         }
 
-        private async Task<QuestionConversationDetailDto> GetQuestionConversationDetail(List<DepartmentDto> departments, string questionGuid, bool currentUserIsAuditor, bool currentUserIsAuditee)
+        private async Task<QuestionConversationDetailDto> GetQuestionConversationDetail(List<DepartmentDto> departments, string questionGuid, bool currentUserIsAuditor, bool currentUserIsAuditee, HashSet<long> auditorIds)
         {
             var question = FindQuestionByGuid(departments, questionGuid);
 
@@ -5293,7 +5437,8 @@ namespace GRC.InternalAudit
                     }
 
                     var senderName = comm.SenderName ?? "Unknown";
-                    var messageSenderIsAuditor = comm.SenderId.HasValue;
+                    // Check if message sender is an auditor by looking up in the auditor IDs list
+                    var messageSenderIsAuditor = comm.SenderId.HasValue && auditorIds.Contains(comm.SenderId.Value);
                     var hasAttachments = comm.Files != null && comm.Files.Any();
 
                     // Get recipient information
@@ -5386,6 +5531,14 @@ namespace GRC.InternalAudit
                             {
                                 if (question.IsClauseSelected == true)
                                 {
+                                    // Count evidence files from communications (where auditees attach files)
+                                    var communicationFileCount = question.Communications?
+                                        .Where(c => !c.IsDeleted)
+                                        .Sum(c => (c.Files?.Count ?? 0) + (c.Attachments?.Count ?? 0)) ?? 0;
+                                    // Also include question-level files (if any)
+                                    var questionFileCount = question.Files?.Count ?? 0;
+                                    var totalEvidenceCount = communicationFileCount + questionFileCount;
+
                                     rows.Add(new MatrixRowDto
                                     {
                                         Department = clause.MasterName ?? "N/A",
@@ -5398,8 +5551,8 @@ namespace GRC.InternalAudit
                                             ? question.Communications.First().CreatedDate.ToString("MMM dd") : "",
                                         LastResponseDate = question.Communications != null && question.Communications.Any()
                                             ? question.Communications.Last().CreatedDate.ToString("MMM dd") : "",
-                                        EvidenceProvided = question.Files != null && question.Files.Any(),
-                                        EvidenceCount = question.Files?.Count ?? 0,
+                                        EvidenceProvided = totalEvidenceCount > 0,
+                                        EvidenceCount = totalEvidenceCount,
                                         IsResolved = question.CurrentStatus == "Compliant" || question.CurrentStatus == "NonCompliant"
                                     });
                                 }
@@ -5426,6 +5579,14 @@ namespace GRC.InternalAudit
                         {
                             foreach (var question in process.Questions)
                             {
+                                // Count evidence files from communications (where auditees attach files)
+                                var communicationFileCount = question.Communications?
+                                    .Where(c => !c.IsDeleted)
+                                    .Sum(c => (c.Files?.Count ?? 0) + (c.Attachments?.Count ?? 0)) ?? 0;
+                                // Also include question-level files (if any)
+                                var questionFileCount = question.Files?.Count ?? 0;
+                                var totalEvidenceCount = communicationFileCount + questionFileCount;
+
                                 rows.Add(new MatrixRowDto
                                 {
                                     Department = dept.DepartmentName ?? "N/A",
@@ -5438,8 +5599,8 @@ namespace GRC.InternalAudit
                                         ? question.Communications.First().CreatedDate.ToString("MMM dd") : "",
                                     LastResponseDate = question.Communications != null && question.Communications.Any()
                                         ? question.Communications.Last().CreatedDate.ToString("MMM dd") : "",
-                                    EvidenceProvided = question.Files != null && question.Files.Any(),
-                                    EvidenceCount = question.Files?.Count ?? 0,
+                                    EvidenceProvided = totalEvidenceCount > 0,
+                                    EvidenceCount = totalEvidenceCount,
                                     IsResolved = question.CurrentStatus == "Compliant" || question.CurrentStatus == "NonCompliant"
                                 });
                             }
@@ -6257,15 +6418,19 @@ namespace GRC.InternalAudit
 
             try
             {
+                // Extract blob path from full Azure URL if necessary
+                // Full URL format: https://{account}.blob.core.windows.net/{container}/{blobPath}
+                var blobPath = ExtractBlobPathFromUrl(filePath);
+
                 var container = await _blobMethods.SetUpContainer();
 
                 // Get SAS URL with 60-minute expiry for secure access
-                var sasUrl = await _blobMethods.GetSharedAccessUri(filePath, container);
+                var sasUrl = await _blobMethods.GetSharedAccessUri(blobPath, container);
 
                 return new CommunicationFileDownloadOutput
                 {
                     Url = sasUrl,
-                    FileName = Path.GetFileName(filePath)
+                    FileName = Path.GetFileName(blobPath)
                 };
             }
             catch (Exception ex)

@@ -27,7 +27,48 @@
             currentProcessId = parseInt($("#OrganizationProcessId").val()) || 0;
             previousProcessId = parseInt($("#OldOrganizationProcessId").val()) || 0;
             console.log('✅ Process-based audit initialized:', { currentSubClauseId, previousSubClauseId, currentProcessId, previousProcessId });
+
+            // Initialize drag-and-drop file upload zone
+            initEvidenceUploadZone();
         });
+
+        // ===== Drag-and-Drop File Upload Zone =====
+        function initEvidenceUploadZone() {
+            var $uploadArea = $('#evidenceDropArea');
+            var $fileInput = $('#evidenceFiles');
+
+            if (!$uploadArea.length) return;
+
+            // Drag and drop events
+            $uploadArea.on('dragenter dragover', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                $(this).addClass('drag-over');
+            });
+
+            $uploadArea.on('dragleave drop', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                $(this).removeClass('drag-over');
+            });
+
+            $uploadArea.on('drop', function(e) {
+                var files = e.originalEvent.dataTransfer.files;
+                if (files.length > 0) {
+                    // Set files to the file input
+                    $fileInput[0].files = files;
+                    // Trigger change event to update label
+                    $fileInput.trigger('change');
+                }
+            });
+
+            // Click anywhere in upload area to trigger file input
+            $uploadArea.on('click', function(e) {
+                if (!$(e.target).hasClass('custom-file-input') && !$(e.target).hasClass('custom-file-label') && !$(e.target).closest('.custom-file').length) {
+                    $fileInput.trigger('click');
+                }
+            });
+        }
 
         // ===== Multiple Evidence Files Event Handlers =====
 
@@ -373,22 +414,24 @@
         }
 
         // SignalR handler for real-time communication updates
-        if (typeof abp.signalr !== 'undefined' && abp.signalr.hubs && abp.signalr.hubs.chat) {
-            abp.event.on('app.auditCommunicationReceived', function(data) {
-                var currentQuestionGuid = $("#QuestionGuid").val() || $("#currentQuestionGuid").val();
+        // Uses ABP event system - triggered by chat.signalr.js when getAuditCommunication is received
+        abp.event.on('app.audit.communicationReceived', function(data) {
+            var currentQuestionGuid = $("#QuestionGuid").val() || $("#currentQuestionGuid").val();
 
-                // If the received communication is for the current question, refresh the panel
-                if (data.questionGuid === currentQuestionGuid && typeof CommunicationPanel !== 'undefined') {
-                    CommunicationPanel.refresh();
+            // If the received communication is for the current question, refresh the panel
+            if (data.questionGuid === currentQuestionGuid && typeof CommunicationPanel !== 'undefined') {
+                CommunicationPanel.refresh();
 
-                    // Update unread badge
-                    var unreadCount = CommunicationPanel.getUnreadCount();
-                    if (unreadCount > 0) {
-                        $('#commUnreadBadge').text(unreadCount).show();
-                    }
+                // Show notification for new message
+                abp.notify.info('New message received', 'Communication Update');
+
+                // Update unread badge
+                var unreadCount = CommunicationPanel.getUnreadCount();
+                if (unreadCount > 0) {
+                    $('#commUnreadBadge').text(unreadCount).show();
                 }
-            });
-        }
+            }
+        });
 
         var config = {
             switchBarSimple: 'Basic',
@@ -1781,7 +1824,8 @@
                 return false;
             });
 
-            var _createOrEditModal = new app.ModalManager({
+            // Using XLModalManager for full screen option
+            var _createOrEditModal = new app.XLModalManager({
                 viewUrl: abp.appPath + 'App/AuditFindings/CreateOrEditModal',
                 scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AuditFindings/_CreateOrEditModal.js',
                 modalClass: 'CreateOrEditAuditFindingModal'

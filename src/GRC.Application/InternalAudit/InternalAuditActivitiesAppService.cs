@@ -228,9 +228,8 @@ namespace GRC.InternalAudit
 			}
 
 
-			//if (input.Id == null)
-			//{
-			if (input.MemberedActivityAuditor.Count > 0)
+			// Handle Activity Auditors - with null check
+			if (input.MemberedActivityAuditor != null && input.MemberedActivityAuditor.Count > 0)
 			{
 				await _internalAuditActivityAuditorRepository.DeleteAsync(c => c.InternalAuditActivityId == Id);
 
@@ -246,7 +245,9 @@ namespace GRC.InternalAudit
                     await _internalAuditActivityAuditorRepository.InsertAsync(InternalAuditPlanActivityAuditor);
 				}
 			}
-			if (input.MemberedActivityAuditTeam.Count > 0)
+
+			// Handle Audit Team - with null check
+			if (input.MemberedActivityAuditTeam != null && input.MemberedActivityAuditTeam.Count > 0)
 			{
                 await _internalAuditActivityAuditTeamRepository.DeleteAsync(c => c.InternalAuditActivityId == Id);
 
@@ -262,23 +263,24 @@ namespace GRC.InternalAudit
                     await _internalAuditActivityAuditTeamRepository.InsertAsync(InternalAuditPlanActivityAuditTeam);
 				}
 			}
-            if (input.MemberedOrganizationUnit.Count > 0)
-            {
 
+			// Handle Departments/Auditees - with null check
+            if (input.MemberedOrganizationUnit != null && input.MemberedOrganizationUnit.Count > 0)
+            {
                 await _internalAuditActivityDepartmentRepository.DeleteAsync(c => c.InternalAuditActivityId == Id);
 
                 foreach (var item in input.MemberedOrganizationUnit)
-			{
-				var InternalAuditActivityDepartment = new InternalAuditActivityDepartment();
-				InternalAuditActivityDepartment.InternalAuditActivityId = Id;
-				InternalAuditActivityDepartment.OrganizationUnitId = item;
+				{
+					var InternalAuditActivityDepartment = new InternalAuditActivityDepartment();
+					InternalAuditActivityDepartment.InternalAuditActivityId = Id;
+					InternalAuditActivityDepartment.OrganizationUnitId = item;
                     if (AbpSession.TenantId != null)
                     {
                         InternalAuditActivityDepartment.TenantId = (int?)AbpSession.TenantId;
                     }
                     await _internalAuditActivityDepartmentRepository.InsertAsync(InternalAuditActivityDepartment);
+				}
 			}
-		}
          //   }
    //         else
 			//{

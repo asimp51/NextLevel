@@ -13,8 +13,8 @@
 
 @{
     // ✅ Strongly-typed properties - no more dynamic!
-    var f1 = Model.CompliantPercentage;
-    var f2 = Model.NonCompliantPercentage;
+    var f1 = Math.Round(Model.CompliantPercentage);
+    var f2 = Math.Round(Model.NonCompliantPercentage);
     bool IsList = Model.IsList;
     var Checklist = Model.Checklist;  // ChecklistDataViewModel (strongly-typed!)
     var ChecklistType = Model.ChecklistType;  // int: 1 = Clause-based, 2 = Process-based
@@ -663,6 +663,27 @@
             padding: 10px;
             width: 100% !important;
             max-width: 100% !important;
+            margin-bottom: 15px; /* Add spacing between tree and buttons */
+        }
+
+        /* Custom scrollbar styling - white/light gray */
+        .tree-container::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        .tree-container::-webkit-scrollbar-track {
+            background: #f8f9fa;
+            border-radius: 4px;
+        }
+
+        .tree-container::-webkit-scrollbar-thumb {
+            background: #dee2e6;
+            border-radius: 4px;
+        }
+
+        .tree-container::-webkit-scrollbar-thumb:hover {
+            background: #ced4da;
         }
 
 
@@ -802,7 +823,7 @@
                         </div>
                         <div>
                             <label class="fs-sm mb-0">Compliant</label>
-                            <h4 class="font-weight-bold mb-0">0 %</h4>
+                            <h4 class="font-weight-bold mb-0">@f1 %</h4>
                         </div>
                     </div>
                     <div class="col-2 col-xl-2 d-sm-flex align-items-center">
@@ -811,7 +832,7 @@
                         </div>
                         <div>
                             <label class="fs-sm mb-0" style="white-space:nowrap">Non Compliant</label>
-                            <h4 class="font-weight-bold mb-0">0 %</h4>
+                            <h4 class="font-weight-bold mb-0">@f2 %</h4>
                         </div>
                     </div>
                     <div class="col-8 col-xl-10 align-items-center mt-3">

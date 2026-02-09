@@ -224,6 +224,137 @@
         margin-left: 0;
         margin-right: 5px;
     }
+
+    /* Mention Dropdown Styles */
+    .comm-mention-dropdown {
+        position: absolute;
+        background: white;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        max-height: 200px;
+        overflow-y: auto;
+        z-index: 1050;
+        min-width: 200px;
+        display: none;
+    }
+
+    .comm-mention-dropdown .mention-item {
+        display: flex;
+        align-items: center;
+        padding: 8px 12px;
+        cursor: pointer;
+        border-bottom: 1px solid #f0f0f0;
+        transition: background 0.15s;
+    }
+
+    .comm-mention-dropdown .mention-item:last-child {
+        border-bottom: none;
+    }
+
+    .comm-mention-dropdown .mention-item:hover,
+    .comm-mention-dropdown .mention-item.active {
+        background: #f0f7ff;
+    }
+
+    .comm-mention-dropdown .mention-item img {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        margin-right: 10px;
+    }
+
+    [dir="rtl"] .comm-mention-dropdown .mention-item img {
+        margin-right: 0;
+        margin-left: 10px;
+    }
+
+    .comm-mention-dropdown .mention-item .user-info {
+        flex: 1;
+    }
+
+    .comm-mention-dropdown .mention-item .user-name {
+        font-weight: 600;
+        font-size: 13px;
+        color: #333;
+    }
+
+    .comm-mention-dropdown .mention-item .user-dept {
+        font-size: 11px;
+        color: #888;
+    }
+
+    .comm-mention-dropdown .no-results {
+        padding: 12px;
+        text-align: center;
+        color: #999;
+        font-size: 12px;
+    }
+
+    /* Mentioned Users Badges */
+    .comm-mentioned-badges {
+        display: none;
+        margin-bottom: 8px;
+        padding: 8px;
+        background: #f8f9fa;
+        border-radius: 4px;
+        border: 1px solid #e9ecef;
+    }
+
+    .comm-mentioned-badges .badges-wrapper {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .comm-mentioned-badges .badges-label {
+        font-size: 0.8rem;
+        color: #6c757d;
+        margin-right: 4px;
+    }
+
+    [dir="rtl"] .comm-mentioned-badges .badges-label {
+        margin-right: 0;
+        margin-left: 4px;
+    }
+
+    .comm-mentioned-badges .mention-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 8px;
+        background: #007bff;
+        color: white;
+        border-radius: 12px;
+        font-size: 0.75rem;
+    }
+
+    .comm-mentioned-badges .mention-badge .remove-btn {
+        background: none;
+        border: none;
+        color: white;
+        padding: 0;
+        margin-left: 5px;
+        cursor: pointer;
+        font-size: 0.7rem;
+    }
+
+    [dir="rtl"] .comm-mentioned-badges .mention-badge .remove-btn {
+        margin-left: 0;
+        margin-right: 5px;
+    }
+
+    .comm-mentioned-badges .clear-all-btn {
+        color: #dc3545;
+        font-size: 0.75rem;
+        padding: 0;
+        margin-left: 8px;
+    }
+
+    [dir="rtl"] .comm-mentioned-badges .clear-all-btn {
+        margin-left: 0;
+        margin-right: 8px;
+    }
 </style>
 
 <div class="communication-panel" id="communicationPanel">
@@ -247,10 +378,27 @@
 
     <!-- Reply Section -->
     <div class="comm-reply-section" id="commReplySection" style="display: none;">
-        <textarea class="comm-reply-input"
-                  id="commReplyMessage"
-                  placeholder="@L("TypeYourReplyHere")"
-                  maxlength="1000"></textarea>
+        <!-- Mentioned Users Badges Container -->
+        <div class="comm-mentioned-badges" id="commMentionedBadges">
+            <div class="badges-wrapper">
+                <span class="badges-label"><i class="fas fa-at"></i> @L("Mentioning"):</span>
+                <div id="commBadgesContainer" style="display: inline-flex; flex-wrap: wrap; gap: 6px;"></div>
+                <button type="button" class="btn btn-sm btn-link p-0 clear-all-btn" onclick="CommunicationPanel.clearAllMentions()">
+                    <i class="fas fa-times-circle"></i> @L("ClearAll")
+                </button>
+            </div>
+        </div>
+
+        <!-- Reply Input with Mention Dropdown -->
+        <div style="position: relative;">
+            <textarea class="comm-reply-input"
+                      id="commReplyMessage"
+                      placeholder="@L("TypeYourReplyOrMention")"
+                      maxlength="1000"></textarea>
+
+            <!-- Mention Dropdown -->
+            <div class="comm-mention-dropdown" id="commMentionDropdown"></div>
+        </div>
 
         <div class="comm-actions">
             <div class="comm-file-input">
@@ -287,16 +435,41 @@
         var _currentQuestionGuid = null;
         var _currentChecklistId = null;
         var _communications = [];
+        var _mentionableUsers = []; // Users available for @@mention
+        var _mentionedUsers = []; // Array to store multiple mentioned users [{userId, userName}, ...]
 
         function init(questionGuid, checklistId) {
             _currentQuestionGuid = questionGuid;
             _currentChecklistId = checklistId;
+
+            // Reset mentioned users
+            _mentionedUsers = [];
+            updateMentionBadges();
+
+            // Load mentionable users
+            loadMentionableUsers();
 
             // Bind events
             bindEvents();
 
             // Load communications
             loadCommunications();
+        }
+
+        function loadMentionableUsers() {
+            // Load users that can be mentioned (auditors, auditees, team members)
+            $.ajax({
+                url: abp.appPath + 'api/services/app/CommonLookup/GetUserForAutoComplete',
+                type: 'GET',
+                data: { filter: '' },
+                success: function(result) {
+                    _mentionableUsers = result.items || result || [];
+                },
+                error: function(error) {
+                    console.error('Error loading mentionable users:', error);
+                    _mentionableUsers = [];
+                }
+            });
         }
 
         function bindEvents() {
@@ -324,6 +497,67 @@
             // Request more info button
             $('#btnRequestMore').off('click').on('click', function() {
                 requestMoreInfo();
+            });
+
+            // @@ Mention trigger in textarea
+            $('#commReplyMessage').off('keyup.mention').on('keyup.mention', function(e) {
+                var $textarea = $(this);
+                var text = $textarea.val();
+                var cursorPos = this.selectionStart;
+                var textBeforeCursor = text.substring(0, cursorPos);
+
+                // Check if user just typed @@ and there's space or start of string before it
+                var atMatch = textBeforeCursor.match(/(^|[\s])@@(\w*)$/);
+
+                if (atMatch) {
+                    var searchTerm = atMatch[2].toLowerCase();
+                    showMentionDropdown(searchTerm, $textarea);
+                } else {
+                    hideMentionDropdown();
+                }
+            });
+
+            // Hide dropdown when clicking outside
+            $(document).off('click.commMention').on('click.commMention', function(e) {
+                if (!$(e.target).closest('#commMentionDropdown, #commReplyMessage').length) {
+                    hideMentionDropdown();
+                }
+            });
+
+            // Arrow key navigation in dropdown
+            $('#commReplyMessage').off('keydown.mentionNav').on('keydown.mentionNav', function(e) {
+                var $dropdown = $('#commMentionDropdown');
+                if (!$dropdown.is(':visible')) return;
+
+                var $items = $dropdown.find('.mention-item');
+                var $active = $items.filter('.active');
+                var index = $items.index($active);
+
+                switch (e.keyCode) {
+                    case 40: // Down arrow
+                        e.preventDefault();
+                        if (index < $items.length - 1) {
+                            $items.removeClass('active');
+                            $items.eq(index + 1).addClass('active');
+                        }
+                        break;
+                    case 38: // Up arrow
+                        e.preventDefault();
+                        if (index > 0) {
+                            $items.removeClass('active');
+                            $items.eq(index - 1).addClass('active');
+                        }
+                        break;
+                    case 13: // Enter
+                        e.preventDefault();
+                        if ($active.length) {
+                            selectMentionUser($active);
+                        }
+                        break;
+                    case 27: // Escape
+                        hideMentionDropdown();
+                        break;
+                }
             });
         }
 
@@ -410,6 +644,174 @@
             $timeline.scrollTop($timeline[0].scrollHeight);
         }
 
+        // ============ MENTION FUNCTIONS ============
+
+        function showMentionDropdown(searchTerm, $textarea) {
+            var $dropdown = $('#commMentionDropdown');
+
+            // Filter users by search term
+            var filteredUsers = _mentionableUsers.filter(function(user) {
+                var name = (user.name || user.displayName || '').toLowerCase();
+                return name.indexOf(searchTerm) >= 0;
+            }).slice(0, 8); // Limit to 8 results
+
+            if (filteredUsers.length === 0) {
+                $dropdown.html('<div class="no-results">@L("NoUsersFound")</div>');
+            } else {
+                var html = '';
+                filteredUsers.forEach(function(user, idx) {
+                    var userName = user.name || user.displayName || '';
+                    var userDept = user.departmentName || user.roleName || '';
+                    var profilePic = '/Profile/GetProfilePictureByUser?userId=' + user.id;
+                    var activeClass = idx === 0 ? 'active' : '';
+
+                    html += '<div class="mention-item ' + activeClass + '" data-user-id="' + user.id + '" data-user-name="' + htmlEncode(userName) + '">';
+                    html += '  <img src="' + profilePic + '" alt="' + htmlEncode(userName) + '" onerror="this.src=\'/Common/Images/default-profile-picture.png\'">';
+                    html += '  <div class="user-info">';
+                    html += '    <div class="user-name">' + htmlEncode(userName) + '</div>';
+                    if (userDept) {
+                        html += '    <div class="user-dept">' + htmlEncode(userDept) + '</div>';
+                    }
+                    html += '  </div>';
+                    html += '</div>';
+                });
+                $dropdown.html(html);
+
+                // Click handler for mention items
+                $dropdown.find('.mention-item').off('click').on('click', function() {
+                    selectMentionUser($(this));
+                });
+
+                // Hover effect
+                $dropdown.find('.mention-item').off('mouseenter').on('mouseenter', function() {
+                    $dropdown.find('.mention-item').removeClass('active');
+                    $(this).addClass('active');
+                });
+            }
+
+            // Position and show dropdown
+            var textareaOffset = $textarea.position();
+            $dropdown.css({
+                top: textareaOffset.top + $textarea.outerHeight() + 5,
+                left: textareaOffset.left,
+                minWidth: Math.min($textarea.outerWidth(), 300)
+            }).show();
+        }
+
+        function hideMentionDropdown() {
+            $('#commMentionDropdown').hide();
+        }
+
+        function selectMentionUser($item) {
+            var userId = $item.data('user-id');
+            var userName = $item.data('user-name');
+
+            // Check if user is already mentioned
+            var alreadyMentioned = _mentionedUsers.some(function(u) { return u.userId === userId; });
+            if (alreadyMentioned) {
+                abp.notify.warn(userName + ' @L("IsAlreadyMentioned")');
+                hideMentionDropdown();
+                $('#commReplyMessage').focus();
+                return;
+            }
+
+            // Add to mentioned users array
+            _mentionedUsers.push({ userId: userId, userName: userName });
+
+            // Replace the @@partial text with @@fullName in textarea
+            var $textarea = $('#commReplyMessage');
+            var text = $textarea.val();
+            var cursorPos = $textarea[0].selectionStart;
+            var textBeforeCursor = text.substring(0, cursorPos);
+            var textAfterCursor = text.substring(cursorPos);
+
+            // Find and replace the @@partial match
+            var newTextBefore = textBeforeCursor.replace(/(^|[\s])@@\w*$/, '$1@@' + userName + ' ');
+
+            $textarea.val(newTextBefore + textAfterCursor);
+
+            // Update cursor position
+            var newCursorPos = newTextBefore.length;
+            $textarea[0].setSelectionRange(newCursorPos, newCursorPos);
+
+            hideMentionDropdown();
+            updateMentionBadges();
+            $textarea.focus();
+        }
+
+        function updateMentionBadges() {
+            var $container = $('#commBadgesContainer');
+            var $wrapper = $('#commMentionedBadges');
+
+            if (_mentionedUsers.length === 0) {
+                $wrapper.hide();
+                $container.empty();
+                return;
+            }
+
+            var badgesHtml = '';
+            _mentionedUsers.forEach(function(user) {
+                badgesHtml += '<span class="mention-badge">';
+                badgesHtml += '  <span>@@' + htmlEncode(user.userName) + '</span>';
+                badgesHtml += '  <button type="button" class="remove-btn" onclick="CommunicationPanel.removeMention(' + user.userId + ')">';
+                badgesHtml += '    <i class="fas fa-times"></i>';
+                badgesHtml += '  </button>';
+                badgesHtml += '</span>';
+            });
+
+            $container.html(badgesHtml);
+            $wrapper.show();
+        }
+
+        function removeMention(userId) {
+            var userToRemove = _mentionedUsers.find(function(u) { return u.userId === userId; });
+            if (!userToRemove) return;
+
+            // Remove from array
+            _mentionedUsers = _mentionedUsers.filter(function(u) { return u.userId !== userId; });
+
+            // Remove @@name from textarea
+            var $textarea = $('#commReplyMessage');
+            var text = $textarea.val();
+            var pattern = new RegExp('@@' + escapeRegExp(userToRemove.userName) + '\\s?', 'g');
+            var cleanedText = text.replace(pattern, '');
+            $textarea.val(cleanedText);
+
+            updateMentionBadges();
+            $textarea.focus();
+        }
+
+        function clearAllMentions() {
+            var $textarea = $('#commReplyMessage');
+            var text = $textarea.val();
+
+            // Remove all @@mentions from text
+            _mentionedUsers.forEach(function(user) {
+                var pattern = new RegExp('@@' + escapeRegExp(user.userName) + '\\s?', 'g');
+                text = text.replace(pattern, '');
+            });
+
+            $textarea.val(text);
+            _mentionedUsers = [];
+            updateMentionBadges();
+            $textarea.focus();
+        }
+
+        function escapeRegExp(string) {
+            return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }
+
+        function htmlEncode(str) {
+            if (!str) return '';
+            return str.replace(/&/g, '&amp;')
+                      .replace(/</g, '&lt;')
+                      .replace(/>/g, '&gt;')
+                      .replace(/"/g, '&quot;')
+                      .replace(/'/g, '&#39;');
+        }
+
+        // ============ END MENTION FUNCTIONS ============
+
         function sendReply() {
             var message = $('#commReplyMessage').val().trim();
 
@@ -429,9 +831,18 @@
                 var formData = new FormData();
                 formData.append('internalAuditPlanChecklistId', _currentChecklistId);
                 formData.append('questionGuid', _currentQuestionGuid);
-                formData.append('receiverId', getLastSenderId() || '');
                 formData.append('message', message);
                 formData.append('requestMoreInfo', false);
+
+                // Add mentioned user IDs if present (for targeted messages to multiple users)
+                if (_mentionedUsers.length > 0) {
+                    _mentionedUsers.forEach(function(user, index) {
+                        formData.append('ReceiverIds[' + index + ']', user.userId);
+                    });
+                } else {
+                    // Fallback to last sender for backward compatibility
+                    formData.append('receiverId', getLastSenderId() || '');
+                }
 
                 // Append all files
                 for (var i = 0; i < files.length; i++) {
@@ -449,6 +860,9 @@
                         $('#commReplyMessage').val('');
                         $('#commReplyFiles').val('');
                         $('#commSelectedFiles').text('');
+                        // Clear mentioned users array and badges
+                        _mentionedUsers = [];
+                        updateMentionBadges();
                         loadCommunications(); // Reload to show new message
                     },
                     error: function(xhr, status, error) {
@@ -461,17 +875,28 @@
                 });
             } else {
                 // Send without files using the regular service
-                _auditQuestionJsonService.addCommunication({
+                var requestData = {
                     internalAuditPlanChecklistId: _currentChecklistId,
                     questionGuid: _currentQuestionGuid,
-                    receiverId: getLastSenderId(),
                     message: message,
                     files: []
-                }).done(function(result) {
+                };
+
+                // Add receiver IDs (mentioned users or fallback to last sender)
+                if (_mentionedUsers.length > 0) {
+                    requestData.receiverIds = _mentionedUsers.map(function(u) { return u.userId; });
+                } else {
+                    requestData.receiverId = getLastSenderId();
+                }
+
+                _auditQuestionJsonService.addCommunication(requestData).done(function(result) {
                     abp.notify.success('@L("ReplySentSuccessfully")');
                     $('#commReplyMessage').val('');
                     $('#commReplyFiles').val('');
                     $('#commSelectedFiles').text('');
+                    // Clear mentioned users array and badges
+                    _mentionedUsers = [];
+                    updateMentionBadges();
                     loadCommunications(); // Reload to show new message
                 }).fail(function(error) {
                     console.error('Error sending reply:', error);
@@ -529,9 +954,18 @@
                 var formData = new FormData();
                 formData.append('internalAuditPlanChecklistId', _currentChecklistId);
                 formData.append('questionGuid', _currentQuestionGuid);
-                formData.append('receiverId', getLastSenderId() || '');
                 formData.append('message', message);
                 formData.append('requestMoreInfo', true);
+
+                // Add mentioned user IDs if present (for targeted messages to multiple users)
+                if (_mentionedUsers.length > 0) {
+                    _mentionedUsers.forEach(function(user, index) {
+                        formData.append('ReceiverIds[' + index + ']', user.userId);
+                    });
+                } else {
+                    // Fallback to last sender for backward compatibility
+                    formData.append('receiverId', getLastSenderId() || '');
+                }
 
                 // Append all files
                 for (var i = 0; i < files.length; i++) {
@@ -549,6 +983,9 @@
                         $('#commReplyMessage').val('');
                         $('#commReplyFiles').val('');
                         $('#commSelectedFiles').text('');
+                        // Clear mentioned users array and badges
+                        _mentionedUsers = [];
+                        updateMentionBadges();
                         loadCommunications();
                     },
                     error: function(xhr, status, error) {
@@ -561,18 +998,29 @@
                 });
             } else {
                 // Send without files using the regular service
-                _auditQuestionJsonService.addCommunication({
+                var requestData = {
                     internalAuditPlanChecklistId: _currentChecklistId,
                     questionGuid: _currentQuestionGuid,
-                    receiverId: getLastSenderId(),
                     message: message,
                     requestMoreInfo: true,
                     files: []
-                }).done(function() {
+                };
+
+                // Add receiver IDs (mentioned users or fallback to last sender)
+                if (_mentionedUsers.length > 0) {
+                    requestData.receiverIds = _mentionedUsers.map(function(u) { return u.userId; });
+                } else {
+                    requestData.receiverId = getLastSenderId();
+                }
+
+                _auditQuestionJsonService.addCommunication(requestData).done(function() {
                     abp.notify.success('@L("RequestSentSuccessfully")');
                     $('#commReplyMessage').val('');
                     $('#commReplyFiles').val('');
                     $('#commSelectedFiles').text('');
+                    // Clear mentioned users array and badges
+                    _mentionedUsers = [];
+                    updateMentionBadges();
                     loadCommunications();
                 }).fail(function(error) {
                     console.error('Error requesting more info:', error);
@@ -666,7 +1114,9 @@
         return {
             init: init,
             refresh: refresh,
-            getUnreadCount: getUnreadCount
+            getUnreadCount: getUnreadCount,
+            removeMention: removeMention,
+            clearAllMentions: clearAllMentions
         };
     })();
 </script>

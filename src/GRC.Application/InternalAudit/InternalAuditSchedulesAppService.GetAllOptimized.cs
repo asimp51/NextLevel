@@ -42,7 +42,12 @@ namespace GRC.InternalAudit
                 .WhereIf(input.MaxDateFilter != null, e => e.Date <= input.MaxDateFilter)
                 .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationNameFilter), e => e.OrganizationName == input.OrganizationNameFilter)
                 .WhereIf(input.MinSupplierIdFilter != null, e => e.SupplierId >= input.MinSupplierIdFilter)
-                .WhereIf(input.MaxSupplierIdFilter != null, e => e.SupplierId <= input.MaxSupplierIdFilter);
+                .WhereIf(input.MaxSupplierIdFilter != null, e => e.SupplierId <= input.MaxSupplierIdFilter)
+                // Status filter: filter by audit schedule status (1=New, 2=InProgress, etc.)
+                .WhereIf(input.StatusFilter != null, e => e.Status == input.StatusFilter)
+                // Archive filter: if null or false, show non-archived; if true, show archived only
+                .WhereIf(input.IsArchiveFilter == null || input.IsArchiveFilter == false, e => e.IsArchive == false)
+                .WhereIf(input.IsArchiveFilter == true, e => e.IsArchive == true);
 
             // Get total count BEFORE pagination
             var totalCount = await filteredInternalAuditSchedules.CountAsync();

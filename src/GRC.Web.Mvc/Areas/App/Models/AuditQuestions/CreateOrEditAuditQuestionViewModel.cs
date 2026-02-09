@@ -34,6 +34,14 @@ namespace GRC.Web.Areas.App.Models.AuditQuestions
         public bool SaveToJson { get; set; }
         public string SubClauseGuid { get; set; }
 
+        // Overall audit progress (for JSON-based checklists)
+        public int OverallTotalQuestions { get; set; }
+        public int OverallAnsweredQuestions { get; set; }
+        public int OverallCompletionPercent { get; set; }
+
+        // Audit Schedule Info
+        public string AuditCode { get; set; }
+
         public bool IsEditMode => AuditQuestion.Id.HasValue;
     }
 }

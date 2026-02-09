@@ -31,6 +31,8 @@ namespace GRC.Web.Areas.App.Models.ChecklistDetails
         public int? AuditScheduleId { get; set; }
         public int? ChecklistType { get; set; }
 
+        // Audit Schedule Info
+        public string AuditCode { get; set; }
 
         public bool IsEditMode => ChecklistDetail.Id.HasValue;
     }

@@ -1,5 +1,3 @@
-Dropzone.autoDiscover = false;
-Dropzone.options.myDropzone = false;
 (function ($) {
     app.modals.CreateOrEditAuditFindingModal = function () {
 
@@ -7,7 +5,7 @@ Dropzone.options.myDropzone = false;
 
         var _modalManager;
         var _$auditFindingInformationForm = null;
-        const dropzones = []
+        var _selectedFiles = []; // Store selected files for new upload design
 		        var _AuditFindingchecklistQuestionLookupTableModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/AuditFindings/ChecklistQuestionLookupTableModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/AuditFindings/_AuditFindingChecklistQuestionLookupTableModal.js',
@@ -35,9 +33,200 @@ Dropzone.options.myDropzone = false;
                 format: 'L'
             });
 
+            // Make modal draggable so user can move it to see NC info behind
+            var $dialog = modal.find('.modal-dialog');
+            if ($dialog.length && $.fn.draggable) {
+                $dialog.draggable({
+                    handle: '.modal-header',
+                    containment: 'window',
+                    cursor: 'move'
+                });
+                // Add visual indicator that modal is draggable
+                modal.find('.modal-header').css('cursor', 'move');
+            }
+
             _$auditFindingInformationForm = _modalManager.getModal().find('form[name=AuditFindingInformationsForm]');
             _$auditFindingInformationForm.validate();
+
+            // Initialize new file upload design with drag-and-drop
+            initFileUploadZone(modal);
         };
+
+        // File Upload Zone Initialization
+        function initFileUploadZone(modal) {
+            var $uploadArea = modal.find('#uploadDropArea');
+            var $fileInput = modal.find('#findingEvidenceFiles');
+            var $uploadBtn = modal.find('#uploadFindingFilesBtn');
+            var $filesContainer = modal.find('#findingUploadedFilesCard');
+            var $filesList = modal.find('#findingFilesList');
+            var $gridViewBtn = modal.find('#findingGridViewBtn');
+            var $listViewBtn = modal.find('#findingListViewBtn');
+            var $filesContainerWrapper = modal.find('#findingFilesContainer');
+
+            // Clear selected files array
+            _selectedFiles = [];
+
+            // Drag and drop events
+            $uploadArea.on('dragenter dragover', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                $(this).addClass('drag-over');
+            });
+
+            $uploadArea.on('dragleave drop', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                $(this).removeClass('drag-over');
+            });
+
+            $uploadArea.on('drop', function(e) {
+                var files = e.originalEvent.dataTransfer.files;
+                handleFileSelection(files, $filesContainer, $filesList);
+            });
+
+            // Click to browse
+            $uploadArea.on('click', function(e) {
+                if (!$(e.target).hasClass('custom-file-input') && !$(e.target).hasClass('custom-file-label')) {
+                    $fileInput.trigger('click');
+                }
+            });
+
+            // File input change
+            $fileInput.on('change', function() {
+                var files = this.files;
+                handleFileSelection(files, $filesContainer, $filesList);
+                // Update the label text
+                if (files.length > 0) {
+                    $(this).next('.custom-file-label').text(files.length + ' ' + app.localize('FilesSelected'));
+                } else {
+                    $(this).next('.custom-file-label').text(app.localize('ChooseFiles'));
+                }
+            });
+
+            // Grid/List view toggle
+            $gridViewBtn.on('click', function() {
+                $gridViewBtn.addClass('active');
+                $listViewBtn.removeClass('active');
+                $filesContainerWrapper.removeClass('finding-files-list').addClass('finding-files-grid');
+            });
+
+            $listViewBtn.on('click', function() {
+                $listViewBtn.addClass('active');
+                $gridViewBtn.removeClass('active');
+                $filesContainerWrapper.removeClass('finding-files-grid').addClass('finding-files-list');
+            });
+
+            // Load existing files if in edit mode
+            var findingId = modal.find('#id').val();
+            if (findingId) {
+                loadExistingFiles(findingId, $filesContainer, $filesList);
+            }
+        }
+
+        // Handle file selection
+        function handleFileSelection(files, $filesContainer, $filesList) {
+            if (files.length === 0) return;
+
+            // Add files to the selected files array
+            for (var i = 0; i < files.length; i++) {
+                var file = files[i];
+                // Check file size (10MB max)
+                if (file.size > 10 * 1024 * 1024) {
+                    abp.notify.error(app.localize('FileSizeExceeds10MB') + ': ' + file.name);
+                    continue;
+                }
+                _selectedFiles.push(file);
+            }
+
+            // Show files container if hidden
+            if (_selectedFiles.length > 0) {
+                $filesContainer.show();
+                renderSelectedFiles($filesList);
+            }
+        }
+
+        // Render selected files in grid/list
+        function renderSelectedFiles($filesList) {
+            var html = '';
+            _selectedFiles.forEach(function(file, index) {
+                var fileIcon = getFileIcon(file.name);
+                var isImage = /\.(jpg|jpeg|png|gif)$/i.test(file.name);
+                var previewHtml = '';
+
+                if (isImage) {
+                    // Create preview for images
+                    var reader = new FileReader();
+                    reader.onload = function(e) {
+                        $filesList.find('.file-item[data-index="' + index + '"] .file-preview').html(
+                            '<img src="' + e.target.result + '" alt="preview" />'
+                        );
+                    };
+                    reader.readAsDataURL(file);
+                    previewHtml = '<i class="' + fileIcon + '"></i>';
+                } else {
+                    previewHtml = '<i class="' + fileIcon + '"></i>';
+                }
+
+                html += '<div class="file-item" data-index="' + index + '">' +
+                        '<div class="file-preview">' + previewHtml + '</div>' +
+                        '<div class="file-name" title="' + file.name + '">' + file.name + '</div>' +
+                        '<div class="file-actions">' +
+                        '<button type="button" class="btn btn-xs btn-danger remove-file-btn" data-index="' + index + '" title="' + app.localize('Delete') + '">' +
+                        '<i class="fas fa-times"></i>' +
+                        '</button>' +
+                        '</div>' +
+                        '</div>';
+            });
+
+            $filesList.html(html);
+
+            // Bind remove button events
+            $filesList.find('.remove-file-btn').on('click', function(e) {
+                e.stopPropagation();
+                var idx = $(this).data('index');
+                _selectedFiles.splice(idx, 1);
+                renderSelectedFiles($filesList);
+                // Update file input label
+                var $fileInput = $('#findingEvidenceFiles');
+                if (_selectedFiles.length > 0) {
+                    $fileInput.next('.custom-file-label').text(_selectedFiles.length + ' ' + app.localize('FilesSelected'));
+                } else {
+                    $fileInput.next('.custom-file-label').text(app.localize('ChooseFiles'));
+                    $('#findingUploadedFilesCard').hide();
+                }
+            });
+        }
+
+        // Get file icon based on extension
+        function getFileIcon(fileName) {
+            var ext = fileName.split('.').pop().toLowerCase();
+            switch (ext) {
+                case 'pdf':
+                    return 'fas fa-file-pdf text-danger';
+                case 'doc':
+                case 'docx':
+                    return 'fas fa-file-word text-primary';
+                case 'xls':
+                case 'xlsx':
+                    return 'fas fa-file-excel text-success';
+                case 'ppt':
+                case 'pptx':
+                    return 'fas fa-file-powerpoint text-warning';
+                case 'jpg':
+                case 'jpeg':
+                case 'png':
+                case 'gif':
+                    return 'fas fa-file-image text-info';
+                default:
+                    return 'fas fa-file text-secondary';
+            }
+        }
+
+        // Load existing files for edit mode
+        function loadExistingFiles(findingId, $filesContainer, $filesList) {
+            // Existing files are already loaded in the table from server-side
+            // This function can be used if we want to load them via AJAX
+        }
 
 		          $('#OpenChecklistQuestionLookupTableButton').click(function () {
 
@@ -96,69 +285,7 @@ Dropzone.options.myDropzone = false;
 
 
 
-        $('.dropzone').each(function (i, el) {
-            const name = 'g_' + el.id
-            if (el.id != "kt_inbox_compose_attachments") {
-                var myDropzone = new Dropzone(el, {
-                    url: "/App/AuditFindings/UploadFile",
-                    autoProcessQueue: false,
-                    uploadMultiple: true,
-                    parallelUploads: 20,
-                    maxFiles: 20,
-                    paramName: name,
-                    addRemoveLinks: true,
-                    init: function () {
-                        var thisDropzone = this;
-                        debugger;
-                        //Call the action method to load the images from the server
-                        if ($("#id").val() != "") {
-                            $.getJSON(abp.appPath + "App/AuditFindings/GetAttachments/?Id=" + $("#id").val()).done(function (data) {
-                                if (data.result != '') {
-                                    debugger;
-                                    $.each(data.result, function (index, item) {
-                                        //// Create the mock file:
-                                        var mockFile = {
-                                            name: item.fileName,
-                                            size: item.fileSize,
-                                        };
-
-                                        // Call the default addedfile event handler
-                                        thisDropzone.emit("addedfile", mockFile);
-
-                                        // And optionally show the thumbnail of the file:
-                                        thisDropzone.emit("thumbnail", mockFile, item.filePath);
-                                        // the following line already exists
-                                        if (thisDropzone.options.addRemoveLinks) {
-
-                                            /* NEW PART */
-                                            mockFile._openLink = el.createElement("<a class=\"dz-open\" href=\"javascript:undefined;\">Open File</a>");
-                                            mockFile._openLink.addEventListener("click", function (e) {
-                                                e.preventDefault();
-                                                e.stopPropagation();
-                                                window.open(abp.appPath + item.filePath);
-                                            });
-                                        }
-                                        /* END OF NEW PART */
-
-                                        // the following lines already exist
-                                        //        file._removeLink = Dropzone.createElement("<a class=\"dz-remove\" href=\"javascript:undefined;\">" + this.options.dictRemoveFile + "</a>");
-                                        //       file._removeLink.addEventListener("click", function (e) {
-                                        // If you use the maxFiles option, make sure you adjust it to the
-                                        // correct amount:
-                                        //var existingFileCount = 1; // The number of files already uploaded
-                                        //myDropzone.options.maxFiles = myDropzone.options.maxFiles - existingFileCount;
-                                    });
-                                }
-                            });
-                        }
-                    }
-
-
-
-                })
-                dropzones.push(myDropzone)
-            }
-        })
+        // Old Dropzone code removed - using new file upload design
 		$('#ClearChecklistQuestionQuestionButton').click(function () {
                 _$auditFindingInformationForm.find('input[name=checklistQuestionQuestion]').val(''); 
                 _$auditFindingInformationForm.find('input[name=checklistQuestionId]').val(''); 
@@ -229,15 +356,13 @@ Dropzone.options.myDropzone = false;
 
             let Form = new FormData($('form[name=AuditFindingInformationsForm]')[0]);
 
-            dropzones.forEach(dropzone => {
-                let { paramName } = dropzone.options
-                dropzone.files.forEach((file, i) => {
-                    debugger;
+            // Append selected files from new upload design
+            _selectedFiles.forEach(function(file, i) {
+                Form.append('findingEvidenceFiles[' + i + ']', file);
+            });
 
-                    Form.append(paramName + '[' + i + ']', file)
-                })
-            })
 
+            console.log('Saving audit finding, files count:', _selectedFiles.length);
 
             $.ajax({
                 method: 'POST',
@@ -247,8 +372,8 @@ Dropzone.options.myDropzone = false;
                 processData: false,
                 contentType: false,
 
-            }).done(function () {
-                debugger
+            }).done(function (response) {
+                console.log('Save response:', response);
                 abp.notify.info(app.localize('SavedSuccessfully'));
                 $(".isviewFinding").show();
                 $("#isviewFinding").show();
@@ -256,29 +381,9 @@ Dropzone.options.myDropzone = false;
                 _modalManager.close();
 
                 abp.event.trigger('app.createOrEditAuditFindingModalSaved');
-                debugger;
-                //if (isReport != 3) {
-                //    $.ajax({
-                //        type: "POST",
-                //        url: abp.appPath + "App/InternalAuditSchedules/GetReport",
-                //        dataType: "html",
-                //        data: {
-                //            auditPlanid: $("#planIdf").val(),
-                //            Ischart: 3,
-                //            Type: $("#typef").val(),
-                //            IsReport: 'false'
-                //        },
-                //        success: function (data) {
-                //            abp.ui.clearBusy();
-                //            $("#AuditReport").html("")
-                //            $("#AuditReport").html(data)
-                //            $("#generatereport").hide();
-                //            $("#getsignature").show();
-                //            $("#print").show();
-
-                //        }
-                //    });
-                //}
+            }).fail(function (xhr, status, error) {
+                console.error('Save failed:', { xhr, status, error, responseText: xhr.responseText });
+                abp.notify.error(app.localize('ErrorSavingData') + ': ' + (xhr.responseText || error));
             }).always(function () {
                 _modalManager.setBusy(false);
             });

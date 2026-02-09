@@ -43,6 +43,12 @@
             modalClass: 'CreateOrEditManagementOfChangeModal'
         });
 
+        var _mocApprovalReportModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/ManagementOfChanges/MOCApprovalReportModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ManagementOfChanges/_MOCApprovalReportModal.js',
+            modalClass: 'MOCApprovalReportModal'
+        });
+
         var getDateFilter = function (element) {
             if (element.data("DateTimePicker").date() == null) {
                 return null;
@@ -194,34 +200,15 @@
                         text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [
                             {
-                                text: app.localize('Review'),
-                                visible: function (full) {
-                                    var rev = full.record.reviewerIds;
-                                    // const toNumbers = rev.map((i) => Number(i));
-                                    //if ((toNumbers.indexOf(abp.session.userId) > -1)) {
-                                    //    alert("hello")
-                                    //}
-                                    if (rev.findIndex(x => x.id === abp.session.userId) != -1 || full.record.creatorUserId == abp.session.userId) {
-                                        return true
-                                    }
-
-                                    else {
-                                        return false;
-                                    }
-
-                                },
+                                text: app.localize('Open'),
                                 action: function (data) {
-                                    debugger;
-                                    _viewManagementOfChangeModal.open({ id: data.record.managementOfChange.id });
+                                    _mocApprovalReportModal.open({
+                                        mocId: data.record.managementOfChange.id,
+                                        projectFileId: data.record.projectFileId
+                                    });
                                 }
                             },
-                            {
-                                text: app.localize('Approval'),
-                                action: function (data) {
-                                    debugger;
-                                    _ProjectFileApprovalModal.open({ id: data.record.projectFileId });
-                                }
-                            }]
+                            {}]
 
                         //{
                         //                      text: app.localize('Edit'),
@@ -482,6 +469,10 @@
 
         abp.event.on('app.createOrEditProjectFileModalSaved', function () {
             getProjectFiles();
+        });
+
+        abp.event.on('app.mocApprovalProcessed', function () {
+            dataTable2.ajax.reload();
         });
 
         var dataTable1 = _$myApprovalHistoryTable.DataTable({

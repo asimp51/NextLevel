@@ -435,11 +435,23 @@ namespace GRC.Web.Areas.App.Controllers
                 var fromText = L("From");
                 var toText = L("To");
 
-                // Build HTML content with header
-                var htmlContent = BuildPdfHtml(input.Objectives, logoDataUrl, companyName, input.FromDate, input.ToDate, reportTitle, generatedOnText, filterText, fromText, toText);
+                // Build filter text for header
+                string filterDisplayText = null;
+                if (!string.IsNullOrEmpty(input.FromDate) || !string.IsNullOrEmpty(input.ToDate))
+                {
+                    if (!string.IsNullOrEmpty(input.FromDate) && !string.IsNullOrEmpty(input.ToDate))
+                        filterDisplayText = $"{filterText}: {input.FromDate} - {input.ToDate}";
+                    else if (!string.IsNullOrEmpty(input.FromDate))
+                        filterDisplayText = $"{filterText}: {fromText} {input.FromDate}";
+                    else
+                        filterDisplayText = $"{filterText}: {toText} {input.ToDate}";
+                }
+
+                // Build HTML content (body only - header will be in PDF template)
+                var htmlContent = BuildPdfHtml(input.Objectives);
 
                 // Convert to PDF using Syncfusion HtmlConverter with Blink engine (Chromium-based)
-                var pdfBytes = await GeneratePdfFromHtml(htmlContent);
+                var pdfBytes = await GeneratePdfFromHtml(htmlContent, logoDataUrl, companyName, reportTitle, generatedOnText, filterDisplayText);
                 var fileName = $"Objectives_Report_{DateTime.Now:yyyy-MM-dd}.pdf";
 
                 return File(pdfBytes, "application/pdf", fileName);
@@ -451,7 +463,7 @@ namespace GRC.Web.Areas.App.Controllers
             }
         }
 
-        private string BuildPdfHtml(List<ObjectiveReportItem> objectives, string logoUrl, string companyName, string fromDate, string toDate, string reportTitle, string generatedOnText, string filterText, string fromText, string toText)
+        private string BuildPdfHtml(List<ObjectiveReportItem> objectives)
         {
             var sb = new StringBuilder();
             sb.AppendLine("<!DOCTYPE html>");
@@ -462,15 +474,6 @@ namespace GRC.Web.Areas.App.Controllers
             sb.AppendLine(@"
                 * { box-sizing: border-box; }
                 body { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; font-size: 11px; color: #333; margin: 0; padding: 10px 20px; background: #fff; }
-
-                /* Report Header */
-                .report-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 15px; margin-bottom: 20px; border-bottom: 3px solid #000080; }
-                .logo-section img { max-height: 50px; max-width: 150px; }
-                .logo-section .company-name { font-size: 16px; font-weight: bold; color: #000080; }
-                .title-section { text-align: right; }
-                .title-section h1 { margin: 0; color: #000080; font-size: 18px; font-weight: bold; }
-                .title-section p { margin: 3px 0 0; color: #666; font-size: 10px; }
-                .filter-info { color: #333; font-size: 10px; background: #f0f4ff; padding: 3px 8px; border-radius: 3px; display: inline-block; margin-top: 5px; }
 
                 /* Objective Card */
                 .objective-card { margin-bottom: 16px; border: 1px solid #ddd; border-radius: 8px; overflow: hidden; page-break-inside: avoid; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
@@ -516,45 +519,7 @@ namespace GRC.Web.Areas.App.Controllers
             ");
             sb.AppendLine("</style></head><body>");
 
-            // Report Header with logo
-            sb.AppendLine("<div class='report-header'>");
-            sb.AppendLine("<div class='logo-section'>");
-            if (!string.IsNullOrEmpty(logoUrl))
-            {
-                sb.AppendLine($"<img src='{logoUrl}' alt='Logo'>");
-            }
-            else if (!string.IsNullOrEmpty(companyName))
-            {
-                sb.AppendLine($"<span class='company-name'>{companyName}</span>");
-            }
-            sb.AppendLine("</div>");
-            sb.AppendLine("<div class='title-section'>");
-            sb.AppendLine($"<h1>{reportTitle}</h1>");
-            sb.AppendLine($"<p>{generatedOnText}: {DateTime.Now:dd-MMM-yyyy}</p>");
-
-            // Show filter only if dates are provided
-            if (!string.IsNullOrEmpty(fromDate) || !string.IsNullOrEmpty(toDate))
-            {
-                var filterDisplay = "";
-                if (!string.IsNullOrEmpty(fromDate) && !string.IsNullOrEmpty(toDate))
-                {
-                    filterDisplay = $"{filterText}: {fromDate} - {toDate}";
-                }
-                else if (!string.IsNullOrEmpty(fromDate))
-                {
-                    filterDisplay = $"{filterText}: {fromText} {fromDate}";
-                }
-                else if (!string.IsNullOrEmpty(toDate))
-                {
-                    filterDisplay = $"{filterText}: {toText} {toDate}";
-                }
-                sb.AppendLine($"<span class='filter-info'>{filterDisplay}</span>");
-            }
-
-            sb.AppendLine("</div>");
-            sb.AppendLine("</div>");
-
-            // Objectives content
+            // Objectives content (header is in PDF template, repeats on all pages)
             if (objectives != null && objectives.Any())
             {
                 // Objectives content
@@ -690,12 +655,12 @@ namespace GRC.Web.Areas.App.Controllers
         /// Generate PDF from HTML using Syncfusion HtmlConverter with Blink (Chromium) rendering engine.
         /// This properly supports modern CSS including flexbox.
         /// </summary>
-        private async Task<byte[]> GeneratePdfFromHtml(string htmlContent)
+        private async Task<byte[]> GeneratePdfFromHtml(string htmlContent, string logoDataUrl, string companyName, string reportTitle, string generatedOnText, string filterText)
         {
             // Get localized strings before Task.Run (threading safety)
             var pageText = L("Page");
             var ofText = L("Of");
-            var reportTitle = L("ObjectivesReport");
+            var dateText = $"{generatedOnText}: {DateTime.Now:dd-MMM-yyyy}";
 
             return await Task.Run(() =>
             {
@@ -705,8 +670,8 @@ namespace GRC.Web.Areas.App.Controllers
                 {
                     Margin = new Syncfusion.Pdf.Graphics.PdfMargins
                     {
-                        Top = 50,
-                        Bottom = 40,
+                        Top = 25,  // Minimal space - header starts near page edge
+                        Bottom = 35,
                         Left = 15,
                         Right = 15
                     },
@@ -715,15 +680,58 @@ namespace GRC.Web.Areas.App.Controllers
                     ViewPortSize = new Syncfusion.Drawing.Size(1024, 0)
                 };
 
-                // Create header template with native PDF drawing (more reliable)
-                var headerTemplate = new PdfPageTemplateElement(new Syncfusion.Drawing.RectangleF(0, 0, 565, 40));
-                var headerFont = new PdfStandardFont(PdfFontFamily.Helvetica, 10, PdfFontStyle.Bold);
-                var headerBrush = new PdfSolidBrush(new PdfColor(0, 0, 128)); // Navy blue
+                // Create compact header template (repeats on all pages)
+                var headerTemplate = new PdfPageTemplateElement(new Syncfusion.Drawing.RectangleF(0, 0, 565, 45));
+                var titleFont = new PdfStandardFont(PdfFontFamily.Helvetica, 12, PdfFontStyle.Bold);
+                var dateFont = new PdfStandardFont(PdfFontFamily.Helvetica, 8);
+                var filterFont = new PdfStandardFont(PdfFontFamily.Helvetica, 7);
+                var navyBrush = new PdfSolidBrush(new PdfColor(0, 0, 128));
                 var grayBrush = new PdfSolidBrush(new PdfColor(102, 102, 102));
-                var linePen = new PdfPen(new PdfColor(0, 0, 128), 2);
+                var linePen = new PdfPen(new PdfColor(0, 0, 128), 1.5f);
+
+                // Draw logo if available
+                if (!string.IsNullOrEmpty(logoDataUrl) && logoDataUrl.StartsWith("data:image"))
+                {
+                    try
+                    {
+                        var base64Data = logoDataUrl.Substring(logoDataUrl.IndexOf(",") + 1);
+                        var imageBytes = Convert.FromBase64String(base64Data);
+                        using (var ms = new MemoryStream(imageBytes))
+                        {
+                            var logoImage = new PdfBitmap(ms);
+                            // Scale logo to fit (max height 30, max width 100)
+                            float scale = Math.Min(100f / logoImage.Width, 30f / logoImage.Height);
+                            float logoWidth = logoImage.Width * scale;
+                            float logoHeight = logoImage.Height * scale;
+                            headerTemplate.Graphics.DrawImage(logoImage, new Syncfusion.Drawing.RectangleF(0, 2, logoWidth, logoHeight));
+                        }
+                    }
+                    catch { /* Ignore logo errors */ }
+                }
+                else if (!string.IsNullOrEmpty(companyName))
+                {
+                    // Draw company name if no logo
+                    var companyFont = new PdfStandardFont(PdfFontFamily.Helvetica, 10, PdfFontStyle.Bold);
+                    headerTemplate.Graphics.DrawString(companyName, companyFont, navyBrush, new Syncfusion.Drawing.PointF(0, 10));
+                }
+
+                // Draw title on right
+                var titleSize = titleFont.MeasureString(reportTitle);
+                headerTemplate.Graphics.DrawString(reportTitle, titleFont, navyBrush, new Syncfusion.Drawing.PointF(565 - titleSize.Width, 5));
+
+                // Draw date below title
+                var dateSize = dateFont.MeasureString(dateText);
+                headerTemplate.Graphics.DrawString(dateText, dateFont, grayBrush, new Syncfusion.Drawing.PointF(565 - dateSize.Width, 20));
+
+                // Draw filter if provided (on same line as date if short, otherwise below)
+                if (!string.IsNullOrEmpty(filterText))
+                {
+                    var filterSize = filterFont.MeasureString(filterText);
+                    headerTemplate.Graphics.DrawString(filterText, filterFont, grayBrush, new Syncfusion.Drawing.PointF(565 - filterSize.Width, 30));
+                }
 
                 // Draw header line
-                headerTemplate.Graphics.DrawLine(linePen, 0, 38, 565, 38);
+                headerTemplate.Graphics.DrawLine(linePen, 0, 40, 565, 40);
 
                 blinkConverterSettings.PdfHeader = headerTemplate;
 

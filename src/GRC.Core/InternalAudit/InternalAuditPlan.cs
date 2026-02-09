@@ -37,6 +37,12 @@ namespace GRC.InternalAudit
 
         public int? Progress { get; set; }
 
+        /// <summary>
+        /// JSON string containing all activities for this plan.
+        /// Used as the single source of truth for activities.
+        /// </summary>
+        public virtual string ActivitiesJson { get; set; }
+
 	//	[NotMapped]
 		public InternalAuditPlanChecklist InternalAuditPlanChecklists { get; set; }
 

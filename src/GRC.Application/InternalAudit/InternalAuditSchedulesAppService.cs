@@ -951,7 +951,35 @@ namespace GRC.InternalAudit
 		//	internalAuditSchedule.Status = 4;
 		//	ObjectMapper.Map(input, internalAuditSchedule);
 			await _internalAuditScheduleRepository.DeleteAsync(input.Id);
-         } 
+         }
+
+        /// <summary>
+        /// Archive an internal audit schedule
+        /// </summary>
+        [AbpAuthorize(AppPermissions.Pages_InternalAuditSchedules_Edit)]
+        public async Task ArchiveAudit(EntityDto input)
+        {
+            var internalAuditSchedule = await _internalAuditScheduleRepository.FirstOrDefaultAsync(input.Id);
+            if (internalAuditSchedule != null)
+            {
+                internalAuditSchedule.IsArchive = true;
+                await _internalAuditScheduleRepository.UpdateAsync(internalAuditSchedule);
+            }
+        }
+
+        /// <summary>
+        /// Unarchive an internal audit schedule
+        /// </summary>
+        [AbpAuthorize(AppPermissions.Pages_InternalAuditSchedules_Edit)]
+        public async Task UnarchiveAudit(EntityDto input)
+        {
+            var internalAuditSchedule = await _internalAuditScheduleRepository.FirstOrDefaultAsync(input.Id);
+            if (internalAuditSchedule != null)
+            {
+                internalAuditSchedule.IsArchive = false;
+                await _internalAuditScheduleRepository.UpdateAsync(internalAuditSchedule);
+            }
+        }
 
 		public async Task<FileDto> GetInternalAuditSchedulesToExcel(GetAllInternalAuditSchedulesForExcelInput input)
          {
@@ -2719,6 +2747,10 @@ namespace GRC.InternalAudit
         /// <summary>
         /// Generates HTML content for the Audit Schedule PDF
         /// </summary>
+        // Primary color constant for PDF generation (matches application theme)
+        private const string PrimaryColor = "#3699FF";
+        private const string BaseUrl = "https://mynextlevel.online";
+
         private string GenerateScheduleHtml(AuditScheduleCalendarOutput calendarData, SendScheduleForApprovalInput input)
         {
             var html = new StringBuilder();
@@ -2732,14 +2764,14 @@ namespace GRC.InternalAudit
         * {{ margin: 0; padding: 0; box-sizing: border-box; }}
         body {{ font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; color: #333; line-height: 1.6; }}
         .container {{ padding: 20px; }}
-        .header {{ text-align: center; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 2px solid #007bff; }}
+        .header {{ text-align: center; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 2px solid {PrimaryColor}; }}
         .logo {{ max-height: 60px; margin-bottom: 10px; }}
-        h1 {{ color: #007bff; font-size: 24px; margin-bottom: 10px; }}
+        h1 {{ color: {PrimaryColor}; font-size: 24px; margin-bottom: 10px; }}
         .date-range {{ color: #666; font-size: 14px; }}
 
         .calendar-grid {{ margin-top: 20px; }}
         .month-card {{ margin-bottom: 30px; page-break-inside: avoid; }}
-        .month-header {{ background: #007bff; color: white; padding: 10px 15px; font-size: 16px; font-weight: bold; }}
+        .month-header {{ background: {PrimaryColor}; color: white; padding: 10px 15px; font-size: 16px; font-weight: bold; }}
 
         .audit-table {{ width: 100%; border-collapse: collapse; margin-top: 10px; }}
         .audit-table th {{ background: #f8f9fa; color: #333; padding: 10px; text-align: left; font-weight: 600; border: 1px solid #dee2e6; }}
@@ -2751,7 +2783,7 @@ namespace GRC.InternalAudit
         .status-inplanning {{ background: #17a2b8; }}
         .status-plannednotified {{ background: #ffc107; color: #333; }}
         .status-cancelled {{ background: #dc3545; }}
-        .status-inprogress {{ background: #007bff; }}
+        .status-inprogress {{ background: {PrimaryColor}; }}
         .status-completed {{ background: #28a745; }}
         .status-reported {{ background: #6610f2; }}
 
@@ -2765,10 +2797,22 @@ namespace GRC.InternalAudit
     <div class='container'>
         <div class='header'>");
 
-            // Add company logo if provided
-            if (!string.IsNullOrEmpty(input.CompanyLogoUrl))
+            // Add company logo - convert relative URL to absolute for PDF generation
+            var logoUrl = input.CompanyLogoUrl;
+            if (string.IsNullOrEmpty(logoUrl) && AbpSession.TenantId.HasValue)
             {
-                html.Append($"<img src='{input.CompanyLogoUrl}' class='logo' alt='Company Logo' /><br>");
+                // Auto-generate logo URL if not provided
+                logoUrl = $"{BaseUrl}/TenantCustomization/GetLogo?tenantId={AbpSession.TenantId}";
+            }
+            else if (!string.IsNullOrEmpty(logoUrl) && logoUrl.StartsWith("/"))
+            {
+                // Convert relative URL to absolute
+                logoUrl = BaseUrl + logoUrl;
+            }
+
+            if (!string.IsNullOrEmpty(logoUrl))
+            {
+                html.Append($"<img src='{logoUrl}' class='logo' alt='Company Logo' /><br>");
             }
 
             html.Append($@"

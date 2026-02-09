@@ -5,104 +5,109 @@
 @model List<InternalAuditActivityDto>
 @{
     int TotalActivities = ViewBag.TotalActivities;
-    int j = 0;
-    var group = Model.GroupBy(c => new { c.DayDate }).Select(group => new
-    {
-        Date = group.Key.DayDate,
-        //  Id = group.Key.Id,
-        Selected = group.Where(c => c.IsFinished == true),
-        SelectedCount = group.Where(c => c.IsFinished == true).Count(),
-        Count = group.Count()
-    });
-    var list = group.ToList();
-    var IsOk = (TotalActivities - group.Select(c => c.SelectedCount).Count());
-
-
+    DateTime startDate = ViewBag.StartDate;
 }
-<input type="hidden" id="Planview" value="@IsOk"/>
+@* Hidden fields for JavaScript to use *@
+<input type="hidden" id="Planview" value="0"/>
 <input type="hidden" id="TotalDaysCalculated" value="@TotalActivities"/>
 
+@* Render empty day sections - JavaScript will populate from activitiesArray *@
 @for (int i = 1; i <= TotalActivities; i++)
 {
-    @if (j < list.Count && list[j].Count > 0)
+    // Calculate the date for this day
+    var dayDate = startDate.AddDays(i - 1);
+    var dayDateStr = dayDate.ToString("yyyy-MM-dd");
 
-    {
+    <div class="form-row day-activity-row" id="R@(i)" data-day-number="@i" data-day-date="@dayDateStr">
+        <div class="col-md-8 mb-3">
+            <div class="form-group">
+                <div class="input-group">
+                    <div class="input-group-prepend">
+                        <span for="dayName" name="dayName" class="input-group-text color-primary-700 border-right-0 py-1 px-3">
+                            @L("Day") @(i)
+                        </span>
+                    </div>
+                    <input type="text" class="form-control date-picker day-date-input"
+                           placeholder="Date"
+                           name="@(i)InternalAuditPlanActivity_DayDate"
+                           id="@(i)InternalAuditPlanActivity_DayDate"
+                           value="@dayDateStr"
+                           readonly>
 
-        {
-
-            <div class="form-row" id="R@(i)">
-                <div class="col-md-8 mb-3">
-                    <div class="form-group">
-                        <div class="input-group">
-                            <div class="input-group-prepend">
-                                <span for="dayName" name="dayName" id="dayName" class="input-group-text color-primary-700 border-right-0 py-1 px-3">
-                                    @L("Day") @(i)
-                                </span>
-
-                            </div>
-                            <input type="text" class="form-control date-picker @(list[j].SelectedCount == 0 ? "" : "is-valid" )"  placeholder="Date" name="@(i)InternalAuditPlanActivity_DayDate" id="@(i)InternalAuditPlanActivity_DayDate" value="@list[j].Date.ToString()">
-
-                            <div class="">
-                                @*<a class="btn btn-outline-default waves-effect waves-themed del" href="javascript:void(0);" id="@list[j].Id" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
-                                        <strong><i class="fal fa-trash-alt"></i></strong>
-                                    </a>*@
-                                <a class="ml-3 mt-2 waves-effect waves-themed add" href="#" id="@(i)">
-                                    <i class="fal fa-pen"></i>@(list[j].SelectedCount == 0 ? L("AddDay") + " " + i + " " + L("Activity") : list[j].SelectedCount != 0 ? L("EditDay") + i + L("Activity") : L("AddDay") + i + L("Activity"))
-                                </a>
-
-
-                            </div>
-                            @*<div class="progress progress-lg ml-3 mt-2 width-sm rounded bg-warning-200">
-                                <div class="progress-bar" role="progressbar" style="width: @(list[j].SelectedCount == 0 ? "0%" : "100%" )" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"> @(list[j].SelectedCount == 0 ? "0%" : "100%" )</div>
-                            </div>*@
-                        </div>
-                        <div id="@(i)" style="display:none" name="@(i)invalid-feedback" class="error invalid-feedback">This field is required.</div>
-
+                    <div class="">
+                        <a class="ml-3 mt-2 waves-effect waves-themed add day-activity-link" href="#" data-day-number="@i" data-day-date="@dayDateStr">
+                            <i class="fal fa-pen"></i>
+                            <span class="day-activity-text">@L("AddDay") @i @L("Activity")</span>
+                        </a>
                     </div>
                 </div>
-
+                <div id="@(i)" style="display:none" name="@(i)invalid-feedback" class="error invalid-feedback">This field is required.</div>
             </div>
-        }
-    }
-
-    else
-    {
-        <div class="form-row" id="R@(i)">
-            <div class="col-md-8 mb-3">
-                <div class="form-group">
-                    <div class="input-group">
-                        <div class="input-group-prepend">
-                            <span for="dayName" name="dayName" id="dayName" class="input-group-text color-primary-700 border-right-0 py-1 px-3">
-                                @L("Day") @(i)
-                            </span>
-
-                        </div>
-                        <input type="text" class="form-control date-picker is-invalid" placeholder="Date" name="@(i)InternalAuditPlanActivity_DayDate" id="@(i)InternalAuditPlanActivity_DayDate" value="">
-
-                        <div class="">
-                            @*<a class="btn btn-outline-default waves-effect waves-themed del" href="javascript:void(0);" id="@(i)" rel="tooltip" title="" data-placement="bottom" data-original-title="Delete">
-                                    <strong><i class="fal fa-trash-alt"></i></strong>
-                                </a>*@
-                            <a class="ml-3 mt-2 waves-effect waves-themed add" href="#" id="@(i)">
-                                <i class="fal fa-pen"></i>@L("AddDay")  @i   @L("Activity")
-                            </a>
-
-
-                        </div>
-                        @*<div class="progress progress-lg ml-3 mt-2 width-sm rounded bg-warning-200">
-                            <div class="progress-bar" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
-                        </div>*@
-                    </div>
-                    <div id="@(i)" style="display:none" name="@(i)invalid-feedback" class="error invalid-feedback">This field is required.</div>
-
-                </div>
-            </div>
-
         </div>
-
-    }
-    j++;
+    </div>
 }
 
+@* JavaScript to update day sections from activitiesArray *@
+<script type="text/javascript">
+    $(function () {
+        // Function to update day activity UI from activitiesArray
+        window.updateDayActivityUI = function () {
+            // Get activitiesArray from parent scope using global getter function (defined in CreateOrEdit.js)
+            var activities = (typeof window.getActivitiesArray === 'function') ? window.getActivitiesArray() : [];
 
+            // Group activities by day date
+            var activitiesByDay = {};
+            activities.forEach(function (activity) {
+                var dayDate = activity.DayDate || '';
+                if (typeof dayDate === 'string' && dayDate.indexOf('T') > -1) {
+                    dayDate = dayDate.split('T')[0];
+                }
+                if (!activitiesByDay[dayDate]) {
+                    activitiesByDay[dayDate] = [];
+                }
+                activitiesByDay[dayDate].push(activity);
+            });
 
+            // Update each day row
+            $('.day-activity-row').each(function () {
+                var $row = $(this);
+                var dayNumber = $row.data('day-number');
+                var dayDate = $row.data('day-date');
+                var $input = $row.find('.day-date-input');
+                var $link = $row.find('.day-activity-link');
+                var $text = $link.find('.day-activity-text');
+
+                // Check if there are activities for this day
+                var dayActivities = activitiesByDay[dayDate] || [];
+                var activityCount = dayActivities.length;
+                // IsFinished is per day - if any activity has it, the day is finished
+                var isDayFinished = dayActivities.some(function (a) { return a.IsFinished; });
+
+                if (isDayFinished) {
+                    // Day is finished - show Edit and mark as valid
+                    $input.removeClass('is-invalid').addClass('is-valid');
+                    $text.text('@L("EditDay") ' + dayNumber + ' @L("Activity")');
+                } else {
+                    // Day not finished - show Add and mark as invalid
+                    $input.removeClass('is-valid').addClass('is-invalid');
+                    $text.text('@L("AddDay") ' + dayNumber + ' @L("Activity")');
+                }
+            });
+
+            // Update Planview hidden field (count of days without activities)
+            var totalDays = parseInt($('#TotalDaysCalculated').val()) || 0;
+            var daysWithActivities = Object.keys(activitiesByDay).length;
+            $('#Planview').val(totalDays - daysWithActivities);
+        };
+
+        // Initial update
+        setTimeout(function () {
+            updateDayActivityUI();
+        }, 100);
+
+        // Listen for activities array updates
+        abp.event.on('app.activitiesArrayUpdated', function () {
+            updateDayActivityUI();
+        });
+    });
+</script>

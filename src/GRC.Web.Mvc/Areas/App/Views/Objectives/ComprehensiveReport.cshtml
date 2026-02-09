@@ -337,14 +337,8 @@
 
         <!-- Filter Section -->
         <div class="filter-section no-print">
-            <div class="row align-items-end">
-                <!-- Hidden for now -->
-                <div class="col-md-3 d-none">
-                    <label class="font-weight-bold small text-muted mb-1">@L("ObjectiveType")</label>
-                    <select id="objectiveTypeFilter" class="form-control">
-                        <option value="Objective" selected>@L("Objective")</option>
-                    </select>
-                </div>
+            <!-- Row 1: Date Filters -->
+            <div class="row align-items-end mb-2">
                 <div class="col-md-3">
                     <label class="font-weight-bold small text-muted mb-1">@L("FromDate")</label>
                     <div class="input-group date" id="fromDatePicker" data-target-input="nearest">
@@ -363,23 +357,29 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-md-2">
+                <div class="col-md-6 text-right">
                     <button type="button" class="btn btn-primary btn-sm mr-1" id="btnApplyFilter">
                         <i class="fas fa-filter"></i> @L("ApplyFilter")
                     </button>
-                    <button type="button" class="btn btn-outline-secondary btn-sm" id="btnClearFilter">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" id="btnClearFilter" title="@L("ClearFilter")">
                         <i class="fas fa-times"></i>
                     </button>
                 </div>
-                <div class="col-md-5 text-right">
-                    <button type="button" class="btn btn-outline-primary btn-sm" id="btnSelectAll" title="@L("SelectAll")">
-                        <i class="fas fa-check-double"></i> @L("SelectAll")
+            </div>
+            <!-- Row 2: Selection & Download -->
+            <div class="row align-items-center mb-3">
+                <div class="col-md-6">
+                    <span class="text-muted small mr-2">@L("SelectObjectivesForPdf"):</span>
+                    <button type="button" class="btn btn-outline-primary btn-sm mr-1" id="btnSelectAll">
+                        <i class="fas fa-check-double mr-1"></i>@L("SelectAll")
                     </button>
-                    <button type="button" class="btn btn-outline-secondary btn-sm" id="btnDeselectAll" title="@L("DeselectAll")">
-                        <i class="far fa-square"></i> @L("DeselectAll")
+                    <button type="button" class="btn btn-outline-secondary btn-sm" id="btnDeselectAll">
+                        <i class="far fa-square mr-1"></i>@L("DeselectAll")
                     </button>
-                    <span class="badge badge-primary ml-1 mr-1" id="selectedCount" style="font-size: 12px; padding: 6px 10px;">0/0</span>
-                    <button type="button" class="btn btn-success btn-sm" id="btnDownloadPdf">
+                    <span class="badge badge-info ml-2" id="selectedCount" style="font-size: 12px; padding: 5px 10px;">0/0</span>
+                </div>
+                <div class="col-md-6 text-right">
+                    <button type="button" class="btn btn-success" id="btnDownloadPdf">
                         <i class="fas fa-file-pdf mr-1"></i> @L("DownloadPDF")
                     </button>
                 </div>

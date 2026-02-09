@@ -27,6 +27,11 @@ namespace GRC.InternalAudit.Dtos
         // JSON-based checklist properties
         public string SubClauseGuid { get; set; }
 
+        // Overall audit progress (for JSON-based checklists)
+        public int OverallTotalQuestions { get; set; }
+        public int OverallAnsweredQuestions { get; set; }
+        public int OverallCompletionPercent { get; set; }
+
     }
     public class AuditQuestionCountsDto
     {

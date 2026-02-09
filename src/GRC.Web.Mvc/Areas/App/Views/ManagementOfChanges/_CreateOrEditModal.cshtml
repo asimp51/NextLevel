@@ -199,13 +199,28 @@
                                                 new { @class = "form-control select2", id = "ManagementOfChange_OrganizationUnitId" })
                                         </div>
 
-                                        <!-- Process(es) -->
+                                        <!-- Process(es) - Multiselect -->
                                         <div class="form-group" id="process-container">
-                                            <label for="ManagementOfChange_ProcessId">@L("Processes")</label>
-                                            @Html.DropDownList("ProcessId",
-                                                new SelectList(Model.ManagementOfChangeBIProcessList, "Id", "DisplayName", Model.ManagementOfChange.ProcessId),
-                                                L("SelectProcess"),
-                                                new { @class = "form-control select2", id = "ManagementOfChange_ProcessId" })
+                                            <label for="mocProcesses">@L("Processes")</label>
+                                            <input type="hidden" id="ManagementOfChange_ProcessIds" name="ProcessIds" value="@Model.ManagementOfChange.ProcessIds" />
+                                            @{
+                                                var selectedProcessIds = !string.IsNullOrEmpty(Model.ManagementOfChange.ProcessIds)
+                                                    ? Model.ManagementOfChange.ProcessIds.Split(',').ToList()
+                                                    : new List<string>();
+                                            }
+                                            <select id="mocProcesses" class="form-control select2" multiple="multiple">
+                                                @foreach (var process in Model.ManagementOfChangeBIProcessList)
+                                                {
+                                                    if (selectedProcessIds.Contains(process.Id.ToString()))
+                                                    {
+                                                        <option value="@process.Id" selected="selected">@process.DisplayName</option>
+                                                    }
+                                                    else
+                                                    {
+                                                        <option value="@process.Id">@process.DisplayName</option>
+                                                    }
+                                                }
+                                            </select>
                                         </div>
 
                                         <!-- Document(s) - Hidden by default, shown when TypeOfChange contains "Document" -->
@@ -217,8 +232,8 @@
                                                 new { @class = "form-control select2", id = "ManagementOfChange_DocumentManagementId" })
                                         </div>
 
-                                        <!-- Vendor/Supplier (Conditional) -->
-                                        <div class="form-group" id="vendor-container">
+                                        <!-- Vendor/Supplier (Conditional) - Hidden by default, shown for Vendor/Supplier Change -->
+                                        <div class="form-group" id="vendor-container" style="display:none;">
                                             <label for="ManagementOfChange_VendorId">@L("Suppliers")</label>
                                             @Html.DropDownList("VendorId",
                                                 new SelectList(Model.ManagementOfChangeVendorList, "Id", "DisplayName", Model.ManagementOfChange.VendorId),
@@ -226,13 +241,23 @@
                                                 new { @class = "form-control select2", id = "ManagementOfChange_VendorId" })
                                         </div>
 
-                                        <!-- Software Application (Conditional) -->
-                                        <div class="form-group" id="software-container">
+                                        <!-- Software Application (Conditional) - Hidden by default, shown for Software/IT Change -->
+                                        <div class="form-group" id="software-container" style="display:none;">
                                             <label for="ManagementOfChange_SoftwareId">@L("SoftwareApplications")</label>
                                             @Html.DropDownList("SoftwareId",
                                                 new SelectList(Model.ManagementOfChangeSoftwareList, "Id", "DisplayName", Model.ManagementOfChange.SoftwareId),
                                                 L("SelectSoftware"),
                                                 new { @class = "form-control select2", id = "ManagementOfChange_SoftwareId" })
+                                        </div>
+
+                                        <!-- Personnel User (Conditional) - Hidden by default, shown for Personnel Change -->
+                                        <div class="form-group" id="personnel-container" style="display:none;">
+                                            <label for="ManagementOfChange_PersonnelUserId">@L("AffectedPersonnel")</label>
+                                            <ejs-dropdowntree id="ManagementOfChange_PersonnelUserId" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="@L("SelectUser")" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
+                                                              itemTemplate="${conditionalTemplate(data)}"
+                                                              valueTemplate="${valueTemplate(data)}">
+                                                <e-dropdowntree-fields imageURL="/Profile/GetProfilePictureByUser?userId=${UserId}" dataSource="@Model.ProjectFileUserList" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
+                                            </ejs-dropdowntree>
                                         </div>
 
                                         <!-- Description -->
@@ -518,47 +543,19 @@
                         <textarea class="form-control" id="ManagementOfChange_ApprovalNotes" name="ApprovalNotes" rows="3">@Model.ManagementOfChange.ApprovalNotes</textarea>
                     </div>
 
-                    <!-- Approval Status Table -->
-                    <div class="table-responsive mt-4">
-                        <table class="table table-bordered" id="approval-table">
-                            <thead class="thead-light">
-                                <tr>
-                                    <th>@L("Role")</th>
-                                    <th>@L("Name")</th>
-                                    <th>@L("Department")</th>
-                                    <th>@L("Status")</th>
-                                    <th>@L("Date")</th>
-                                    <th>@L("Comments")</th>
-                                </tr>
-                            </thead>
-                            <tbody id="approval-table-body">
-                                @if (Model.SelectedApproversId != null && Model.SelectedApproversId.Any())
-                                {
-                                    foreach (var approver in Model.SelectedApproversId)
-                                    {
-                                        <tr>
-                                            <td>@L("Approver")</td>
-                                            <td>@approver.UserFk?.FullName</td>
-                                            <td>@approver.UserFk?.OrganizationUnitFk?.DisplayName</td>
-                                            <td>
-                                                <span class="moc-status-badge @(approver.Status == 1 ? "status-approved" : approver.Status == 2 ? "status-rejected" : "status-in-progress")">
-                                                    @(approver.Status == 1 ? L("Approved") : approver.Status == 2 ? L("Rejected") : L("Pending"))
-                                                </span>
-                                            </td>
-                                            <td>@approver.LastModificationTime?.ToString("dd/MM/yyyy")</td>
-                                            <td>@approver.Comment</td>
-                                        </tr>
-                                    }
-                                }
-                                else
-                                {
-                                    <tr>
-                                        <td colspan="6" class="text-center text-muted">@L("NoApproversAssignedYet")</td>
-                                    </tr>
-                                }
-                            </tbody>
-                        </table>
-                    </div>
+                    <!-- Workflow Status Visualization -->
+                    @if (Model.ManagementOfChange.ProjectFileId != null && Model.ManagementOfChange.ProjectFileId > 0)
+                    {
+                        <div class="mt-4">
+                            @await Component.InvokeAsync("Workflow", new { id = Model.ManagementOfChange.ProjectFileId })
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info mt-4">
+                            <i class="fa fa-info-circle"></i> @L("NoApproversAssignedYet")
+                        </div>
+                    }
                 </div>
             </div>
 
@@ -692,13 +689,14 @@
 <!-- QR Code Library -->
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 
-<script>
+<script type="text/javascript">
     // Store data for JavaScript
     var mocUserData = @Html.Raw(Json.Serialize(Model.ProjectFileUserList));
     var mocCategoryData = @Html.Raw(Json.Serialize(Model.ManagementOfChangeMOCCategoryList));
     var mocSubCategoryData = @Html.Raw(Json.Serialize(Model.ManagementOfChangeMOCSubCategoryList));
     var mocId = @(Model.ManagementOfChange.Id ?? 0);
-    var projectFileUserList = @Html.Raw(Json.Serialize(Model.ProjectFileUserList));
+
+    var data = @Html.Raw(Json.Serialize(Model.ProjectFileUserList));
 
     // Template functions for DropDownTree
     function conditionalTemplate(data) {
@@ -719,4 +717,23 @@
         }
         return '';
     }
+
+    $(document).ready(function () {
+        var dropDownTreeInstance = ej.base.getComponent(document.getElementById('ManagementOfChange_PersonnelUserId'), 'dropdowntree');
+
+        var dataSource = @Html.Raw(Json.Serialize(Model.ManagementOfChange.PersonnelUserId));
+        if (dataSource) {
+            var str_array = [String(dataSource)];
+
+            var selectedIds = data.filter(item => str_array.includes(item.userId))
+                                    .map(item => item.id);
+
+            if (selectedIds && selectedIds.length > 0) {
+                dropDownTreeInstance.value = selectedIds;
+                dropDownTreeInstance.dataBind();
+            }
+        }
+    });
 </script>
+<ejs-scripts></ejs-scripts>
+

@@ -84,7 +84,11 @@
 
 <div class="subheader">
     <h1 class="subheader-title">
-        <i class="subheader-icon fal fa-users-class"></i>@L("ChecklistQuestions")
+        <i class="subheader-icon fal fa-users-class"></i>@L("AuditChecklist")
+        @if (!string.IsNullOrEmpty(Model.AuditCode))
+        {
+            <span class="badge badge-primary ml-2" style="font-size: 14px; vertical-align: middle;">@Model.AuditCode</span>
+        }
     </h1>
     <div class="subheader-actions">
         <button id="@Model.AuditScheduleId" name="isfinish" class="btn btn-success btn-sm mt-3 mr-2 waves-effect waves-themed finishplan" title="@L("CompleteAudit")">
