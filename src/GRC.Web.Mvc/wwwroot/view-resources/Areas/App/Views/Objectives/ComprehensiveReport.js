@@ -14,7 +14,7 @@
             originalHierarchyData = [];
             console.log('No hierarchy data available');
         }
-
+        debugger;
         initDatePickers();
         initCharts();
         initEventHandlers();
@@ -95,6 +95,7 @@
     }
 
     function initStatusChart() {
+        debugger;
         var total = parseInt($('#kpiTotal').text()) || 0;
         var completed = parseInt($('#kpiCompleted').text()) || 0;
         var onTrack = parseInt($('#kpiOnTrack').text()) || 0;
@@ -128,6 +129,7 @@
 
     // Filter and render report - Auto loads Objectives
     function filterAndRenderReport() {
+        debugger;
         var fromDate = getDateFilter($('#fromDatePicker'));
         var toDate = getDateFilter($('#toDatePicker'));
 
@@ -276,6 +278,7 @@
 
     // Update report header
     function updateReportHeader(items) {
+        debugger;
         if (!items || items.length === 0) {
             $('#reportDepartment').text('-');
             $('#reportPeriod').text('-');
@@ -321,7 +324,7 @@
     // Render report content
     function renderReportContent(items) {
         var html = '';
-
+        debugger;
         for (var i = 0; i < items.length; i++) {
             var item = items[i];
             html += renderObjectiveSection(item, i + 1);
@@ -332,6 +335,7 @@
 
     // Render single objective section with nested Key Results
     function renderObjectiveSection(item, index) {
+        debugger;
         var objId = getProp(item, 'Id') || index;
         var description = getProp(item, 'Description') || 'Untitled';
         var department = getProp(item, 'Department') || '-';
@@ -615,7 +619,7 @@
         var logoUrl = $('#companyLogoUrl').val() || '';
         var reportTitle = app.localize('ObjectivesComprehensiveReport');
         var reportDate = moment().format('DD-MMM-YYYY');
-
+        debugger;
         // Clone the report container
         var reportContent = document.getElementById('reportContainer').cloneNode(true);
 
@@ -675,6 +679,7 @@
 
     // Event Handlers
     function initEventHandlers() {
+        debugger;
         $('#btnApplyFilter').on('click', function () {
             filterAndRenderReport();
         });
