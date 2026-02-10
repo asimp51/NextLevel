@@ -34,4 +34,9 @@ namespace GRC.ObjectiveManagement.Dtos
         public int Progress { get; set; }
         public DateTime? ToDate { get; set; }
     }
+    public class ComprehensiveReportView
+    {
+        public string Comprehensive { get; set; }
+
+    }
 }

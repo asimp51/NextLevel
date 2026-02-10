@@ -2233,227 +2233,300 @@ namespace GRC.Web.Areas.App.Controllers
                 viewModel.TimelineJson = JsonConvert.SerializeObject(timelineData);
             }
 
-            var node = viewModel.HierarchyJson;
+            var filteredObjectives = FilterObjectivesWithKeyResults(viewModel.Strategies);
 
-            // Fix: Deserialize the JSON string to List<object> before calling FilterObjectivesWithKeyResults
-            var deserializedNodes = string.IsNullOrEmpty(node) ? new List<object>() :
-                JsonConvert.DeserializeObject<List<object>>(node) ?? new List<object>();
-            var objectives = new List<ObjectiveDto>();
-            var display = FilterObjectivesWithKeyResults(deserializedNodes, null, null);
-            var htmlContent = BuildHtml(display);
-            
-            report.DataSource = htmlContent;
-            
+            // 6️⃣ Build HTML
+            var htmlContent = BuildHtml(filteredObjectives);
+            var model = new ComprehensiveReportView()
+            {
+                 Comprehensive = htmlContent
+            };
+
+            report.DataSource = new List<ComprehensiveReportView> { model };
+
             return View(report);
         }
-
-        public List<object> FilterObjectivesWithKeyResults(List<object> nodes, DateTime? fromDate, DateTime? toDate)
+        private List<DashboardStrategyDto> FilterObjectivesWithKeyResults(
+     List<DashboardStrategyDto> nodes)
         {
-            if (nodes == null || !nodes.Any()) return new List<object>();
+            var result = new List<DashboardStrategyDto>();
 
-            var result = new List<object>();
+            if (nodes == null)
+                return result;
 
-            void Traverse(List<object> items)
+            foreach (var node in nodes)
             {
-                foreach (var node in items)
+                if (node.Type == "Objective")
                 {
-                    // Direct property access with try-catch for safety
-                    string nodeType = GetProperty<string>(node, "Type") ?? "";
-                    List<object> children = GetProperty<List<object>>(node, "SubStrategy") ?? new List<object>();
-
-                    if (nodeType == "Objective")
+                    result.Add(new DashboardStrategyDto
                     {
-                        var nodeCopy = JsonConvert.DeserializeObject(JsonConvert.SerializeObject(node));
+                        Type = node.Type,
+                        Description = node.Description,
+                        Department = node.Department,
+                        Responsibility = node.Responsibility,
+                        Progress = node.Progress,
+                        FromDate = node.FromDate,
+                        ToDate = node.ToDate,
+                        SubStrategy = node.SubStrategy?
+                            .Where(x => x.Type == "KeyResult")
+                            .ToList()
+                    });
+                }
 
-                        // Filter KeyResults only
-                        var keyResults = new List<object>();
-                        var nodeChildren = GetProperty<List<object>>(nodeCopy, "SubStrategy") ?? new List<object>();
-                        foreach (var child in nodeChildren)
-                        {
-                            if (GetProperty<string>(child, "Type") == "KeyResult")
-                                keyResults.Add(child);
-                        }
-
-                        // Set children back (handles casing)
-                        SetProperty(nodeCopy, "SubStrategy", keyResults);
-                        SetProperty(nodeCopy, "subStrategy", keyResults);
-
-                        result.Add(nodeCopy);
-                    }
-
-                    if (children.Any())
-                        Traverse(children);
+                if (node.SubStrategy != null && node.SubStrategy.Any())
+                {
+                    result.AddRange(FilterObjectivesWithKeyResults(node.SubStrategy));
                 }
             }
 
-            Traverse(nodes);
             return result;
         }
 
-        // Helper methods directly in the class
-        private static T GetProperty<T>(object obj, string name)
-        {
-            if (obj == null) return default(T);
-            var prop = obj.GetType().GetProperty(name, BindingFlags.IgnoreCase | BindingFlags.Public | BindingFlags.Instance);
-            return prop != null ? (T)prop.GetValue(obj) : default(T);
-        }
-
-        private static void SetProperty(object obj, string name, object value)
-        {
-            if (obj == null) return;
-            var prop = obj.GetType().GetProperty(name, BindingFlags.IgnoreCase | BindingFlags.Public | BindingFlags.Instance);
-            prop?.SetValue(obj, value);
-        }
-
-        private string BuildHtml(List<object> objectives) // Changed parameter type from List<ObjectiveReportItem>
+        private string BuildHtml(List<DashboardStrategyDto> objectives)
         {
             var sb = new StringBuilder();
+
             sb.AppendLine("<!DOCTYPE html>");
-            sb.AppendLine("<html><head>");
-            sb.AppendLine("<meta charset='utf-8'>");
-            sb.AppendLine("<style>");
-            // Modern CSS with flexbox - fully supported by Blink (Chromium) rendering engine
+            sb.AppendLine("<html lang='en'>");
+            sb.AppendLine("<head>");
+            sb.AppendLine("<meta charset='utf-8' />");
+            sb.AppendLine("<meta name='viewport' content='width=device-width, initial-scale=1.0' />");
+            sb.AppendLine("<title>Comprehensive Objectives Report</title>");
+
             sb.AppendLine(@"
-        * { box-sizing: border-box; }
-        body { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; font-size: 11px; color: #333; margin: 0; padding: 10px 20px; background: #fff; }
+<style>
+    * { box-sizing: border-box; }
 
-        /* Objective Card */
-        .objective-card { margin-bottom: 16px; border: 1px solid #ddd; border-radius: 8px; overflow: hidden; page-break-inside: avoid; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
-        .objective-header { background: linear-gradient(135deg, #000080 0%, #1a237e 100%); color: #fff; padding: 10px 15px; font-weight: bold; font-size: 13px; }
-        .objective-body { padding: 15px; background: #fafbfc; border-left: 4px solid #000080; }
-        .objective-title { font-size: 14px; font-weight: bold; color: #1a1a2e; margin-bottom: 10px; line-height: 1.4; }
+    body {
+        font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+        font-size: 11px;
+        color: #333;
+        margin: 0;
+        padding: 15px 25px;
+        background: #ffffff;
+    }
 
-        /* Meta Info with flexbox */
-        .meta-row { display: flex; flex-wrap: wrap; gap: 20px; margin-bottom: 12px; padding: 8px 0; border-bottom: 1px dashed #ddd; }
-        .meta-item { font-size: 11px; color: #555; }
-        .meta-item strong { color: #333; margin-right: 4px; }
+    h1 {
+        font-size: 18px;
+        margin-bottom: 15px;
+        color: #1a237e;
+    }
 
-        /* Key Results Section */
-        .kr-section { margin: 12px 0 0 20px; border-left: 3px solid #4169E1; border-radius: 0 8px 8px 0; background: linear-gradient(to right, #f0f4ff, #fff); overflow: hidden; }
-        .kr-header { background: linear-gradient(135deg, #4169E1 0%, #5c6bc0 100%); color: #fff; padding: 8px 12px; font-weight: bold; font-size: 11px; }
-        .kr-body { padding: 12px; }
+    /* Objective Card */
+    .objective-card {
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        margin-bottom: 18px;
+        overflow: hidden;
+        page-break-inside: avoid;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
 
-        /* Key Result Item */
-        .kr-item { background: #fff; border: 1px solid #e0e0e0; margin-bottom: 10px; padding: 10px 12px; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
-        .kr-item:last-child { margin-bottom: 0; }
-        .kr-item-row { display: flex; align-items: flex-start; gap: 10px; }
-        .kr-number { flex: 0 0 auto; width: 22px; height: 22px; background: linear-gradient(135deg, #4169E1, #5c6bc0); color: #fff; text-align: center; line-height: 22px; font-size: 10px; font-weight: bold; border-radius: 50%; }
-        .kr-content { flex: 1; }
-        .kr-title { font-size: 12px; font-weight: bold; color: #333; margin-bottom: 8px; }
+    .objective-header {
+        background: linear-gradient(135deg, #000080 0%, #1a237e 100%);
+        color: #fff;
+        padding: 10px 14px;
+        font-size: 13px;
+        font-weight: bold;
+    }
 
-        /* Key Result Details with flexbox */
-        .kr-details { display: flex; flex-wrap: wrap; gap: 15px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #eee; }
-        .kr-detail-item { font-size: 10px; color: #666; }
-        .kr-detail-item strong { color: #333; }
+    .objective-body {
+        padding: 14px;
+        background: #fafbfc;
+        border-left: 4px solid #000080;
+    }
 
-        /* Progress Bar */
-        .progress-container { display: flex; align-items: center; gap: 10px; }
-        .progress-bar { flex: 1; height: 10px; background: #e9ecef; border-radius: 5px; overflow: hidden; }
-        .progress-fill { height: 100%; border-radius: 5px; transition: width 0.3s; }
-        .progress-blue { background: linear-gradient(90deg, #4169E1, #7986cb); }
-        .progress-green { background: linear-gradient(90deg, #28a745, #66bb6a); }
-        .progress-red { background: linear-gradient(90deg, #dc3545, #e57373); }
-        .progress-yellow { background: linear-gradient(90deg, #ffc107, #ffca28); }
-        .progress-text { font-size: 11px; font-weight: bold; color: #333; min-width: 40px; text-align: right; }
+    .objective-title {
+        font-size: 14px;
+        font-weight: bold;
+        margin-bottom: 10px;
+        color: #1a1a2e;
+    }
 
-        /* No data message */
-        .no-data { text-align: center; padding: 60px 20px; color: #666; font-size: 14px; }
-    ");
-            sb.AppendLine("</style></head><body>");
+    /* Meta Info */
+    .meta-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        margin-bottom: 12px;
+        padding-bottom: 8px;
+        border-bottom: 1px dashed #ccc;
+    }
 
-            // Objectives content (header is in PDF template, repeats on all pages)
+    .meta-item {
+        font-size: 11px;
+        color: #555;
+    }
+
+    .meta-item strong {
+        color: #333;
+    }
+
+    /* Key Results */
+    .kr-section {
+        margin-top: 12px;
+        margin-left: 18px;
+        border-left: 3px solid #4169E1;
+        background: linear-gradient(to right, #f0f4ff, #ffffff);
+        border-radius: 0 8px 8px 0;
+        overflow: hidden;
+    }
+
+    .kr-header {
+        background: linear-gradient(135deg, #4169E1 0%, #5c6bc0 100%);
+        color: #fff;
+        padding: 8px 12px;
+        font-size: 11px;
+        font-weight: bold;
+    }
+
+    .kr-body {
+        padding: 12px;
+    }
+
+    .kr-item {
+        background: #fff;
+        border: 1px solid #e0e0e0;
+        border-radius: 6px;
+        padding: 10px 12px;
+        margin-bottom: 10px;
+        page-break-inside: avoid;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+
+    .kr-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .kr-title {
+        font-size: 12px;
+        font-weight: bold;
+        margin-bottom: 8px;
+        color: #333;
+    }
+
+    .kr-details {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        font-size: 10px;
+        color: #666;
+        margin-bottom: 8px;
+        padding-bottom: 6px;
+        border-bottom: 1px solid #eee;
+    }
+
+    .kr-details strong {
+        color: #333;
+    }
+
+    /* Progress Bar */
+    .progress-container {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .progress-bar {
+        flex: 1;
+        height: 10px;
+        background: #e9ecef;
+        border-radius: 5px;
+        overflow: hidden;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #4169E1, #7986cb);
+        border-radius: 5px;
+    }
+
+    .progress-text {
+        min-width: 38px;
+        font-size: 11px;
+        font-weight: bold;
+        text-align: right;
+    }
+
+    /* No Data */
+    .no-data {
+        text-align: center;
+        padding: 60px 20px;
+        font-size: 14px;
+        color: #777;
+    }
+</style>");
+
+            sb.AppendLine("</head>");
+            sb.AppendLine("<body>");
+
+            sb.AppendLine("<h1>Comprehensive Objectives Report</h1>");
+
             if (objectives != null && objectives.Any())
             {
-                // Fix: Convert List<object> to a list of proper objects
-                // You'll need to adjust this based on your actual data structure
-                var objectiveList = objectives.Select(obj => new
-                {
-                    Description = GetProperty<string>(obj, "Description") ?? GetProperty<string>(obj, "Title") ?? "No Description",
-                    Department = GetProperty<string>(obj, "Department") ?? "-",
-                    Responsibility = GetProperty<string>(obj, "Responsibility") ?? "-",
-                    FromDate = GetProperty<DateTime?>(obj, "FromDate"),
-                    ToDate = GetProperty<DateTime?>(obj, "ToDate"),
-                    Progress = GetProperty<decimal?>(obj, "Progress") ?? 0,
-                    KeyResults = GetProperty<List<object>>(obj, "SubStrategy") ?? GetProperty<List<object>>(obj, "subStrategy") ?? new List<object>()
-                }).ToList();
+                int objIndex = 1;
 
-                int index = 1;
-                foreach (var obj in objectiveList)
+                foreach (var obj in objectives)
                 {
                     sb.AppendLine("<div class='objective-card'>");
-                    sb.AppendLine($"<div class='objective-header'>{L("Objective")} {index}</div>");
+
+                    sb.AppendLine($"<div class='objective-header'>Objective {objIndex}</div>");
                     sb.AppendLine("<div class='objective-body'>");
+
                     sb.AppendLine($"<div class='objective-title'>{obj.Description}</div>");
 
-                    // Meta info using flexbox
                     sb.AppendLine("<div class='meta-row'>");
-                    sb.AppendLine($"<span class='meta-item'><strong>{L("Department")}:</strong> {obj.Department ?? "-"}</span>");
-                    sb.AppendLine($"<span class='meta-item'><strong>{L("Responsibility")}:</strong> {obj.Responsibility ?? "-"}</span>");
-                    sb.AppendLine($"<span class='meta-item'><strong>{L("Period")}:</strong> {FormatPeriod(obj.FromDate, obj.ToDate)}</span>");
-                    sb.AppendLine($"<span class='meta-item'><strong>{L("Progress")}:</strong> {obj.Progress}%</span>");
+                    sb.AppendLine($"<div class='meta-item'><strong>Department:</strong> {obj.Department ?? "-"}</div>");
+                    sb.AppendLine($"<div class='meta-item'><strong>Responsibility:</strong> {obj.Responsibility ?? "-"}</div>");
+                    sb.AppendLine($"<div class='meta-item'><strong>Period:</strong> {FormatPeriod(obj.FromDate, obj.ToDate)}</div>");
+                    sb.AppendLine($"<div class='meta-item'><strong>Progress:</strong> {obj.Progress ?? 0}%</div>");
                     sb.AppendLine("</div>");
 
-                    // Key Results
-                    if (obj.KeyResults != null && obj.KeyResults.Any())
+                    if (obj.SubStrategy != null && obj.SubStrategy.Any())
                     {
                         sb.AppendLine("<div class='kr-section'>");
-                        sb.AppendLine($"<div class='kr-header'>{L("KeyResults")} ({obj.KeyResults.Count})</div>");
+                        sb.AppendLine($"<div class='kr-header'>Key Results ({obj.SubStrategy.Count})</div>");
                         sb.AppendLine("<div class='kr-body'>");
 
-                        int krIndex = 1;
-                        foreach (var kr in obj.KeyResults)
+                        foreach (var kr in obj.SubStrategy)
                         {
-                            var progress = GetProperty<decimal?>(kr, "Progress") ?? 0;
-                            var toDate = GetProperty<DateTime?>(kr, "ToDate");
-                            var startValue = GetProperty<string>(kr, "StartValue");
-                            var targetValue = GetProperty<string>(kr, "TargetValue");
-                            var metric = GetProperty<string>(kr, "Metric");
-                            var description = GetProperty<string>(kr, "Description") ?? GetProperty<string>(kr, "Title") ?? "No Description";
-                            var responsibility = GetProperty<string>(kr, "Responsibility") ?? "-";
-
-                            var progressColor = GetProgressColor(progress, toDate);
-                            var startDisplay = FormatValueWithMetric(startValue ?? "0", metric);
-                            var targetDisplay = FormatValueWithMetric(targetValue, metric);
-
                             sb.AppendLine("<div class='kr-item'>");
-                            sb.AppendLine("<div class='kr-item-row'>");
-                            sb.AppendLine($"<span class='kr-number'>{krIndex}</span>");
-                            sb.AppendLine("<div class='kr-content'>");
-                            sb.AppendLine($"<div class='kr-title'>{description}</div>");
 
-                            // Details with flexbox - Always show Start, Target, Metric/ResultType, Responsibility
+                            sb.AppendLine($"<div class='kr-title'>{kr.Description}</div>");
+
                             sb.AppendLine("<div class='kr-details'>");
-                            sb.AppendLine($"<span class='kr-detail-item'><strong>{L("Start")}:</strong> {startDisplay}</span>");
-                            sb.AppendLine($"<span class='kr-detail-item'><strong>{L("Target")}:</strong> {(string.IsNullOrEmpty(targetDisplay) || targetDisplay == "-" ? "-" : targetDisplay)}</span>");
-                            sb.AppendLine($"<span class='kr-detail-item'><strong>{L("ResultType")}:</strong> {(string.IsNullOrEmpty(metric) ? "-" : metric)}</span>");
-                            sb.AppendLine($"<span class='kr-detail-item'><strong>{L("Responsibility")}:</strong> {responsibility}</span>");
+                            sb.AppendLine($"<div><strong>Responsibility:</strong> {kr.Responsibility ?? "-"}</div>");
+                            sb.AppendLine($"<div><strong>Period:</strong> {FormatPeriod(kr.FromDate, kr.ToDate)}</div>");
                             sb.AppendLine("</div>");
 
-                            // Progress bar with flexbox
                             sb.AppendLine("<div class='progress-container'>");
-                            sb.AppendLine($"<div class='progress-bar'><div class='progress-fill {progressColor}' style='width:{progress}%;'></div></div>");
-                            sb.AppendLine($"<span class='progress-text'>{progress}%</span>");
+                            sb.AppendLine("<div class='progress-bar'>");
+                            sb.AppendLine($"<div class='progress-fill' style='width:{kr.Progress ?? 0}%;'></div>");
+                            sb.AppendLine("</div>");
+                            sb.AppendLine($"<div class='progress-text'>{kr.Progress ?? 0}%</div>");
                             sb.AppendLine("</div>");
 
                             sb.AppendLine("</div>");
-                            sb.AppendLine("</div>");
-                            sb.AppendLine("</div>");
-                            krIndex++;
                         }
 
-                        sb.AppendLine("</div></div>");
+                        sb.AppendLine("</div>");
+                        sb.AppendLine("</div>");
                     }
 
-                    sb.AppendLine("</div></div>");
-                    index++;
+                    sb.AppendLine("</div>");
+                    sb.AppendLine("</div>");
+
+                    objIndex++;
                 }
             }
             else
             {
-                sb.AppendLine($"<div class='no-data'>{L("NoObjectivesFound")}</div>");
+                sb.AppendLine("<div class='no-data'>No objectives found</div>");
             }
 
-            sb.AppendLine("</body></html>");
+            sb.AppendLine("</body>");
+            sb.AppendLine("</html>");
+
             return sb.ToString();
         }
 

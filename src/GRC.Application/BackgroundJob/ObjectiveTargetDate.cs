@@ -46,8 +46,8 @@ namespace GRC.BackgroundJob
             _lookup_userRepository = lookup_userRepository;
             ObjectMapper = objectMapper;
             _objectiveRepository = objectiveRepository;
-           Timer.Period = 86400000; //5000 for 5 seconds (good for tests, but normally will be more)
-         //   Timer.Period = 360000;
+         //  Timer.Period = 86400000; //5000 for 5 seconds (good for tests, but normally will be more)
+            Timer.Period = 360000;
            
         }
 
@@ -61,7 +61,7 @@ namespace GRC.BackgroundJob
                 var now = DateTime.Now;
 
                 var objectives = _objectiveRepository.GetAll()
-                    .Where(u => u.ToDate.Value <= sevendays && u.Status != 1 && u.ParentId == null).ToList();
+                    .Where(u => u.ToDate.Value <= sevendays && u.Progress < 100  && u.ParentId == null).ToList();
 
                 // Collect unique userIds
                 var creatorUserIds = objectives.Select(d => d.CreatorUserId).Distinct().ToList();
