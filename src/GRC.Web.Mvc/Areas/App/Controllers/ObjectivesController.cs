@@ -9,6 +9,7 @@ using Abp.UI;
 using Azure;
 using Azure.AI.OpenAI;
 using DevExpress.DashboardWeb;
+using DevExpress.ExpressApp;
 using DevExpress.XtraPrinting;
 using DevExpress.XtraPrinting.Native;
 using DevExpress.XtraReports.Native.CodeCompletion;
@@ -37,6 +38,7 @@ using GRC.ObjectiveManagement.Dtos;
 using GRC.OrganizationContext;
 using GRC.OrganizationContext;
 using GRC.RiskManagement.Dtos;
+using GRC.Storage;
 using GRC.Web.Areas.App.Models.Objectives;
 using GRC.Web.Areas.App.Models.RiskAppetites;
 using GRC.Web.Areas.App.Models.Todolists;
@@ -45,7 +47,6 @@ using GRC.Web.Areas.App.PredefinedReports;
 using GRC.Web.Controllers;
 using GRC.WorkManagement;
 using GRC.WorkManagement.Dtos;
-using GRC.Storage;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
@@ -56,6 +57,10 @@ using Microsoft.Extensions.Hosting;
 using Newtonsoft.Json;
 using NPOI.HSSF.Record;
 using OpenAI.Chat;
+using Syncfusion.HtmlConverter;
+using Syncfusion.Pdf;
+using Syncfusion.Pdf.Graphics;
+using Syncfusion.Pdf.Interactive;
 using System;
 using System.ClientModel;
 using System.Collections.Generic;
@@ -65,14 +70,12 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Linq.Dynamic.Core;
+using System.Reflection;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using System.Text;
-using Syncfusion.HtmlConverter;
-using Syncfusion.Pdf;
-using Syncfusion.Pdf.Graphics;
-using Syncfusion.Pdf.Interactive;
+using static DevExpress.XtraPrinting.Native.ExportOptionsPropertiesNames;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -2137,8 +2140,331 @@ namespace GRC.Web.Areas.App.Controllers
                 .Select(int.Parse)
                 .ToList();
         }
+        public async Task<IActionResult> CommprehensiveReport()
+        {
+            var report = new ComprehensiveReport();
 
+            var tenantId = _abpSession.TenantId ?? 0;
+            var userId = _abpSession.UserId ?? 0L;
+            report.Parameters["TenantId"].Value = tenantId;
+            report.Parameters["UserId"].Value = userId;
+            var viewModel = new ComprehensiveReportViewModel();
 
+            // Get hierarchical strategy data
+            var strategies = await _objectivesAppService.GetAllData();
+            viewModel.Strategies = strategies ?? new List<MRM.Dtos.DashboardStrategyDto>();
+            viewModel.HierarchyJson = JsonConvert.SerializeObject(strategies);
+
+            // Get department distribution data
+            IEnumerable<dynamic> deptData = await _objectivesAppService.ByObjectiveDepartmentCount();
+            if (deptData != null && deptData.Any())
+            {
+                viewModel.DepartmentCountsJson = JsonConvert.SerializeObject(deptData.Select(c => (int)c.Series).ToArray());
+                viewModel.DepartmentLabelsJson = JsonConvert.SerializeObject(deptData.Select(c => (string)c.DisplayName).ToArray());
+            }
+
+            // Get level distribution data
+            IEnumerable<dynamic> levelData = await _objectivesAppService.ByObjectiveLevelCount();
+            if (levelData != null && levelData.Any())
+            {
+                viewModel.LevelCountsJson = JsonConvert.SerializeObject(levelData.Select(c => (int)c.Series).ToArray());
+                viewModel.LevelLabelsJson = JsonConvert.SerializeObject(levelData.Select(c => (string)c.LevelName).ToArray());
+            }
+
+            // Get all objectives for summary statistics
+            var allObjectives = await _objectivesAppService.GetAll(new GetAllObjectivesInput
+            {
+                MaxResultCount = int.MaxValue,
+                SkipCount = 0
+            });
+
+            if (allObjectives?.Items != null)
+            {
+                viewModel.AllObjectives = allObjectives.Items.ToList();
+                viewModel.TotalObjectives = allObjectives.TotalCount;
+
+                // Calculate status counts
+                viewModel.CompletedCount = allObjectives.Items.Count(o => o.Objective?.Status == 4 || o.Objective?.Progress == 100);
+                viewModel.InProgressCount = allObjectives.Items.Count(o => o.Objective?.Status == 2 || (o.Objective?.Progress > 0 && o.Objective?.Progress < 100));
+                viewModel.NotStartedCount = allObjectives.Items.Count(o => o.Objective?.Status == 1 || o.Objective?.Progress == 0 || o.Objective?.Progress == null);
+
+                // At risk: in progress but past due date
+                viewModel.AtRiskCount = allObjectives.Items.Count(o =>
+                    o.Objective?.DueDate.HasValue == true &&
+                    o.Objective.DueDate.Value < DateTime.Now &&
+                    o.Objective?.Progress < 100);
+
+                // On track: in progress and on schedule
+                viewModel.OnTrackCount = allObjectives.Items.Count(o =>
+                    o.Objective?.Progress > 0 &&
+                    o.Objective?.Progress < 100 &&
+                    (o.Objective?.DueDate == null || o.Objective.DueDate.Value >= DateTime.Now));
+
+                // Overdue: past due date and not completed
+                viewModel.OverdueCount = allObjectives.Items.Count(o =>
+                    o.Objective?.DueDate.HasValue == true &&
+                    o.Objective.DueDate.Value < DateTime.Now &&
+                    o.Objective?.Status != 4 &&
+                    o.Objective?.Progress < 100);
+
+                // Average progress
+                var progressValues = allObjectives.Items
+                    .Where(o => o.Objective?.Progress.HasValue == true)
+                    .Select(o => o.Objective.Progress.Value);
+                viewModel.AverageProgress = progressValues.Any() ? (decimal)progressValues.Average() : 0;
+
+                // Total budget - property not available on ObjectiveDto
+                viewModel.TotalBudget = 0;
+
+                // Build timeline data for Gantt
+                var timelineData = allObjectives.Items
+                    .Where(o => o.Objective?.FromDate.HasValue == true || o.Objective?.ToDate.HasValue == true)
+                    .Select(o => new
+                    {
+                        id = o.Objective.Id,
+                        title = o.Objective.Title ?? o.Objective.Description,
+                        start = o.Objective.FromDate?.ToString("yyyy-MM-dd") ?? o.Objective.StartDate?.ToString("yyyy-MM-dd"),
+                        end = o.Objective.ToDate?.ToString("yyyy-MM-dd") ?? o.Objective.EndDate?.ToString("yyyy-MM-dd"),
+                        progress = o.Objective.Progress ?? 0,
+                        level = o.ObjectiveLevelLevelName,
+                        parentId = o.Objective.ParentId,
+                        status = o.Objective.Status
+                    }).ToList();
+                viewModel.TimelineJson = JsonConvert.SerializeObject(timelineData);
+            }
+
+            var node = viewModel.HierarchyJson;
+
+            // Fix: Deserialize the JSON string to List<object> before calling FilterObjectivesWithKeyResults
+            var deserializedNodes = string.IsNullOrEmpty(node) ? new List<object>() :
+                JsonConvert.DeserializeObject<List<object>>(node) ?? new List<object>();
+            var objectives = new List<ObjectiveDto>();
+            var display = FilterObjectivesWithKeyResults(deserializedNodes, null, null);
+            var htmlContent = BuildHtml(display);
+            
+            report.DataSource = htmlContent;
+            
+            return View(report);
+        }
+
+        public List<object> FilterObjectivesWithKeyResults(List<object> nodes, DateTime? fromDate, DateTime? toDate)
+        {
+            if (nodes == null || !nodes.Any()) return new List<object>();
+
+            var result = new List<object>();
+
+            void Traverse(List<object> items)
+            {
+                foreach (var node in items)
+                {
+                    // Direct property access with try-catch for safety
+                    string nodeType = GetProperty<string>(node, "Type") ?? "";
+                    List<object> children = GetProperty<List<object>>(node, "SubStrategy") ?? new List<object>();
+
+                    if (nodeType == "Objective")
+                    {
+                        var nodeCopy = JsonConvert.DeserializeObject(JsonConvert.SerializeObject(node));
+
+                        // Filter KeyResults only
+                        var keyResults = new List<object>();
+                        var nodeChildren = GetProperty<List<object>>(nodeCopy, "SubStrategy") ?? new List<object>();
+                        foreach (var child in nodeChildren)
+                        {
+                            if (GetProperty<string>(child, "Type") == "KeyResult")
+                                keyResults.Add(child);
+                        }
+
+                        // Set children back (handles casing)
+                        SetProperty(nodeCopy, "SubStrategy", keyResults);
+                        SetProperty(nodeCopy, "subStrategy", keyResults);
+
+                        result.Add(nodeCopy);
+                    }
+
+                    if (children.Any())
+                        Traverse(children);
+                }
+            }
+
+            Traverse(nodes);
+            return result;
+        }
+
+        // Helper methods directly in the class
+        private static T GetProperty<T>(object obj, string name)
+        {
+            if (obj == null) return default(T);
+            var prop = obj.GetType().GetProperty(name, BindingFlags.IgnoreCase | BindingFlags.Public | BindingFlags.Instance);
+            return prop != null ? (T)prop.GetValue(obj) : default(T);
+        }
+
+        private static void SetProperty(object obj, string name, object value)
+        {
+            if (obj == null) return;
+            var prop = obj.GetType().GetProperty(name, BindingFlags.IgnoreCase | BindingFlags.Public | BindingFlags.Instance);
+            prop?.SetValue(obj, value);
+        }
+
+        private string BuildHtml(List<object> objectives) // Changed parameter type from List<ObjectiveReportItem>
+        {
+            var sb = new StringBuilder();
+            sb.AppendLine("<!DOCTYPE html>");
+            sb.AppendLine("<html><head>");
+            sb.AppendLine("<meta charset='utf-8'>");
+            sb.AppendLine("<style>");
+            // Modern CSS with flexbox - fully supported by Blink (Chromium) rendering engine
+            sb.AppendLine(@"
+        * { box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; font-size: 11px; color: #333; margin: 0; padding: 10px 20px; background: #fff; }
+
+        /* Objective Card */
+        .objective-card { margin-bottom: 16px; border: 1px solid #ddd; border-radius: 8px; overflow: hidden; page-break-inside: avoid; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .objective-header { background: linear-gradient(135deg, #000080 0%, #1a237e 100%); color: #fff; padding: 10px 15px; font-weight: bold; font-size: 13px; }
+        .objective-body { padding: 15px; background: #fafbfc; border-left: 4px solid #000080; }
+        .objective-title { font-size: 14px; font-weight: bold; color: #1a1a2e; margin-bottom: 10px; line-height: 1.4; }
+
+        /* Meta Info with flexbox */
+        .meta-row { display: flex; flex-wrap: wrap; gap: 20px; margin-bottom: 12px; padding: 8px 0; border-bottom: 1px dashed #ddd; }
+        .meta-item { font-size: 11px; color: #555; }
+        .meta-item strong { color: #333; margin-right: 4px; }
+
+        /* Key Results Section */
+        .kr-section { margin: 12px 0 0 20px; border-left: 3px solid #4169E1; border-radius: 0 8px 8px 0; background: linear-gradient(to right, #f0f4ff, #fff); overflow: hidden; }
+        .kr-header { background: linear-gradient(135deg, #4169E1 0%, #5c6bc0 100%); color: #fff; padding: 8px 12px; font-weight: bold; font-size: 11px; }
+        .kr-body { padding: 12px; }
+
+        /* Key Result Item */
+        .kr-item { background: #fff; border: 1px solid #e0e0e0; margin-bottom: 10px; padding: 10px 12px; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+        .kr-item:last-child { margin-bottom: 0; }
+        .kr-item-row { display: flex; align-items: flex-start; gap: 10px; }
+        .kr-number { flex: 0 0 auto; width: 22px; height: 22px; background: linear-gradient(135deg, #4169E1, #5c6bc0); color: #fff; text-align: center; line-height: 22px; font-size: 10px; font-weight: bold; border-radius: 50%; }
+        .kr-content { flex: 1; }
+        .kr-title { font-size: 12px; font-weight: bold; color: #333; margin-bottom: 8px; }
+
+        /* Key Result Details with flexbox */
+        .kr-details { display: flex; flex-wrap: wrap; gap: 15px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #eee; }
+        .kr-detail-item { font-size: 10px; color: #666; }
+        .kr-detail-item strong { color: #333; }
+
+        /* Progress Bar */
+        .progress-container { display: flex; align-items: center; gap: 10px; }
+        .progress-bar { flex: 1; height: 10px; background: #e9ecef; border-radius: 5px; overflow: hidden; }
+        .progress-fill { height: 100%; border-radius: 5px; transition: width 0.3s; }
+        .progress-blue { background: linear-gradient(90deg, #4169E1, #7986cb); }
+        .progress-green { background: linear-gradient(90deg, #28a745, #66bb6a); }
+        .progress-red { background: linear-gradient(90deg, #dc3545, #e57373); }
+        .progress-yellow { background: linear-gradient(90deg, #ffc107, #ffca28); }
+        .progress-text { font-size: 11px; font-weight: bold; color: #333; min-width: 40px; text-align: right; }
+
+        /* No data message */
+        .no-data { text-align: center; padding: 60px 20px; color: #666; font-size: 14px; }
+    ");
+            sb.AppendLine("</style></head><body>");
+
+            // Objectives content (header is in PDF template, repeats on all pages)
+            if (objectives != null && objectives.Any())
+            {
+                // Fix: Convert List<object> to a list of proper objects
+                // You'll need to adjust this based on your actual data structure
+                var objectiveList = objectives.Select(obj => new
+                {
+                    Description = GetProperty<string>(obj, "Description") ?? GetProperty<string>(obj, "Title") ?? "No Description",
+                    Department = GetProperty<string>(obj, "Department") ?? "-",
+                    Responsibility = GetProperty<string>(obj, "Responsibility") ?? "-",
+                    FromDate = GetProperty<DateTime?>(obj, "FromDate"),
+                    ToDate = GetProperty<DateTime?>(obj, "ToDate"),
+                    Progress = GetProperty<decimal?>(obj, "Progress") ?? 0,
+                    KeyResults = GetProperty<List<object>>(obj, "SubStrategy") ?? GetProperty<List<object>>(obj, "subStrategy") ?? new List<object>()
+                }).ToList();
+
+                int index = 1;
+                foreach (var obj in objectiveList)
+                {
+                    sb.AppendLine("<div class='objective-card'>");
+                    sb.AppendLine($"<div class='objective-header'>{L("Objective")} {index}</div>");
+                    sb.AppendLine("<div class='objective-body'>");
+                    sb.AppendLine($"<div class='objective-title'>{obj.Description}</div>");
+
+                    // Meta info using flexbox
+                    sb.AppendLine("<div class='meta-row'>");
+                    sb.AppendLine($"<span class='meta-item'><strong>{L("Department")}:</strong> {obj.Department ?? "-"}</span>");
+                    sb.AppendLine($"<span class='meta-item'><strong>{L("Responsibility")}:</strong> {obj.Responsibility ?? "-"}</span>");
+                    sb.AppendLine($"<span class='meta-item'><strong>{L("Period")}:</strong> {FormatPeriod(obj.FromDate, obj.ToDate)}</span>");
+                    sb.AppendLine($"<span class='meta-item'><strong>{L("Progress")}:</strong> {obj.Progress}%</span>");
+                    sb.AppendLine("</div>");
+
+                    // Key Results
+                    if (obj.KeyResults != null && obj.KeyResults.Any())
+                    {
+                        sb.AppendLine("<div class='kr-section'>");
+                        sb.AppendLine($"<div class='kr-header'>{L("KeyResults")} ({obj.KeyResults.Count})</div>");
+                        sb.AppendLine("<div class='kr-body'>");
+
+                        int krIndex = 1;
+                        foreach (var kr in obj.KeyResults)
+                        {
+                            var progress = GetProperty<decimal?>(kr, "Progress") ?? 0;
+                            var toDate = GetProperty<DateTime?>(kr, "ToDate");
+                            var startValue = GetProperty<string>(kr, "StartValue");
+                            var targetValue = GetProperty<string>(kr, "TargetValue");
+                            var metric = GetProperty<string>(kr, "Metric");
+                            var description = GetProperty<string>(kr, "Description") ?? GetProperty<string>(kr, "Title") ?? "No Description";
+                            var responsibility = GetProperty<string>(kr, "Responsibility") ?? "-";
+
+                            var progressColor = GetProgressColor(progress, toDate);
+                            var startDisplay = FormatValueWithMetric(startValue ?? "0", metric);
+                            var targetDisplay = FormatValueWithMetric(targetValue, metric);
+
+                            sb.AppendLine("<div class='kr-item'>");
+                            sb.AppendLine("<div class='kr-item-row'>");
+                            sb.AppendLine($"<span class='kr-number'>{krIndex}</span>");
+                            sb.AppendLine("<div class='kr-content'>");
+                            sb.AppendLine($"<div class='kr-title'>{description}</div>");
+
+                            // Details with flexbox - Always show Start, Target, Metric/ResultType, Responsibility
+                            sb.AppendLine("<div class='kr-details'>");
+                            sb.AppendLine($"<span class='kr-detail-item'><strong>{L("Start")}:</strong> {startDisplay}</span>");
+                            sb.AppendLine($"<span class='kr-detail-item'><strong>{L("Target")}:</strong> {(string.IsNullOrEmpty(targetDisplay) || targetDisplay == "-" ? "-" : targetDisplay)}</span>");
+                            sb.AppendLine($"<span class='kr-detail-item'><strong>{L("ResultType")}:</strong> {(string.IsNullOrEmpty(metric) ? "-" : metric)}</span>");
+                            sb.AppendLine($"<span class='kr-detail-item'><strong>{L("Responsibility")}:</strong> {responsibility}</span>");
+                            sb.AppendLine("</div>");
+
+                            // Progress bar with flexbox
+                            sb.AppendLine("<div class='progress-container'>");
+                            sb.AppendLine($"<div class='progress-bar'><div class='progress-fill {progressColor}' style='width:{progress}%;'></div></div>");
+                            sb.AppendLine($"<span class='progress-text'>{progress}%</span>");
+                            sb.AppendLine("</div>");
+
+                            sb.AppendLine("</div>");
+                            sb.AppendLine("</div>");
+                            sb.AppendLine("</div>");
+                            krIndex++;
+                        }
+
+                        sb.AppendLine("</div></div>");
+                    }
+
+                    sb.AppendLine("</div></div>");
+                    index++;
+                }
+            }
+            else
+            {
+                sb.AppendLine($"<div class='no-data'>{L("NoObjectivesFound")}</div>");
+            }
+
+            sb.AppendLine("</body></html>");
+            return sb.ToString();
+        }
+
+        private string GetProgressColor(decimal progress, DateTime? toDate)
+        {
+            if (progress >= 100) return "progress-green";
+            if (toDate.HasValue && toDate.Value < DateTime.Now && progress < 100) return "progress-red";
+            if (progress >= 70) return "progress-blue";
+            if (progress >= 30) return "progress-yellow";
+            return "progress-red";
+        }
     }
     public class ReportContext
     {

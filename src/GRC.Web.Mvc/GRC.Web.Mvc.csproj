@@ -2037,6 +2037,7 @@
     <Content Include="Areas\App\Views\TaskStatuses\_CreateOrEditModal.cshtml" />
     <Content Include="Areas\App\Views\TaskStatuses\_ViewTaskStatusModal.cshtml" />
     <Content Include="Areas\App\Views\RiskHazards\_RiskTypeExposureDetailModal.cshtml" />
+    <None Include="Areas\App\Views\Objectives\CommprehensiveReport.cshtml" />
     <None Include="Areas\App\Views\Shared\Components\MOCStats\Default.cshtml" />
     <None Include="Areas\App\Views\TblAssetSubCategories\CreateOrEdit.cshtml" />
     <None Include="Areas\App\Views\TblAssetSubCategories\Index.cshtml" />
