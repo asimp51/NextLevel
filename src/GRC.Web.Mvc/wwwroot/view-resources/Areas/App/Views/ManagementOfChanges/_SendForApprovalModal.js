@@ -281,14 +281,32 @@
             }
 
             var hasEmptyStage = false;
+            var hasDuplicateUser = false;
+            var duplicateStageName = '';
+
             definition.stages.forEach(function (stage) {
                 if (stage.steps.length === 0) {
                     hasEmptyStage = true;
                 }
+
+                // Check for duplicate users within the same stage
+                var userIds = [];
+                stage.steps.forEach(function (step) {
+                    if (userIds.indexOf(step.userId) !== -1) {
+                        hasDuplicateUser = true;
+                        duplicateStageName = stage.stageName;
+                    }
+                    userIds.push(step.userId);
+                });
             });
 
             if (hasEmptyStage) {
                 abp.message.warn(app.localize('AllStagesMustHaveAtLeastOneUser'));
+                return;
+            }
+
+            if (hasDuplicateUser) {
+                abp.message.warn(app.localize('DuplicateUserInStage') || 'A user can only be selected once per stage. Please check stage: ' + duplicateStageName);
                 return;
             }
 

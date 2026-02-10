@@ -1,4 +1,4 @@
-﻿
+
 @using System.Globalization
 @using GRC.Web.Areas.App.Models.Common.Modals
 @using GRC.Web.Areas.App.Models.MOCSubCategories
@@ -7,36 +7,55 @@
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditSubCategory")) : L("CreateNewSubCategory")))
 
 <div class="modal-body">
-        <div id="MOCSubCategoryInformationsTab">
-            <form name="MOCSubCategoryInformationsForm" role="form" novalidate class="form-validation">
+    <div id="MOCSubCategoryInformationsTab">
+        <form name="MOCSubCategoryInformationsForm" role="form" novalidate class="form-validation">
 
-                @if (Model.IsEditMode)
-                {
-                    <input type="hidden" name="id" value="@Model.MOCSubCategory.Id" />
-                }
+            @if (Model.IsEditMode)
+            {
+                <input type="hidden" name="id" value="@Model.MOCSubCategory.Id" />
+            }
 
-				            
-						<div class="form-group">
-							<label for="mocCategoryId">@L("Category")</label>
-							@Html.DropDownList("mocCategoryId", new SelectList(Model.MOCSubCategoryMOCCategoryList,"Id","DisplayName", (Model.IsEditMode ? Model.MOCSubCategory.MOCCategoryId.ToString() : "")),@L("PleaseSelect"), new { @class = "form-control"   })
-						</div>
+            <input type="hidden" id="IsEditMode" value="@(Model.IsEditMode ? "true" : "false")" />
 
-                
-				
-								<div class="form-group">
-									<label for="MOCSubCategory_Title">@L("Title")</label>
-									<input class="form-control" id="MOCSubCategory_Title" value="@Model.MOCSubCategory.Title" type="text" name="title"     />
-								</div>
-					
-								@*<div class="form-group">
-									<label for="MOCSubCategory_Description">@L("Description")</label>
-									<input class="form-control" id="MOCSubCategory_Description" value="@Model.MOCSubCategory.Description" type="text" name="description"     />
-								</div>*@
-					
-                
+            <div class="form-group">
+                <label for="mocCategoryId">@L("Category") <span class="text-danger">*</span></label>
+                @Html.DropDownList("mocCategoryId", new SelectList(Model.MOCSubCategoryMOCCategoryList, "Id", "DisplayName", (Model.IsEditMode ? Model.MOCSubCategory.MOCCategoryId.ToString() : "")), @L("PleaseSelect"), new { @class = "form-control", required = "required" })
+            </div>
 
-            </form>
-        </div>
+            @if (Model.IsEditMode)
+            {
+                <!-- Edit mode: single title input -->
+                <div class="form-group">
+                    <label for="MOCSubCategory_Title">@L("Title") <span class="text-danger">*</span></label>
+                    <input class="form-control" id="MOCSubCategory_Title" value="@Model.MOCSubCategory.Title" type="text" name="title" required />
+                </div>
+            }
+            else
+            {
+                <!-- Create mode: multiple subcategory inputs -->
+                <div class="form-group mb-2">
+                    <label>@L("SubCategories") <span class="text-danger">*</span></label>
+                </div>
+                <div id="subCategoryList">
+                    <div class="input-group mb-2 sub-category-row">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text" style="min-width:30px;justify-content:center;">1</span>
+                        </div>
+                        <input type="text" class="form-control sub-category-title" placeholder="@L("Title")" required />
+                        <div class="input-group-append">
+                            <button type="button" class="btn btn-outline-danger btn-remove-row" title="@L("Remove")">
+                                <i class="fa fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <button type="button" id="btnAddSubCategory" class="btn btn-sm btn-outline-primary mt-1">
+                    <i class="fa fa-plus mr-1"></i>@L("AddAnother")
+                </button>
+            }
+
+        </form>
+    </div>
 </div>
 
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")

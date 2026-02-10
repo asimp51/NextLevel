@@ -163,7 +163,7 @@ namespace GRC.Inspection
             {
                 var filteredIncidents = _incidentRepository.GetAll()
                         .Include(e => e.AssigneeFk)
-
+                        .Include(e => e.OrganizationUnitFk)
                         .Include(e => e.ReportedByFk)
                         .Include(e => e.EmployeeFk)
                         .Include(e => e.IncidentAnalysisFk)
@@ -400,7 +400,7 @@ namespace GRC.Inspection
 
                 var filteredIncidents = _incidentRepository.GetAll()
          .Include(e => e.AssigneeFk)
-
+         .Include(e => e.OrganizationUnitFk)
          .Include(e => e.ReportedByFk)
          .Include(e => e.EmployeeFk)
          .Include(e => e.IncidentAnalysisFk)

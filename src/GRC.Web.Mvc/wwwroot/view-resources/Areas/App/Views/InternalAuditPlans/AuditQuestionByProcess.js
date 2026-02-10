@@ -40,6 +40,9 @@
 
             if (!$uploadArea.length) return;
 
+            // Unbind previous events to prevent stacking on re-init
+            $uploadArea.off('dragenter dragover dragleave drop click');
+
             // Drag and drop events
             $uploadArea.on('dragenter dragover', function(e) {
                 e.preventDefault();
@@ -47,33 +50,36 @@
                 $(this).addClass('drag-over');
             });
 
-            $uploadArea.on('dragleave drop', function(e) {
+            $uploadArea.on('dragleave', function(e) {
                 e.preventDefault();
                 e.stopPropagation();
                 $(this).removeClass('drag-over');
             });
 
             $uploadArea.on('drop', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                $(this).removeClass('drag-over');
                 var files = e.originalEvent.dataTransfer.files;
                 if (files.length > 0) {
-                    // Set files to the file input
-                    $fileInput[0].files = files;
-                    // Trigger change event to update label
-                    $fileInput.trigger('change');
+                    // Use fresh selector to avoid stale reference
+                    var input = document.getElementById('evidenceFiles');
+                    input.files = files;
+                    $(input).trigger('change');
                 }
             });
 
             // Click anywhere in upload area to trigger file input (except the browse button which has its own handler)
             $uploadArea.on('click', function(e) {
                 if (!$(e.target).is('#evidenceBrowseBtn') && !$(e.target).closest('#evidenceBrowseBtn').length) {
-                    $fileInput.trigger('click');
+                    $('#evidenceFiles').trigger('click');
                 }
             });
 
-            // Browse button click
-            $(document).on('click', '#evidenceBrowseBtn', function(e) {
+            // Browse button click - use fresh selector
+            $(document).off('click.evidenceBrowse').on('click.evidenceBrowse', '#evidenceBrowseBtn', function(e) {
                 e.stopPropagation();
-                $fileInput.trigger('click');
+                $('#evidenceFiles').trigger('click');
             });
         }
 
@@ -1266,6 +1272,9 @@
 
                         // Load evidence files list after form is loaded
                         loadEvidenceFiles();
+
+                        // Re-initialize drag-and-drop upload zone for new DOM elements
+                        initEvidenceUploadZone();
                     }, 200);
 
                     setTimeout(function () {

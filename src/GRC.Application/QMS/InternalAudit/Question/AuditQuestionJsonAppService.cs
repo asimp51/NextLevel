@@ -717,15 +717,15 @@ namespace GRC.QMS.InternalAudit.Question
             return false;
         }
 
-        private bool AddFileToCommunicationInProcessStructure(List<DepartmentDto> processes, string questionGuid, string chatGuid, CommunicationFileDto file)
+        private bool AddFileToCommunicationInProcessStructure(List<DepartmentDto> departments, string questionGuid, string chatGuid, CommunicationFileDto file)
         {
-            foreach (var process in processes)
+            foreach (var department in departments)
             {
-                if (process.SubClause == null) continue;
-                foreach (var subClause in process.SubClause)
+                if (department.Processes == null) continue;
+                foreach (var process in department.Processes)
                 {
-                    if (subClause.Questions == null) continue;
-                    var question = subClause.Questions.FirstOrDefault(q => q.QuestionGuid == questionGuid);
+                    if (process.Questions == null) continue;
+                    var question = process.Questions.FirstOrDefault(q => q.QuestionGuid == questionGuid);
                     if (question?.Communications != null)
                     {
                         var comm = question.Communications.FirstOrDefault(c => c.ChatGuid == chatGuid);
@@ -801,15 +801,15 @@ namespace GRC.QMS.InternalAudit.Question
             return false;
         }
 
-        private bool RemoveFileFromCommunicationInProcessStructure(List<DepartmentDto> processes, string questionGuid, string chatGuid, string fileGuid)
+        private bool RemoveFileFromCommunicationInProcessStructure(List<DepartmentDto> departments, string questionGuid, string chatGuid, string fileGuid)
         {
-            foreach (var process in processes)
+            foreach (var department in departments)
             {
-                if (process.SubClause == null) continue;
-                foreach (var subClause in process.SubClause)
+                if (department.Processes == null) continue;
+                foreach (var process in department.Processes)
                 {
-                    if (subClause.Questions == null) continue;
-                    var question = subClause.Questions.FirstOrDefault(q => q.QuestionGuid == questionGuid);
+                    if (process.Questions == null) continue;
+                    var question = process.Questions.FirstOrDefault(q => q.QuestionGuid == questionGuid);
                     if (question?.Communications != null)
                     {
                         var comm = question.Communications.FirstOrDefault(c => c.ChatGuid == chatGuid);
@@ -1764,15 +1764,15 @@ namespace GRC.QMS.InternalAudit.Question
             return false;
         }
 
-        private bool EditCommunicationInProcessStructure(List<DepartmentDto> processes, string questionGuid, string chatGuid, string message)
+        private bool EditCommunicationInProcessStructure(List<DepartmentDto> departments, string questionGuid, string chatGuid, string message)
         {
-            foreach (var process in processes)
+            foreach (var department in departments)
             {
-                if (process.SubClause == null) continue;
-                foreach (var subClause in process.SubClause)
+                if (department.Processes == null) continue;
+                foreach (var process in department.Processes)
                 {
-                    if (subClause.Questions == null) continue;
-                    var question = subClause.Questions.FirstOrDefault(q => q.QuestionGuid == questionGuid);
+                    if (process.Questions == null) continue;
+                    var question = process.Questions.FirstOrDefault(q => q.QuestionGuid == questionGuid);
                     if (question?.Communications != null)
                     {
                         var comm = question.Communications.FirstOrDefault(c => c.ChatGuid == chatGuid);
@@ -1807,15 +1807,15 @@ namespace GRC.QMS.InternalAudit.Question
             return null;
         }
 
-        private CommunicationDto FindCommunicationInProcessStructure(List<DepartmentDto> processes, string questionGuid, string chatGuid)
+        private CommunicationDto FindCommunicationInProcessStructure(List<DepartmentDto> departments, string questionGuid, string chatGuid)
         {
-            foreach (var process in processes)
+            foreach (var department in departments)
             {
-                if (process.SubClause == null) continue;
-                foreach (var subClause in process.SubClause)
+                if (department.Processes == null) continue;
+                foreach (var process in department.Processes)
                 {
-                    if (subClause.Questions == null) continue;
-                    var question = subClause.Questions.FirstOrDefault(q => q.QuestionGuid == questionGuid);
+                    if (process.Questions == null) continue;
+                    var question = process.Questions.FirstOrDefault(q => q.QuestionGuid == questionGuid);
                     if (question?.Communications != null)
                     {
                         return question.Communications.FirstOrDefault(c => c.ChatGuid == chatGuid);
@@ -1848,15 +1848,15 @@ namespace GRC.QMS.InternalAudit.Question
             return false;
         }
 
-        private bool RemoveCommunicationFromProcessStructure(List<DepartmentDto> processes, string questionGuid, string chatGuid)
+        private bool RemoveCommunicationFromProcessStructure(List<DepartmentDto> departments, string questionGuid, string chatGuid)
         {
-            foreach (var process in processes)
+            foreach (var department in departments)
             {
-                if (process.SubClause == null) continue;
-                foreach (var subClause in process.SubClause)
+                if (department.Processes == null) continue;
+                foreach (var process in department.Processes)
                 {
-                    if (subClause.Questions == null) continue;
-                    var question = subClause.Questions.FirstOrDefault(q => q.QuestionGuid == questionGuid);
+                    if (process.Questions == null) continue;
+                    var question = process.Questions.FirstOrDefault(q => q.QuestionGuid == questionGuid);
                     if (question?.Communications != null)
                     {
                         var comm = question.Communications.FirstOrDefault(c => c.ChatGuid == chatGuid);
@@ -1894,15 +1894,15 @@ namespace GRC.QMS.InternalAudit.Question
             return false;
         }
 
-        private bool MarkCommunicationAsReadInProcessStructure(List<DepartmentDto> processes, string questionGuid, string chatGuid)
+        private bool MarkCommunicationAsReadInProcessStructure(List<DepartmentDto> departments, string questionGuid, string chatGuid)
         {
-            foreach (var process in processes)
+            foreach (var department in departments)
             {
-                if (process.SubClause == null) continue;
-                foreach (var subClause in process.SubClause)
+                if (department.Processes == null) continue;
+                foreach (var process in department.Processes)
                 {
-                    if (subClause.Questions == null) continue;
-                    var question = subClause.Questions.FirstOrDefault(q => q.QuestionGuid == questionGuid);
+                    if (process.Questions == null) continue;
+                    var question = process.Questions.FirstOrDefault(q => q.QuestionGuid == questionGuid);
                     if (question?.Communications != null)
                     {
                         var comm = question.Communications.FirstOrDefault(c => c.ChatGuid == chatGuid);
@@ -1941,15 +1941,15 @@ namespace GRC.QMS.InternalAudit.Question
             return false;
         }
 
-        private bool SetCommunicationApprovalInProcessStructure(List<DepartmentDto> processes, string questionGuid, string chatGuid, bool isApproved, bool isRejected)
+        private bool SetCommunicationApprovalInProcessStructure(List<DepartmentDto> departments, string questionGuid, string chatGuid, bool isApproved, bool isRejected)
         {
-            foreach (var process in processes)
+            foreach (var department in departments)
             {
-                if (process.SubClause == null) continue;
-                foreach (var subClause in process.SubClause)
+                if (department.Processes == null) continue;
+                foreach (var process in department.Processes)
                 {
-                    if (subClause.Questions == null) continue;
-                    var question = subClause.Questions.FirstOrDefault(q => q.QuestionGuid == questionGuid);
+                    if (process.Questions == null) continue;
+                    var question = process.Questions.FirstOrDefault(q => q.QuestionGuid == questionGuid);
                     if (question?.Communications != null)
                     {
                         var comm = question.Communications.FirstOrDefault(c => c.ChatGuid == chatGuid);
@@ -1994,15 +1994,15 @@ namespace GRC.QMS.InternalAudit.Question
         /// <summary>
         /// Bulk set all communications for a question in process-based structure
         /// </summary>
-        private bool SetAllCommunicationsStatusInProcessStructure(List<DepartmentDto> processes, string questionGuid, bool isApproved, bool isRejected)
+        private bool SetAllCommunicationsStatusInProcessStructure(List<DepartmentDto> departments, string questionGuid, bool isApproved, bool isRejected)
         {
-            foreach (var process in processes)
+            foreach (var department in departments)
             {
-                if (process.SubClause == null) continue;
-                foreach (var subClause in process.SubClause)
+                if (department.Processes == null) continue;
+                foreach (var process in department.Processes)
                 {
-                    if (subClause.Questions == null) continue;
-                    var question = subClause.Questions.FirstOrDefault(q => q.QuestionGuid == questionGuid);
+                    if (process.Questions == null) continue;
+                    var question = process.Questions.FirstOrDefault(q => q.QuestionGuid == questionGuid);
                     if (question?.Communications != null && question.Communications.Count > 0)
                     {
                         foreach (var comm in question.Communications)
@@ -2035,15 +2035,15 @@ namespace GRC.QMS.InternalAudit.Question
             return new List<CommunicationDto>();
         }
 
-        private List<CommunicationDto> GetCommunicationsFromProcessStructure(List<DepartmentDto> processes, string questionGuid)
+        private List<CommunicationDto> GetCommunicationsFromProcessStructure(List<DepartmentDto> departments, string questionGuid)
         {
-            foreach (var process in processes)
+            foreach (var department in departments)
             {
-                if (process.SubClause == null) continue;
-                foreach (var subClause in process.SubClause)
+                if (department.Processes == null) continue;
+                foreach (var process in department.Processes)
                 {
-                    if (subClause.Questions == null) continue;
-                    var question = subClause.Questions.FirstOrDefault(q => q.QuestionGuid == questionGuid);
+                    if (process.Questions == null) continue;
+                    var question = process.Questions.FirstOrDefault(q => q.QuestionGuid == questionGuid);
                     if (question != null)
                     {
                         return question.Communications ?? new List<CommunicationDto>();

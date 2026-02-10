@@ -365,6 +365,23 @@ namespace GRC.Web.Areas.App.Controllers
                 Logger.Error("Error deserializing MOC JSON fields for report", ex);
             }
 
+            // Resolve impact item names from IDs (fallback for older records without names)
+            if (impactItems.Any(i => string.IsNullOrEmpty(i.CategoryName) || string.IsNullOrEmpty(i.SubCategoryName)))
+            {
+                var allCategories = await _managementOfChangesAppService.GetAllMOCCategoryForTableDropdown();
+                var allSubCategories = await _managementOfChangesAppService.GetAllMOCSubCategoryForTableDropdown();
+                var catLookup = allCategories.ToDictionary(c => c.Id.ToString(), c => c.DisplayName);
+                var subCatLookup = allSubCategories.ToDictionary(c => c.Id.ToString(), c => c.DisplayName);
+
+                foreach (var item in impactItems)
+                {
+                    if (string.IsNullOrEmpty(item.CategoryName) && !string.IsNullOrEmpty(item.CategoryId) && catLookup.ContainsKey(item.CategoryId))
+                        item.CategoryName = catLookup[item.CategoryId];
+                    if (string.IsNullOrEmpty(item.SubCategoryName) && !string.IsNullOrEmpty(item.SubCategoryId) && subCatLookup.ContainsKey(item.SubCategoryId))
+                        item.SubCategoryName = subCatLookup[item.SubCategoryId];
+                }
+            }
+
             var mocFiles = await _managementOfChangesAppService.GetMOCFiles(mocId);
 
             // Resolve process names from comma-separated IDs

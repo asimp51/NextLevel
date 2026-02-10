@@ -4230,6 +4230,7 @@
 				<text name="WorkflowCompleted">تم اكتمال سير العمل</text>
 				<text name="YouHaveAlreadyResponded">لقد قمت بالرد بالفعل</text>
 				<text name="WaitingForPreviousApprovers">في انتظار الموافقين السابقين</text>
+				<text name="Module">الوحدة</text>
 				<text name="TargetUserNotFoundProbablyDeleted">تعذر العثور على المستخدم المستهدف. ربما تم حذفه.</text>
 				<text name="UserLockedOutMessage">تم قفل حساب المستخدم. يرجى المحاولة مرة أخرى لاحقًا.</text>
 				<text name="SendSecurityCode">إرسال رمز الأمان.</text>
@@ -10281,6 +10282,11 @@
 		<text name="ShowDataLabels">تسميات البيانات</text>
 		<text name="KPICalculation">حساب مؤشرات الأداء</text>
 		<text name="Dashboard">لوحة المعلومات</text>
+
+		<text name="DuplicateUserInStage">لا يمكن اختيار المستخدم أكثر من مرة في نفس المرحلة</text>
+		<text name="AtLeastOneSubCategoryRequired">يجب إضافة فئة فرعية واحدة على الأقل</text>
+		<text name="PleaseFillAllSubCategoryTitles">يرجى ملء جميع عناوين الفئات الفرعية</text>
+		<text name="PleaseSelectCategory">يرجى اختيار فئة</text>
 
 	</texts>
 </localizationDictionary>

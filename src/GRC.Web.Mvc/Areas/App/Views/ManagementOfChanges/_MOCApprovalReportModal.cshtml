@@ -343,7 +343,7 @@
                 {
                     <div class="impact-item">
                         <div class="d-flex justify-content-between align-items-center">
-                            <span><strong>@(item.CategoryId ?? "-")</strong> &raquo; @(item.SubCategoryId ?? "-")</span>
+                            <span><strong>@(item.CategoryName ?? item.CategoryId ?? "-")</strong> &raquo; @(item.SubCategoryName ?? item.SubCategoryId ?? "-")</span>
                             <span class="badge badge-info">@(item.ImpactLevel ?? "-")</span>
                         </div>
                         @if (!string.IsNullOrEmpty(item.Comments))
