@@ -181,6 +181,23 @@ var app = app || {};
                     friend: friend
                 });
         });
+
+        // KPI Real-time updates
+        connection.on('getKPIUpdate', function (kpiId, kpiData) {
+            abp.event.trigger('app.kpi.updated', kpiId, kpiData);
+        });
+
+        connection.on('getKPIAlert', function (alertData) {
+            abp.event.trigger('app.kpi.alert', alertData);
+        });
+
+        connection.on('getOrganizationKPIUpdate', function (orgId, kpiData) {
+            abp.event.trigger('app.kpi.orgUpdated', orgId, kpiData);
+        });
+
+        connection.on('getKPIDashboardUpdate', function (data) {
+            abp.event.trigger('app.kpi.dashboardUpdate', data);
+        });
     }
 
     app.chat.sendMessage = function (messageData, callback) {

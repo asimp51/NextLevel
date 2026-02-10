@@ -58,73 +58,50 @@
             },
             columnDefs: [
                 {
-                    className: 'control responsive',
-                    orderable: false,
-                    render: function () {
-                        return '';
-                    },
-                    targets: 0
+                    targets: 0,
+                    data: "salesTeam.name",
+                    name: "name"
                 },
                 {
-                    width: 120,
                     targets: 1,
+                    data: "salesTeam.description",
+                    name: "description"
+                },
+                {
+                    targets: 2,
+                    data: "userName",
+                    name: "managerFk.name"
+                },
+                {
+                    targets: 3,
                     data: null,
                     orderable: false,
                     autoWidth: false,
                     defaultContent: '',
                     rowAction: {
-                        cssClass: 'btn btn-brand dropdown-toggle',
-                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [
-						{
-                            text: app.localize('Edit'),
-                            iconStyle: 'far fa-edit mr-2',
-                            visible: function () {
-                                return _permissions.edit;
+                            {
+                                text: app.localize('Edit'),
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    _createOrEditModal.open({ id: data.record.salesTeam.id });
+                                }
                             },
-                            action: function (data) {
-                            _createOrEditModal.open({ id: data.record.salesTeam.id });                                
-                            }
-                        }, 
-						{
-                            text: app.localize('Delete'),
-                            iconStyle: 'far fa-trash-alt mr-2',
-                            visible: function () {
-                                return _permissions.delete;
-                            },
-                            action: function (data) {
-                                deleteSalesTeam(data.record.salesTeam);
-                            }
-                        }]
+                            {
+                                text: app.localize('Delete'),
+                                visible: function () {
+                                    return _permissions.delete;
+                                },
+                                action: function (data) {
+                                    deleteSalesTeam(data.record.salesTeam);
+                                }
+                            }]
                     }
-                },
-					{
-						targets: 2,
-						 data: "salesTeam.name",
-						 name: "name"   
-					},
-					{
-						targets: 3,
-						 data: "salesTeam.description",
-						 name: "description"   
-					},
-					{
-						targets: 4,
-						 data: "salesTeam.isActive",
-						 name: "isActive"  ,
-						render: function (isActive) {
-							if (isActive) {
-								return '<div class="text-center"><i class="fa fa-check kt--font-success" title="True"></i></div>';
-							}
-							return '<div class="text-center"><i class="fa fa-times-circle" title="False"></i></div>';
-					}
-			 
-					},
-					{
-						targets: 5,
-						 data: "userName" ,
-						 name: "managerFk.name" 
-					}
+                }
             ]
         });
 

@@ -20,7 +20,7 @@ using GRC.KPIManagement;
 using GRC.KPIManagement.BackgroundJobs;
 using GRC.KPIManagement.Dtos;
 using GRC.KPIManagement.Exporting;
-using GRC.KPIManagement.Services;
+using GRC.Chat;
 using GRC.MOC;
 using GRC.MRM;
 using GRC.MRM.Dtos;
@@ -67,7 +67,7 @@ namespace GRC.KPIManagement
         private readonly IRepository<OrganizationUnit, long> _lookup_organizationUnitRepository;
         private readonly IUnitOfWorkManager _unitOfWorkManager;
         private readonly IHttpContextAccessor _httpContextAccessor;
-        private readonly IKPISignalRService _signalRService;
+        private readonly IChatCommunicator _chatCommunicator;
         private readonly IBackgroundJobManager _backgroundJobManager;
         private readonly TenantManager _tenantManager;
         private readonly ICacheManager _cacheManager;
@@ -94,7 +94,7 @@ namespace GRC.KPIManagement
             IRepository<OrganizationUnit, long> lookup_organizationUnitRepository,
             ICacheManager cacheManager,
             ITempFileCacheManager tempFileCacheManager,
-            IKPISignalRService signalRService = null)
+            IChatCommunicator chatCommunicator = null)
         {
             _httpContextAccessor = httpContextAccessor;
             _kpiRepository = kpiRepository;
@@ -108,7 +108,7 @@ namespace GRC.KPIManagement
             _kpiRiskRepository = kpiRiskRepository;
             _kpiFormulaDependencyRepository = kpiFormulaDependencyRepository;
             _unitOfWorkManager = unitOfWorkManager;
-            _signalRService = signalRService;
+            _chatCommunicator = chatCommunicator;
             _tenantManager = tenantManager;
             _backgroundJobManager = backgroundJobManager;
             _cacheManager = cacheManager;
@@ -233,13 +233,28 @@ namespace GRC.KPIManagement
                     .Select(c => JsonConvert.DeserializeObject<IEnumerable<long>>(c.Value))
                     .SelectMany(c => c);
 
+                // Extract claims for Application_ParentOrganizationUnits (array of numbers)
+                var parentOrganizationUnitsClaims = claims
+                    .Where(c => c.Type == "Application_ParentOrganizationUnits")
+                    .Select(c => JsonConvert.DeserializeObject<IEnumerable<long>>(c.Value))
+                    .SelectMany(c => c);
+
+                // Extract claim for Application_UserParentOrganizationUnit (single number)
+                var parentOrganizationUnitClaims = claims
+                   .Where(c => c.Type == "Application_UserParentOrganizationUnit")
+                   .Select(c => Convert.ToInt64(c.Value));
+
                 // Extract claim for Application_OrganizationUnit (single number)
                 var singleUnitClaims = claims
                     .Where(c => c.Type == "Application_OrganizationUnit")
                     .Select(c => Convert.ToInt64(c.Value));
 
-                // Combine both lists
-                var organizationUnitIds = organizationUnitsClaims.Concat(singleUnitClaims).ToList();
+                // Combine all lists
+                var organizationUnitIds = organizationUnitsClaims
+                    .Concat(parentOrganizationUnitsClaims)
+                    .Concat(parentOrganizationUnitClaims)
+                    .Concat(singleUnitClaims)
+                    .ToList();
                 var filteredKPIs = _kpiRepository.GetAll()
                     .AsNoTracking()
                            .Include(e => e.OrganizationUnitFk)
@@ -914,22 +929,62 @@ namespace GRC.KPIManagement
 
         public async Task<List<KPIDto>> GetAllKPI(int? categoryid)
         {
-           
+            if (await UserManager.IsInRoleAsync(await UserManager.FindByIdAsync(AbpSession.UserId.ToString()), "Admin"))
+            {
                 if (categoryid == null)
                 {
                     var filteredKPIs = ObjectMapper.Map<List<KPIDto>>(_kpiRepository.GetAll().OrderBy(c => c.Frequency));
                     return filteredKPIs;
-
                 }
                 else
                 {
                     var filteredKPIs = ObjectMapper.Map<List<KPIDto>>(_kpiRepository.GetAll().Where(c => c.KPICategoryId == categoryid).OrderBy(c => c.Frequency));
                     return filteredKPIs;
-
                 }
-                       
+            }
+            else
+            {
+                var claims = _httpContextAccessor.HttpContext.User.Claims;
 
+                var organizationUnitsClaims = claims
+                    .Where(c => c.Type == "Application_OrganizationUnits")
+                    .Select(c => JsonConvert.DeserializeObject<IEnumerable<long>>(c.Value))
+                    .SelectMany(c => c);
 
+                var parentOrganizationUnitsClaims = claims
+                    .Where(c => c.Type == "Application_ParentOrganizationUnits")
+                    .Select(c => JsonConvert.DeserializeObject<IEnumerable<long>>(c.Value))
+                    .SelectMany(c => c);
+
+                var parentOrganizationUnitClaims = claims
+                   .Where(c => c.Type == "Application_UserParentOrganizationUnit")
+                   .Select(c => Convert.ToInt64(c.Value));
+
+                var singleUnitClaims = claims
+                    .Where(c => c.Type == "Application_OrganizationUnit")
+                    .Select(c => Convert.ToInt64(c.Value));
+
+                var organizationUnitIds = organizationUnitsClaims
+                    .Concat(parentOrganizationUnitsClaims)
+                    .Concat(parentOrganizationUnitClaims)
+                    .Concat(singleUnitClaims)
+                    .ToList();
+
+                if (categoryid == null)
+                {
+                    var filteredKPIs = ObjectMapper.Map<List<KPIDto>>(_kpiRepository.GetAll()
+                        .Where(c => organizationUnitIds.Contains((long)c.OrganizationUnitId))
+                        .OrderBy(c => c.Frequency));
+                    return filteredKPIs;
+                }
+                else
+                {
+                    var filteredKPIs = ObjectMapper.Map<List<KPIDto>>(_kpiRepository.GetAll()
+                        .Where(c => c.KPICategoryId == categoryid && organizationUnitIds.Contains((long)c.OrganizationUnitId))
+                        .OrderBy(c => c.Frequency));
+                    return filteredKPIs;
+                }
+            }
         }
 		public async Task<GetKPIForViewDto> GetAllKPIData(int? Freq, string[] entryDates)
 		{
@@ -1016,6 +1071,8 @@ namespace GRC.KPIManagement
                     var _lookupOrganizationUnit = await _lookup_organizationUnitRepository.FirstOrDefaultAsync((long)output.KPI.OrganizationUnitId);
                     output.OrganizationUnitDisplayName = _lookupOrganizationUnit?.DisplayName?.ToString();
                 }
+
+                output.HasEntries = await _kpiEntryRepository.CountAsync(e => e.KPIId == input.Id) > 0;
 
                 return output;
             
@@ -1140,9 +1197,9 @@ namespace GRC.KPIManagement
                 await RecalculateDependentKPIs((int)input.KPIId, date,input.StartDayOfWeek,input.FinancialYearMonth);
 
                 // 6. 🔥 NEW: Send Real-time Updates via SignalR
-                if (_signalRService != null)
+                if (_chatCommunicator != null)
                 {
-                    await _signalRService.SendKPIUpdate((int)input.KPIId, new
+                    await _chatCommunicator.SendKPIUpdate((int)input.KPIId, new
                     {
                         Value = currentValue,
                         RAGStatus = ragStatus.ToString(),
@@ -1157,7 +1214,7 @@ namespace GRC.KPIManagement
                     // Send organization-level update
                     if (kpi.OrganizationUnitId.HasValue)
                     {
-                        await _signalRService.SendOrganizationKPIUpdate(kpi.OrganizationUnitId.Value, new
+                        await _chatCommunicator.SendOrganizationKPIUpdate(kpi.OrganizationUnitId.Value, new
                         {
                             KPIId = input.KPIId,
                             Value = currentValue,
@@ -1267,9 +1324,9 @@ namespace GRC.KPIManagement
                 await RecalculateDependentKPIs((int)input.KPIId, date, input.StartDayOfWeek, input.FinancialYearMonth);
 
                 // 7. 🔥 NEW: Send Real-time Updates via SignalR
-                if (_signalRService != null)
+                if (_chatCommunicator != null)
                 {
-                    await _signalRService.SendKPIUpdate((int)input.KPIId, new
+                    await _chatCommunicator.SendKPIUpdate((int)input.KPIId, new
                     {
                         Value = currentActualValue,
                         TargetValue = input.TargetValue,
@@ -1285,7 +1342,7 @@ namespace GRC.KPIManagement
                     // Send organization-level update
                     if (kpi.OrganizationUnitId.HasValue)
                     {
-                        await _signalRService.SendOrganizationKPIUpdate(kpi.OrganizationUnitId.Value, new
+                        await _chatCommunicator.SendOrganizationKPIUpdate(kpi.OrganizationUnitId.Value, new
                         {
                             KPIId = input.KPIId,
                             TargetValue = input.TargetValue,
@@ -1299,7 +1356,7 @@ namespace GRC.KPIManagement
                     var targetChangePercentage = CalculateTargetChangeImpact(input.TargetValue, kpi.TargetValue);
                     if (Math.Abs(targetChangePercentage) > 20) // 20% threshold
                     {
-                        await _signalRService.SendKPIAlert((int)input.KPIId, "TARGET_CHANGE", 
+                        await _chatCommunicator.SendKPIAlert((int)input.KPIId, "TARGET_CHANGE", 
                             $"Target for {kpi.KPIName} changed by {targetChangePercentage:F1}%");
                     }
                 }
@@ -1351,11 +1408,21 @@ namespace GRC.KPIManagement
 		[AbpAuthorize(AppPermissions.Pages_Administration_KPIs_Edit)]
         protected virtual async Task Update(CreateOrEditKPIDto input)
         {
-          
+
                 var kpi = await _kpiRepository.FirstOrDefaultAsync((int)input.Id);
                 if (input.WorkingDaysList.Count() != 0)
                     input.WorkingDays = string.Join(",", input.WorkingDaysList);
-                
+
+                // Prevent frequency change if KPI has entries
+                if (kpi.Frequency != input.Frequency)
+                {
+                    var hasEntries = await _kpiEntryRepository.CountAsync(e => e.KPIId == input.Id) > 0;
+                    if (hasEntries)
+                    {
+                        input.Frequency = kpi.Frequency;
+                    }
+                }
+
                 // Check if formula changed
                 var formulaChanged = kpi.Formula != input.Formula;
                 
@@ -2008,7 +2075,7 @@ namespace GRC.KPIManagement
         /// </summary>
         private async Task SendCalculationProgress(int processed, int total, string currentKPI)
         {
-            if (_signalRService != null)
+            if (_chatCommunicator != null)
             {
                 var progressData = new
                 {
@@ -2020,7 +2087,7 @@ namespace GRC.KPIManagement
                     Status = processed >= total ? "Completed" : "InProgress"
                 };
 
-                await _signalRService.SendDashboardUpdate(new
+                await _chatCommunicator.SendKPIDashboardUpdate(new
                 {
                     Type = "KPICalculationProgress",
                     Data = progressData
@@ -2064,9 +2131,9 @@ namespace GRC.KPIManagement
              await SaveKPISnapshot(kpi.Id, calculationDate, currentValue, ragStatus, percentageAchieved);                                                                                                   
                                                                                                                                                                                                             
              // Trigger real-time update to dashboard via SignalR
-             if (_signalRService != null)
+             if (_chatCommunicator != null)
              {
-                 await _signalRService.SendKPIUpdate(kpi.Id, new                                                                                                                                                
+                 await _chatCommunicator.SendKPIUpdate(kpi.Id, new                                                                                                                                                
                  {                                                                                                                                                                                              
                      Value = currentValue,                                                                                                                                                                      
                      RAGStatus = ragStatus.ToString(),                                                                                                                                                                     
@@ -2079,7 +2146,7 @@ namespace GRC.KPIManagement
                  // Send organization-level update
                  if (kpi.OrganizationUnitId.HasValue)
                  {
-                     await _signalRService.SendOrganizationKPIUpdate(kpi.OrganizationUnitId.Value, new
+                     await _chatCommunicator.SendOrganizationKPIUpdate(kpi.OrganizationUnitId.Value, new
                      {
                          KPIId = kpi.Id,
                          Value = currentValue,

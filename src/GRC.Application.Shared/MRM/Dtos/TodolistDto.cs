@@ -586,6 +586,60 @@ namespace GRC.MRM.Dtos
         [Display(Name = "Tasks Status")]
         public string TasksStatus { get; set; }
 
-     
+
+    }
+
+    public class DashboardKPIDto
+    {
+        [Display(Name = "KPI ID")]
+        public int Id { get; set; }
+
+        [Display(Name = "KPI Name")]
+        public string KPIName { get; set; }
+
+        [Display(Name = "Description")]
+        public string Description { get; set; }
+
+        [Display(Name = "Category")]
+        public string Category { get; set; }
+
+        [Display(Name = "Department")]
+        public string Department { get; set; }
+
+        [Display(Name = "Frequency")]
+        public string Frequency { get; set; }
+
+        [Display(Name = "Metric")]
+        public string Metric { get; set; }
+
+        [Display(Name = "Assigned To")]
+        public string AssignedTo { get; set; }
+
+        [Display(Name = "Actual Value")]
+        public decimal? ActualValue { get; set; }
+
+        [Display(Name = "Target Value")]
+        public decimal? TargetValue { get; set; }
+
+        [Display(Name = "Start Value")]
+        public decimal? StartValue { get; set; }
+
+        [Display(Name = "Percentage")]
+        public decimal? Percentage { get; set; }
+
+        [Display(Name = "RAG Status")]
+        public string RAGStatus { get; set; }
+
+        [Display(Name = "Direction")]
+        public string Direction { get; set; }
+
+        [Display(Name = "Status")]
+        public string Status { get; set; }
+
+        [Display(Name = "Last Updated")]
+        public DateTime? LastUpdated { get; set; }
+
+        [Display(Name = "Creation Date")]
+        public DateTime? CreationDate { get; set; }
     }
 }

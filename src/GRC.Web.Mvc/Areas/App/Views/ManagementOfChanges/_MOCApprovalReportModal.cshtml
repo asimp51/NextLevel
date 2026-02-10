@@ -519,15 +519,13 @@
             {
                 foreach (var file in Model.MOCFiles)
                 {
-                    var fileIcon = file.FileExtension switch
-                    {
-                        ".pdf" => "fa-file-pdf text-danger",
-                        ".doc" or ".docx" => "fa-file-word text-primary",
-                        ".xls" or ".xlsx" => "fa-file-excel text-success",
-                        ".jpg" or ".jpeg" or ".png" => "fa-file-image text-info",
-                        ".ppt" or ".pptx" => "fa-file-powerpoint text-warning",
-                        _ => "fa-file text-secondary"
-                    };
+                    var ext = (file.FileExtension ?? "").ToLower();
+                    var fileIcon = "fa-file text-secondary";
+                    if (ext == ".pdf") { fileIcon = "fa-file-pdf text-danger"; }
+                    else if (ext == ".doc" || ext == ".docx") { fileIcon = "fa-file-word text-primary"; }
+                    else if (ext == ".xls" || ext == ".xlsx") { fileIcon = "fa-file-excel text-success"; }
+                    else if (ext == ".jpg" || ext == ".jpeg" || ext == ".png") { fileIcon = "fa-file-image text-info"; }
+                    else if (ext == ".ppt" || ext == ".pptx") { fileIcon = "fa-file-powerpoint text-warning"; }
 
                     <div class="file-item">
                         <i class="fa @fileIcon"></i>
@@ -564,18 +562,34 @@
         </div>
     </div>
 
-    <!-- Modal Footer with Approve/Reject -->
+    <!-- Modal Footer -->
     <div class="modal-footer" style="justify-content: space-between;">
         <button type="button" class="btn btn-secondary" data-dismiss="modal">
             <i class="fa fa-times"></i> @L("Close")
         </button>
-        <div>
-            <button type="button" class="btn btn-danger" id="btnRejectMOC">
-                <i class="fa fa-times-circle"></i> @L("Reject")
-            </button>
-            <button type="button" class="btn btn-success ml-2" id="btnApproveMOC">
-                <i class="fa fa-check-circle"></i> @L("Approve")
-            </button>
-        </div>
+
+        @if (Model.IsWorkflowComplete)
+        {
+            <span class="text-muted"><i class="fa fa-check-double"></i> @L("WorkflowCompleted")</span>
+        }
+        else if (Model.HasCurrentUserAlreadyActed)
+        {
+            <span class="text-muted"><i class="fa fa-check"></i> @L("YouHaveAlreadyResponded")</span>
+        }
+        else if (Model.IsCurrentUserActiveApprover)
+        {
+            <div>
+                <button type="button" class="btn btn-danger" id="btnRejectMOC">
+                    <i class="fa fa-times-circle"></i> @L("Reject")
+                </button>
+                <button type="button" class="btn btn-success ml-2" id="btnApproveMOC">
+                    <i class="fa fa-check-circle"></i> @L("Approve")
+                </button>
+            </div>
+        }
+        else
+        {
+            <span class="text-muted"><i class="fa fa-clock"></i> @L("WaitingForPreviousApprovers")</span>
+        }
     </div>
 </div>

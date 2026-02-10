@@ -2072,6 +2072,7 @@
 
 	  <text name="OpenCommunicationPanel">Open Communication Panel</text>
     <text name="CommunicationPanel">Communication Panel</text>
+	  <text name="HasCommunications">Has Communications</text>
 
     <text name="FreeStyle">Free Style</text>
     <text name="Tool">AI Assistance</text>
@@ -2738,6 +2739,7 @@
     <text name="ViewandSave">View and Save</text>
     <text name="Quarter">Quarter</text>
     <text name="Auditors">Auditors</text>
+    <text name="Auditor">Auditor</text>
     <text name="Auditee">Auditee</text>
     <text name="Workflows">Workflows</text>
 
@@ -3420,6 +3422,8 @@
     <text name="Yes">Yes</text>
     <text name="No">No</text>
     <text name="NotApplicable">Not Applicable</text>
+    <text name="InvolvedProcesses">Involved Processes</text>
+    <text name="SelectDepartmentFirst">Select Department First</text>
     <text name="NotAudited">Not Audited</text>
     <text name="Completionwith">Completion with</text>
 
@@ -4017,7 +4021,6 @@
     <text name="ProfilePicture_Warn_SizeLimit">Picture size must be smaller than {0}MB. Please select another file.</text>
     <text name="ProfilePicture_Warn_FileType">You can only select JPG/JPEG file. Please select another file.</text>
     <text name="BI Dashboard">BI Dashboard</text>
-	  <text name="Dashboard">Dashboard</text>
 
 	  <text name="DashboardHeaderInfo">statistics and reports</text>
     <text name="GoToApplication">Go to application</text>
@@ -4381,6 +4384,8 @@
     <text name="ErrorDeletingVersion">Error deleting version.</text>
     <text name="NoWorkflowFoundForThisDocument">No workflow found for this document.</text>
     <text name="NoWorkflowUsersFound">No workflow users found for this document.</text>
+    <text name="ApprovalStatusSummary">Approval Status Summary</text>
+    <text name="Waiting">Waiting</text>
     <text name="TargetUserNotFoundProbablyDeleted">Target user could not be found. It's probably deleted.</text>
     <text name="UserLockedOutMessage">The user account has been locked out. Please try again later.</text>
     <text name="SendSecurityCode">Send security code.</text>
@@ -5187,6 +5192,7 @@
     <text name="InternalAuditReport">Internal Audit Report</text>
     <text name="InternalAuditChecklist">Internal Audit Checklist</text>
     <text name="AuditChecklist">Audit Checklist</text>
+    <text name="CompleteAudit">Complete Audit</text>
     <text name="InternalAuditChecklistMaster">Internal Audit Checklist Master</text>
     <text name="Task">Task</text>
         <text name="AuditReport">Audit Report</text>
@@ -5728,6 +5734,9 @@
 	  <text name="NoDocumentsUploaded">No documents uploaded</text>
 	  <text name="WorkflowStatus">Workflow Status</text>
 	  <text name="NoActiveWorkflowStepForYou">No active workflow step for you</text>
+	  <text name="WorkflowCompleted">Workflow has been completed</text>
+	  <text name="YouHaveAlreadyResponded">You have already responded</text>
+	  <text name="WaitingForPreviousApprovers">Waiting for previous approvers</text>
 	  <text name="TrainingItems">Training Items</text>
 	  <text name="Trainees">Trainees</text>
 	  <text name="Until">Until</text>
@@ -6307,6 +6316,7 @@
 	  <text name="ReplySentSuccessfully">Reply sent successfully</text>
 	  <text name="ErrorSendingReply">Error sending reply</text>
 	  <text name="AcceptEvidenceConfirmMessage">Are you sure you want to accept this evidence? This will mark the question as compliant.</text>
+	  <text name="RejectEvidenceConfirmMessage">Are you sure you want to reject this evidence?</text>
 	  <text name="ErrorUpdatingStatus">Error updating status</text>
 	  <text name="PleaseEnterMessageForRequest">Please enter a message for your request</text>
 	  <text name="RequestSentSuccessfully">Request sent successfully</text>
@@ -6643,6 +6653,21 @@
 	  <text name="NoPublishedVersion">No published version available.</text>
 	  <text name="AllQuestionsMarkedRequired">{0} questions marked as required</text>
 	  <text name="AllQuestionsMarkedOptional">{0} questions marked as optional</text>
+
+	  <text name="ChartTest">Chart Test</text>
+	  <text name="SelectKPI">Select KPI</text>
+	  <text name="SelectKPIToViewChart">Select a KPI to view chart</text>
+	  <text name="Line">Line</text>
+	  <text name="Column">Column</text>
+	  <text name="Bar">Bar</text>
+	  <text name="Gauge">Gauge</text>
+	  <text name="CompareWith">Compare With</text>
+	  <text name="ShowTargetLine">Target Line</text>
+	  <text name="ShowAverageLine">Average Line</text>
+	  <text name="ShowCumulative">Cumulative</text>
+	  <text name="ShowDataLabels">Data Labels</text>
+	  <text name="KPICalculation">KPI Calculation</text>
+	  <text name="Dashboard">Dashboard</text>
 
   </texts>
 </localizationDictionary>

@@ -1972,6 +1972,7 @@
 
 		<text name="OpenCommunicationPanel">فتح لوحة التواصل</text>
 		<text name="CommunicationPanel">لوحة التواصل</text>
+		<text name="HasCommunications">يوجد تواصل</text>
 
 		<text name="FreeStyle">نمط حر</text>
 		<text name="Tool">المساعدة بالذكاء الاصطناعي</text>
@@ -2626,6 +2627,7 @@
 				<text name="ViewandSave">عرض وحفظ</text>
 				<text name="Quarter">ربع السنة</text>
 				<text name="Auditors">المدققون</text>
+				<text name="Auditor">المدقق</text>
 				<text name="Auditee">المدقق عليه</text>
 				<text name="Workflows">سير العمل</text>
 
@@ -3287,6 +3289,8 @@
 				<text name="Yes">نعم</text>
 				<text name="No">لا</text>
 				<text name="NotApplicable">غير قابل للتطبيق</text>
+				<text name="InvolvedProcesses">العمليات المعنية</text>
+				<text name="SelectDepartmentFirst">اختر القسم أولاً</text>
 				<text name="NotAudited">غير مدقق</text>
 				<text name="Completionwith">الإكمال مع</text>
 
@@ -3877,7 +3881,6 @@
 				<text name="ProfilePicture_Warn_SizeLimit">يجب أن يكون حجم الصورة أقل من {0} ميجابايت. يرجى اختيار ملف آخر.</text>
 				<text name="ProfilePicture_Warn_FileType">يمكنك فقط اختيار ملف JPG/JPEG. يرجى اختيار ملف آخر.</text>
 				<text name="BI Dashboard">لوحة تحكم BI</text>
-				<text name="Dashboard">لوحة التحكم</text>
 
 				<text name="DashboardHeaderInfo">الإحصائيات والتقارير</text>
 				<text name="GoToApplication">الانتقال إلى التطبيق</text>
@@ -4222,6 +4225,11 @@
 				<text name="ErrorDeletingVersion">خطأ في حذف الإصدار.</text>
 				<text name="NoWorkflowFoundForThisDocument">لم يتم العثور على سير عمل لهذا المستند.</text>
 				<text name="NoWorkflowUsersFound">لم يتم العثور على مستخدمين في سير العمل لهذا المستند.</text>
+				<text name="ApprovalStatusSummary">ملخص حالة الموافقة</text>
+				<text name="Waiting">في الانتظار</text>
+				<text name="WorkflowCompleted">تم اكتمال سير العمل</text>
+				<text name="YouHaveAlreadyResponded">لقد قمت بالرد بالفعل</text>
+				<text name="WaitingForPreviousApprovers">في انتظار الموافقين السابقين</text>
 				<text name="TargetUserNotFoundProbablyDeleted">تعذر العثور على المستخدم المستهدف. ربما تم حذفه.</text>
 				<text name="UserLockedOutMessage">تم قفل حساب المستخدم. يرجى المحاولة مرة أخرى لاحقًا.</text>
 				<text name="SendSecurityCode">إرسال رمز الأمان.</text>
@@ -5092,7 +5100,6 @@
 			<text name="ProfilePicture_Change_Error">تعذّر تغيير صورة ملفك الشخصي</text>
 			<text name="ProfilePicture_Warn_SizeLimit">يجب أن يكون حجم الصورة أصغر من {0} كيلوبايت يرجى تحديد ملف آخر</text>
 			<text name="ProfilePicture_Warn_FileType">  يرجى تحديد ملف آخر  JPG / JPEG  يمكنك فقط اختيار ملف</text>
-			<text name="Dashboard">لوحة القيادة</text>
 			<text name="DashboardHeaderInfo">الإحصاءات والتقارير</text>
 			<text name="GoToApplication">الى النظام</text>
 			<text name="TenantInformations">معلومات العميل</text>
@@ -8937,6 +8944,7 @@
 			<text name="InternalAuditReport">تقرير التدقيق الداخلي</text>
 			<text name="InternalAuditChecklist">قائمة مراجعة التدقيق الداخلي</text>
 			<text name="AuditChecklist">قائمة التدقيق</text>
+			<text name="CompleteAudit">إكمال التدقيق</text>
 			<text name="InternalAuditChecklistMaster">قائمة مراجعة التدقيق الداخلي الرئيسية</text>
 			<text name="Task">المهمة</text>
 			<text name="AuditReport">تقرير التدقيق</text>
@@ -9905,6 +9913,7 @@
 		<text name="ReplySentSuccessfully">تم إرسال الرد بنجاح</text>
 		<text name="ErrorSendingReply">خطأ في إرسال الرد</text>
 		<text name="AcceptEvidenceConfirmMessage">هل أنت متأكد من قبول هذا الدليل؟ سيتم تحديد السؤال كمتوافق.</text>
+		<text name="RejectEvidenceConfirmMessage">هل أنت متأكد من رفض هذا الدليل؟</text>
 		<text name="ErrorUpdatingStatus">خطأ في تحديث الحالة</text>
 		<text name="PleaseEnterMessageForRequest">يرجى إدخال رسالة لطلبك</text>
 		<text name="RequestSentSuccessfully">تم إرسال الطلب بنجاح</text>
@@ -10257,6 +10266,21 @@
 		<text name="TrainingItems">عناصر التدريب</text>
 		<text name="Trainees">المتدربون</text>
 		<text name="Until">حتى</text>
+
+		<text name="ChartTest">اختبار الرسم البياني</text>
+		<text name="SelectKPI">اختر مؤشر الأداء</text>
+		<text name="SelectKPIToViewChart">اختر مؤشر أداء لعرض الرسم البياني</text>
+		<text name="Line">خطي</text>
+		<text name="Column">أعمدة</text>
+		<text name="Bar">شريطي</text>
+		<text name="Gauge">مقياس</text>
+		<text name="CompareWith">مقارنة مع</text>
+		<text name="ShowTargetLine">خط الهدف</text>
+		<text name="ShowAverageLine">خط المتوسط</text>
+		<text name="ShowCumulative">تراكمي</text>
+		<text name="ShowDataLabels">تسميات البيانات</text>
+		<text name="KPICalculation">حساب مؤشرات الأداء</text>
+		<text name="Dashboard">لوحة المعلومات</text>
 
 	</texts>
 </localizationDictionary>

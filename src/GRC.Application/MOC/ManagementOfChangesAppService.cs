@@ -511,6 +511,7 @@ namespace GRC.MOC
                 if (Pf != null)
                 {
                     output.ManagementOfChange.FlowType = Pf.FlowType;
+                    output.ManagementOfChange.ProjectFileId = Pf.Id;
                 }
                 if (output.ManagementOfChange.AssignedToId != null)
                 {
@@ -562,15 +563,13 @@ namespace GRC.MOC
 
         public async Task<List<ManagementOfChangeUserLookupTableDto>> GetApprovedAndCurrentDocuments()
         {
-            // Get documents where ResolutionStatus = 2 (Approved) and CurrentFile = true and ModuleId = Document
             return await _projectFileRepository.GetAll()
                 .Where(pf => pf.ResolutionStatus == 2
-                    && pf.CurrentFile == true
-                    && pf.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Document)
+                    && pf.CurrentFile == true)
                 .Select(pf => new ManagementOfChangeUserLookupTableDto
                 {
                     Id = pf.RecordId ?? pf.Id,
-                    DisplayName = pf.DocumentName ?? pf.DocumentName ?? ""
+                    DisplayName = pf.DocumentName ?? ""
                 })
                 .OrderBy(d => d.DisplayName)
                 .ToListAsync();
@@ -630,11 +629,22 @@ namespace GRC.MOC
         [AbpAuthorize(AppPermissions.Pages_ManagementOfChanges_Edit)]
         protected virtual async Task<int> Update(CreateOrEditManagementOfChangeDto input)
         {
-          
+
                 var managementOfChange = await _managementOfChangeRepository.FirstOrDefaultAsync((int)input.Id);
+
+                // Preserve fields that should not be overwritten by the form
+                var originalCreatorUserId = managementOfChange.CreatorUserId;
+                var originalProjectFileId = managementOfChange.ProjectFileId;
+
                 if (input.Communicated != null)
                     input.CommunicatedTo = string.Join(",", input.Communicated);
                 ObjectMapper.Map(input, managementOfChange);
+
+                // Restore preserved fields
+                managementOfChange.CreatorUserId = originalCreatorUserId;
+                if (originalProjectFileId.HasValue)
+                    managementOfChange.ProjectFileId = originalProjectFileId;
+
                 return (int)input.Id;
             
            

@@ -153,6 +153,16 @@ namespace GRC.InternalAudit.Dtos
     }
 
     /// <summary>
+    /// Input for bulk updating communication status at the question level (Accept/Reject evidence)
+    /// </summary>
+    public class UpdateCommunicationStatusInput
+    {
+        public int InternalAuditPlanChecklistId { get; set; }
+        public string QuestionGuid { get; set; }
+        public string Status { get; set; } // "Approved" or "Rejected"
+    }
+
+    /// <summary>
     /// Input for soft deleting a communication (only sender can delete their own message)
     /// </summary>
     public class SoftDeleteCommunicationInput
@@ -283,6 +293,7 @@ namespace GRC.InternalAudit.Dtos
         public string CurrentStatus { get; set; }
         public List<CommunicationDto> Communications { get; set; }
         public List<StatusHistoryDto> StatusHistory { get; set; }
+        public bool IsAuditor { get; set; }
     }
 
     // ============================================

@@ -226,7 +226,7 @@ namespace GRC.Web.Areas.App
 
                 //if (userName == "Admin")
                 //{
-                e.Data = ObjectMapper.Map<List<DashboardTodolistDto>>(_storeProcedureRepository.GetStoreProcedureService1("KPIDashboard", parameters));
+                e.Data = ObjectMapper.Map<List<DashboardKPIDto>>(_storeProcedureRepository.GetStoreProcedureService1("KPIDashboard", parameters));
                 //}
                 //else if (userName == "User")
                 //{

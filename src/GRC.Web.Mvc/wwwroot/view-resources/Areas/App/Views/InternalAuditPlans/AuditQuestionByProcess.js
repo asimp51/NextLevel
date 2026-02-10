@@ -11,6 +11,7 @@
         var nonCompliantPages = [];  // FindingId = 2 (Red)
         var notApplicablePages = [];  // FindingId = 4 (Blue)
         var notAuditedPages = [];  // FindingId = 3 (Yellow)
+        var communicationPages = [];  // Pages with communication messages
         var isLoadingAnsweredPages = false; // Flag to prevent concurrent AJAX calls
         var isNavigating = false; // Flag to prevent concurrent navigation calls
 
@@ -62,11 +63,17 @@
                 }
             });
 
-            // Click anywhere in upload area to trigger file input
+            // Click anywhere in upload area to trigger file input (except the browse button which has its own handler)
             $uploadArea.on('click', function(e) {
-                if (!$(e.target).hasClass('custom-file-input') && !$(e.target).hasClass('custom-file-label') && !$(e.target).closest('.custom-file').length) {
+                if (!$(e.target).is('#evidenceBrowseBtn') && !$(e.target).closest('#evidenceBrowseBtn').length) {
                     $fileInput.trigger('click');
                 }
+            });
+
+            // Browse button click
+            $(document).on('click', '#evidenceBrowseBtn', function(e) {
+                e.stopPropagation();
+                $fileInput.trigger('click');
             });
         }
 
@@ -75,8 +82,12 @@
         // File input change handler - show selected files count
         $(document).on('change', '#evidenceFiles', function() {
             var filesCount = this.files ? this.files.length : 0;
-            var label = filesCount > 0 ? filesCount + ' ' + app.localize('FilesSelected') : app.localize('ChooseFiles');
-            $(this).next('.custom-file-label').html(label);
+            if (filesCount > 0) {
+                $('#evidenceFileCount').text(filesCount + ' ' + app.localize('FilesSelected'));
+                $('#evidenceSelectedFiles').show();
+            } else {
+                $('#evidenceSelectedFiles').hide();
+            }
         });
 
         // Upload files button click handler
@@ -139,7 +150,7 @@
 
                         // Clear file input
                         $('#evidenceFiles').val('');
-                        $('#evidenceFiles').next('.custom-file-label').html(app.localize('ChooseFiles'));
+                        $('#evidenceSelectedFiles').hide();
 
                         // Reload files list
                         loadEvidenceFiles();
@@ -413,6 +424,31 @@
             }
         }
 
+        // Update communication indicators on tabs and pagination when a message is sent/received
+        function updateCommunicationIndicators() {
+            // Add current page to communicationPages if not already there
+            if (communicationPages.indexOf(currentPage) === -1) {
+                communicationPages.push(currentPage);
+            }
+
+            // Re-render pagination to show chat icon on current page
+            renderPaginationControls();
+
+            // Update vertical tab (sub-clause/process) indicator
+            var activeVerticalTab = $('.vertical-nav .nav-link.active');
+            if (activeVerticalTab.length && !activeVerticalTab.find('.comm-indicator').length) {
+                activeVerticalTab.append('<i class="fal fa-comment-alt-lines comm-indicator ml-1"></i>');
+                activeVerticalTab.attr('data-has-communications', 'true');
+            }
+
+            // Update horizontal tab (department) indicator
+            var activeHorizontalTab = $('.horizontal-nav .nav-link.active');
+            if (activeHorizontalTab.length && !activeHorizontalTab.find('.comm-indicator').length) {
+                activeHorizontalTab.append('<i class="fal fa-comment-alt-lines comm-indicator ml-1"></i>');
+                activeHorizontalTab.attr('data-has-communications', 'true');
+            }
+        }
+
         // SignalR handler for real-time communication updates
         // Uses ABP event system - triggered by chat.signalr.js when getAuditCommunication is received
         abp.event.on('app.audit.communicationReceived', function(data) {
@@ -430,7 +466,15 @@
                 if (unreadCount > 0) {
                     $('#commUnreadBadge').text(unreadCount).show();
                 }
+
+                // Update communication indicators on tabs and pagination
+                updateCommunicationIndicators();
             }
+        });
+
+        // Also listen for when CommunicationPanel sends a message (local user)
+        abp.event.on('app.audit.communicationSent', function() {
+            updateCommunicationIndicators();
         });
 
         var config = {
@@ -907,6 +951,7 @@
                 nonCompliantPages = [];
                 notApplicablePages = [];
                 notAuditedPages = [];
+                communicationPages = [];
                 renderPaginationControls();
                 if (callback) callback();
                 return;
@@ -959,12 +1004,21 @@
                         } else {
                             notAuditedPages = [];
                         }
+
+                        if (Array.isArray(data.communicationPages)) {
+                            communicationPages = data.communicationPages;
+                        } else if (data.result && Array.isArray(data.result.communicationPages)) {
+                            communicationPages = data.result.communicationPages;
+                        } else {
+                            communicationPages = [];
+                        }
                     } else {
                         console.warn('GetAnsweredQuestionsForProcess returned unexpected data format:', data);
                         compliantPages = [];
                         nonCompliantPages = [];
                         notApplicablePages = [];
                         notAuditedPages = [];
+                        communicationPages = [];
                     }
 
                     console.log('Compliant pages (Green):', compliantPages);
@@ -983,6 +1037,7 @@
                     nonCompliantPages = [];
                     notApplicablePages = [];
                     notAuditedPages = [];
+                    communicationPages = [];
                     renderPaginationControls();
                     if (callback) callback();
 
@@ -1083,6 +1138,11 @@
                 isNotAudited = notAuditedPages.indexOf(pageNum) !== -1;
             }
 
+            var hasCommunication = false;
+            if (Array.isArray(communicationPages)) {
+                hasCommunication = communicationPages.indexOf(pageNum) !== -1;
+            }
+
             var btnClass = 'btn-default';
             var iconHtml = '';
 
@@ -1102,8 +1162,11 @@
                 iconHtml = '<i class="fal fa-exclamation-triangle page-warning"></i>';
             }
 
+            // Communication icon below page number
+            var commHtml = hasCommunication ? '<span class="page-comm-icon"><i class="fal fa-comment-alt-lines"></i></span>' : '';
+
             return '<button type="button" class="btn ' + btnClass + ' btn-pagination btn-page-num" data-page="' + pageNum + '">' +
-                iconHtml + pageNum + '</button>';
+                iconHtml + pageNum + commHtml + '</button>';
         }
 
         function navigateToPage(pageNumber) {

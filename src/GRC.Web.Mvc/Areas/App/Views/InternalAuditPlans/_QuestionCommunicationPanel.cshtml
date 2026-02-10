@@ -142,6 +142,20 @@
         color: #721c24;
     }
 
+    /* Per-message Accept/Reject action buttons */
+    .comm-msg-actions {
+        display: flex;
+        gap: 6px;
+        margin-top: 8px;
+        justify-content: flex-end;
+    }
+
+    .comm-msg-actions .btn {
+        padding: 2px 10px;
+        font-size: 11px;
+        border-radius: 12px;
+    }
+
     /* Reply Section */
     .comm-reply-section {
         border-top: 1px solid #e0e0e0;
@@ -435,6 +449,7 @@
         var _currentQuestionGuid = null;
         var _currentChecklistId = null;
         var _communications = [];
+        var _isAuditor = false; // Whether current user is Auditor for this plan
         var _mentionableUsers = []; // Users available for @@mention
         var _mentionedUsers = []; // Array to store multiple mentioned users [{userId, userName}, ...]
 
@@ -575,6 +590,16 @@
             }).done(function(result) {
                 // Service returns Communications (not items)
                 _communications = result.communications || result.items || [];
+                _isAuditor = result.isAuditor === true;
+
+                // Show/hide auditor-only buttons
+                if (_isAuditor) {
+                    $('#btnAcceptEvidence').show();
+                    $('#btnRequestMore').show();
+                } else {
+                    $('#btnAcceptEvidence').hide();
+                    $('#btnRequestMore').hide();
+                }
 
                 if (_communications.length === 0) {
                     showEmpty();
@@ -599,10 +624,12 @@
                 var messageClass = isSent ? 'sent' : 'received';
                 var profilePicUrl = '/Profile/GetProfilePictureByUser?userId=' + comm.senderId;
 
+                // Determine status from isApproved/isRejected booleans
                 var statusHtml = '';
-                if (comm.approvalStatus) {
-                    var statusClass = comm.approvalStatus.toLowerCase();
-                    statusHtml = '<span class="comm-status ' + statusClass + '">' + comm.approvalStatus + '</span>';
+                if (comm.isApproved === true) {
+                    statusHtml = '<span class="comm-status approved">@L("Approved")</span>';
+                } else if (comm.isRejected === true) {
+                    statusHtml = '<span class="comm-status rejected">@L("Rejected")</span>';
                 }
 
                 var filesHtml = '';
@@ -617,6 +644,20 @@
                     filesHtml += '</div>';
                 }
 
+                // Per-message Accept/Reject buttons (only for Auditors, received messages with evidence files, not yet approved/rejected)
+                var actionsHtml = '';
+                var hasFiles = comm.files && comm.files.length > 0;
+                if (_isAuditor && !isSent && hasFiles && comm.isApproved !== true && comm.isRejected !== true && comm.chatGuid) {
+                    actionsHtml = '<div class="comm-msg-actions">';
+                    actionsHtml += '<button type="button" class="btn btn-outline-success btn-approve-msg" data-chat-guid="' + comm.chatGuid + '" title="@L("Approve")">';
+                    actionsHtml += '<i class="fal fa-check mr-1"></i>@L("Approve")';
+                    actionsHtml += '</button>';
+                    actionsHtml += '<button type="button" class="btn btn-outline-danger btn-reject-msg" data-chat-guid="' + comm.chatGuid + '" title="@L("Reject")">';
+                    actionsHtml += '<i class="fal fa-times mr-1"></i>@L("Reject")';
+                    actionsHtml += '</button>';
+                    actionsHtml += '</div>';
+                }
+
                 var messageHtml = `
                     <div class="comm-message ${messageClass}">
                         ${statusHtml}
@@ -625,7 +666,7 @@
                                 <img src="${profilePicUrl}" alt="${comm.senderName}" onerror="this.src='/Common/Images/default-profile-picture.png'">
                                 <div>
                                     <div class="comm-sender-name">${comm.senderName}</div>
-                                    <div class="comm-sender-role">${isSent ? '@L("You")' : (comm.senderRole || '@L("Auditee")')}</div>
+                                    <div class="comm-sender-role">${isSent ? '@L("You")' : (comm.senderRole === 'Auditor' ? '@L("Auditor")' : '@L("Auditee")')}</div>
                                 </div>
                             </div>
                             <div class="comm-time">
@@ -634,10 +675,21 @@
                         </div>
                         <div class="comm-body">${escapeHtml(comm.message)}</div>
                         ${filesHtml}
+                        ${actionsHtml}
                     </div>
                 `;
 
                 $timeline.append(messageHtml);
+            });
+
+            // Bind per-message approve/reject click handlers
+            $timeline.find('.btn-approve-msg').off('click').on('click', function() {
+                var chatGuid = $(this).data('chat-guid');
+                approveMessage(chatGuid);
+            });
+            $timeline.find('.btn-reject-msg').off('click').on('click', function() {
+                var chatGuid = $(this).data('chat-guid');
+                rejectMessage(chatGuid);
             });
 
             // Scroll to bottom
@@ -864,6 +916,8 @@
                         _mentionedUsers = [];
                         updateMentionBadges();
                         loadCommunications(); // Reload to show new message
+                        // Notify parent page to update communication indicators
+                        abp.event.trigger('app.audit.communicationSent');
                     },
                     error: function(xhr, status, error) {
                         console.error('Error sending reply with files:', error);
@@ -898,6 +952,8 @@
                     _mentionedUsers = [];
                     updateMentionBadges();
                     loadCommunications(); // Reload to show new message
+                    // Notify parent page to update communication indicators
+                    abp.event.trigger('app.audit.communicationSent');
                 }).fail(function(error) {
                     console.error('Error sending reply:', error);
                     abp.message.error('@L("ErrorSendingReply")');
@@ -926,6 +982,50 @@
                             loadCommunications();
                         }).fail(function(error) {
                             console.error('Error accepting evidence:', error);
+                            abp.message.error('@L("ErrorUpdatingStatus")');
+                        }).always(function() {
+                            abp.ui.clearBusy('#communicationPanel');
+                        });
+                    }
+                }
+            );
+        }
+
+        // Per-message approve (chat-level)
+        function approveMessage(chatGuid) {
+            abp.ui.setBusy('#communicationPanel');
+            _auditQuestionJsonService.approveCommunication({
+                internalAuditPlanChecklistId: _currentChecklistId,
+                questionGuid: _currentQuestionGuid,
+                chatGuid: chatGuid
+            }).done(function() {
+                abp.notify.success('@L("Approved")');
+                loadCommunications();
+            }).fail(function(error) {
+                console.error('Error approving message:', error);
+                abp.message.error('@L("ErrorUpdatingStatus")');
+            }).always(function() {
+                abp.ui.clearBusy('#communicationPanel');
+            });
+        }
+
+        // Per-message reject (chat-level)
+        function rejectMessage(chatGuid) {
+            abp.message.confirm(
+                '@L("RejectEvidenceConfirmMessage")',
+                '@L("AreYouSure")',
+                function(isConfirmed) {
+                    if (isConfirmed) {
+                        abp.ui.setBusy('#communicationPanel');
+                        _auditQuestionJsonService.rejectCommunication({
+                            internalAuditPlanChecklistId: _currentChecklistId,
+                            questionGuid: _currentQuestionGuid,
+                            chatGuid: chatGuid
+                        }).done(function() {
+                            abp.notify.success('@L("Rejected")');
+                            loadCommunications();
+                        }).fail(function(error) {
+                            console.error('Error rejecting message:', error);
                             abp.message.error('@L("ErrorUpdatingStatus")');
                         }).always(function() {
                             abp.ui.clearBusy('#communicationPanel');
@@ -987,6 +1087,8 @@
                         _mentionedUsers = [];
                         updateMentionBadges();
                         loadCommunications();
+                        // Notify parent page to update communication indicators
+                        abp.event.trigger('app.audit.communicationSent');
                     },
                     error: function(xhr, status, error) {
                         console.error('Error requesting more info with files:', error);
@@ -1022,6 +1124,8 @@
                     _mentionedUsers = [];
                     updateMentionBadges();
                     loadCommunications();
+                    // Notify parent page to update communication indicators
+                    abp.event.trigger('app.audit.communicationSent');
                 }).fail(function(error) {
                     console.error('Error requesting more info:', error);
                     abp.message.error('@L("ErrorSendingRequest")');

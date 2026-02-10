@@ -933,6 +933,11 @@ namespace GRC.InternalAudit
                                                 break;
                                         }
                                     }
+                                    // Check if question has communications
+                                    if (question.Communications != null && question.Communications.Count > 0)
+                                    {
+                                        result.CommunicationPages.Add(pageNum);
+                                    }
                                     pageNum++;
                                 }
                                 break;
@@ -2485,6 +2490,11 @@ namespace GRC.InternalAudit
                                                 break;
                                         }
                                     }
+                                    // Check if question has communications
+                                    if (question.Communications != null && question.Communications.Count > 0)
+                                    {
+                                        result.CommunicationPages.Add(pageNum);
+                                    }
                                     pageNum++;
                                 }
                                 break;
@@ -3009,8 +3019,11 @@ namespace GRC.InternalAudit
 
             [JsonProperty("reportFinding")]
             public bool ReportFinding { get; set; }
+
+            [JsonProperty("communications", NullValueHandling = NullValueHandling.Ignore)]
+            public List<CommunicationDto> Communications { get; set; }
         }
-      
+
         // Add this DTO class inside InternalAuditPlansAppService to represent Department with Processes for JSON deserialization
         public class DepartmentDto
         {

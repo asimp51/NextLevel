@@ -297,8 +297,8 @@
     }
     .upload-area {
         border: 2px dashed #dee2e6;
-        border-radius: 8px;
-        padding: 25px;
+        border-radius: 6px;
+        padding: 15px;
         background: #f8f9fa;
         transition: all 0.3s ease;
         cursor: pointer;
@@ -308,7 +308,7 @@
         background: #e8f4ff;
     }
     .upload-area.drag-over {
-        transform: scale(1.02);
+        transform: scale(1.01);
     }
 
     /* View Toggle Styles */
@@ -431,24 +431,6 @@
         <!-- Checklist Progress - Inline (replaced ViewComponent for performance) -->
         <div class="panel-hdr">
             <h2></h2>
-            @if (Model.SaveToJson)
-            {
-                <!-- Overall Audit Progress (JSON-based checklists only) -->
-                <div class="d-flex align-items-center mr-4">
-                    <span class="text-muted mr-2" style="font-size: 12px; white-space: nowrap;">@L("OverallAuditProgress"):</span>
-                    <div class="progress progress-md rounded bg-success-200" style="width: 120px; height: 20px;">
-                        <div id="OverallAuditProgress" class="progress-bar progress-bar-striped bg-success progress-bar-animated"
-                             role="progressbar"
-                             style="width: @Model.OverallCompletionPercent%;"
-                             aria-valuenow="@Model.OverallCompletionPercent"
-                             aria-valuemin="0"
-                             aria-valuemax="100">
-                            @Model.OverallCompletionPercent%
-                        </div>
-                    </div>
-                    <span class="ml-2 text-muted" style="font-size: 11px;">(@Model.OverallAnsweredQuestions/@Model.OverallTotalQuestions)</span>
-                </div>
-            }
             <div class="progress progress-md mr-3 width-sm rounded bg-warning-200">
                 <div id="ChecklistProgress" class="progress-bar progress-bar-striped bg-primary-500 progress-bar-animated"
                      role="progressbar"
@@ -598,17 +580,22 @@
                                                 <!-- Drag and Drop Zone with File Input -->
                                                 <div class="file-upload-zone" id="evidenceUploadZone">
                                                     <div class="upload-area" id="evidenceDropArea">
-                                                        <i class="fal fa-cloud-upload fa-2x text-muted mb-2"></i>
-                                                        <p class="mb-2">@L("DragAndDropFilesHere")</p>
-                                                        <span class="text-muted">@L("Or")</span>
-                                                        <div class="custom-file mt-2" style="max-width: 300px; margin: 0 auto;">
-                                                            <input type="file" class="custom-file-input" id="evidenceFiles" name="evidenceFiles" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png">
-                                                            <label class="custom-file-label" for="evidenceFiles">@L("ChooseFiles")</label>
+                                                        <i class="fal fa-cloud-upload fa-2x text-muted"></i>
+                                                        <p class="mb-1 mt-1">@L("DragAndDropFilesHere")</p>
+                                                        <span class="text-muted" style="font-size: 12px;">@L("Or")</span>
+                                                        <div class="mt-1">
+                                                            <input type="file" id="evidenceFiles" name="evidenceFiles" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" style="display: none;">
+                                                            <button type="button" class="btn btn-outline-primary btn-sm" id="evidenceBrowseBtn">
+                                                                <i class="fal fa-folder-open mr-1"></i> @L("ChooseFiles")
+                                                            </button>
                                                         </div>
-                                                        <small class="form-text text-muted mt-2">@L("AllowedFileTypes"): PDF, Word, Excel, Images (Max 10MB each)</small>
+                                                        <small class="form-text text-muted mt-1" style="font-size: 11px;">PDF, Word, Excel, Images (Max 10MB)</small>
+                                                        <div id="evidenceSelectedFiles" class="mt-1" style="font-size: 12px; color: #28a745; display: none;">
+                                                            <i class="fa fa-check-circle mr-1"></i><span id="evidenceFileCount"></span>
+                                                        </div>
                                                     </div>
                                                     <button type="button" class="btn btn-primary btn-sm mt-2" id="uploadFilesBtn">
-                                                        <i class="fal fa-upload"></i> @L("Upload")
+                                                        <i class="fal fa-upload mr-1"></i> @L("Upload")
                                                     </button>
                                                 </div>
                                             </div>
@@ -989,19 +976,17 @@
         overallCompletionPercent: @Model.OverallCompletionPercent
     };
 
-    // Update overall progress bar if JSON-based checklist
+    // Update overall progress bar if JSON-based checklist (progress bar lives in parent page)
     if (window.AuditQuestionPaginationData.saveToJson) {
         var overallPercent = window.AuditQuestionPaginationData.overallCompletionPercent;
+        var $container = $('#OverallAuditProgressContainer');
         var $progressBar = $('#OverallAuditProgress');
         if ($progressBar.length) {
+            $container.css('display', 'flex');
             $progressBar.css('width', overallPercent + '%')
                        .attr('aria-valuenow', overallPercent)
                        .text(overallPercent + '%');
-            // Update the count display
-            var $countDisplay = $progressBar.parent().next('span');
-            if ($countDisplay.length) {
-                $countDisplay.text('(' + window.AuditQuestionPaginationData.overallAnsweredQuestions + '/' + window.AuditQuestionPaginationData.overallTotalQuestions + ')');
-            }
+            $('#OverallAuditProgressCount').text('(' + window.AuditQuestionPaginationData.overallAnsweredQuestions + '/' + window.AuditQuestionPaginationData.overallTotalQuestions + ')');
         }
     }
 

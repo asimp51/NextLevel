@@ -761,6 +761,49 @@ html[lang="ar-SA"] h2.resp-accordion .resp-arrow {
         flex-direction: row !important;
     }
 
+/* ========================================================================
+   Communication Indicator Icons
+   ======================================================================== */
+
+/* Chat icon on tabs indicating questions with communications */
+.comm-indicator {
+    color: #17a2b8;
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+/* Active tab: white icon */
+.horizontal-nav .nav-link.active .comm-indicator,
+.vertical-nav .nav-link.active .comm-indicator {
+    color: white;
+}
+
+/* Hover state */
+.horizontal-nav .nav-link:hover:not(.active) .comm-indicator {
+    color: #0d8aa8;
+}
+
+/* Chat icon on pagination buttons */
+.page-comm-icon {
+    display: block;
+    font-size: 8px;
+    line-height: 1;
+    margin-top: 1px;
+    color: #17a2b8;
+}
+
+/* On colored pagination buttons, use white icon */
+.btn-answered .page-comm-icon,
+.btn-noncompliant .page-comm-icon,
+.btn-notapplicable .page-comm-icon {
+    color: white;
+}
+
+/* On yellow pagination buttons, use dark icon */
+.btn-notaudited .page-comm-icon {
+    color: #333;
+}
+
 /* Manual RTL override */
 .force-rtl {
     direction: rtl !important;

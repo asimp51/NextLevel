@@ -10,5 +10,7 @@ namespace GRC.KPIManagement.Dtos
 
         public string OrganizationUnitDisplayName { get; set; }
 
+        public bool HasEntries { get; set; }
+
     }
 }

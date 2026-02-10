@@ -138,6 +138,7 @@ namespace GRC.Web.Areas.App.Controllers
 				KPIlistUserList = await _kpIsAppService.UserListWithDepartment(),
                 KPICategoryList = await _kpIsAppService.GetAllKPICategoryForTableDropdown(),
                 KPIList= await _kpIsAppService.GetAllKPITableDropdown(),
+                HasEntries = getKPIForEditOutput.HasEntries,
             };
 
             return PartialView("_CreateOrEditModal", viewModel);
@@ -2318,6 +2319,19 @@ Replace the placeholders [KPI Name], [Frequency], and [Description] with actual 
                 : GRCDashboardCustomizationConsts.DashboardNames.DefaultKPIDashboard;
 
             return await GetPartialView(targetDashboard);
+        }
+
+        [HttpPost]
+        public async Task<PartialViewResult> GetChartTest()
+        {
+            var kpiList = await _kpIsAppService.GetAllKPITableDropdown();
+            var model = new ChartTestViewModel
+            {
+                KPIList = kpiList,
+                DefaultStartDate = DateTime.Now.AddMonths(-12),
+                DefaultEndDate = DateTime.Now
+            };
+            return PartialView("_ChartTest", model);
         }
 
         public PartialViewResult LinkedKPIRiskModel(int? RiskId)

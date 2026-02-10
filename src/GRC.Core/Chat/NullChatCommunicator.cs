@@ -60,5 +60,25 @@ namespace GRC.Chat
         {
             await Task.CompletedTask;
         }
+
+        public async Task SendKPIUpdate(int kpiId, object kpiData)
+        {
+            await Task.CompletedTask;
+        }
+
+        public async Task SendKPIAlert(int kpiId, string alertType, string message)
+        {
+            await Task.CompletedTask;
+        }
+
+        public async Task SendOrganizationKPIUpdate(long organizationUnitId, object kpiData)
+        {
+            await Task.CompletedTask;
+        }
+
+        public async Task SendKPIDashboardUpdate(object dashboardData)
+        {
+            await Task.CompletedTask;
+        }
     }
 }

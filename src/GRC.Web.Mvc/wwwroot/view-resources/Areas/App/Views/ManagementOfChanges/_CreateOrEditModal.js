@@ -52,10 +52,181 @@
 
         }
 
+        // ProjectFiles service for workflow
+        var _projectFilesService = abp.services.app.projectFiles;
+
         // Global variables for data
         var projectFileUserList = [];
         var managementOfChangeCommunicated = [];
         var mocAllFiles = []; // For file uploads
+
+        // ============= WORKFLOW VISUALIZER FUNCTIONS =============
+        function getInitials(name) {
+            if (!name) return '?';
+            var names = name.trim().split(' ');
+            if (names.length >= 2) {
+                return (names[0][0] + names[names.length - 1][0]).toUpperCase();
+            }
+            return name.substring(0, 2).toUpperCase();
+        }
+
+        function generateAvatarHtml(userId, userName) {
+            var initials = getInitials(userName);
+            var profilePicUrl = '/Profile/GetProfilePictureByUser?userId=' + userId;
+            return '<div class="avatar">' +
+                   '<img src="' + profilePicUrl + '" alt="' + userName + '" ' +
+                   'onerror="this.style.display=\'none\'; this.nextElementSibling.style.display=\'flex\';" />' +
+                   '<div class="avatar-initials" style="display:none;">' + initials + '</div>' +
+                   '</div>';
+        }
+
+        function getStageStatus(stage) {
+            if (!stage.steps || stage.steps.length === 0) return 'pending';
+            var allCompleted = stage.steps.every(function (step) { return step.status === 1 || step.status === 2; });
+            var anyStarted = stage.steps.some(function (step) { return step.status === 1 || step.status === 2 || step.activateFlow === true; });
+            if (allCompleted) return 'completed';
+            if (anyStarted) return 'inprogress';
+            return 'pending';
+        }
+
+        function generateCustomWorkflowPreview(definition) {
+            if (!definition || !definition.stages || definition.stages.length === 0) {
+                return '<div class="text-center text-muted py-3"><i class="fas fa-sitemap fa-2x mb-2 d-block"></i><p>' + app.localize('NoWorkflowConfigured') + '</p></div>';
+            }
+            var html = '';
+            definition.stages.forEach(function (stage) {
+                var stageStatus = getStageStatus(stage);
+                var statusBadgeClass = stageStatus === 'completed' ? 'pf-badge-success' :
+                                       stageStatus === 'inprogress' ? 'pf-badge-warning' : 'pf-badge-secondary';
+                var statusText = stageStatus === 'completed' ? app.localize('Completed') :
+                                 stageStatus === 'inprogress' ? app.localize('InProgress') : app.localize('Pending');
+                var stageType = stage.isParallelStage ? app.localize('ParallelApproval') : app.localize('SerialApproval');
+
+                html += '<div class="workflow-stage">';
+                html += '<div class="stage-header">';
+                html += '<div>';
+                html += '<div class="stage-title">' + app.localize('Stage') + ' ' + stage.stageNumber + (stage.stageName ? ': ' + stage.stageName : '') + '</div>';
+                html += '<div class="stage-type">' + stageType + '</div>';
+                html += '</div>';
+                html += '<span class="pf-badge ' + statusBadgeClass + '">' + statusText + '</span>';
+                html += '</div>';
+                html += '<div class="approvers-list">';
+
+                stage.steps.forEach(function (step) {
+                    var itemClass = 'approver-item';
+                    var stepStatusText = app.localize('Pending');
+                    if (step.status === 1) {
+                        itemClass += ' approved';
+                        stepStatusText = app.localize('Approved');
+                        if (step.actionDate) stepStatusText += ' ' + app.localize('On') + ' ' + moment(step.actionDate).format('MMM DD, YYYY');
+                    } else if (step.status === 2) {
+                        itemClass += ' rejected';
+                        stepStatusText = app.localize('Rejected');
+                        if (step.actionDate) stepStatusText += ' ' + app.localize('On') + ' ' + moment(step.actionDate).format('MMM DD, YYYY');
+                    } else {
+                        itemClass += ' pending';
+                    }
+                    html += '<div class="' + itemClass + '">';
+                    html += generateAvatarHtml(step.userId, step.userName);
+                    html += '<div class="approver-info">';
+                    html += '<div class="approver-name">' + step.userName + '</div>';
+                    html += '<div class="approver-status">' + stepStatusText + '</div>';
+                    html += '</div>';
+                    html += '</div>';
+                });
+
+                html += '</div>'; // approvers-list
+                html += '</div>'; // workflow-stage
+            });
+            return html;
+        }
+
+        function generateParallelWorkflowPreview(definition) {
+            if (!definition || !definition.stages || definition.stages.length === 0) return '';
+            var html = '<div class="workflow-stage">';
+            html += '<div class="stage-header"><div>';
+            html += '<div class="stage-title"><i class="fas fa-users mr-2"></i>' + app.localize('AllApprovers') + '</div>';
+            html += '<div class="stage-type">' + app.localize('AllApproversActSimultaneously') + '</div>';
+            html += '</div></div>';
+            html += '<div class="approvers-list">';
+            definition.stages.forEach(function (stage) {
+                stage.steps.forEach(function (step) {
+                    var itemClass = 'approver-item';
+                    var statusText = app.localize('Pending');
+                    if (step.status === 1) { itemClass += ' approved'; statusText = app.localize('Approved'); if (step.actionDate) statusText += ' ' + app.localize('On') + ' ' + moment(step.actionDate).format('MMM DD, YYYY'); }
+                    else if (step.status === 2) { itemClass += ' rejected'; statusText = app.localize('Rejected'); if (step.actionDate) statusText += ' ' + app.localize('On') + ' ' + moment(step.actionDate).format('MMM DD, YYYY'); }
+                    else { itemClass += ' pending'; }
+                    html += '<div class="' + itemClass + '">' + generateAvatarHtml(step.userId, step.userName) + '<div class="approver-info"><div class="approver-name">' + step.userName + '</div><div class="approver-status">' + statusText + '</div></div></div>';
+                });
+            });
+            html += '</div></div>';
+            return html;
+        }
+
+        function generateSerialWorkflowPreview(definition) {
+            if (!definition || !definition.stages || definition.stages.length === 0) return '';
+            var html = '<div class="workflow-stage">';
+            html += '<div class="stage-header"><div>';
+            html += '<div class="stage-title"><i class="fas fa-arrow-right mr-2"></i>' + app.localize('ApprovalSequence') + '</div>';
+            html += '<div class="stage-type">' + app.localize('ApproversActOneAfterAnother') + '</div>';
+            html += '</div></div>';
+            html += '<div class="approvers-list">';
+            var stepNumber = 1;
+            definition.stages.forEach(function (stage) {
+                stage.steps.forEach(function (step) {
+                    var itemClass = 'approver-item';
+                    var statusText = app.localize('Pending');
+                    if (step.status === 1) { itemClass += ' approved'; statusText = app.localize('Approved'); if (step.actionDate) statusText += ' ' + app.localize('On') + ' ' + moment(step.actionDate).format('MMM DD, YYYY'); }
+                    else if (step.status === 2) { itemClass += ' rejected'; statusText = app.localize('Rejected'); if (step.actionDate) statusText += ' ' + app.localize('On') + ' ' + moment(step.actionDate).format('MMM DD, YYYY'); }
+                    else { itemClass += ' pending'; }
+                    html += '<div class="' + itemClass + '"><div class="avatar avatar-initials" style="background-color: #341F97; display:flex;">' + stepNumber + '</div><div class="approver-info"><div class="approver-name">' + step.userName + '</div><div class="approver-status">' + statusText + '</div></div></div>';
+                    stepNumber++;
+                });
+            });
+            html += '</div></div>';
+            return html;
+        }
+
+        function loadMOCWorkflowVisualizer(projectFileId, flowType) {
+            var $diagram = $('#moc-workflow-diagram');
+            var $noMsg = $('#moc-no-workflow-message');
+            var $badge = $('#moc-workflow-type-badge');
+
+            $diagram.html('<div class="text-center py-3"><i class="fas fa-spinner fa-spin fa-2x"></i></div>');
+            $noMsg.hide();
+            $badge.hide();
+
+            _projectFilesService.getWorkflowDefinition(parseInt(projectFileId))
+                .done(function (workflowDef) {
+                    if (workflowDef && workflowDef.stages && workflowDef.stages.length > 0) {
+                        var workflowTypeNames = { 1: app.localize('Approval'), 2: app.localize('Acknowledgement'), 3: app.localize('Review'), 4: app.localize('ESign'), 5: app.localize('DocuSign'), 6: app.localize('EID') };
+                        var typeName = workflowTypeNames[workflowDef.workflowType] || app.localize('CustomWorkflow');
+
+                        $badge.text(app.localize('WorkflowType') + ': ' + typeName).show();
+
+                        var diagram = '';
+                        if (flowType === 3) {
+                            diagram = generateCustomWorkflowPreview(workflowDef);
+                        } else if (flowType === 1) {
+                            diagram = generateParallelWorkflowPreview(workflowDef);
+                        } else if (flowType === 2) {
+                            diagram = generateSerialWorkflowPreview(workflowDef);
+                        }
+
+                        $diagram.html(diagram);
+                        $noMsg.hide();
+                    } else {
+                        $diagram.empty();
+                        $badge.hide();
+                        $noMsg.show();
+                    }
+                })
+                .fail(function () {
+                    $diagram.empty();
+                    $badge.hide();
+                    $noMsg.show();
+                });
+        }
         
         // Template functions for DropDownTree
         function conditionalTemplate(data) {
@@ -406,12 +577,16 @@
                 var selectedText = $("#ManagementOfChange_TypeOfChangeId").find('option:selected').text().toLowerCase();
 
                 // Get all conditional containers
+                var departmentContainer = $("#department-container");
+                var processContainer = $("#process-container");
                 var documentContainer = $("#document-container");
                 var vendorContainer = $("#vendor-container");
                 var softwareContainer = $("#software-container");
                 var personnelContainer = $("#personnel-container");
 
                 // Hide all conditional fields first
+                departmentContainer.hide();
+                processContainer.hide();
                 documentContainer.hide();
                 vendorContainer.hide();
                 softwareContainer.hide();
@@ -423,6 +598,27 @@
 
                 // Show specific fields based on Type of Change
                 if (selectedText) {
+                    // Determine Department and Process visibility
+                    if (selectedText.includes('org structure')) {
+                        // Org Structure → hide both Department and Processes
+                        if (isNewRecord) {
+                            $("#ManagementOfChange_OrganizationUnitId").val('').trigger('change');
+                            $("#mocProcesses").val(null).trigger('change');
+                            $("#ManagementOfChange_ProcessIds").val('');
+                        }
+                    } else if (selectedText.includes('personnel') || selectedText.includes('leadership')) {
+                        // Personnel/Leadership → show Department, hide Processes
+                        departmentContainer.show();
+                        if (isNewRecord) {
+                            $("#mocProcesses").val(null).trigger('change');
+                            $("#ManagementOfChange_ProcessIds").val('');
+                        }
+                    } else {
+                        // All other types → show both Department and Processes
+                        departmentContainer.show();
+                        processContainer.show();
+                    }
+
                     // Document Change → Show Document dropdown
                     if (selectedText.includes('document')) {
                         documentContainer.show();
@@ -563,42 +759,16 @@
                 }
             });
             
-            // Handle OrganizationUnit change to filter BIProcess
+            // Handle OrganizationUnit change to filter BIProcess by department
             $("#ManagementOfChange_OrganizationUnitId").change(function() {
                 var selectedOrganizationUnitId = $(this).val();
-                var processDropdown = $("#ManagementOfChange_ProcessId");
-
-                // Clear current options
-                processDropdown.empty().append('<option value="">Select Process</option>');
-
                 if (selectedOrganizationUnitId && selectedOrganizationUnitId !== '') {
-                    // Show loading indicator
-                    processDropdown.prop('disabled', true);
-
-                    // Make AJAX call to get filtered processes
-                    $.ajax({
-                        url: abp.appPath + 'App/ManagementOfChanges/GetBIProcessesByOrganizationUnit',
-                        type: 'GET',
-                        data: { organizationUnitId: selectedOrganizationUnitId },
-                        success: function (result) {
-                            // Clear loading and enable dropdown
-                            processDropdown.prop('disabled', false);
-
-                            // Add filtered options
-                            $.each(result.result, function(index, item) {
-                                processDropdown.append(
-                                    $('<option></option>').val(item.id).text(item.displayName)
-                                );
-                            });
-                        },
-                        error: function() {
-                            processDropdown.prop('disabled', false);
-                            abp.notify.error('Error loading Processes');
-                        }
-                    });
+                    loadMOCProcessesForDepartments([selectedOrganizationUnitId]);
                 } else {
-                    // If no OrganizationUnit selected, disable Process
-                    processDropdown.prop('disabled', true);
+                    $('#mocProcesses').prop('disabled', true);
+                    $('#mocProcesses').empty().append('<option value="">' + app.localize('SelectDepartmentFirst') + '</option>');
+                    $('#mocProcesses').append('<option value="-1">' + app.localize('NotApplicable') + '</option>');
+                    $('#mocProcesses').trigger('change');
                 }
             });
             
@@ -707,11 +877,11 @@
                                 <div class="col-md-6">
                                     <div class="form-group">
                                         <label>${app.localize('ImpactLevel')}</label>
-                                        <select class="form-control impact-level" data-index="${itemIndex}">
-                                            <option value="0">${app.localize('NoImpact')}</option>
-                                            <option value="1">${app.localize('Low')}</option>
-                                            <option value="2">${app.localize('Medium')}</option>
-                                            <option value="3">${app.localize('High')}</option>
+                                        <select class="form-control impact-level impact-level-badge impact-level-0" data-index="${itemIndex}">
+                                            <option value="0">&#9679; ${app.localize('NoImpact')}</option>
+                                            <option value="1">&#9679; ${app.localize('Low')}</option>
+                                            <option value="2">&#9679; ${app.localize('Medium')}</option>
+                                            <option value="3">&#9679; ${app.localize('High')}</option>
                                         </select>
                                     </div>
                                 </div>
@@ -744,6 +914,9 @@
                     updateImpactItemsJson();
                     updateImpactChart();
                 }
+                // Update color badge class
+                $(this).removeClass('impact-level-0 impact-level-1 impact-level-2 impact-level-3')
+                       .addClass('impact-level-' + $(this).val());
             });
 
             // Update impactItems array when comments change
@@ -802,11 +975,11 @@
                             <div class="row mt-2">
                                 <div class="col-md-6">
                                     <label class="form-label">Impact Level</label>
-                                    <select class="form-control impact-level" name="impactItems[].impactLevel">
-                                        <option value="none">No Impact</option>
-                                        <option value="low">Low Impact</option>
-                                        <option value="medium">Medium Impact</option>
-                                        <option value="high">High Impact</option>
+                                    <select class="form-control impact-level impact-level-badge impact-level-0" name="impactItems[].impactLevel">
+                                        <option value="none">&#9679; No Impact</option>
+                                        <option value="low">&#9679; Low Impact</option>
+                                        <option value="medium">&#9679; Medium Impact</option>
+                                        <option value="high">&#9679; High Impact</option>
                                     </select>
                                 </div>
                                 <div class="col-md-6">
@@ -847,95 +1020,17 @@
             // Update impact level selection (for legacy items with dropdowns)
             $(document).on('change', '.impact-level', function() {
                 updateImpactChart();
+                // Update color badge class
+                var val = $(this).val();
+                var levelClass = val === 'low' || val === '1' ? 'impact-level-1'
+                    : val === 'medium' || val === '2' ? 'impact-level-2'
+                    : val === 'high' || val === '3' ? 'impact-level-3'
+                    : 'impact-level-0';
+                $(this).removeClass('impact-level-0 impact-level-1 impact-level-2 impact-level-3')
+                       .addClass(levelClass);
             });
 
-            // Update impact chart
-            function updateImpactChart() {
-                // Count impact items by category
-                var categoryCount = {};
-
-                // Support both old .impact-item and new .impact-item-card
-                $('.impact-item, .impact-item-card').each(function() {
-                    var category = $(this).data('category');
-                    if (category) {
-                        // Get category text from dropdown or title
-                        var categoryText = $(this).find('.impact-category option:selected').text()
-                            || $(this).find('.impact-item-title').text().split(' - ')[0]
-                            || 'Unknown';
-                        if (!categoryCount[categoryText]) {
-                            categoryCount[categoryText] = 0;
-                        }
-                        categoryCount[categoryText]++;
-                    }
-                });
-
-                var labels = Object.keys(categoryCount);
-                var data = Object.values(categoryCount);
-
-                // If no items, show empty chart message
-                if (labels.length === 0) {
-                    labels = ['No Items'];
-                    data = [0];
-                }
-
-                // Update chart
-                var ctx = document.getElementById('impactChart');
-                if (!ctx) return;
-
-                ctx = ctx.getContext('2d');
-
-                if (window.impactChart && typeof window.impactChart.destroy === 'function') {
-                    window.impactChart.destroy();
-                }
-
-                window.impactChart = new Chart(ctx, {
-                    type: 'doughnut',
-                    data: {
-                        labels: labels,
-                        datasets: [{
-                            label: 'Impact Categories',
-                            data: data,
-                            backgroundColor: [
-                                '#341F97',
-                                '#5D3FD3',
-                                '#2ecc71',
-                                '#f39c12',
-                                '#e74c3c',
-                                '#3498db',
-                                '#9b59b6'
-                            ],
-                            borderWidth: 1
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        scales: {
-                            y: {
-                                beginAtZero: true,
-                                ticks: {
-                                    stepSize: 1
-                                }
-                            }
-                        }
-                    }
-                });
-            }
-            
-            // Initialize impact chart with empty data
-            updateImpactChart();
-            
-            
-            $("#add-training").click(function(e) {
-                e.preventDefault();
-                // Add training item functionality  
-                var trainingContainer = $("#training-items-container");
-                // Clone the existing training item template and add to container
-                var newTrainingItem = trainingContainer.find('.training-item:first').clone();
-                newTrainingItem.find('input').val(''); // Clear input values
-                newTrainingItem.find('select').prop('selectedIndex', 0); // Reset select
-                trainingContainer.append(newTrainingItem);
-            });
+            // Impact chart and training items handled by ApexCharts and JSON-based functions below
             
             // Handle remove buttons using event delegation
             $(document).on('click', '.remove-cost', function(e) {
@@ -973,8 +1068,6 @@
             // Load MOC documents if in edit mode
             if ($("#ManagementOfChangeInformationsForm input[name='id']").val()) {
                 loadMOCDocuments();
-                // Initialize existing impact item dropdowns
-                initializeExistingImpactItems();
                 // Update charts for existing data
                 updateImpactChart();
                 updateCostCharts();
@@ -1625,281 +1718,9 @@
                 _$managementOfChangeInformationForm.find('input[name=organizationUnitId]').val(''); 
         });
 
-        // Impact Assessment functionality
-        var impactChart = null;
-        
-        
-        // Remove impact item
-        $(document).on('click', '.remove-impact', function() {
-            $(this).closest('.impact-item').remove();
-            updateImpactChart();
-        });
-        
-        // Update impact chart when impact level changes
-        $(document).on('change', '.impact-level', function() {
-            updateImpactChart();
-        });
-        
-        // Handle category change for existing impact items
-        $(document).on('change', '.impact-category', function() {
-            var $categoryDropdown = $(this);
-            var $subcategoryDropdown = $categoryDropdown.closest('.impact-item').find('.impact-subcategory');
-            var selectedCategoryId = $categoryDropdown.val();
-            
-            // Clear subcategory dropdown
-            $subcategoryDropdown.empty().append('<option value="">Select MOC Sub-Category</option>');
-            
-            if (selectedCategoryId && selectedCategoryId !== '') {
-                // Disable subcategory dropdown while loading
-                $subcategoryDropdown.prop('disabled', true);
-                
-                // Make AJAX call to get filtered subcategories
-                $.ajax({
-                    url: abp.appPath + 'App/ManagementOfChanges/GetMOCSubCategoryByMOCCategoryId',
-                    type: 'GET',
-                    data: { mocCategoryId: selectedCategoryId },
-                    success: function(result) {
-                        // Enable dropdown
-                        $subcategoryDropdown.prop('disabled', false);
-                        
-                        // Add filtered options
-                        $.each(result.result, function(index, item) {
-                            $subcategoryDropdown.append(
-                                $('<option></option>').val(item.id).text(item.displayName)
-                            );
-                        });
-                    },
-                    error: function() {
-                        $subcategoryDropdown.prop('disabled', false);
-                        abp.notify.error('Error loading MOC Sub Categories');
-                    }
-                });
-            } else {
-                // If no category selected, disable subcategory
-                $subcategoryDropdown.prop('disabled', true);
-            }
-        });
-        
-        // Update impact chart
-        function updateImpactChart() {
-            var impactData = { none: 0, low: 0, medium: 0, high: 0 };
-            
-            $('.impact-item').each(function() {
-                var level = $(this).find('.impact-level').val();
-                if (impactData.hasOwnProperty(level)) {
-                    impactData[level]++;
-                }
-            });
-            
-            var ctx = document.getElementById('impactChart');
-            if (!ctx) return;
-            
-            if (impactChart) {
-                impactChart.destroy();
-            }
-            
-            impactChart = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: ['No Impact', 'Low Impact', 'Medium Impact', 'High Impact'],
-                    datasets: [{
-                        label: 'Number of Items',
-                        data: [impactData.none, impactData.low, impactData.medium, impactData.high],
-                        backgroundColor: [
-                            'rgba(108, 117, 125, 0.6)',
-                            'rgba(40, 167, 69, 0.6)',
-                            'rgba(255, 193, 7, 0.6)',
-                            'rgba(220, 53, 69, 0.6)'
-                        ],
-                        borderColor: [
-                            'rgba(108, 117, 125, 1)',
-                            'rgba(40, 167, 69, 1)',
-                            'rgba(255, 193, 7, 1)',
-                            'rgba(220, 53, 69, 1)'
-                        ],
-                        borderWidth: 1
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        title: {
-                            display: true,
-                            text: 'Impact Assessment Overview'
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            ticks: {
-                                stepSize: 1
-                            }
-                        }
-                    }
-                }
-            });
-        }
-        
-        // Initialize existing impact items dropdowns in edit mode
-        function initializeExistingImpactItems() {
-            $('.impact-item').each(function() {
-                var $impactItem = $(this);
-                var categoryId = $impactItem.find('.impact-category').data('categoryid');
-                var selectedSubCat = $impactItem.find('.impact-subcategory').data('selectedsubcat');
-                var $subcategoryDropdown = $impactItem.find('.impact-subcategory');
-                
-                if (categoryId) {
-                    // Make AJAX call to get subcategories for this category
-                    $.ajax({
-                        url: abp.appPath + 'App/ManagementOfChanges/GetMOCSubCategoryByMOCCategoryId',
-                        type: 'GET',
-                        data: { mocCategoryId: categoryId },
-                        success: function(result) {
-                            // Clear current options
-                            $subcategoryDropdown.empty().append('<option value="">Select MOC Sub-Category</option>');
-                            
-                            // Add filtered options
-                            $.each(result.result, function(index, item) {
-                                var selected = item.id == selectedSubCat ? 'selected' : '';
-                                $subcategoryDropdown.append(
-                                    $('<option></option>').val(item.id).text(item.displayName).prop('selected', item.id == selectedSubCat)
-                                );
-                            });
-                        },
-                        error: function() {
-                            console.log('Error loading subcategories for existing impact item');
-                        }
-                    });
-                }
-            });
-        }
+        // Impact Assessment - uses ApexCharts functions defined below
 
-        // Cost management functionality
-        var costChart = null;
-        var costPieChart = null;
-        
-        // NOTE: Add cost button handler is defined in initializeCostItems() function below
-        // This ensures proper JSON tracking of cost items
-        
-        // Update cost charts
-        function updateCostCharts() {
-            var costItemsData = [];
-            var totalCost = 0;
-
-            $('#cost-items-container .cost-item').each(function() {
-                var description = $(this).find('.cost-description').val() || 'Unnamed Item';
-                // Support both old (.cost-amount) and new (.cost-estimated) field classes
-                var amount = parseFloat($(this).find('.cost-estimated').val()) || parseFloat($(this).find('.cost-amount').val()) || 0;
-
-                if (description && amount > 0) {
-                    costItemsData.push({ description: description, amount: amount });
-                    totalCost += amount;
-                }
-            });
-
-            updateCostBarChart(costItemsData);
-            updateCostPieChart(costItemsData, totalCost);
-        }
-        
-        // Update cost bar chart
-        function updateCostBarChart(costItems) {
-            var ctx = document.getElementById('costChart');
-            if (!ctx) return;
-            
-            if (costChart) {
-                costChart.destroy();
-            }
-            
-            costChart = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: costItems.map(item => item.description.substring(0, 20) + (item.description.length > 20 ? '...' : '')),
-                    datasets: [{
-                        label: 'Cost Amount',
-                        data: costItems.map(item => item.amount),
-                        backgroundColor: 'rgba(52, 31, 151, 0.6)',
-                        borderColor: 'rgba(52, 31, 151, 1)',
-                        borderWidth: 1
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        title: {
-                            display: true,
-                            text: 'Cost Breakdown'
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            ticks: {
-                                callback: function(value) {
-                                    return '$' + value.toLocaleString();
-                                }
-                            }
-                        }
-                    }
-                }
-            });
-        }
-        
-        // Update cost pie chart
-        function updateCostPieChart(costItems, totalCost) {
-            var ctx = document.getElementById('costPieChart');
-            if (!ctx) return;
-            
-            if (costPieChart) {
-                costPieChart.destroy();
-            }
-            
-            var colors = [
-                'rgba(52, 31, 151, 0.8)',
-                'rgba(255, 99, 132, 0.8)',
-                'rgba(54, 162, 235, 0.8)',
-                'rgba(255, 205, 86, 0.8)',
-                'rgba(75, 192, 192, 0.8)',
-                'rgba(153, 102, 255, 0.8)',
-                'rgba(255, 159, 64, 0.8)'
-            ];
-            
-            costPieChart = new Chart(ctx, {
-                type: 'doughnut',
-                data: {
-                    labels: costItems.map(item => item.description),
-                    datasets: [{
-                        data: costItems.map(item => item.amount),
-                        backgroundColor: colors.slice(0, costItems.length),
-                        borderWidth: 2,
-                        borderColor: '#fff'
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        title: {
-                            display: true,
-                            text: 'Cost Distribution'
-                        },
-                        legend: {
-                            display: costItems.length > 0,
-                            position: 'bottom'
-                        },
-                        tooltip: {
-                            callbacks: {
-                                label: function(context) {
-                                    var percentage = ((context.parsed / totalCost) * 100).toFixed(1);
-                                    return context.label + ': $' + context.parsed.toLocaleString() + ' (' + percentage + '%)';
-                                }
-                            }
-                        }
-                    }
-                }
-            });
-        }
+        // Cost management - uses ApexCharts functions defined below
         // Note: Do NOT add a separate .save-button click handler here.
         // The ModalManager calls this.save() which triggers form submit.
         // Having both causes double-save.
@@ -2302,7 +2123,8 @@
         function loadMOCProcessesForDepartments(departmentIds) {
             if (!departmentIds || departmentIds.length === 0) {
                 $('#mocProcesses').prop('disabled', true);
-                $('#mocProcesses').empty().append('<option value="">Select Departments First</option>');
+                $('#mocProcesses').empty().append('<option value="">' + app.localize('SelectDepartmentFirst') + '</option>');
+                $('#mocProcesses').append('<option value="-1">' + app.localize('NotApplicable') + '</option>');
                 $('#mocProcesses').trigger('change');
                 return;
             }
@@ -2322,7 +2144,6 @@
                 data: JSON.stringify({ DepartmentIds: departmentIds }),
                 success: function (result) {
                     if (result.success) {
-                        debugger;
                         populateMOCProcessDropdown(result.result.result, currentSelectedProcesses);
                     } else {
                         console.error('Error from server:', result.message);
@@ -2343,48 +2164,46 @@
         function populateMOCProcessDropdown(processes, previouslySelectedProcesses) {
             $('#mocProcesses').empty();
             $('#mocProcesses').prop('disabled', false);
-            
-            // Add default option
-            $('#mocProcesses').append('<option value="">Select Processes</option>');
-            
+
             // Group processes by department
             var groupedProcesses = {};
             var availableProcessIds = [];
             $.each(processes, function (index, process) {
-                debugger;
                 var deptName = process.organizationUnitDisplayName || 'Unknown Department';
-                
+
                 if (!groupedProcesses[deptName]) {
                     groupedProcesses[deptName] = [];
                 }
                 groupedProcesses[deptName].push(process);
                 availableProcessIds.push(process.id.toString());
             });
-            
+
             // Create optgroups
             $.each(groupedProcesses, function (deptName, deptProcesses) {
-                debugger;
                 var optgroup = $('<optgroup label="' + deptName + '"></optgroup>');
-                
+
                 $.each(deptProcesses, function (index, process) {
-                    debugger;
                     optgroup.append('<option value="' + process.id + '">' + process.displayName + '</option>');
                 });
-                
+
                 $('#mocProcesses').append(optgroup);
             });
-            
+
+            // Add "Not Applicable" option at the end
+            $('#mocProcesses').append('<option value="-1">' + app.localize('NotApplicable') + '</option>');
+            availableProcessIds.push('-1');
+
             // Restore previously selected processes that are still available
             if (previouslySelectedProcesses && previouslySelectedProcesses.length > 0) {
                 var processesToSelect = previouslySelectedProcesses.filter(function(processId) {
                     return availableProcessIds.includes(processId.toString());
                 });
-                
+
                 if (processesToSelect.length > 0) {
                     $('#mocProcesses').val(processesToSelect);
                 }
             }
-            
+
             // Refresh Select2
             $('#mocProcesses').trigger('change');
         }
@@ -2458,31 +2277,44 @@
             $('#ManagementOfChange_TypeOfChangeId').on('change', function() {
                 var selectedText = $(this).find('option:selected').text().toLowerCase();
 
-                // Default: hide all conditional fields (Document, Vendor, Software, Personnel)
-                var showDepartment = true;
-                var showProcess = true;
+                // Default: hide all 6 conditional fields
+                var showDepartment = false;
+                var showProcess = false;
                 var showDocument = false;
                 var showVendor = false;
                 var showSoftware = false;
                 var showPersonnel = false;
 
                 // Apply rules based on TypeOfChange
-                // Document Change → Only show Document dropdown
-                if (selectedText.includes('document')) {
+                if (selectedText.includes('org structure')) {
+                    // Org Structure → hide both Department and Processes
+                } else if (selectedText.includes('personnel')) {
+                    // Personnel → show Department, hide Processes, show Personnel dropdown
+                    showDepartment = true;
+                    showPersonnel = true;
+                } else if (selectedText.includes('leadership')) {
+                    // Leadership → show Department, hide Processes
+                    showDepartment = true;
+                } else if (selectedText.includes('document')) {
+                    // Document → show Department + Processes + Document dropdown
+                    showDepartment = true;
+                    showProcess = true;
                     showDocument = true;
                     loadApprovedAndCurrentDocuments();
-                }
-                // Vendor/Supplier Change → Only show Vendor dropdown
-                else if (selectedText.includes('vendor') || selectedText.includes('supplier')) {
+                } else if (selectedText.includes('vendor') || selectedText.includes('supplier')) {
+                    // Vendor/Supplier → show Department + Processes + Vendor dropdown
+                    showDepartment = true;
+                    showProcess = true;
                     showVendor = true;
-                }
-                // Software/IT Change → Only show Software dropdown
-                else if (selectedText.includes('software') || selectedText.includes('it change')) {
+                } else if (selectedText.includes('software') || selectedText.includes('it change')) {
+                    // Software/IT → show Department + Processes + Software dropdown
+                    showDepartment = true;
+                    showProcess = true;
                     showSoftware = true;
-                }
-                // Personnel Change → Only show Personnel dropdown
-                else if (selectedText.includes('personnel')) {
-                    showPersonnel = true;
+                } else if (selectedText) {
+                    // All other types → show Department + Processes
+                    showDepartment = true;
+                    showProcess = true;
                 }
 
                 // Apply visibility with animation
@@ -2592,9 +2424,7 @@
             if (existingJson) {
                 try {
                     impactItems = JSON.parse(existingJson);
-                    impactItems.forEach(function(item, index) {
-                        renderImpactItem(item, index);
-                    });
+                    rebuildImpactItemCards();
                     updateImpactChart();
                 } catch(e) {
                     console.error('Error parsing impact items:', e);
@@ -2679,11 +2509,11 @@
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label>${app.localize('ImpactLevel')}</label>
-                                    <select class="form-control impact-level" data-index="${index}">
-                                        <option value="0" ${impactLevel == '0' ? 'selected' : ''}>${app.localize('NoImpact')}</option>
-                                        <option value="1" ${impactLevel == '1' ? 'selected' : ''}>${app.localize('Low')}</option>
-                                        <option value="2" ${impactLevel == '2' ? 'selected' : ''}>${app.localize('Medium')}</option>
-                                        <option value="3" ${impactLevel == '3' ? 'selected' : ''}>${app.localize('High')}</option>
+                                    <select class="form-control impact-level impact-level-badge impact-level-${impactLevel}" data-index="${index}">
+                                        <option value="0" ${impactLevel == '0' ? 'selected' : ''}>&#9679; ${app.localize('NoImpact')}</option>
+                                        <option value="1" ${impactLevel == '1' ? 'selected' : ''}>&#9679; ${app.localize('Low')}</option>
+                                        <option value="2" ${impactLevel == '2' ? 'selected' : ''}>&#9679; ${app.localize('Medium')}</option>
+                                        <option value="3" ${impactLevel == '3' ? 'selected' : ''}>&#9679; ${app.localize('High')}</option>
                                     </select>
                                 </div>
                             </div>
@@ -2720,8 +2550,8 @@
                 }
             }
 
-            // Add cost button handler
-            $('#add-cost').on('click', function() {
+            // Add cost button handler - use .off().on() to prevent duplicate bindings
+            $('#add-cost').off('click').on('click', function() {
                 costItemCounter++;
                 var item = {
                     id: costItemCounter,
@@ -2778,7 +2608,7 @@
                 updateCostItemsJson();
             });
 
-            $item.find('.btn-remove-cost').on('click', function() {
+            $item.find('.btn-remove-cost').off('click').on('click', function() {
                 var idx = $(this).data('index');
                 costItems.splice(idx, 1);
                 rebuildCostItems();
@@ -2816,8 +2646,8 @@
                 }
             }
 
-            // Add training button handler
-            $('#add-training').on('click', function() {
+            // Add training button handler - use .off().on() to prevent duplicate bindings
+            $('#add-training').off('click').on('click', function() {
                 trainingItemCounter++;
                 var item = {
                     id: trainingItemCounter,
@@ -2901,7 +2731,7 @@
                 updateTrainingItemsJson();
             });
 
-            $item.find('.btn-remove-training').on('click', function() {
+            $item.find('.btn-remove-training').off('click').on('click', function() {
                 var idx = $(this).data('index');
                 trainingItems.splice(idx, 1);
                 rebuildTrainingItems();
@@ -3214,9 +3044,23 @@
                 _sendForApprovalModal.open({ id: mocId });
             });
 
-            // Refresh when approval is sent
+            // Refresh workflow section when approval is sent
             abp.event.on('app.moc.approvalSent', function() {
-                abp.event.trigger('app.createOrEditManagementOfChangeModalSaved');
+                var mocId = $('#ManagementOfChange_Id').val();
+                if (mocId) {
+                    // Get updated ProjectFileId from server
+                    abp.services.app.managementOfChanges.getManagementOfChangeForEdit({ id: parseInt(mocId) }).done(function(result) {
+                        var pfId = result.managementOfChange.projectFileId;
+                        var flowType = result.managementOfChange.flowType || 3;
+                        if (pfId && pfId > 0) {
+                            $('#ManagementOfChange_ProjectFileId').val(pfId);
+                            // Load workflow ViewComponent (approve/reject form)
+                            $('#workflow-container').load(abp.appPath + 'App/ManagementOfChanges/GetWorkflowPartial?projectFileId=' + pfId);
+                            // Load stage-based workflow visualizer
+                            loadMOCWorkflowVisualizer(pfId, flowType);
+                        }
+                    });
+                }
             });
         }
 
@@ -3388,8 +3232,30 @@
             // Initialize charts
             initializeCharts();
 
+            // Redraw charts when accordion panels are opened (ApexCharts needs visible container)
+            $('#impactCollapse').on('shown.bs.collapse', function() {
+                if (impactChart) {
+                    impactChart.render();
+                }
+            });
+            $('#costCollapse').on('shown.bs.collapse', function() {
+                if (costChart) {
+                    costChart.render();
+                }
+                if (costPieChart) {
+                    costPieChart.render();
+                }
+            });
+
             // Initialize Send for Approval
             initializeSendForApproval();
+
+            // Load Workflow Visualizer if ProjectFileId exists
+            var pfId = $('#ManagementOfChange_ProjectFileId').val();
+            if (pfId && parseInt(pfId) > 0) {
+                var flowType = parseInt($('#ManagementOfChange_FlowType').val() || '3');
+                loadMOCWorkflowVisualizer(pfId, flowType);
+            }
 
             // Initialize MOC category cascading
             initializeMOCCategoryCascading();

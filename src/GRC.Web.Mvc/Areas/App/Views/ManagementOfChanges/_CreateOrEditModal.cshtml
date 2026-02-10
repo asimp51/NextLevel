@@ -38,7 +38,7 @@
 }
 
 <!-- Link to external CSS -->
-<link rel="stylesheet" href="~/view-resources/Areas/App/Views/ManagementOfChanges/_CreateOrEditModal.css" />
+<link rel="stylesheet" href="~/view-resources/Areas/App/Views/ManagementOfChanges/_CreateOrEditModal.css" asp-append-version="true" />
 
 <div class="view-moc-modal">
     <!-- Modal Header -->
@@ -60,23 +60,17 @@
             <span class="moc-code-badge">
                 <i class="fa fa-hashtag"></i> MOC-<span id="moc-number">@(Model.ManagementOfChange.AutoCode ?? "New")</span>
             </span>
-            <span class="moc-status-badge @approvalStatusClass" id="moc-status">
-                <i class="fa fa-info-circle"></i> @approvalStatusText
-            </span>
-            <span class="moc-status-badge @implStatusClass" id="implementation-status">
-                <i class="fa fa-cog"></i> @implStatusText
-            </span>
+            @if (Model.IsEditMode)
+            {
+                <span class="moc-status-badge @approvalStatusClass" id="moc-status">
+                    <i class="fa fa-info-circle"></i> @approvalStatusText
+                </span>
+                <span class="moc-status-badge @implStatusClass" id="implementation-status">
+                    <i class="fa fa-cog"></i> @implStatusText
+                </span>
+            }
         </div>
 
-        <!-- Header Action Buttons -->
-        @if (Model.IsEditMode)
-        {
-            <div class="header-btn-group">
-                <button type="button" class="btn btn-moc-primary" id="btnSendForApprovalHeader">
-                    <i class="fa fa-paper-plane"></i> @L("SendForApproval")
-                </button>
-            </div>
-        }
     </div>
 
     <!-- Modal Body -->
@@ -84,10 +78,12 @@
         <form name="ManagementOfChangeInformationsForm" id="ManagementOfChangeInformationsForm" role="form" novalidate class="form-validation">
             <input type="hidden" id="ManagementOfChange_Id" name="Id" value="@Model.ManagementOfChange.Id" />
             <input type="hidden" id="ManagementOfChange_ProjectFileId" name="ProjectFileId" value="@Model.ManagementOfChange.ProjectFileId" />
+            <input type="hidden" id="ManagementOfChange_FlowType" name="FlowType" value="@Model.ManagementOfChange.FlowType" />
             <input type="hidden" id="ManagementOfChange_AutoCode" name="AutoCode" value="@Model.ManagementOfChange.AutoCode" />
             <input type="hidden" id="ManagementOfChange_ModuleId" name="ModuleId" value="@Model.ManagementOfChange.ModuleId" />
             <input type="hidden" id="ManagementOfChange_RecordId" name="RecordId" value="@Model.ManagementOfChange.RecordId" />
             <input type="hidden" id="ManagementOfChange_IsApproved" name="IsApproved" value="@Model.ManagementOfChange.IsApproved" />
+            <input type="hidden" id="ManagementOfChange_CreatorUserId" name="CreatorUserId" value="@Model.ManagementOfChange.CreatorUserId" />
             <input type="hidden" id="ManagementOfChange_IsEditMode" value="@Model.IsEditMode.ToString().ToLower()" />
 
             <!-- Tabs Container -->
@@ -190,8 +186,8 @@
                                             </div>
                                         </div>
 
-                                        <!-- Department(s) -->
-                                        <div class="form-group" id="department-container">
+                                        <!-- Department(s) - Conditional: hidden for Org Structure -->
+                                        <div class="form-group" id="department-container" style="display:none;">
                                             <label for="ManagementOfChange_OrganizationUnitId">@L("Departments")</label>
                                             @Html.DropDownList("OrganizationUnitId",
                                                 new SelectList(Model.ManagementOfChangeOrganizationUnitList, "Id", "DisplayName", Model.ManagementOfChange.OrganizationUnitId),
@@ -199,9 +195,9 @@
                                                 new { @class = "form-control select2", id = "ManagementOfChange_OrganizationUnitId" })
                                         </div>
 
-                                        <!-- Process(es) - Multiselect -->
-                                        <div class="form-group" id="process-container">
-                                            <label for="mocProcesses">@L("Processes")</label>
+                                        <!-- Process(es) - Conditional: hidden for Org Structure, Personnel, Leadership -->
+                                        <div class="form-group" id="process-container" style="display:none;">
+                                            <label for="mocProcesses">@L("InvolvedProcesses")</label>
                                             <input type="hidden" id="ManagementOfChange_ProcessIds" name="ProcessIds" value="@Model.ManagementOfChange.ProcessIds" />
                                             @{
                                                 var selectedProcessIds = !string.IsNullOrEmpty(Model.ManagementOfChange.ProcessIds)
@@ -219,6 +215,14 @@
                                                     {
                                                         <option value="@process.Id">@process.DisplayName</option>
                                                     }
+                                                }
+                                                @if (selectedProcessIds.Contains("-1"))
+                                                {
+                                                    <option value="-1" selected="selected">@L("NotApplicable")</option>
+                                                }
+                                                else
+                                                {
+                                                    <option value="-1">@L("NotApplicable")</option>
                                                 }
                                             </select>
                                         </div>
@@ -349,9 +353,7 @@
                                 <!-- Chart - Full Width -->
                                 <div class="row mt-3">
                                     <div class="col-md-12">
-                                        <div class="chart-container" style="height: 200px;">
-                                            <canvas id="impactChart"></canvas>
-                                        </div>
+                                        <div id="impactChart" style="height: 250px;"></div>
                                     </div>
                                 </div>
 
@@ -487,14 +489,10 @@
 
                                 <div class="row mt-3">
                                     <div class="col-md-6">
-                                        <div class="chart-container">
-                                            <canvas id="costChart"></canvas>
-                                        </div>
+                                        <div id="costChart" style="height: 250px;"></div>
                                     </div>
                                     <div class="col-md-6">
-                                        <div class="chart-container">
-                                            <canvas id="costPieChart"></canvas>
-                                        </div>
+                                        <div id="costPieChart" style="height: 250px;"></div>
                                     </div>
                                 </div>
                             </div>
@@ -543,19 +541,21 @@
                         <textarea class="form-control" id="ManagementOfChange_ApprovalNotes" name="ApprovalNotes" rows="3">@Model.ManagementOfChange.ApprovalNotes</textarea>
                     </div>
 
-                    <!-- Workflow Status Visualization -->
-                    @if (Model.ManagementOfChange.ProjectFileId != null && Model.ManagementOfChange.ProjectFileId > 0)
-                    {
-                        <div class="mt-4">
-                            @await Component.InvokeAsync("Workflow", new { id = Model.ManagementOfChange.ProjectFileId })
+                    <!-- Custom Workflow Visualizer (Stage-based) -->
+                    <div id="moc-workflow-visualizer" class="mt-4">
+                        <div class="moc-workflow-container">
+                            <h5 class="moc-wf-header"><i class="fas fa-project-diagram mr-2"></i> @L("CustomWorkflow")</h5>
+                            <div id="moc-workflow-type-badge" class="moc-workflow-type-badge" style="display:none;"></div>
+                            <div id="moc-workflow-diagram"></div>
+                            <div id="moc-no-workflow-message">
+                                <div class="alert alert-info">
+                                    <i class="fa fa-info-circle"></i> @L("NoApproversAssignedYet")
+                                </div>
+                            </div>
                         </div>
-                    }
-                    else
-                    {
-                        <div class="alert alert-info mt-4">
-                            <i class="fa fa-info-circle"></i> @L("NoApproversAssignedYet")
-                        </div>
-                    }
+                    </div>
+
+                    <div id="workflow-container" class="mt-4"></div>
                 </div>
             </div>
 
@@ -685,6 +685,9 @@
         <button type="button" class="btn btn-sm btn-success save-button"><i class="fa fa-save"></i> @L("Save")</button>
     </div>
 </div> <!-- close view-moc-modal -->
+
+<!-- ApexCharts Library -->
+<script src="~/lib/apexchart/apexcharts.min.js" asp-append-version="true"></script>
 
 <!-- QR Code Library -->
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>

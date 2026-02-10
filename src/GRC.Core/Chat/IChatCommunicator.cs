@@ -33,6 +33,26 @@ namespace GRC.Chat
         /// Send NC (Non-Conformity) communication message to clients for real-time updates
         /// </summary>
         Task SendNcCommunication(IReadOnlyList<IOnlineClient> clients, NcCommunicationMessageDto message);
+
+        /// <summary>
+        /// Broadcast KPI value update to all connected clients
+        /// </summary>
+        Task SendKPIUpdate(int kpiId, object kpiData);
+
+        /// <summary>
+        /// Broadcast KPI alert (threshold breach, target change) to all connected clients
+        /// </summary>
+        Task SendKPIAlert(int kpiId, string alertType, string message);
+
+        /// <summary>
+        /// Broadcast organization-level KPI update to all connected clients
+        /// </summary>
+        Task SendOrganizationKPIUpdate(long organizationUnitId, object kpiData);
+
+        /// <summary>
+        /// Broadcast KPI dashboard update (calculation progress) to all connected clients
+        /// </summary>
+        Task SendKPIDashboardUpdate(object dashboardData);
     }
 
     /// <summary>

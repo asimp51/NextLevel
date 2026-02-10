@@ -530,11 +530,13 @@ namespace GRC.Web.Areas.App.Controllers
             {
                 MasterId = d.MasterId,
                 MasterName = d.MasterName,
+                HasCommunications = d.Clauses.Any(c => c.Questions.Any(q => q.Communications != null && q.Communications.Count > 0)),
                 Clauses = d.Clauses.Select(c => new Clauses
                 {
                     ClauseId = c.ClauseId,
                     ClauseName = c.ClauseName,
                     ClauseGuid = c.ClauseGuid,  // Pass SubClause GUID for JSON-based checklists
+                    HasCommunications = c.Questions.Any(q => q.Communications != null && q.Communications.Count > 0),
                     Questions = c.Questions.Select(q => new Ques
                     {
                         QId = q.QId,
@@ -847,11 +849,13 @@ namespace GRC.Web.Areas.App.Controllers
                 ProcessId = d.ProcessId,
                 ProcessName = d.ProcessName,
                 PlanchecklistId = d.PlanchecklistId,
+                HasCommunications = d.SubClause.Any(s => s.Questions.Any(q => q.Communications != null && q.Communications.Count > 0)),
                 SubClause = d.SubClause.Select(s => new Clauses
                 {
                     ClauseId = s.ClauseId,
                     ClauseName = s.ClauseName,
                     ClauseGuid = s.ClauseGuid,  // Pass SubClause GUID for JSON-based checklists
+                    HasCommunications = s.Questions.Any(q => q.Communications != null && q.Communications.Count > 0),
                     Questions = s.Questions.Select(q => new Ques
                     {
                         QId = q.QId,
@@ -1545,6 +1549,7 @@ namespace GRC.Web.Areas.App.Controllers
             public string MasterName { get; set; }
             public int MasterId { get; set; }
             public string MasterGuid { get; set; }
+            public bool HasCommunications { get; set; }
 
             public List<Clauses> Clauses { get; set; }
 
@@ -1554,6 +1559,7 @@ namespace GRC.Web.Areas.App.Controllers
             public string ClauseName { get; set; }
             public int ClauseId { get; set; }
             public string ClauseGuid { get; set; }
+            public bool HasCommunications { get; set; }
 
             public List<Ques> Questions { get; set; }
 
@@ -1570,7 +1576,7 @@ namespace GRC.Web.Areas.App.Controllers
             public string ProcessName { get; set; }
             public int ProcessId { get; set; }
             public int PlanchecklistId { get; set; }
-
+            public bool HasCommunications { get; set; }
 
         }
 

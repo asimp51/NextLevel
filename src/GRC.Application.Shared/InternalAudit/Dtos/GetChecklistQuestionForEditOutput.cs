@@ -96,13 +96,18 @@ namespace GRC.InternalAudit.Dtos
         public List<int> NotApplicablePages { get; set; }
         public List<int> NotAuditedPages { get; set; }
 
+        /// <summary>
+        /// Page numbers where the question has communication messages - shown with chat icon
+        /// </summary>
+        public List<int> CommunicationPages { get; set; }
+
         public AnsweredPagesStatusDto()
         {
             CompliantPages = new List<int>();
             NonCompliantPages = new List<int>();
             NotApplicablePages = new List<int>();
             NotAuditedPages = new List<int>();
-
+            CommunicationPages = new List<int>();
         }
     }
 }

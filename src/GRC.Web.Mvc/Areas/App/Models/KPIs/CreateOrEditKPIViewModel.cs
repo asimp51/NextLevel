@@ -138,6 +138,7 @@ namespace GRC.Web.Areas.App.Models.KPIs
 
     };
         public bool IsEditMode => KPI.Id.HasValue;
+        public bool HasEntries { get; set; }
 	}
 	public class Days
 	{

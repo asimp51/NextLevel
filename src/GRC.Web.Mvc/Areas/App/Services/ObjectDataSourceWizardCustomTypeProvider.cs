@@ -21,9 +21,8 @@ namespace GRC.Web.Areas.App.Services
                 typeof(MeetingDataSource),
                 typeof(StrategyDataSource),
                 typeof(AuditDataSource),
-                typeof(TodoDataSource)
-
-
+                typeof(TodoDataSource),
+                typeof(KPIDataSource)
             };
         }
     }

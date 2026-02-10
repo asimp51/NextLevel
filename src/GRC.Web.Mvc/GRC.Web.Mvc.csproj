@@ -1470,6 +1470,7 @@
     <Content Include="Areas\App\Views\KPIs\_GetDashboard.cshtml" />
     <Content Include="Areas\App\Views\KPIs\_GetKpi.cshtml" />
     <Content Include="Areas\App\Views\KPIs\_GetKPIData.cshtml" />
+    <Content Include="Areas\App\Views\KPIs\_ChartTest.cshtml" />
     <Content Include="Areas\App\Views\KPIs\_KPIReports.cshtml" />
     <Content Include="Areas\App\Views\KPIs\_LinkedKPIRiskModel.cshtml" />
     <Content Include="Areas\App\Views\KPIs\_ViewKPIModal.cshtml" />
@@ -1532,6 +1533,7 @@
     <Content Include="Areas\App\Views\ManagementOfChanges\_MOCFileExplorer.cshtml" />
     <Content Include="Areas\App\Views\ManagementOfChanges\_ManagementOfChangeOrganizationUnitLookupTableModal.cshtml" />
     <Content Include="Areas\App\Views\ManagementOfChanges\_SendForApprovalModal.cshtml" />
+    <Content Include="Areas\App\Views\ManagementOfChanges\_MOCApprovalReportModal.cshtml" />
     <Content Include="Areas\App\Views\ManagementOfChanges\_ViewManagementOfChangeModal.cshtml" />
     <Content Include="Areas\App\Views\ManagementReviewAgendas\CreateOrEdit.cshtml" />
     <Content Include="Areas\App\Views\ManagementReviewAgendas\Index.cshtml" />
@@ -1908,6 +1910,7 @@
     <Content Include="Areas\App\Views\Sectors\_ViewSectorModal.cshtml" />
     <Content Include="Areas\App\Views\Shared\Components\AppTimelineComments\Default.cshtml" />
     <Content Include="Areas\App\Views\Shared\Components\DocumentStatus\Default.cshtml" />
+    <Content Include="Areas\App\Views\Shared\Components\Workflow\Default.cshtml" />
     <Content Include="Areas\App\Views\Shared\Components\RiskByRiskType\Default.cshtml" />
     <Content Include="Areas\App\Views\Shared\Components\CustomizableDashboard\_KPIDashboard.cshtml" />
     <Content Include="Areas\App\Views\Shared\Components\KPIDashboardFilter\Default.cshtml" />

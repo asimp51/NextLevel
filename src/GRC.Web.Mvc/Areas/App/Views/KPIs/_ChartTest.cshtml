@@ -1,0 +1,130 @@
+@using GRC.Web.Areas.App.Models.KPIs
+@model ChartTestViewModel
+
+<div class="chart-test-container">
+    <!-- Row 1: KPI Selector + Chart Type Buttons -->
+    <div class="row mb-3">
+        <div class="col-md-5">
+            <div class="form-group">
+                <label for="ChartTestKPISelector"><strong>@L("SelectKPI")</strong></label>
+                <select id="ChartTestKPISelector" class="form-control">
+                    <option value="">-- @L("SelectKPIToViewChart") --</option>
+                    @foreach (var kpi in Model.KPIList)
+                    {
+                        <option value="@kpi.Id">@kpi.DisplayName</option>
+                    }
+                </select>
+            </div>
+        </div>
+        <div class="col-md-7">
+            <label><strong>@L("ChartType")</strong></label>
+            <div class="chart-type-buttons">
+                <button type="button" class="btn btn-chart-type active" data-chart-type="line" title="@L("Line")">
+                    <i class="fas fa-chart-line"></i>
+                </button>
+                <button type="button" class="btn btn-chart-type" data-chart-type="column" title="@L("Column")">
+                    <i class="fas fa-chart-bar"></i>
+                </button>
+                <button type="button" class="btn btn-chart-type" data-chart-type="area" title="@L("Area")">
+                    <i class="fas fa-chart-area"></i>
+                </button>
+                <button type="button" class="btn btn-chart-type" data-chart-type="bar" title="@L("Bar")">
+                    <i class="fas fa-grip-lines"></i>
+                </button>
+                <button type="button" class="btn btn-chart-type" data-chart-type="gauge" title="@L("Gauge")">
+                    <i class="fas fa-tachometer-alt"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Row 2: Date Presets + Date Pickers + Frequency + Compare -->
+    <div class="row mb-3">
+        <div class="col-md-3">
+            <label><strong>@L("DateRange")</strong></label>
+            <div class="date-preset-buttons">
+                <button type="button" class="btn btn-sm btn-outline-secondary date-preset" data-months="3">3M</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary date-preset" data-months="6">6M</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary date-preset active" data-months="12">12M</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary date-preset" data-months="24">24M</button>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="form-group">
+                <label for="ChartTestStartDate">@L("StartDate")</label>
+                <input type="date" id="ChartTestStartDate" class="form-control form-control-sm" value="@Model.DefaultStartDate.ToString("yyyy-MM-dd")" />
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="form-group">
+                <label for="ChartTestEndDate">@L("EndDate")</label>
+                <input type="date" id="ChartTestEndDate" class="form-control form-control-sm" value="@Model.DefaultEndDate.ToString("yyyy-MM-dd")" />
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="form-group">
+                <label for="ChartTestFrequency">@L("Frequency")</label>
+                <select id="ChartTestFrequency" class="form-control form-control-sm">
+                    <option value="Daily">@L("Daily")</option>
+                    <option value="Weekly">@L("Weekly")</option>
+                    <option value="Monthly" selected>@L("Monthly")</option>
+                    <option value="Quarterly">@L("Quarterly")</option>
+                    <option value="Yearly">@L("Yearly")</option>
+                </select>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="form-group">
+                <label for="ChartTestCompareKPI">@L("CompareWith")</label>
+                <select id="ChartTestCompareKPI" class="form-control form-control-sm">
+                    <option value="">-- @L("None") --</option>
+                    @foreach (var kpi in Model.KPIList)
+                    {
+                        <option value="@kpi.Id">@kpi.DisplayName</option>
+                    }
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Row 3: Display Options (Toggles) -->
+    <div class="row mb-3">
+        <div class="col-md-12">
+            <label><strong>@L("DisplayOptions")</strong></label>
+            <div class="toggle-options">
+                <label class="toggle-switch">
+                    <input type="checkbox" id="ChartTestShowTarget" checked />
+                    <span class="toggle-label">@L("ShowTargetLine")</span>
+                </label>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="ChartTestShowAverage" />
+                    <span class="toggle-label">@L("ShowAverageLine")</span>
+                </label>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="ChartTestShowCumulative" />
+                    <span class="toggle-label">@L("ShowCumulative")</span>
+                </label>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="ChartTestShowDataLabels" />
+                    <span class="toggle-label">@L("ShowDataLabels")</span>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- Drill-down Breadcrumb -->
+    <div id="DrilldownBreadcrumb" class="breadcrumb-container" style="display:none;">
+        <nav aria-label="Drilldown navigation">
+            <ol class="breadcrumb mb-2" id="DrilldownBreadcrumbList">
+            </ol>
+        </nav>
+    </div>
+
+    <!-- Chart Container -->
+    <div id="ChartTestContainer" style="min-height:500px;">
+        <div id="ChartEmptyState" class="text-center py-5">
+            <i class="fas fa-chart-line fa-4x text-muted mb-3"></i>
+            <h5 class="text-muted">@L("SelectKPIToViewChart")</h5>
+        </div>
+    </div>
+</div>

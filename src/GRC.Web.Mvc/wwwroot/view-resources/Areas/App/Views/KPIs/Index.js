@@ -718,8 +718,53 @@
                 }
             }
 
+            if (target == "#js_pill_border_icon-15") {
+                if (!$('#ChartTestView').data('loaded')) {
+                    abp.ui.setBusy();
+                    $.ajax({
+                        type: "POST",
+                        url: abp.appPath + 'App/KPIs/GetChartTest',
+                        dataType: "html",
+                        success: function (data) {
+                            abp.ui.clearBusy();
+                            $("#ChartTestView").html(data);
+                            $('#ChartTestView').data('loaded', true);
+                            if (typeof ChartTest !== 'undefined') {
+                                ChartTest.init();
+                            }
+                        },
+                        error: function (xhr, status, error) {
+                            abp.ui.clearBusy();
+                            console.error('GetChartTest error:', status, error, xhr.responseText);
+                            abp.notify.error('Failed to load Chart Test: ' + error);
+                        }
+                    });
+                }
+            }
+
         });
 
+        // ========================================
+        // SignalR Real-time KPI Updates
+        // ========================================
+        abp.event.on('app.kpi.updated', function (kpiId, data) {
+            // Refresh the KPI DataTable
+            if ($.fn.dataTable.isDataTable('#KPIsTable')) {
+                $('#KPIsTable').DataTable().ajax.reload(null, false);
+            }
+        });
+
+        abp.event.on('app.kpi.alert', function (alertData) {
+            if (alertData && alertData.Message) {
+                abp.notify.warn(alertData.Message);
+            }
+        });
+
+        abp.event.on('app.kpi.dashboardUpdate', function (data) {
+            if (data && data.Data && data.Data.Status === 'InProgress') {
+                abp.notify.info(app.localize('KPICalculation') + ': ' + data.Data.Percentage + '%');
+            }
+        });
 
         $('#ExportToExcelButton').click(function () {
             _kpIsService

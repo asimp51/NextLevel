@@ -24,5 +24,10 @@ namespace GRC.Web.Areas.App.Models.ManagementOfChanges
         public string SoftwareName { get; set; }
         public string PersonnelUserName { get; set; }
         public string VerifiedByName { get; set; }
+
+        // Current user workflow status
+        public bool IsCurrentUserActiveApprover { get; set; }
+        public bool HasCurrentUserAlreadyActed { get; set; }
+        public bool IsWorkflowComplete { get; set; }
     }
 }

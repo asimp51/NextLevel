@@ -13,11 +13,13 @@
     <script src="~/lib/Highcharts-12.4.0/code/modules/exporting.js" asp-append-version="true"></script>
     <script src="~/lib/Highcharts-12.4.0/code/modules/export-data.js" asp-append-version="true"></script>
     <script src="~/lib/Highcharts-12.4.0/code/modules/accessibility.js" asp-append-version="true"></script>
+    <script src="~/lib/Highcharts-12.4.0/code/modules/drilldown.js" asp-append-version="true"></script>
 
     @* KPI Scripts *@
     <script abp-src="/view-resources/Areas/App/Views/KPIs/Index.js" asp-append-version="true"></script>
     <script abp-src="/view-resources/Areas/App/Views/KPIs/KPIChartService.js" asp-append-version="true"></script>
     <script abp-src="/view-resources/Areas/App/Views/KPIs/KPIReports.js" asp-append-version="true"></script>
+    <script abp-src="/view-resources/Areas/App/Views/KPIs/ChartTest.js" asp-append-version="true"></script>
     <script src="~/Plugins/bootstrap-multiselect/dist/js/bootstrap-multiselect.js" asp-append-version="true"></script>
 
     <script src="~/Common/assets/jquery-ui-1.12.1/jquery-ui.min.js" asp-append-version="true"></script>
@@ -31,6 +33,7 @@
    <link rel="stylesheet" href="~/Plugins/bootstrap-multiselect/dist/css/bootstrap-multiselect.css" asp-append-version="true" />
      <link rel="stylesheet" href="/SmartAdmin1/SimpleKPI/SimpleKPI.css" asp-append-version="true" />
     <link rel="stylesheet" href="/SmartAdmin1/SimpleKPI/SimpleKPIBase.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/view-resources/Areas/App/Views/KPIs/ChartTest.css" asp-append-version="true" />
 
     @*   <style>
         td.details-control {
@@ -94,6 +97,7 @@
                     <li class="nav-item"><a class="nav-link" data-toggle="tab" id="WMBoard" href="#js_pill_border_icon-12"><i class="fas fa-layer-plus mr-1"></i>@L("Data")</a></li>
                     <li class="nav-item"><a class="nav-link" data-toggle="tab" id="WMTree" href="#js_pill_border_icon-13"><i class="fas fa-analytics mr-1"></i>@L("Analytics")</a></li>
             <li class="nav-item"><a class="nav-link" data-toggle="tab" id="WMGantt" href="#js_pill_border_icon-14"><i class="fas fa-book-open mr-1"></i>@L("Report")</a></li>
+                    <li class="nav-item"><a class="nav-link" data-toggle="tab" id="WMChartTest" href="#js_pill_border_icon-15"><i class="fas fa-chart-line mr-1"></i>@L("ChartTest")</a></li>
 @*                    <li class="nav-item"><a class="nav-link " id="WMList" data-toggle="tab" href="#js_pill_border_icon-11"><i class="fas fa-list mr-1"></i>@L("KPIList")</a></li>
 *@
                     </ul>
@@ -230,7 +234,11 @@
                             </div>
                         </div>
 
-                   
+                        <div class="tab-pane fade" id="js_pill_border_icon-15" role="tabpanel">
+                            <div id="ChartTestView"></div>
+                        </div>
+
+
 
                     </div>
 

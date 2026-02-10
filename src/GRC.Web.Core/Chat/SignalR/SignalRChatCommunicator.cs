@@ -209,6 +209,61 @@ namespace GRC.Web.Chat.SignalR
             }
         }
 
+        public async Task SendKPIUpdate(int kpiId, object kpiData)
+        {
+            try
+            {
+                await _chatHub.Clients.All.SendAsync("getKPIUpdate", kpiId, kpiData);
+            }
+            catch (Exception ex)
+            {
+                Logger.Warn("Could not send KPI update: " + ex.Message);
+            }
+        }
+
+        public async Task SendKPIAlert(int kpiId, string alertType, string message)
+        {
+            try
+            {
+                var alertData = new
+                {
+                    KPIId = kpiId,
+                    AlertType = alertType,
+                    Message = message,
+                    Timestamp = DateTime.Now
+                };
+                await _chatHub.Clients.All.SendAsync("getKPIAlert", alertData);
+            }
+            catch (Exception ex)
+            {
+                Logger.Warn("Could not send KPI alert: " + ex.Message);
+            }
+        }
+
+        public async Task SendOrganizationKPIUpdate(long organizationUnitId, object kpiData)
+        {
+            try
+            {
+                await _chatHub.Clients.All.SendAsync("getOrganizationKPIUpdate", organizationUnitId, kpiData);
+            }
+            catch (Exception ex)
+            {
+                Logger.Warn("Could not send organization KPI update: " + ex.Message);
+            }
+        }
+
+        public async Task SendKPIDashboardUpdate(object dashboardData)
+        {
+            try
+            {
+                await _chatHub.Clients.All.SendAsync("getKPIDashboardUpdate", dashboardData);
+            }
+            catch (Exception ex)
+            {
+                Logger.Warn("Could not send KPI dashboard update: " + ex.Message);
+            }
+        }
+
         private IClientProxy GetSignalRClientOrNull(IOnlineClient client)
         {
             var signalRClient = _chatHub.Clients.Client(client.ConnectionId);

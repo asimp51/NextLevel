@@ -77,12 +77,23 @@
 }
 
 <div class="subheader">
-    <h1 class="subheader-title">
+    <h1 class="subheader-title" style="display: flex; align-items: center;">
         <i class="subheader-icon fal fa-pen"></i>@L("AuditChecklist")
         @if (!string.IsNullOrEmpty(Model.AuditCode))
         {
-            <span class="badge badge-primary ml-2" style="font-size: 14px; vertical-align: middle;">@Model.AuditCode</span>
+            <span class="badge1 badge-primary ml-2" style="font-size: 14px; vertical-align: middle;">@Model.AuditCode</span>
         }
+        <!-- Overall Audit Progress - placed next to audit code -->
+        <span id="OverallAuditProgressContainer" style="display: none; align-items: center; margin-left: 15px; font-size: 12px;">
+            <span class="text-muted mr-2" style="white-space: nowrap;">@L("OverallAuditProgress"):</span>
+            <span class="progress progress-md rounded bg-success-200" style="width: 120px; height: 20px; display: inline-flex;">
+                <span id="OverallAuditProgress" class="progress-bar progress-bar-striped bg-success progress-bar-animated"
+                     role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                    0%
+                </span>
+            </span>
+            <span id="OverallAuditProgressCount" class="ml-2 text-muted" style="font-size: 11px;">(0/0)</span>
+        </span>
     </h1>
     <div class="subheader-actions">
         <button id="@Model.AuditScheduleId" name="isfinish" class="btn btn-success btn-sm mt-3 mr-2 waves-effect waves-themed finishplan" title="@L("CompleteAudit")">
@@ -117,8 +128,13 @@
                     {
                         <button class="nav-link @(i == 0 ? "active" : "")"
                                 data-tab-target="#tab_@data[i].MasterId"
-                                data-master-id="@data[i].MasterId">
+                                data-master-id="@data[i].MasterId"
+                                data-has-communications="@data[i].HasCommunications.ToString().ToLower()">
                             @data[i].MasterName
+                            @if (data[i].HasCommunications)
+                            {
+                                <i class="fal fa-comment-alt-lines comm-indicator ml-1" title="@L("HasCommunications")"></i>
+                            }
                         </button>
                     }
                 </div>
@@ -148,8 +164,13 @@
                                                 data-clause-id="@data[i].Clauses[j].ClauseId"
                                                 data-clause-guid="@data[i].Clauses[j].ClauseGuid"
                                                 data-clause-name="@data[i].Clauses[j].ClauseName"
-                                                data-first-question-id="@data[i].Clauses[j].Questions[0].QId">
+                                                data-first-question-id="@data[i].Clauses[j].Questions[0].QId"
+                                                data-has-communications="@data[i].Clauses[j].HasCommunications.ToString().ToLower()">
                                             @data[i].Clauses[j].ClauseName
+                                            @if (data[i].Clauses[j].HasCommunications)
+                                            {
+                                                <i class="fal fa-comment-alt-lines comm-indicator ml-1" title="@L("HasCommunications")"></i>
+                                            }
                                         </button>
                                     }
                                 </div>

@@ -72,28 +72,50 @@
                 }
             },
             columnDefs: [
-                //{
-                //    className: 'control responsive',
-                //    orderable: false,
-                //    render: function () {
-                //        return '';
-                //    },
-                //    targets: 0
-                //},
                 {
-                    width: 120,
-                    targets: 7,
+                    targets: 0,
+                    data: "salesWeeklyPlan.weekStartDate",
+                    name: "weekStartDate",
+                    render: function (weekStartDate) {
+                        if (weekStartDate) {
+                            return moment(weekStartDate).format('YYYY-MM-DD');
+                        }
+                        return "";
+                    }
+                },
+                {
+                    targets: 1,
+                    data: "salesWeeklyPlan.weekEndDate",
+                    name: "weekEndDate",
+                    render: function (weekEndDate) {
+                        if (weekEndDate) {
+                            return moment(weekEndDate).format('YYYY-MM-DD');
+                        }
+                        return "";
+                    }
+                },
+                {
+                    targets: 2,
+                    data: "salesWeeklyPlan.dailyVisitTarget",
+                    name: "dailyVisitTarget"
+                },
+                {
+                    targets: 3,
+                    data: "salesWeeklyPlan.status",
+                    name: "status"
+                },
+                {
+                    targets: 4,
                     data: null,
                     orderable: false,
                     autoWidth: false,
                     defaultContent: '',
                     rowAction: {
-                        cssClass: 'btn btn-brand dropdown-toggle',
-                        text: '<i class="fa fa-cog"></i> ' + app.localize('Actions') + ' <span class="caret"></span>',
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [
                             {
                                 text: app.localize('Edit'),
-                                iconStyle: 'far fa-edit mr-2',
                                 visible: function () {
                                     return _permissions.edit;
                                 },
@@ -103,7 +125,6 @@
                             },
                             {
                                 text: app.localize('History'),
-                                iconStyle: 'fas fa-history mr-2',
                                 visible: function () {
                                     return entityHistoryIsEnabled();
                                 },
@@ -116,7 +137,6 @@
                             },
                             {
                                 text: app.localize('Delete'),
-                                iconStyle: 'far fa-trash-alt mr-2',
                                 visible: function () {
                                     return _permissions.delete;
                                 },
@@ -125,69 +145,7 @@
                                 }
                             }]
                     }
-                },
-                {
-                    targets: 0,
-                    data: "salesWeeklyPlan.weekStartDate",
-                    name: "weekStartDate",
-                    render: function (weekStartDate) {
-                        if (weekStartDate) {
-                            return moment(weekStartDate).format('L');
-                        }
-                        return "";
-                    }
-
-                },
-                {
-                    targets: 1,
-                    data: "salesWeeklyPlan.weekEndDate",
-                    name: "weekEndDate",
-                    render: function (weekEndDate) {
-                        if (weekEndDate) {
-                            return moment(weekEndDate).format('L');
-                        }
-                        return "";
-                    }
-
-                },
-                {
-                    targets: 2,
-                    data: "salesWeeklyPlan.dailyVisitTarget",
-                    name: "dailyVisitTarget"
-                },
-                {
-                    targets: 3,
-                    data: "salesWeeklyPlan.newVisitRatio",
-                    name: "newVisitRatio"
-                },
-                {
-                    targets: 4,
-                    data: "salesWeeklyPlan.optimizeRoute",
-                    name: "optimizeRoute",
-                    render: function (optimizeRoute) {
-                        if (optimizeRoute) {
-                            return '<div class="text-center"><i class="fa fa-check kt--font-success" title="True"></i></div>';
-                        }
-                        return '<div class="text-center"><i class="fa fa-times-circle" title="False"></i></div>';
-                    }
-
-                },
-                {
-                    targets: 5,
-                    data: "salesWeeklyPlan.status",
-                    name: "status"
-                },
-                {
-                    targets: 6,
-                    data: "salesWeeklyPlan.notes",
-                    name: "notes"
                 }
-                //,
-                //{
-                //    targets: 7,
-                //    data: "userName",
-                //    name: "userFk.name"
-                //}
             ]
         });
 

@@ -417,6 +417,35 @@ namespace GRC.Web.Areas.App.Controllers
                 verifiedByName = user?.FullName;
             }
 
+            // Determine current user's workflow status
+            bool isCurrentUserActiveApprover = false;
+            bool hasCurrentUserAlreadyActed = false;
+            bool isWorkflowComplete = false;
+
+            if (projectFileId > 0)
+            {
+                var projectFileData = await _projectFilesAppService.GetProjectFileForView(projectFileId);
+                if (projectFileData?.ProjectFile != null)
+                {
+                    isWorkflowComplete = projectFileData.ProjectFile.ResolutionStatus == 2 || projectFileData.ProjectFile.ResolutionStatus == 3;
+
+                    var currentUserWorkflow = projectFileData.ProjectFile.ProjectFileWorkflows?
+                        .FirstOrDefault(w => w.UserId == AbpSession.UserId);
+
+                    if (currentUserWorkflow != null)
+                    {
+                        if (currentUserWorkflow.Status != null)
+                        {
+                            hasCurrentUserAlreadyActed = true;
+                        }
+                        else if (currentUserWorkflow.ActivateFlow == true)
+                        {
+                            isCurrentUserActiveApprover = true;
+                        }
+                    }
+                }
+            }
+
             var viewModel = new MOCApprovalReportViewModel
             {
                 ManagementOfChange = moc,
@@ -435,7 +464,10 @@ namespace GRC.Web.Areas.App.Controllers
                 VendorName = vendorName,
                 SoftwareName = softwareName,
                 PersonnelUserName = personnelUserName,
-                VerifiedByName = verifiedByName
+                VerifiedByName = verifiedByName,
+                IsCurrentUserActiveApprover = isCurrentUserActiveApprover,
+                HasCurrentUserAlreadyActed = hasCurrentUserAlreadyActed,
+                IsWorkflowComplete = isWorkflowComplete
             };
 
             return PartialView("_MOCApprovalReportModal", viewModel);
@@ -483,6 +515,12 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
         [AbpMvcAuthorize(AppPermissions.Pages_ManagementOfChanges)]
+        public async Task<ViewComponentResult> GetWorkflowPartial(int projectFileId)
+        {
+            return ViewComponent("Workflow", new { id = projectFileId });
+        }
+
+        [AbpMvcAuthorize(AppPermissions.Pages_ManagementOfChanges)]
         public async Task<PartialViewResult> SendForApprovalModal(int id)
         {
             var moc = await _managementOfChangesAppService.GetManagementOfChangeForView(id);
@@ -506,6 +544,12 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
         // ============= DOCUMENTS VAULT ACTIONS =============
+
+        public async Task<JsonResult> GetDocuments(int id)
+        {
+            var files = await _managementOfChangesAppService.GetMOCFiles(id);
+            return Json(new { result = files });
+        }
 
         public async Task<PartialViewResult> GetMOCDocuments(int mocId)
         {

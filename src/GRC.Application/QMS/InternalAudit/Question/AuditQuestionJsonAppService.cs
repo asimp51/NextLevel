@@ -38,6 +38,8 @@ namespace GRC.QMS.InternalAudit.Question
     {
         private readonly IRepository<InternalAuditPlanChecklist> _internalAuditPlanChecklistRepository;
         private readonly IRepository<InternalAuditPlan> _internalAuditPlanRepository;
+        private readonly IRepository<InternalAuditPlanAuditor> _internalAuditPlanAuditorRepository;
+        private readonly IRepository<InternalAuditPlanAuditTeam> _internalAuditPlanAuditTeamRepository;
         private readonly IBlobMethods _blobMethods;
         private readonly UserManager _userManager;
         private readonly IBackgroundJobManager _backgroundJobManager;
@@ -49,6 +51,8 @@ namespace GRC.QMS.InternalAudit.Question
         public AuditQuestionJsonAppService(
             IRepository<InternalAuditPlanChecklist> internalAuditPlanChecklistRepository,
             IRepository<InternalAuditPlan> internalAuditPlanRepository,
+            IRepository<InternalAuditPlanAuditor> internalAuditPlanAuditorRepository,
+            IRepository<InternalAuditPlanAuditTeam> internalAuditPlanAuditTeamRepository,
             IBlobMethods blobMethods,
             UserManager userManager,
             IRepository<InternalAuditSchedule> internalAuditScheduleRepository,
@@ -59,6 +63,8 @@ namespace GRC.QMS.InternalAudit.Question
         {
             _internalAuditPlanChecklistRepository = internalAuditPlanChecklistRepository;
             _internalAuditPlanRepository = internalAuditPlanRepository;
+            _internalAuditPlanAuditorRepository = internalAuditPlanAuditorRepository;
+            _internalAuditPlanAuditTeamRepository = internalAuditPlanAuditTeamRepository;
             _blobMethods = blobMethods;
             _internalAuditScheduleRepository = internalAuditScheduleRepository;
             _userManager = userManager;
@@ -1296,6 +1302,13 @@ namespace GRC.QMS.InternalAudit.Question
                 receiverName = receiver?.FullName;
             }
 
+            // Determine sender role from plan assignment
+            var senderRole = "Auditee";
+            if (planChecklist.InternalAuditPlanId.HasValue)
+            {
+                senderRole = await GetSenderRoleForPlanAsync(planChecklist.InternalAuditPlanId.Value);
+            }
+
             // Create communication DTO
             var chatGuid = Guid.NewGuid().ToString();
             var communication = new CommunicationDto
@@ -1303,6 +1316,7 @@ namespace GRC.QMS.InternalAudit.Question
                 ChatGuid = chatGuid,
                 SenderId = AbpSession.UserId.Value,
                 SenderName = _userManager.GetUserById((long)AbpSession.UserId).FullName,
+                SenderRole = senderRole,
                 ReceiverId = input.ReceiverId,
                 ReceiverName = receiverName,
                 Message = input.Message,
@@ -1564,6 +1578,47 @@ namespace GRC.QMS.InternalAudit.Question
         }
 
         /// <summary>
+        /// Bulk update communication status at the question level (Accept/Reject all evidence)
+        /// Called when auditor clicks "Accept Evidence" or "Reject Evidence" for the entire question
+        /// </summary>
+        public async Task UpdateCommunicationStatus(UpdateCommunicationStatusInput input)
+        {
+            var planChecklist = await _internalAuditPlanChecklistRepository.FirstOrDefaultAsync(input.InternalAuditPlanChecklistId);
+            if (planChecklist == null)
+            {
+                throw new UserFriendlyException("Audit plan checklist not found");
+            }
+
+            bool isApproved = input.Status == "Approved";
+            bool isRejected = input.Status == "Rejected";
+
+            bool updated = false;
+            if (planChecklist.Type == 1)
+            {
+                var masters = JsonConvert.DeserializeObject<List<MastersDto>>(planChecklist.JsonData);
+                updated = SetAllCommunicationsStatusInClauseStructure(masters, input.QuestionGuid, isApproved, isRejected);
+                if (updated)
+                {
+                    planChecklist.JsonData = JsonConvert.SerializeObject(masters);
+                }
+            }
+            else if (planChecklist.Type == 2)
+            {
+                var processes = JsonConvert.DeserializeObject<List<DepartmentDto>>(planChecklist.JsonData);
+                updated = SetAllCommunicationsStatusInProcessStructure(processes, input.QuestionGuid, isApproved, isRejected);
+                if (updated)
+                {
+                    planChecklist.JsonData = JsonConvert.SerializeObject(processes);
+                }
+            }
+
+            if (!updated)
+            {
+                throw new UserFriendlyException($"No communications found for question {input.QuestionGuid}");
+            }
+        }
+
+        /// <summary>
         /// Get all communications for a question
         /// </summary>
         public async Task<GetCommunicationsOutput> GetCommunications(GetCommunicationsInput input)
@@ -1586,9 +1641,17 @@ namespace GRC.QMS.InternalAudit.Question
                 communications = GetCommunicationsFromProcessStructure(processes, input.QuestionGuid);
             }
 
+            // Determine if current user is Auditor for this plan
+            var isAuditor = false;
+            if (planChecklist.InternalAuditPlanId.HasValue)
+            {
+                isAuditor = await IsUserAuditorForPlanAsync(planChecklist.InternalAuditPlanId.Value);
+            }
+
             return new GetCommunicationsOutput
             {
-                Communications = communications ?? new List<CommunicationDto>()
+                Communications = communications ?? new List<CommunicationDto>(),
+                IsAuditor = isAuditor
             };
         }
 
@@ -1902,6 +1965,58 @@ namespace GRC.QMS.InternalAudit.Question
             return false;
         }
 
+        /// <summary>
+        /// Bulk set all communications for a question in clause-based structure
+        /// </summary>
+        private bool SetAllCommunicationsStatusInClauseStructure(List<MastersDto> masters, string questionGuid, bool isApproved, bool isRejected)
+        {
+            foreach (var master in masters)
+            {
+                if (master.Clauses == null) continue;
+                foreach (var clause in master.Clauses)
+                {
+                    if (clause.Questions == null) continue;
+                    var question = clause.Questions.FirstOrDefault(q => q.QuestionGuid == questionGuid);
+                    if (question?.Communications != null && question.Communications.Count > 0)
+                    {
+                        foreach (var comm in question.Communications)
+                        {
+                            comm.IsApproved = isApproved;
+                            comm.IsRejected = isRejected;
+                        }
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Bulk set all communications for a question in process-based structure
+        /// </summary>
+        private bool SetAllCommunicationsStatusInProcessStructure(List<DepartmentDto> processes, string questionGuid, bool isApproved, bool isRejected)
+        {
+            foreach (var process in processes)
+            {
+                if (process.SubClause == null) continue;
+                foreach (var subClause in process.SubClause)
+                {
+                    if (subClause.Questions == null) continue;
+                    var question = subClause.Questions.FirstOrDefault(q => q.QuestionGuid == questionGuid);
+                    if (question?.Communications != null && question.Communications.Count > 0)
+                    {
+                        foreach (var comm in question.Communications)
+                        {
+                            comm.IsApproved = isApproved;
+                            comm.IsRejected = isRejected;
+                        }
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
         private List<CommunicationDto> GetCommunicationsFromClauseStructure(List<MastersDto> masters, string questionGuid)
         {
             foreach (var master in masters)
@@ -2033,7 +2148,7 @@ new LocalizableString("NewAuditCommunication", GRCConsts.LocalizationSourceName)
                     Message = communication.Message,
                     SenderId = communication.SenderId ?? 0,
                     SenderName = communication.SenderName,
-                    SenderRole = "Auditor", // Will be determined by frontend based on auditor list
+                    SenderRole = communication.SenderRole ?? "Auditee",
                     SentDate = communication.CreatedDate,
                     TimeAgo = "Just now",
                     HasAttachments = communication.Files != null && communication.Files.Any(),
@@ -2086,6 +2201,41 @@ new LocalizableString("NewAuditCommunication", GRCConsts.LocalizationSourceName)
                 case ".gif": return "fa-file-image";
                 default: return "fa-file";
             }
+        }
+
+        #endregion
+
+        #region Auditor/Auditee Role Detection
+
+        /// <summary>
+        /// Determines if the current user is an Auditor for the given audit plan.
+        /// Checks both InternalAuditPlanAuditors (AuditorId) and InternalAuditPlanAuditTeams (AuditTeamId).
+        /// If the user is not in either table, they are considered an Auditee.
+        /// </summary>
+        private async Task<bool> IsUserAuditorForPlanAsync(int internalAuditPlanId)
+        {
+            var userId = AbpSession.UserId.Value;
+
+            // Check InternalAuditPlanAuditors table
+            var isAuditor = await _internalAuditPlanAuditorRepository.GetAll()
+                .AnyAsync(a => a.InternalAuditPlanId == internalAuditPlanId && a.AuditorId == userId);
+
+            if (isAuditor) return true;
+
+            // Check InternalAuditPlanAuditTeams table (AuditTeamId is actually UserId)
+            var isTeamMember = await _internalAuditPlanAuditTeamRepository.GetAll()
+                .AnyAsync(t => t.InternalAuditPlanId == internalAuditPlanId && t.AuditTeamId == userId);
+
+            return isTeamMember;
+        }
+
+        /// <summary>
+        /// Gets the sender role ("Auditor" or "Auditee") for the current user based on plan assignment.
+        /// </summary>
+        private async Task<string> GetSenderRoleForPlanAsync(int internalAuditPlanId)
+        {
+            var isAuditor = await IsUserAuditorForPlanAsync(internalAuditPlanId);
+            return isAuditor ? "Auditor" : "Auditee";
         }
 
         #endregion
