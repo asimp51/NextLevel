@@ -220,20 +220,22 @@ namespace GRC.WorkManagement
 
         public async Task<PagedResultDto<GetProjectFileForViewDto>> MyApprovalHistory(GetAllProjectFilesInput input)
         {
-           
+
                 var filteredProjectFiles = _projectFileRepository.GetAll()
                         .Include(c => c.ProjectFileWorkflows).ThenInclude(c => c.UserFk)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.ContentType.Contains(input.Filter) || e.FileExtension.Contains(input.Filter) || e.FileName.Contains(input.Filter))
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.ContentType.Contains(input.Filter) || e.FileExtension.Contains(input.Filter) || e.FileName.Contains(input.Filter) || e.DocumentName.Contains(input.Filter))
 
                         .WhereIf(!string.IsNullOrWhiteSpace(input.FilePathFilter), e => e.ContentType == input.FilePathFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.FileExtensionFilter), e => e.FileExtension == input.FileExtensionFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.FileNameFilter), e => e.FileName == input.FileNameFilter)
-                                      //  .WhereIf(!string.IsNullOrWhiteSpace(input.FileSizeFilter), e => e.FileSize == input.FileSizeFilter)
-                                      //  .WhereIf(!string.IsNullOrWhiteSpace(input.ProjectNameFilter), e => e.ProjectFk != null && e.ProjectFk.Name == input.ProjectNameFilter);
-                                      .Where(c => c.ProjectId != null && c.ProjectFileWorkflows != null && c.ProjectFileWorkflows.Any(c => c.UserId == AbpSession.UserId && c.Status != null));
+                                      // Include both Document (6) and MOC (13) modules
+                                      .Where(c => (c.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Document
+                                                || c.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC)
+                                                && c.ProjectFileWorkflows != null
+                                                && c.ProjectFileWorkflows.Any(w => w.UserId == AbpSession.UserId && w.Status != null));
 
                 var pagedAndFilteredProjectFiles = filteredProjectFiles
-                    .OrderBy(input.Sorting ?? "id asc")
+                    .OrderBy(input.Sorting ?? "id desc")
                     .PageBy(input);
 
                 var projectFiles = from o in pagedAndFilteredProjectFiles
@@ -244,11 +246,6 @@ namespace GRC.WorkManagement
                                    join o7 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o7.Id into j7
                                    from s7 in j7.DefaultIfEmpty()
 
-                                   where o.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Document
-
-                                   //join o8 in _projectFileWorkflowRepository.GetAll() on o.Id equals o8.ProjectFileId into j8
-                                   //from s8 in j8.DefaultIfEmpty()
-
                                    select new GetProjectFileForViewDto()
                                    {
                                        ProjectFile = new ProjectFileDto
@@ -258,7 +255,10 @@ namespace GRC.WorkManagement
                                            FileName = o.DocumentName,
                                            Id = o.Id,
                                            CreationTime = o.CreationTime,
-                                           CreatorUserId = o.CreatorUserId
+                                           CreatorUserId = o.CreatorUserId,
+                                           ModuleId = o.ModuleId,
+                                           ResolutionStatus = o.ResolutionStatus,
+                                           RecordId = o.RecordId
                                        },
                                        ProjectName = s1 == null || s1.Name == null ? "" : s1.Name.ToString(),
                                        ApprovalStatusName = _projectFileWorkflowRepository.GetAll().Where(c => c.ProjectFileId == o.Id && c.UserId == AbpSession.UserId).FirstOrDefault().Status == 1 ? "Approved" : "Rejected",
@@ -273,7 +273,7 @@ namespace GRC.WorkManagement
                     totalCount,
                     await projectFiles.ToListAsync()
                 );
-            
+
         }
 
         public async Task<PagedResultDto<GetManagementOfChangeForViewDto>> MyMOCApproval(GetAllManagementOfChangesInput input)
@@ -1867,14 +1867,15 @@ namespace GRC.WorkManagement
             // Query with explicit joins to get only needed data (no navigation properties)
             var workflows = await (
                 from pfw in _projectFileWorkflowRepository.GetAll()
-                join u in _lookup_userRepository.GetAll() on pfw.UserId equals u.Id
+                join u in _lookup_userRepository.GetAll() on pfw.UserId equals u.Id into userJoin
+                from u in userJoin.DefaultIfEmpty()
                 join pf in _projectFileRepository.GetAll() on pfw.ProjectFileId equals pf.Id
                 where pfw.ProjectFileId == projectFileId
                 select new
                 {
                     pfw.Id,
                     pfw.UserId,
-                    UserName = u.Name + " " + u.Surname,
+                    UserName = u != null ? (u.Name + " " + u.Surname) : "Unknown User",
                     pfw.StageNumber,
                     pfw.StageName,
                     pfw.StepOrder,

@@ -1,7 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>
-    <text name="GRC.Inpection.Inspection">Inspection</text>
+  <texts>    <text name="GRC.Inpection.Inspection">Inspection</text>
     <text name="ChecklistId">Checklist id</text>
     <text name="ExternalUser">External user</text>
     <text name="InternalUser">Internal user</text>
@@ -5738,6 +5737,7 @@
 	  <text name="WorkflowCompleted">Workflow has been completed</text>
 	  <text name="YouHaveAlreadyResponded">You have already responded</text>
 	  <text name="WaitingForPreviousApprovers">Waiting for previous approvers</text>
+	  <text name="Module">Module</text>
 	  <text name="TrainingItems">Training Items</text>
 	  <text name="Trainees">Trainees</text>
 	  <text name="Until">Until</text>
@@ -6669,6 +6669,11 @@
 	  <text name="ShowDataLabels">Data Labels</text>
 	  <text name="KPICalculation">KPI Calculation</text>
 	  <text name="Dashboard">Dashboard</text>
+
+	  <text name="DuplicateUserInStage">A user can only be selected once per stage</text>
+	  <text name="AtLeastOneSubCategoryRequired">At least one sub category is required</text>
+	  <text name="PleaseFillAllSubCategoryTitles">Please fill all sub category titles</text>
+	  <text name="PleaseSelectCategory">Please select a category</text>
 
   </texts>
 </localizationDictionary>

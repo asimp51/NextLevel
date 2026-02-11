@@ -222,7 +222,7 @@
 				{
 					targets: 1,
 					data: "organizationUnitDisplayName",
-					name: "organizationUnitDisplayName"
+					name: "organizationUnitFk.displayName"
 				},
 				{
 					targets: 2,
