@@ -331,6 +331,8 @@ namespace GRC.MRM.Dtos
 
         [Display(Name = "ResultTypeName")]
         public string ResultTypeName { get; set; }
+        public string Metric { get; set; }
+
 
     }
 
