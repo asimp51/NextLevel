@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Next Level — AI-Powered Business Management Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* ─── Reset & Variables ─── */
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --primary: #0f172a;
+            --primary-light: #1e293b;
+            --accent: #3b82f6;
+            --accent-light: #60a5fa;
+            --accent-dark: #2563eb;
+            --emerald: #10b981;
+            --amber: #f59e0b;
+            --rose: #f43f5e;
+            --violet: #8b5cf6;
+            --cyan: #06b6d4;
+            --orange: #f97316;
+            --teal: #14b8a6;
+            --pink: #ec4899;
+            --lime: #84cc16;
+            --sky: #0ea5e9;
+            --indigo: #6366f1;
+            --white: #ffffff;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-400: #94a3b8;
+            --gray-500: #64748b;
+            --gray-600: #475569;
+            --gray-700: #334155;
+            --gray-800: #1e293b;
+            --gray-900: #0f172a;
+            --font-primary: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif;
+            --font-body: 'Inter', -apple-system, sans-serif;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,.05);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,.07), 0 2px 4px -2px rgba(0,0,0,.05);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,.08), 0 4px 6px -4px rgba(0,0,0,.04);
+            --shadow-xl: 0 20px 25px -5px rgba(0,0,0,.08), 0 8px 10px -6px rgba(0,0,0,.04);
+            --shadow-glow: 0 0 60px rgba(59,130,246,.15);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --radius-xs: 6px;
+        }
+
+        html { scroll-behavior: smooth; font-size: 16px; }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--white);
+            color: var(--gray-700);
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, h5, h6 { font-family: var(--font-primary); line-height: 1.2; }
+
+        a { text-decoration: none; color: inherit; }
+        img { max-width: 100%; display: block; }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+
+        /* ─── Utility ─── */
+        .text-gradient {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--violet) 50%, var(--cyan) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .badge-blue { background: rgba(59,130,246,.1); color: var(--accent); }
+        .badge-emerald { background: rgba(16,185,129,.1); color: var(--emerald); }
+        .badge-violet { background: rgba(139,92,246,.1); color: var(--violet); }
+        .badge-amber { background: rgba(245,158,11,.1); color: var(--amber); }
+
+        /* ─── Navbar ─── */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 16px 0;
+            background: rgba(255,255,255,.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--gray-100);
+            transition: all .3s;
+        }
+
+        .navbar .container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: var(--font-primary);
+            font-weight: 800;
+            font-size: 1.35rem;
+            color: var(--primary);
+        }
+
+        .logo-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .logo-img {
+            height: 36px;
+            width: auto;
+        }
+
+        .logo small {
+            display: block;
+            font-size: 0.6rem;
+            font-weight: 500;
+            color: var(--gray-400);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-top: -2px;
+        }
+
+        .nav-links { display: flex; gap: 32px; align-items: center; }
+        .nav-links a {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--gray-500);
+            transition: color .2s;
+        }
+        .nav-links a:hover { color: var(--primary); }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 24px;
+            border-radius: 10px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            font-family: var(--font-primary);
+            cursor: pointer;
+            border: none;
+            transition: all .25s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            color: white;
+            box-shadow: 0 4px 14px rgba(59,130,246,.35);
+        }
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(59,130,246,.45);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--gray-600);
+            border: 1.5px solid var(--gray-200);
+        }
+        .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+        /* ─── Hero ─── */
+        .hero {
+            padding: 160px 0 100px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -200px;
+            right: -200px;
+            width: 700px;
+            height: 700px;
+            background: radial-gradient(circle, rgba(59,130,246,.06) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            bottom: -100px;
+            left: -100px;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(139,92,246,.05) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .hero .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 64px;
+            align-items: center;
+        }
+
+        .hero-content { position: relative; z-index: 2; }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px 8px 8px;
+            background: var(--gray-50);
+            border: 1px solid var(--gray-200);
+            border-radius: 100px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--gray-600);
+            margin-bottom: 28px;
+        }
+
+        .hero-badge span {
+            background: linear-gradient(135deg, var(--accent), var(--violet));
+            color: white;
+            padding: 4px 10px;
+            border-radius: 100px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: .03em;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 20px;
+            letter-spacing: -0.03em;
+        }
+
+        .hero p {
+            font-size: 1.15rem;
+            color: var(--gray-500);
+            margin-bottom: 36px;
+            max-width: 520px;
+        }
+
+        .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+
+        /* ─── Hero Visual ─── */
+        .hero-visual {
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-card {
+            background: var(--white);
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius);
+            padding: 32px;
+            box-shadow: var(--shadow-xl), var(--shadow-glow);
+            position: relative;
+        }
+
+        .hero-card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--gray-100);
+        }
+
+        .hero-card-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .module-grid-hero {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .module-chip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 12px;
+            background: var(--gray-50);
+            border: 1px solid var(--gray-100);
+            border-radius: var(--radius-xs);
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--gray-600);
+            white-space: nowrap;
+        }
+
+        .module-chip .chip-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        /* ─── Stats Bar ─── */
+        .stats-bar {
+            background: var(--primary);
+            padding: 48px 0;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 32px;
+            text-align: center;
+        }
+
+        .stat-item h3 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 4px;
+        }
+
+        .stat-item p {
+            font-size: 0.85rem;
+            color: var(--gray-400);
+            font-weight: 500;
+        }
+
+        /* ─── Section Headings ─── */
+        .section-header {
+            text-align: center;
+            max-width: 660px;
+            margin: 0 auto 56px;
+        }
+
+        .section-header h2 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 14px;
+            letter-spacing: -0.02em;
+        }
+
+        .section-header p {
+            font-size: 1.05rem;
+            color: var(--gray-500);
+        }
+
+        /* ─── Modules Section ─── */
+        .modules {
+            padding: 100px 0;
+            background: var(--gray-50);
+        }
+
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .module-card {
+            background: var(--white);
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius);
+            padding: 28px;
+            transition: all .3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .module-card:hover {
+            border-color: transparent;
+            box-shadow: var(--shadow-xl);
+            transform: translateY(-4px);
+        }
+
+        .module-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            border-radius: var(--radius) var(--radius) 0 0;
+            opacity: 0;
+            transition: opacity .3s;
+        }
+
+        .module-card:hover::before { opacity: 1; }
+
+        .module-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            margin-bottom: 16px;
+        }
+
+        .module-card h3 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .module-card p {
+            font-size: 0.85rem;
+            color: var(--gray-500);
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+
+        .module-features {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .module-features li {
+            padding: 4px 10px;
+            background: var(--gray-50);
+            border: 1px solid var(--gray-100);
+            border-radius: 100px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: var(--gray-500);
+        }
+
+        .module-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 14px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--gray-400);
+            transition: all .2s;
+        }
+        .module-card:hover .module-link { color: var(--accent); }
+        .module-link svg { width: 14px; height: 14px; transition: transform .2s; }
+        .module-card:hover .module-link svg { transform: translateX(3px); }
+
+        /* Module color themes */
+        .mc-blue .module-icon { background: rgba(59,130,246,.1); color: var(--accent); }
+        .mc-blue::before { background: var(--accent); }
+
+        .mc-emerald .module-icon { background: rgba(16,185,129,.1); color: var(--emerald); }
+        .mc-emerald::before { background: var(--emerald); }
+
+        .mc-amber .module-icon { background: rgba(245,158,11,.1); color: var(--amber); }
+        .mc-amber::before { background: var(--amber); }
+
+        .mc-rose .module-icon { background: rgba(244,63,94,.1); color: var(--rose); }
+        .mc-rose::before { background: var(--rose); }
+
+        .mc-violet .module-icon { background: rgba(139,92,246,.1); color: var(--violet); }
+        .mc-violet::before { background: var(--violet); }
+
+        .mc-cyan .module-icon { background: rgba(6,182,212,.1); color: var(--cyan); }
+        .mc-cyan::before { background: var(--cyan); }
+
+        .mc-orange .module-icon { background: rgba(249,115,22,.1); color: var(--orange); }
+        .mc-orange::before { background: var(--orange); }
+
+        .mc-teal .module-icon { background: rgba(20,184,166,.1); color: var(--teal); }
+        .mc-teal::before { background: var(--teal); }
+
+        .mc-pink .module-icon { background: rgba(236,72,153,.1); color: var(--pink); }
+        .mc-pink::before { background: var(--pink); }
+
+        .mc-lime .module-icon { background: rgba(132,204,22,.1); color: var(--lime); }
+        .mc-lime::before { background: var(--lime); }
+
+        .mc-sky .module-icon { background: rgba(14,165,233,.1); color: var(--sky); }
+        .mc-sky::before { background: var(--sky); }
+
+        .mc-indigo .module-icon { background: rgba(99,102,241,.1); color: var(--indigo); }
+        .mc-indigo::before { background: var(--indigo); }
+
+        /* ─── Workflow Section ─── */
+        .workflow {
+            padding: 100px 0;
+            background: var(--white);
+        }
+
+        .workflow-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .workflow-step {
+            text-align: center;
+            padding: 28px 20px;
+            background: var(--gray-50);
+            border: 1px solid var(--gray-100);
+            border-radius: var(--radius);
+            position: relative;
+        }
+
+        .workflow-step::after {
+            content: '→';
+            position: absolute;
+            right: -16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2rem;
+            color: var(--gray-300);
+            font-weight: 700;
+        }
+
+        .workflow-step:last-child::after { display: none; }
+
+        .step-number {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--accent), var(--violet));
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin: 0 auto 14px;
+        }
+
+        .workflow-step h4 {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 6px;
+        }
+
+        .workflow-step p {
+            font-size: 0.8rem;
+            color: var(--gray-500);
+            line-height: 1.5;
+        }
+
+        /* ─── Integration Section ─── */
+        .integrations {
+            padding: 100px 0;
+            background: var(--primary);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .integrations::before {
+            content: '';
+            position: absolute;
+            top: -150px;
+            right: -150px;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(59,130,246,.12) 0%, transparent 70%);
+        }
+
+        .integrations .section-header h2 { color: white; }
+        .integrations .section-header p { color: var(--gray-400); }
+
+        .integration-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .integration-card {
+            background: rgba(255,255,255,.05);
+            border: 1px solid rgba(255,255,255,.08);
+            border-radius: var(--radius);
+            padding: 28px;
+            transition: all .3s;
+        }
+
+        .integration-card:hover {
+            background: rgba(255,255,255,.08);
+            border-color: rgba(255,255,255,.15);
+        }
+
+        .integration-card h4 {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .integration-card p {
+            font-size: 0.85rem;
+            color: var(--gray-400);
+            line-height: 1.6;
+        }
+
+        .int-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        /* ─── AI Section ─── */
+        .ai-section {
+            padding: 100px 0;
+            background: linear-gradient(180deg, var(--gray-50) 0%, var(--white) 100%);
+        }
+
+        .ai-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 64px;
+            align-items: center;
+        }
+
+        .ai-content h2 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 18px;
+            letter-spacing: -0.02em;
+        }
+
+        .ai-content > p {
+            font-size: 1.05rem;
+            color: var(--gray-500);
+            margin-bottom: 32px;
+        }
+
+        .ai-features { display: flex; flex-direction: column; gap: 16px; }
+
+        .ai-feature {
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+        }
+
+        .ai-feature-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(139,92,246,.1);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--violet);
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .ai-feature h4 {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 3px;
+        }
+
+        .ai-feature p {
+            font-size: 0.85rem;
+            color: var(--gray-500);
+        }
+
+        .ai-visual {
+            background: linear-gradient(135deg, rgba(139,92,246,.08), rgba(59,130,246,.08));
+            border: 1px solid rgba(139,92,246,.15);
+            border-radius: var(--radius);
+            padding: 40px;
+            text-align: center;
+        }
+
+        .ai-avatar {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--violet), var(--accent));
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            box-shadow: 0 8px 32px rgba(139,92,246,.3);
+        }
+
+        .ai-visual h3 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .ai-visual p {
+            font-size: 0.9rem;
+            color: var(--gray-500);
+            margin-bottom: 24px;
+        }
+
+        .ai-capabilities {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .ai-capabilities span {
+            padding: 6px 14px;
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--gray-600);
+        }
+
+        /* ─── Sustainability ─── */
+        .sustainability {
+            padding: 80px 0;
+            background: var(--white);
+        }
+
+        .sustain-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .sustain-card {
+            text-align: center;
+            padding: 28px 20px;
+            background: var(--gray-50);
+            border: 1px solid var(--gray-100);
+            border-radius: var(--radius);
+        }
+
+        .sustain-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 14px;
+            font-size: 1.3rem;
+        }
+
+        .sustain-card h4 {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 6px;
+        }
+
+        .sustain-card p {
+            font-size: 0.8rem;
+            color: var(--gray-500);
+            line-height: 1.5;
+        }
+
+        /* ─── Pricing ─── */
+        .pricing {
+            padding: 100px 0;
+            background: var(--gray-50);
+        }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 16px;
+        }
+
+        .price-card {
+            background: var(--white);
+            border: 1px solid var(--gray-200);
+            border-radius: var(--radius);
+            padding: 28px 20px;
+            text-align: center;
+            transition: all .3s;
+            position: relative;
+        }
+
+        .price-card.featured {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 1px var(--accent), var(--shadow-xl);
+            transform: scale(1.04);
+        }
+
+        .price-card.featured::before {
+            content: 'Most Popular';
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 4px 16px;
+            background: var(--accent);
+            color: white;
+            border-radius: 100px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .price-tier {
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--gray-400);
+            margin-bottom: 6px;
+        }
+
+        .price-card h3 {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 6px;
+        }
+
+        .price-users {
+            font-size: 0.85rem;
+            color: var(--gray-500);
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--gray-100);
+            margin-bottom: 16px;
+        }
+
+        .price-card .btn {
+            width: 100%;
+            justify-content: center;
+            font-size: 0.8rem;
+            padding: 10px 16px;
+        }
+
+        /* ─── CTA ─── */
+        .cta {
+            padding: 100px 0;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 50%, #1a2744 100%);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(59,130,246,.1) 0%, transparent 70%);
+        }
+
+        .cta h2 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 16px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .cta p {
+            font-size: 1.1rem;
+            color: var(--gray-400);
+            margin-bottom: 36px;
+            max-width: 520px;
+            margin-left: auto;
+            margin-right: auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        .cta-actions {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .btn-white {
+            background: white;
+            color: var(--primary);
+            font-weight: 700;
+            box-shadow: 0 4px 14px rgba(0,0,0,.15);
+        }
+
+        .btn-white:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,.2); }
+
+        .btn-ghost {
+            background: transparent;
+            color: white;
+            border: 1.5px solid rgba(255,255,255,.2);
+        }
+
+        .btn-ghost:hover { border-color: rgba(255,255,255,.5); }
+
+        /* ─── Footer ─── */
+        .footer {
+            background: var(--gray-900);
+            padding: 48px 0 32px;
+            color: var(--gray-400);
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 48px;
+            margin-bottom: 40px;
+        }
+
+        .footer-brand .logo { margin-bottom: 14px; }
+        .footer-brand .logo span { color: white; }
+        .footer-brand .logo small { color: var(--gray-500); }
+        .footer-brand p { font-size: 0.85rem; line-height: 1.7; }
+
+        .footer-col h4 {
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--gray-300);
+            margin-bottom: 16px;
+        }
+
+        .footer-col ul { list-style: none; }
+        .footer-col li { margin-bottom: 8px; }
+        .footer-col a {
+            font-size: 0.85rem;
+            color: var(--gray-500);
+            transition: color .2s;
+        }
+        .footer-col a:hover { color: white; }
+
+        .footer-bottom {
+            padding-top: 24px;
+            border-top: 1px solid rgba(255,255,255,.06);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+        }
+
+        .footer-contact {
+            display: flex;
+            gap: 24px;
+        }
+
+        .footer-contact a { color: var(--gray-400); }
+        .footer-contact a:hover { color: white; }
+
+        /* ─── Responsive ─── */
+        @media (max-width: 1024px) {
+            .hero .container { grid-template-columns: 1fr; }
+            .hero-visual { display: none; }
+            .hero h1 { font-size: 2.8rem; }
+            .modules-grid { grid-template-columns: repeat(2, 1fr); }
+            .integration-grid { grid-template-columns: 1fr; }
+            .ai-grid { grid-template-columns: 1fr; }
+            .pricing-grid { grid-template-columns: repeat(3, 1fr); }
+            .footer-grid { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .hero { padding: 120px 0 60px; }
+            .hero h1 { font-size: 2.2rem; }
+            .section-header h2 { font-size: 2rem; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 24px; }
+            .modules-grid { grid-template-columns: 1fr; }
+            .workflow-grid { grid-template-columns: repeat(2, 1fr); }
+            .workflow-step::after { display: none; }
+            .sustain-grid { grid-template-columns: repeat(2, 1fr); }
+            .pricing-grid { grid-template-columns: 1fr; }
+            .price-card.featured { transform: none; }
+            .footer-grid { grid-template-columns: 1fr; gap: 32px; }
+            .footer-bottom { flex-direction: column; gap: 12px; text-align: center; }
+            .cta h2 { font-size: 2rem; }
+        }
+
+        /* ─── Print ─── */
+        @media print {
+            .navbar { position: static; }
+            .module-card:hover { transform: none; box-shadow: none; }
+            .price-card.featured { transform: none; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ─── Navbar ─── -->
+<nav class="navbar">
+    <div class="container">
+        <a href="#" class="logo">
+            <img src="assets/logo.jpeg" alt="Next Level" class="logo-img">
+        </a>
+        <div class="nav-links">
+            <a href="#modules">Modules</a>
+            <a href="#integrations">Integrations</a>
+            <a href="#ai">AI Assistant</a>
+            <a href="#pricing">Pricing</a>
+            <a href="#contact" class="btn btn-primary">Request a Demo</a>
+        </div>
+    </div>
+</nav>
+
+<!-- ─── Hero ─── -->
+<section class="hero">
+    <div class="container">
+        <div class="hero-content">
+            <div class="hero-badge">
+                <span>V3.0</span>
+                AI-Powered Business Management Platform
+            </div>
+            <h1>Where Comprehensive<br>Management Meets<br><span class="text-gradient">Excellence</span></h1>
+            <p>A modular, AI-powered platform that unifies risk, compliance, audits, safety, strategy, and operations — so your teams can focus on outcomes, not paperwork.</p>
+            <div class="hero-actions">
+                <a href="#contact" class="btn btn-primary">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    Request a Demo
+                </a>
+                <a href="#modules" class="btn btn-outline">Explore Modules</a>
+            </div>
+        </div>
+        <div class="hero-visual">
+            <div class="hero-card">
+                <div class="hero-card-header">
+                    <div class="hero-card-dot" style="background:#f43f5e"></div>
+                    <div class="hero-card-dot" style="background:#f59e0b"></div>
+                    <div class="hero-card-dot" style="background:#10b981"></div>
+                    <span style="font-size:.75rem;color:var(--gray-400);margin-left:auto;font-weight:600">18 Modules &bull; 1 Platform</span>
+                </div>
+                <div class="module-grid-hero">
+                    <div class="module-chip"><span class="chip-dot" style="background:var(--accent)"></span>Risk ERM</div>
+                    <div class="module-chip"><span class="chip-dot" style="background:var(--emerald)"></span>Audits</div>
+                    <div class="module-chip"><span class="chip-dot" style="background:var(--amber)"></span>Incidents</div>
+                    <div class="module-chip"><span class="chip-dot" style="background:var(--rose)"></span>CAPA</div>
+                    <div class="module-chip"><span class="chip-dot" style="background:var(--violet)"></span>Documents</div>
+                    <div class="module-chip"><span class="chip-dot" style="background:var(--cyan)"></span>BCM</div>
+                    <div class="module-chip"><span class="chip-dot" style="background:var(--orange)"></span>MOC</div>
+                    <div class="module-chip"><span class="chip-dot" style="background:var(--teal)"></span>KPIs</div>
+                    <div class="module-chip"><span class="chip-dot" style="background:var(--pink)"></span>Training</div>
+                    <div class="module-chip"><span class="chip-dot" style="background:var(--lime)"></span>Strategy</div>
+                    <div class="module-chip"><span class="chip-dot" style="background:var(--sky)"></span>Meetings</div>
+                    <div class="module-chip"><span class="chip-dot" style="background:var(--indigo)"></span>Analytics</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ─── Stats ─── -->
+<section class="stats-bar">
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-item">
+                <h3>18+</h3>
+                <p>Integrated Modules</p>
+            </div>
+            <div class="stat-item">
+                <h3>250+</h3>
+                <p>Max Users per Instance</p>
+            </div>
+            <div class="stat-item">
+                <h3>6</h3>
+                <p>Workflow Types</p>
+            </div>
+            <div class="stat-item">
+                <h3>100%</h3>
+                <p>Multi-Tenant & Cloud Ready</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ─── Modules ─── -->
+<section class="modules" id="modules">
+    <div class="container">
+        <div class="section-header">
+            <span class="badge badge-blue">
+                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+                Core Modules
+            </span>
+            <h2>Your Vision. Our Blocks.<br>Build Something Powerful.</h2>
+            <p>Select the modules your business needs. Each one is fully integrated, workflow-enabled, and designed to work together seamlessly.</p>
+        </div>
+
+        <div class="modules-grid">
+
+            <!-- 1. Enterprise Risk Management -->
+            <a href="modules/enterprise-risk-management.html" class="module-card mc-blue">
+                <div class="module-icon">&#9888;</div>
+                <h3>Enterprise Risk Management</h3>
+                <p>Turn risk into a competitive advantage. Anticipate future challenges with enterprise-wide identification, assessment, mitigation, and appetite tracking.</p>
+                <ul class="module-features">
+                    <li>Risk Matrix</li>
+                    <li>Appetite Tracking</li>
+                    <li>ERM Assessment</li>
+                    <li>Heat Maps</li>
+                    <li>Controls</li>
+                </ul>
+                <span class="module-link">Learn more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+            </a>
+
+            <!-- 2. Business Continuity -->
+            <a href="modules/business-continuity.html" class="module-card mc-cyan">
+                <div class="module-icon">&#128736;</div>
+                <h3>Business Continuity</h3>
+                <p>Ensure resilience and maintain operational continuity by preparing for disruptions. Includes BIA, recovery strategies, dependency mapping, and BC exercises.</p>
+                <ul class="module-features">
+                    <li>BIA</li>
+                    <li>BCP Plans</li>
+                    <li>RPO / RTO</li>
+                    <li>BC Exercises</li>
+                    <li>Dependencies</li>
+                </ul>
+                <span class="module-link">Learn more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+            </a>
+
+            <!-- 3. Audit Management -->
+            <a href="modules/audits-management.html" class="module-card mc-emerald">
+                <div class="module-icon">&#9745;</div>
+                <h3>Audits Management</h3>
+                <p>Drive efficiency with digital audit management. Features a proprietary 4-color audit checklist, clause-based and process-based modes, and real-time findings.</p>
+                <ul class="module-features">
+                    <li>4-Color Checklist</li>
+                    <li>Audit Plans</li>
+                    <li>Findings</li>
+                    <li>Clause &amp; Process</li>
+                    <li>Schedules</li>
+                </ul>
+                <span class="module-link">Learn more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+            </a>
+
+            <!-- 4. Incident Management -->
+            <a href="modules/incidents-management.html" class="module-card mc-rose">
+                <div class="module-icon">&#9888;</div>
+                <h3>HSE Incidents Management</h3>
+                <p>Protect your greatest assets — your workforce. Log incidents, classify injuries, track costs, conduct root cause analysis, and drive prevention.</p>
+                <ul class="module-features">
+                    <li>Injury Tracking</li>
+                    <li>Cost Analysis</li>
+                    <li>Root Cause</li>
+                    <li>Vehicle Incidents</li>
+                    <li>Prevention</li>
+                </ul>
+                <span class="module-link">Learn more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+            </a>
+
+            <!-- 5. Corrective Actions -->
+            <a href="modules/corrective-actions.html" class="module-card mc-violet">
+                <div class="module-icon">&#128295;</div>
+                <h3>Corrective Actions (CAPA)</h3>
+                <p>Detect and address systemic issues with a multi-stage corrective action workflow. From containment to verification — every step tracked and auditable.</p>
+                <ul class="module-features">
+                    <li>8-Stage Workflow</li>
+                    <li>5-Why Analysis</li>
+                    <li>Containment</li>
+                    <li>Verification</li>
+                    <li>Effectiveness</li>
+                </ul>
+                <span class="module-link">Learn more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+            </a>
+
+            <!-- 6. Document Management -->
+            <a href="modules/documents-management.html" class="module-card mc-amber">
+                <div class="module-icon">&#128196;</div>
+                <h3>Documents Management</h3>
+                <p>Stop the risk of outdated policies and procedures. Full lifecycle control with versioning, custom approval workflows, flowcharts, and access management.</p>
+                <ul class="module-features">
+                    <li>Version Control</li>
+                    <li>Custom Workflows</li>
+                    <li>eSign / DocuSign</li>
+                    <li>Access Rights</li>
+                    <li>Form Builder</li>
+                </ul>
+                <span class="module-link">Learn more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+            </a>
+
+            <!-- 7. Strategy & OKR -->
+            <a href="modules/strategy-management.html" class="module-card mc-orange">
+                <div class="module-icon">&#9819;</div>
+                <h3>Strategy &amp; OKR Management</h3>
+                <p>Achieve strategic alignment and clarity. Define corporate objectives, cascade key results, build action plans, and track quarterly progress.</p>
+                <ul class="module-features">
+                    <li>Objectives</li>
+                    <li>Key Results</li>
+                    <li>Action Plans</li>
+                    <li>Strategy Hub</li>
+                    <li>Quarterly Review</li>
+                </ul>
+                <span class="module-link">Learn more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+            </a>
+
+            <!-- 8. KPI Management -->
+            <a href="modules/kpi-management.html" class="module-card mc-teal">
+                <div class="module-icon">&#128200;</div>
+                <h3>KPI Management</h3>
+                <p>Create data-driven KPIs. Track targets vs actuals with 25+ metric types, formula-based calculations, frequency scheduling, and real-time dashboards.</p>
+                <ul class="module-features">
+                    <li>25+ Metrics</li>
+                    <li>Formula Engine</li>
+                    <li>Trend Analysis</li>
+                    <li>Dashboards</li>
+                    <li>Multi-Frequency</li>
+                </ul>
+                <span class="module-link">Learn more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+            </a>
+
+            <!-- 9. MOC -->
+            <a href="modules/management-of-change.html" class="module-card mc-indigo">
+                <div class="module-icon">&#128260;</div>
+                <h3>Management of Change</h3>
+                <p>Manage changes smarter, not harder. Assess impact, estimate cost, identify training needs, and route through multi-stage approval with full traceability.</p>
+                <ul class="module-features">
+                    <li>Impact Assessment</li>
+                    <li>Cost Tracking</li>
+                    <li>Training Needs</li>
+                    <li>Approvals</li>
+                    <li>Traceability</li>
+                </ul>
+                <span class="module-link">Learn more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+            </a>
+
+            <!-- 10. Training -->
+            <a href="modules/training-management.html" class="module-card mc-pink">
+                <div class="module-icon">&#127891;</div>
+                <h3>Training &amp; Skills Management</h3>
+                <p>Eliminate the uncertainty of inadequate training. Build skill matrices, schedule training, assess competency, and link training to risks and incidents.</p>
+                <ul class="module-features">
+                    <li>Skills Matrix</li>
+                    <li>Competency</li>
+                    <li>Training Register</li>
+                    <li>Certificates</li>
+                    <li>Gap Analysis</li>
+                </ul>
+                <span class="module-link">Learn more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+            </a>
+
+            <!-- 11. Meetings -->
+            <a href="modules/meetings-management.html" class="module-card mc-sky">
+                <div class="module-icon">&#128101;</div>
+                <h3>Meetings Management</h3>
+                <p>Save time, run effective meetings, and track action items. Manage agendas, capture minutes, assign tasks, and follow up — all in one place.</p>
+                <ul class="module-features">
+                    <li>Agendas</li>
+                    <li>Minutes</li>
+                    <li>Action Items</li>
+                    <li>Attendees</li>
+                    <li>Dashboard</li>
+                </ul>
+                <span class="module-link">Learn more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+            </a>
+
+            <!-- 12. Task Management -->
+            <a href="modules/task-management.html" class="module-card mc-lime">
+                <div class="module-icon">&#9993;</div>
+                <h3>Task Management</h3>
+                <p>No more chasing your team. Get a clear overview of what's happening in just a few clicks with priority tracking, dependencies, and real-time reports.</p>
+                <ul class="module-features">
+                    <li>Priorities</li>
+                    <li>Dependencies</li>
+                    <li>Assignments</li>
+                    <li>Reports</li>
+                    <li>Dashboard</li>
+                </ul>
+                <span class="module-link">Learn more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+            </a>
+
+            <!-- 13. Work Management -->
+            <a href="modules/work-management.html" class="module-card mc-blue">
+                <div class="module-icon">&#128640;</div>
+                <h3>Work Management</h3>
+                <p>Transform the way you work with collaborative project management. Track resources, budgets, risks, deliverables, and timelines across your portfolio.</p>
+                <ul class="module-features">
+                    <li>Projects</li>
+                    <li>Resources</li>
+                    <li>Budget</li>
+                    <li>Timelines</li>
+                    <li>Files &amp; Workflows</li>
+                </ul>
+                <span class="module-link">Learn more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+            </a>
+
+            <!-- 14. Records / Form Builder -->
+            <a href="modules/form-builder.html" class="module-card mc-emerald">
+                <div class="module-icon">&#128221;</div>
+                <h3>Records &amp; Form Builder</h3>
+                <p>Transform your forms, transform your efficiency. Design custom digital forms, capture entries, and automate record management — no coding required.</p>
+                <ul class="module-features">
+                    <li>Drag &amp; Drop</li>
+                    <li>Custom Fields</li>
+                    <li>Submissions</li>
+                    <li>Records</li>
+                    <li>Templates</li>
+                </ul>
+                <span class="module-link">Learn more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+            </a>
+
+            <!-- 15. Analytics & BI -->
+            <a href="modules/data-visualization.html" class="module-card mc-violet">
+                <div class="module-icon">&#128202;</div>
+                <h3>Data Visualization &amp; BI</h3>
+                <p>Make better-informed, data-driven decisions. Customizable dashboards, 12-month trend analysis, drill-down reports, and PDF/Excel export.</p>
+                <ul class="module-features">
+                    <li>Dashboards</li>
+                    <li>Trend Analysis</li>
+                    <li>Drill-Down</li>
+                    <li>Export</li>
+                    <li>Real-Time</li>
+                </ul>
+                <span class="module-link">Learn more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+            </a>
+
+            <!-- 16. HSE -->
+            <a href="modules/hse-management.html" class="module-card mc-rose">
+                <div class="module-icon">&#127793;</div>
+                <h3>HSE Management</h3>
+                <p>Comprehensive Health, Safety, and Environment framework. Manage hazards, environmental aspects, waste streams, emergency response, and work permits.</p>
+                <ul class="module-features">
+                    <li>Hazards</li>
+                    <li>Environmental</li>
+                    <li>Waste Tracking</li>
+                    <li>Emergency Plans</li>
+                    <li>Work Permits</li>
+                </ul>
+                <span class="module-link">Learn more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+            </a>
+
+            <!-- 17. Organizational Context -->
+            <a href="modules/organizational-context.html" class="module-card mc-amber">
+                <div class="module-icon">&#127970;</div>
+                <h3>Organizational Context</h3>
+                <p>Model your organizational hierarchy, stakeholder landscape, and internal/external context analysis. Align everything with ISO requirements.</p>
+                <ul class="module-features">
+                    <li>Org Charts</li>
+                    <li>Interested Parties</li>
+                    <li>SWOT Analysis</li>
+                    <li>Process Maps</li>
+                    <li>Departments</li>
+                </ul>
+                <span class="module-link">Learn more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+            </a>
+
+            <!-- 18. Inspections -->
+            <a href="modules/inspections-management.html" class="module-card mc-teal">
+                <div class="module-icon">&#128269;</div>
+                <h3>Inspections Management</h3>
+                <p>Streamline field inspections with digital checklists, photo evidence, findings tracking, and automated corrective action generation.</p>
+                <ul class="module-features">
+                    <li>Checklists</li>
+                    <li>Findings</li>
+                    <li>Evidence</li>
+                    <li>Follow-ups</li>
+                    <li>Dashboard</li>
+                </ul>
+                <span class="module-link">Learn more <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+            </a>
+
+        </div>
+    </div>
+</section>
+
+<!-- ─── Workflow Engine ─── -->
+<section class="workflow">
+    <div class="container">
+        <div class="section-header">
+            <span class="badge badge-violet">
+                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                Workflow Engine
+            </span>
+            <h2>Custom Workflows That<br>Fit Your Process</h2>
+            <p>Build hybrid serial &amp; parallel workflows with six action types — from simple approvals to electronic signatures.</p>
+        </div>
+
+        <div class="workflow-grid">
+            <div class="workflow-step">
+                <div class="step-number">1</div>
+                <h4>Design</h4>
+                <p>Build multi-stage workflows with the visual drag-and-drop builder. Mix serial &amp; parallel stages.</p>
+            </div>
+            <div class="workflow-step">
+                <div class="step-number">2</div>
+                <h4>Route</h4>
+                <p>Auto-route to the right people at the right stage. Supports Approval, Review, eSign, DocuSign, eID &amp; Acknowledgement.</p>
+            </div>
+            <div class="workflow-step">
+                <div class="step-number">3</div>
+                <h4>Execute</h4>
+                <p>Stage-by-stage progression with real-time notifications, rejection handling, and complete audit trails.</p>
+            </div>
+            <div class="workflow-step">
+                <div class="step-number">4</div>
+                <h4>Track</h4>
+                <p>Live status visualization, approval history, and performance analytics across all workflow instances.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ─── Integrations ─── -->
+<section class="integrations" id="integrations">
+    <div class="container">
+        <div class="section-header">
+            <span class="badge" style="background:rgba(255,255,255,.1);color:rgba(255,255,255,.8)">
+                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101M10.172 13.828a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+                Deeply Connected
+            </span>
+            <h2>Everything Works Together</h2>
+            <p>Modules don't live in silos. Every finding, risk, action, and objective flows across the platform automatically.</p>
+        </div>
+
+        <div class="integration-grid">
+            <div class="integration-card">
+                <h4>
+                    <span class="int-icon" style="background:rgba(59,130,246,.15);color:var(--accent-light)">&#128279;</span>
+                    Risk &#x2194; Incident &#x2194; CAPA
+                </h4>
+                <p>Incidents automatically generate corrective actions. Root cause analysis links back to risk registers. Close the loop from event to prevention.</p>
+            </div>
+            <div class="integration-card">
+                <h4>
+                    <span class="int-icon" style="background:rgba(16,185,129,.15);color:var(--emerald)">&#128279;</span>
+                    Audit &#x2194; Findings &#x2194; CAPA
+                </h4>
+                <p>Audit non-conformances flow into corrective actions. Track finding closure, effectiveness verification, and next audit follow-ups.</p>
+            </div>
+            <div class="integration-card">
+                <h4>
+                    <span class="int-icon" style="background:rgba(139,92,246,.15);color:var(--violet)">&#128279;</span>
+                    Strategy &#x2194; Objectives &#x2194; KPIs
+                </h4>
+                <p>Cascade corporate strategy into departmental objectives. Measure progress with linked KPIs. Visualize alignment on the strategy hub.</p>
+            </div>
+            <div class="integration-card">
+                <h4>
+                    <span class="int-icon" style="background:rgba(245,158,11,.15);color:var(--amber)">&#128279;</span>
+                    Documents &#x2194; Training &#x2194; MOC
+                </h4>
+                <p>Changes trigger document reviews and training updates. Skills matrix identifies gaps. Document workflows enforce compliance.</p>
+            </div>
+            <div class="integration-card">
+                <h4>
+                    <span class="int-icon" style="background:rgba(6,182,212,.15);color:var(--cyan)">&#128279;</span>
+                    Real-Time Notifications
+                </h4>
+                <p>SignalR-powered live notifications. Email alerts, in-app badges, and workflow status updates keep everyone informed instantly.</p>
+            </div>
+            <div class="integration-card">
+                <h4>
+                    <span class="int-icon" style="background:rgba(236,72,153,.15);color:var(--pink)">&#128279;</span>
+                    Cloud &amp; Enterprise Ready
+                </h4>
+                <p>Azure Blob Storage for files. SQL Server backbone. Multi-tenant architecture. Role-based access control with granular permissions. Webhook integrations.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ─── AI ─── -->
+<section class="ai-section" id="ai">
+    <div class="container">
+        <div class="ai-grid">
+            <div class="ai-content">
+                <span class="badge badge-violet">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                    AI-Powered
+                </span>
+                <h2>Meet Zaki — Your<br>AI Productivity Assistant</h2>
+                <p>AI integration designed to assist you with quick and accurate decisions across every module in the platform.</p>
+                <div class="ai-features">
+                    <div class="ai-feature">
+                        <div class="ai-feature-icon">&#9889;</div>
+                        <div>
+                            <h4>Risk Identification</h4>
+                            <p>AI-assisted risk discovery and categorization from incident data and organizational context.</p>
+                        </div>
+                    </div>
+                    <div class="ai-feature">
+                        <div class="ai-feature-icon">&#128218;</div>
+                        <div>
+                            <h4>Cause Analysis</h4>
+                            <p>Accelerate root cause analysis with intelligent pattern recognition and 5-Why assistance.</p>
+                        </div>
+                    </div>
+                    <div class="ai-feature">
+                        <div class="ai-feature-icon">&#128221;</div>
+                        <div>
+                            <h4>Contingency Planning</h4>
+                            <p>Generate contingency plans and recovery strategies based on business impact analysis.</p>
+                        </div>
+                    </div>
+                    <div class="ai-feature">
+                        <div class="ai-feature-icon">&#128640;</div>
+                        <div>
+                            <h4>Smart Recommendations</h4>
+                            <p>Context-aware suggestions for objectives, documents, meeting agendas, tasks, and strategy.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="ai-visual">
+                <div class="ai-avatar">Z</div>
+                <h3>Hi, I'm Zaki</h3>
+                <p>Your productivity AI Assistant — ready to help across every module</p>
+                <div class="ai-capabilities">
+                    <span>Risk Identification</span>
+                    <span>Contingency Planning</span>
+                    <span>Cause Analysis</span>
+                    <span>Documents</span>
+                    <span>Objectives</span>
+                    <span>Strategy</span>
+                    <span>Meetings</span>
+                    <span>Tasks</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ─── Sustainability ─── -->
+<section class="sustainability">
+    <div class="container">
+        <div class="section-header">
+            <span class="badge badge-emerald">
+                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                Sustainability
+            </span>
+            <h2>Every Click Contributes to a<br>Greener World</h2>
+            <p>We're more than software developers — we're stewards of sustainability.</p>
+        </div>
+        <div class="sustain-grid">
+            <div class="sustain-card">
+                <div class="sustain-icon" style="background:rgba(16,185,129,.1);color:var(--emerald)">&#127795;</div>
+                <h4>Reducing Paper Waste</h4>
+                <p>Digital workflows replace paper-heavy processes. Supporting SDG 15 — Life on Land.</p>
+            </div>
+            <div class="sustain-card">
+                <div class="sustain-icon" style="background:rgba(245,158,11,.1);color:var(--amber)">&#9889;</div>
+                <h4>Energy Efficiency</h4>
+                <p>Eco-friendly cloud hosting minimizes energy consumption. Aligned with SDG 7.</p>
+            </div>
+            <div class="sustain-card">
+                <div class="sustain-icon" style="background:rgba(59,130,246,.1);color:var(--accent)">&#9851;</div>
+                <h4>Resource Optimization</h4>
+                <p>Streamlined operations lead to better resource management. Supporting SDG 12.</p>
+            </div>
+            <div class="sustain-card">
+                <div class="sustain-icon" style="background:rgba(139,92,246,.1);color:var(--violet)">&#128200;</div>
+                <h4>Sustainability Metrics</h4>
+                <p>Measure and report environmental performance. Supporting SDG 17 — Partnerships for Goals.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ─── Pricing ─── -->
+<section class="pricing" id="pricing">
+    <div class="container">
+        <div class="section-header">
+            <span class="badge badge-amber">
+                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                Flexible Pricing
+            </span>
+            <h2>Choose What Suits<br>Your Business</h2>
+            <p>Bouquet of Solutions — we don't offer a single rose; we bring the whole garden. Pick your user tier and select the modules you need.</p>
+        </div>
+
+        <div class="pricing-grid">
+            <div class="price-card">
+                <div class="price-tier">Tier 1</div>
+                <h3>Base</h3>
+                <div class="price-users">Up to 25 users</div>
+                <a href="#contact" class="btn btn-outline">Get Started</a>
+            </div>
+            <div class="price-card">
+                <div class="price-tier">Tier 2</div>
+                <h3>Bronze</h3>
+                <div class="price-users">Up to 50 users</div>
+                <a href="#contact" class="btn btn-outline">Get Started</a>
+            </div>
+            <div class="price-card featured">
+                <div class="price-tier">Tier 3</div>
+                <h3>Silver</h3>
+                <div class="price-users">Up to 75 users</div>
+                <a href="#contact" class="btn btn-primary">Get Started</a>
+            </div>
+            <div class="price-card">
+                <div class="price-tier">Tier 4</div>
+                <h3>Gold</h3>
+                <div class="price-users">Up to 100 users</div>
+                <a href="#contact" class="btn btn-outline">Get Started</a>
+            </div>
+            <div class="price-card">
+                <div class="price-tier">Tier 5</div>
+                <h3>Diamond</h3>
+                <div class="price-users">Up to 250 users</div>
+                <a href="#contact" class="btn btn-outline">Get Started</a>
+            </div>
+        </div>
+        <p style="text-align:center;margin-top:20px;font-size:.85rem;color:var(--gray-400)">Enterprise Package available for 250+ users — <a href="#contact" style="color:var(--accent);font-weight:600">contact us</a></p>
+    </div>
+</section>
+
+<!-- ─── CTA ─── -->
+<section class="cta" id="contact">
+    <div class="container">
+        <h2>Ready to Build Your<br>Ideal System?</h2>
+        <p>Get ahead of the curve and stay ahead of the competition. Request a demo to see Next Level in action.</p>
+        <div class="cta-actions">
+            <a href="mailto:nextlevel@thinkprox.com" class="btn btn-white">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                Request a Demo
+            </a>
+            <a href="#modules" class="btn btn-ghost">Explore Modules</a>
+        </div>
+    </div>
+</section>
+
+<!-- ─── Footer ─── -->
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <div class="logo">
+                    <img src="assets/logo.jpeg" alt="Next Level" class="logo-img">
+                </div>
+                <p>A Business Management Platform powered by Artificial Intelligence. Where Comprehensive Management Meets Excellence.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Core Modules</h4>
+                <ul>
+                    <li><a href="#modules">Risk Management</a></li>
+                    <li><a href="#modules">Business Continuity</a></li>
+                    <li><a href="#modules">Audit Management</a></li>
+                    <li><a href="#modules">Incident Management</a></li>
+                    <li><a href="#modules">Corrective Actions</a></li>
+                    <li><a href="#modules">Document Management</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>More Modules</h4>
+                <ul>
+                    <li><a href="#modules">Strategy &amp; OKR</a></li>
+                    <li><a href="#modules">KPI Management</a></li>
+                    <li><a href="#modules">Training Management</a></li>
+                    <li><a href="#modules">Change Management</a></li>
+                    <li><a href="#modules">Work Management</a></li>
+                    <li><a href="#modules">Analytics &amp; BI</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Company</h4>
+                <ul>
+                    <li><a href="#contact">Request a Demo</a></li>
+                    <li><a href="#pricing">Pricing</a></li>
+                    <li><a href="#ai">AI Assistant</a></li>
+                    <li><a href="#integrations">Integrations</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>&copy; 2025 Think Prox LLC. All rights reserved.</span>
+            <div class="footer-contact">
+                <a href="mailto:nextlevel@thinkprox.com">nextlevel@thinkprox.com</a>
+                <a href="tel:+16094558483">+1 609 455 8483</a>
+                <a href="tel:+966570343685">+966 570 343 685</a>
+                <a href="tel:+97338990304">+973 389 903 04</a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>

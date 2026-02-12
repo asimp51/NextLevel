@@ -15,7 +15,7 @@
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/SalesVisits/_SalesVisitSalesCompanyLookupTableModal.js',
             modalClass: 'SalesCompanyLookupTableModal'
         });
-		
+
        /* var _this = this;*/
 
         this.init = function (modalManager) {
@@ -44,22 +44,29 @@
             modal.find('#saleserviceId').select2({
                 placeholder: "Select Services",
                 allowClear: true,
-                width: 'resolve'
+                width: 'resolve',
+                multiple: true
             });
+
+            // Pre-select services in edit mode
+            var selectedIdsJson = modal.find('#SelectedServiceIdsJson').val();
+            if (selectedIdsJson) {
+                try {
+                    var selectedIds = JSON.parse(selectedIdsJson);
+                    if (selectedIds && selectedIds.length > 0) {
+                        var strIds = selectedIds.map(function(id) { return id.toString(); });
+                        modal.find('#saleserviceId').val(strIds).trigger('change');
+                    }
+                } catch (e) { }
+            }
+
             modal.find('#SalesVisit_Outcome').select2({
                 placeholder: "Select Outcome",
                 allowClear: true,
                 width: 'resolve'
             });
-            //$('#SalesVisit_SalesUserId, #SalesVisit_SalesCompanyId, #SalesVisit_VisitType, #SalesVisit_Outcome').select2({
-            //    minimumResultsForSearch: -1
-            //});
             _$salesVisitInformationForm = _modalManager.getModal().find('form[name=SalesVisitInformationsForm]');
             _$salesVisitInformationForm.validate();
-            //$('#SaveSalesVisitButton').click(function () {
-            //    _this.save();
-               
-            //});
         };
 
 		          $('#OpenUserLookupTableButton').click(function () {
@@ -67,35 +74,35 @@
             var salesVisit = _$salesVisitInformationForm.serializeFormToObject();
 
             _SalesVisituserLookupTableModal.open({ id: salesVisit.userId, displayName: salesVisit.userName }, function (data) {
-                _$salesVisitInformationForm.find('input[name=userName]').val(data.displayName); 
-                _$salesVisitInformationForm.find('input[name=userId]').val(data.id); 
+                _$salesVisitInformationForm.find('input[name=userName]').val(data.displayName);
+                _$salesVisitInformationForm.find('input[name=userId]').val(data.id);
             });
         });
-		
+
 		$('#ClearUserNameButton').click(function () {
-                _$salesVisitInformationForm.find('input[name=userName]').val(''); 
-                _$salesVisitInformationForm.find('input[name=userId]').val(''); 
+                _$salesVisitInformationForm.find('input[name=userName]').val('');
+                _$salesVisitInformationForm.find('input[name=userId]').val('');
         });
-		
+
         $('#OpenSalesCompanyLookupTableButton').click(function () {
 
             var salesVisit = _$salesVisitInformationForm.serializeFormToObject();
 
             _SalesVisitsalesCompanyLookupTableModal.open({ id: salesVisit.salesCompanyId, displayName: salesVisit.salesCompanyName }, function (data) {
-                _$salesVisitInformationForm.find('input[name=salesCompanyName]').val(data.displayName); 
-                _$salesVisitInformationForm.find('input[name=salesCompanyId]').val(data.id); 
+                _$salesVisitInformationForm.find('input[name=salesCompanyName]').val(data.displayName);
+                _$salesVisitInformationForm.find('input[name=salesCompanyId]').val(data.id);
             });
         });
-		
+
 		$('#ClearSalesCompanyNameButton').click(function () {
-                _$salesVisitInformationForm.find('input[name=salesCompanyName]').val(''); 
-                _$salesVisitInformationForm.find('input[name=salesCompanyId]').val(''); 
+                _$salesVisitInformationForm.find('input[name=salesCompanyName]').val('');
+                _$salesVisitInformationForm.find('input[name=salesCompanyId]').val('');
         });
-		
+
 
 
         this.save = function () {
-            
+
             if (!_$salesVisitInformationForm.valid()) {
                 return;
             }
@@ -108,13 +115,26 @@
                 return;
             }
 
-            
-
             var salesVisit = _$salesVisitInformationForm.serializeFormToObject();
 
-            debugger;
-            
-			
+            // Combine date + time into VisitDate
+            var dateVal = $('#SalesVisit_VisitDate').val();
+            var timeVal = $('#SalesVisit_VisitTime').val();
+            if (dateVal && timeVal) {
+                var parsedDate = moment(dateVal, 'L');
+                if (parsedDate.isValid()) {
+                    var timeParts = timeVal.split(':');
+                    parsedDate.hours(parseInt(timeParts[0]));
+                    parsedDate.minutes(parseInt(timeParts[1]));
+                    salesVisit.visitDate = parsedDate.format('YYYY-MM-DDTHH:mm:ss');
+                }
+            }
+
+            // Collect multi-select service IDs
+            var selectedServiceIds = $('#saleserviceId').val();
+            salesVisit.serviceIds = selectedServiceIds ? selectedServiceIds.map(function(id) { return parseInt(id); }) : [];
+
+
 			 _modalManager.setBusy(true);
 			 _salesVisitsService.createOrEdit(
 				salesVisit
@@ -126,7 +146,7 @@
                _modalManager.setBusy(false);
 			});
         };
-        
-        
+
+
     };
 })(jQuery);

@@ -33,7 +33,6 @@
         // ===== Drag-and-Drop File Upload Zone =====
         function initEvidenceUploadZone() {
             var $uploadArea = $('#evidenceDropArea');
-            var $fileInput = $('#evidenceFiles');
 
             if (!$uploadArea.length) return;
 
@@ -59,25 +58,33 @@
                 $(this).removeClass('drag-over');
                 var files = e.originalEvent.dataTransfer.files;
                 if (files.length > 0) {
-                    // Use fresh selector to avoid stale reference
                     var input = document.getElementById('evidenceFiles');
                     input.files = files;
                     $(input).trigger('change');
                 }
             });
 
-            // Click anywhere in upload area to trigger file input (except the browse button which has its own handler)
+            // Click anywhere in upload area to trigger file input
+            // Exclude: browse button (has own handler), file input itself (prevents re-trigger loop), clear button
             $uploadArea.on('click', function(e) {
-                if (!$(e.target).is('#evidenceBrowseBtn') && !$(e.target).closest('#evidenceBrowseBtn').length) {
-                    $('#evidenceFiles').trigger('click');
+                var $target = $(e.target);
+                if ($target.is('input[type="file"]') || $target.is('button') || $target.closest('button').length) {
+                    return;
                 }
+                var input = document.getElementById('evidenceFiles');
+                if (input) input.click();
             });
 
-            // Browse button click - use fresh selector
-            $(document).off('click.evidenceBrowse').on('click.evidenceBrowse', '#evidenceBrowseBtn', function(e) {
-                e.stopPropagation();
-                $('#evidenceFiles').trigger('click');
-            });
+            // Browse button click - bind directly since initEvidenceUploadZone is called after each reload
+            var $browseBtn = $('#evidenceBrowseBtn');
+            if ($browseBtn.length) {
+                $browseBtn.off('click').on('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    var input = document.getElementById('evidenceFiles');
+                    if (input) input.click();
+                });
+            }
         }
 
         // ===== Multiple Evidence Files Event Handlers =====
@@ -91,6 +98,18 @@
             } else {
                 $('#evidenceSelectedFiles').hide();
             }
+        });
+
+        // Clear selected files button
+        $(document).on('click', '#evidenceClearBtn', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            var input = document.getElementById('evidenceFiles');
+            if (input) {
+                input.value = '';
+            }
+            $('#evidenceSelectedFiles').hide();
+            $('#evidenceFileCount').text('');
         });
 
         // Upload files button click handler

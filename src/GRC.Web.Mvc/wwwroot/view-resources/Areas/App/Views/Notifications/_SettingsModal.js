@@ -11,10 +11,10 @@
 
             _$form = _modalManager.getModal().find('form[name=NotificationSettingsForm]');
             _$form.validate();
-            
-            $('.make-switch').bootstrapSwitch().on('switchChange.bootstrapSwitch', function () {
+
+            $('#NotificationSettigs_ReceiveNotifications').off('change').on('change', function () {
                 var receiveNotifications = $(this).is(":checked");
-                var notificationCount = $("div.notification").length;
+                var notificationCount = $("div.notification-setting").length;
 
                 if (notificationCount) {
                     $('.notification-types-header').removeClass('d-none');
@@ -29,16 +29,16 @@
                 }
 
                 if (!receiveNotifications) {
-                    $('div.notification input[type=checkbox]').attr('disabled', 'disabled');
+                    $('div.notification-setting .custom-control-input').attr('disabled', 'disabled');
                 } else {
-                    $('div.notification input[type=checkbox]').removeAttr('disabled');
+                    $('div.notification-setting .custom-control-input').removeAttr('disabled');
                 }
             });
         };
 
         function _findNotificationSubscriptions() {
             var notifications = [];
-            $.each($('.notification input[type=checkbox]'), function (index, item) {
+            $.each($('.notification-setting .custom-control-input'), function (index, item) {
                 notifications.push({
                     name: $(item).attr("id").replace('Notification_', ''),
                     isSubscribed: $(item).is(":checked")
@@ -53,7 +53,7 @@
             }
 
             var notificationSettings = _$form.serializeFormToObject();
-            notificationSettings.receiveNotifications = $('#NotificationSettigs_ReceiveNotifications').bootstrapSwitch('state');
+            notificationSettings.receiveNotifications = $('#NotificationSettigs_ReceiveNotifications').is(':checked');
             notificationSettings.notifications = _findNotificationSubscriptions();
 
             _modalManager.setBusy(true);

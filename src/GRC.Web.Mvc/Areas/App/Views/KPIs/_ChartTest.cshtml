@@ -52,13 +52,13 @@
         <div class="col-md-2">
             <div class="form-group">
                 <label for="ChartTestStartDate">@L("StartDate")</label>
-                <input type="date" id="ChartTestStartDate" class="form-control form-control-sm" value="@Model.DefaultStartDate.ToString("yyyy-MM-dd")" />
+                <input type="text" id="ChartTestStartDate" class="form-control form-control-sm flatpickr" placeholder="@L("SelectDate")" value="@Model.DefaultStartDate.ToString("yyyy-MM-dd")" />
             </div>
         </div>
         <div class="col-md-2">
             <div class="form-group">
                 <label for="ChartTestEndDate">@L("EndDate")</label>
-                <input type="date" id="ChartTestEndDate" class="form-control form-control-sm" value="@Model.DefaultEndDate.ToString("yyyy-MM-dd")" />
+                <input type="text" id="ChartTestEndDate" class="form-control form-control-sm flatpickr" placeholder="@L("SelectDate")" value="@Model.DefaultEndDate.ToString("yyyy-MM-dd")" />
             </div>
         </div>
         <div class="col-md-2">
@@ -92,22 +92,22 @@
         <div class="col-md-12">
             <label><strong>@L("DisplayOptions")</strong></label>
             <div class="toggle-options">
-                <label class="toggle-switch">
-                    <input type="checkbox" id="ChartTestShowTarget" checked />
-                    <span class="toggle-label">@L("ShowTargetLine")</span>
-                </label>
-                <label class="toggle-switch">
-                    <input type="checkbox" id="ChartTestShowAverage" />
-                    <span class="toggle-label">@L("ShowAverageLine")</span>
-                </label>
-                <label class="toggle-switch">
-                    <input type="checkbox" id="ChartTestShowCumulative" />
-                    <span class="toggle-label">@L("ShowCumulative")</span>
-                </label>
-                <label class="toggle-switch">
-                    <input type="checkbox" id="ChartTestShowDataLabels" />
-                    <span class="toggle-label">@L("ShowDataLabels")</span>
-                </label>
+                <div class="custom-control custom-switch">
+                    <input type="checkbox" class="custom-control-input" id="ChartTestShowTarget" checked />
+                    <label class="custom-control-label" for="ChartTestShowTarget">@L("ShowTargetLine")</label>
+                </div>
+                <div class="custom-control custom-switch">
+                    <input type="checkbox" class="custom-control-input" id="ChartTestShowAverage" />
+                    <label class="custom-control-label" for="ChartTestShowAverage">@L("ShowAverageLine")</label>
+                </div>
+                <div class="custom-control custom-switch">
+                    <input type="checkbox" class="custom-control-input" id="ChartTestShowCumulative" />
+                    <label class="custom-control-label" for="ChartTestShowCumulative">@L("ShowCumulative")</label>
+                </div>
+                <div class="custom-control custom-switch">
+                    <input type="checkbox" class="custom-control-input" id="ChartTestShowDataLabels" />
+                    <label class="custom-control-label" for="ChartTestShowDataLabels">@L("ShowDataLabels")</label>
+                </div>
             </div>
         </div>
     </div>

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Incident Management — Next Level</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}:root{--primary:#0f172a;--primary-light:#1e293b;--emerald:#10b981;--amber:#f59e0b;--rose:#f43f5e;--violet:#8b5cf6;--cyan:#06b6d4;--orange:#f97316;--white:#fff;--gray-50:#f8fafc;--gray-100:#f1f5f9;--gray-200:#e2e8f0;--gray-300:#cbd5e1;--gray-400:#94a3b8;--gray-500:#64748b;--gray-600:#475569;--gray-700:#334155;--gray-800:#1e293b;--gray-900:#0f172a;--font-primary:'Plus Jakarta Sans','Inter',sans-serif;--font-body:'Inter',sans-serif;--radius:16px;--radius-sm:10px;--shadow-md:0 4px 6px -1px rgba(0,0,0,.07),0 2px 4px -2px rgba(0,0,0,.05);--shadow-lg:0 10px 15px -3px rgba(0,0,0,.08),0 4px 6px -4px rgba(0,0,0,.04);--shadow-xl:0 20px 25px -5px rgba(0,0,0,.08),0 8px 10px -6px rgba(0,0,0,.04);--mod:#f43f5e;--mod-light:#fb7185;--mod-dark:#e11d48;--mod-50:rgba(244,63,94,.06);--mod-100:rgba(244,63,94,.12)}html{scroll-behavior:smooth;font-size:16px}body{font-family:var(--font-body);background:var(--white);color:var(--gray-700);line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden}h1,h2,h3,h4,h5,h6{font-family:var(--font-primary);line-height:1.2}a{text-decoration:none;color:inherit}.container{max-width:1200px;margin:0 auto;padding:0 32px}.navbar{position:fixed;top:0;left:0;right:0;z-index:1000;padding:16px 0;background:rgba(255,255,255,.88);backdrop-filter:blur(20px);border-bottom:1px solid var(--gray-100)}.navbar .container{display:flex;align-items:center;justify-content:space-between}.logo{display:flex;align-items:center;gap:10px;font-family:var(--font-primary);font-weight:800;font-size:1.35rem;color:var(--primary)}.logo-img{height:36px;width:auto}.nav-links{display:flex;gap:28px;align-items:center}.nav-links a{font-size:.875rem;font-weight:500;color:var(--gray-500);transition:color .2s}.nav-links a:hover{color:var(--primary)}.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 24px;border-radius:10px;font-size:.875rem;font-weight:600;font-family:var(--font-primary);cursor:pointer;border:none;transition:all .25s ease}.btn-primary{background:linear-gradient(135deg,var(--mod),var(--mod-dark));color:#fff;box-shadow:0 4px 14px rgba(244,63,94,.35)}.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(244,63,94,.45)}.btn-outline{background:transparent;color:var(--gray-600);border:1.5px solid var(--gray-200)}.btn-outline:hover{border-color:var(--mod);color:var(--mod)}.btn-sm{padding:8px 18px;font-size:.8rem;border-radius:8px}.btn-white{background:#fff;color:var(--primary);font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.12)}.btn-white:hover{transform:translateY(-1px)}.btn-ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.2)}.btn-ghost:hover{border-color:rgba(255,255,255,.5)}.badge{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:100px;font-size:.75rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase}.badge-mod{background:var(--mod-100);color:var(--mod)}.text-gradient{background:linear-gradient(135deg,var(--mod) 0%,var(--orange) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}.module-hero{padding:140px 0 80px;background:linear-gradient(180deg,var(--mod-50) 0%,var(--white) 100%);position:relative;overflow:hidden}.module-hero::before{content:'';position:absolute;top:-100px;right:-100px;width:500px;height:500px;background:radial-gradient(circle,var(--mod-100) 0%,transparent 70%)}.hero-layout{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}.breadcrumb{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--gray-400);margin-bottom:20px}.breadcrumb a{color:var(--gray-500);transition:color .2s}.breadcrumb a:hover{color:var(--mod)}.breadcrumb svg{width:14px;height:14px}.module-hero h1{font-size:3rem;font-weight:800;color:var(--primary);margin-bottom:18px;letter-spacing:-.03em}.module-hero .lead{font-size:1.1rem;color:var(--gray-500);margin-bottom:28px;max-width:500px}.hero-actions{display:flex;gap:12px;flex-wrap:wrap}.hero-svg-card{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow-xl),0 0 60px var(--mod-100);position:relative;z-index:2}.svg-card-header{display:flex;align-items:center;gap:8px;padding-bottom:14px;margin-bottom:18px;border-bottom:1px solid var(--gray-100);font-size:.75rem;font-weight:600;color:var(--gray-400)}.svg-card-header .dot{width:8px;height:8px;border-radius:50%}.key-stats{padding:48px 0;background:var(--primary)}.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;text-align:center}.stats-row h3{font-size:2.2rem;font-weight:800;color:#fff;margin-bottom:4px}.stats-row p{font-size:.82rem;color:var(--gray-400);font-weight:500}.section{padding:80px 0}.section-alt{background:var(--gray-50)}.section-header{max-width:640px;margin-bottom:48px}.section-header.center{text-align:center;margin-left:auto;margin-right:auto}.section-header h2{font-size:2.2rem;font-weight:800;color:var(--primary);margin-bottom:12px;letter-spacing:-.02em}.section-header p{font-size:1rem;color:var(--gray-500)}.analytics-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.analytics-card{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius);padding:24px;transition:all .3s}.analytics-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px)}.analytics-card h4{font-size:.9rem;font-weight:700;color:var(--primary);margin-bottom:4px}.analytics-card .card-sub{font-size:.75rem;color:var(--gray-400);margin-bottom:16px}.analytics-card.full{grid-column:1/-1}.analytics-card svg{width:100%;height:auto}.workflow-visual{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius);padding:32px;box-shadow:var(--shadow-md);margin-bottom:40px}.workflow-visual svg{width:100%;height:auto}.workflow-stages{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}.wf-stage{padding:20px;background:var(--gray-50);border:1px solid var(--gray-100);border-radius:var(--radius-sm);text-align:center;position:relative}.wf-stage::after{content:'';position:absolute;right:-11px;top:50%;transform:translateY(-50%);width:0;height:0;border-top:8px solid transparent;border-bottom:8px solid transparent;border-left:8px solid var(--mod-light)}.wf-stage:last-child::after{display:none}.wf-num{width:32px;height:32px;background:linear-gradient(135deg,var(--mod),var(--orange));color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;margin:0 auto 10px}.wf-stage h4{font-size:.85rem;font-weight:700;color:var(--primary);margin-bottom:4px}.wf-stage p{font-size:.75rem;color:var(--gray-500);line-height:1.5}.features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.feature-card{padding:24px;background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius);transition:all .3s}.feature-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px)}.feature-icon{width:42px;height:42px;background:var(--mod-100);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:14px}.feature-icon svg{width:22px;height:22px}.feature-card h4{font-size:.95rem;font-weight:700;color:var(--primary);margin-bottom:6px}.feature-card p{font-size:.82rem;color:var(--gray-500);line-height:1.6}.integration-layout{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}.integration-list{display:flex;flex-direction:column;gap:14px}.int-item{display:flex;align-items:flex-start;gap:14px;padding:16px 20px;background:var(--gray-50);border:1px solid var(--gray-100);border-radius:var(--radius-sm);transition:all .3s}.int-item:hover{background:var(--white);box-shadow:var(--shadow-md)}.int-dot{width:10px;height:10px;border-radius:50%;margin-top:5px;flex-shrink:0}.int-item h4{font-size:.85rem;font-weight:700;color:var(--primary);margin-bottom:2px}.int-item p{font-size:.78rem;color:var(--gray-500)}.int-svg-wrap{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius);padding:28px;box-shadow:var(--shadow-md)}.mod-cta{padding:80px 0;background:linear-gradient(135deg,var(--primary),var(--primary-light),#1a2744);text-align:center;position:relative;overflow:hidden}.mod-cta::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:500px;height:500px;background:radial-gradient(circle,var(--mod-100) 0%,transparent 70%)}.mod-cta h2{font-size:2.4rem;font-weight:800;color:#fff;margin-bottom:14px;position:relative;z-index:2}.mod-cta p{font-size:1rem;color:var(--gray-400);margin-bottom:32px;max-width:480px;margin-left:auto;margin-right:auto;position:relative;z-index:2}.cta-actions{display:flex;gap:14px;justify-content:center;position:relative;z-index:2}.footer{background:var(--gray-900);padding:32px 0;color:var(--gray-500)}.footer .container{display:flex;justify-content:space-between;align-items:center;font-size:.8rem}.footer a{color:var(--gray-400);transition:color .2s}.footer a:hover{color:#fff}@media(max-width:1024px){.hero-layout{grid-template-columns:1fr}.hero-svg-card{max-width:500px}.analytics-grid{grid-template-columns:1fr}.integration-layout{grid-template-columns:1fr}.features-grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:768px){.nav-links{display:none}.module-hero{padding:120px 0 60px}.module-hero h1{font-size:2.2rem}.section-header h2{font-size:1.8rem}.stats-row{grid-template-columns:repeat(2,1fr);gap:20px}.features-grid{grid-template-columns:1fr}.workflow-stages{grid-template-columns:repeat(2,1fr)}.wf-stage::after{display:none}}
+    </style>
+</head>
+<body>
+<nav class="navbar"><div class="container"><a href="../NextLevel-Product-Brochure.html" class="logo"><img src="../assets/logo.jpeg" alt="Next Level" class="logo-img"></a><div class="nav-links"><a href="../NextLevel-Product-Brochure.html#modules">All Modules</a><a href="#analytics">Analytics</a><a href="#workflow">Workflow</a><a href="#features">Features</a><a href="#integrations">Integrations</a><a href="#contact" class="btn btn-primary btn-sm">Request a Demo</a></div></div></nav>
+
+<section class="module-hero"><div class="container"><div class="hero-layout"><div>
+    <div class="breadcrumb"><a href="../NextLevel-Product-Brochure.html">Home</a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg><a href="../NextLevel-Product-Brochure.html#modules">Modules</a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg><span style="color:var(--mod)">Incident Management</span></div>
+    <span class="badge badge-mod">Incident Module</span>
+    <h1 style="margin-top:14px">Report, Investigate,<br><span class="text-gradient">Prevent Recurrence</span></h1>
+    <p class="lead">Capture incidents in real-time, conduct thorough investigations, identify root causes, and implement preventive actions to build a safer organization.</p>
+    <div class="hero-actions"><a href="#contact" class="btn btn-primary"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg> Request a Demo</a><a href="#analytics" class="btn btn-outline">View Analytics</a></div>
+</div>
+<div class="hero-svg-card">
+    <div class="svg-card-header"><span class="dot" style="background:#f43f5e"></span><span class="dot" style="background:#f59e0b"></span><span class="dot" style="background:#10b981"></span><span style="margin-left:auto">Incident Flow — Live Tracker</span></div>
+    <svg viewBox="0 0 440 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="440" height="280" rx="8" fill="#f8fafc"/>
+        <text x="220" y="22" font-family="Inter" font-size="10" fill="#475569" text-anchor="middle" font-weight="700">Incident Pipeline Status</text>
+        <!-- Funnel stages -->
+        <rect x="50" y="40" width="340" height="36" rx="8" fill="#f43f5e" opacity=".15" stroke="#f43f5e" stroke-width="1"/>
+        <text x="120" y="62" font-family="Inter" font-size="10" fill="#e11d48" font-weight="700">Reported</text>
+        <text x="350" y="62" font-family="Inter" font-size="14" fill="#e11d48" font-weight="800">42</text>
+        <rect x="75" y="82" width="290" height="36" rx="8" fill="#f59e0b" opacity=".15" stroke="#f59e0b" stroke-width="1"/>
+        <text x="130" y="104" font-family="Inter" font-size="10" fill="#d97706" font-weight="700">Under Investigation</text>
+        <text x="330" y="104" font-family="Inter" font-size="14" fill="#d97706" font-weight="800">28</text>
+        <rect x="100" y="124" width="240" height="36" rx="8" fill="#8b5cf6" opacity=".15" stroke="#8b5cf6" stroke-width="1"/>
+        <text x="145" y="146" font-family="Inter" font-size="10" fill="#7c3aed" font-weight="700">Root Cause Analysis</text>
+        <text x="310" y="146" font-family="Inter" font-size="14" fill="#7c3aed" font-weight="800">18</text>
+        <rect x="125" y="166" width="190" height="36" rx="8" fill="#06b6d4" opacity=".15" stroke="#06b6d4" stroke-width="1"/>
+        <text x="160" y="188" font-family="Inter" font-size="10" fill="#0891b2" font-weight="700">Corrective Action</text>
+        <text x="290" y="188" font-family="Inter" font-size="14" fill="#0891b2" font-weight="800">12</text>
+        <rect x="150" y="208" width="140" height="36" rx="8" fill="#10b981" opacity=".15" stroke="#10b981" stroke-width="1"/>
+        <text x="180" y="230" font-family="Inter" font-size="10" fill="#059669" font-weight="700">Closed</text>
+        <text x="270" y="230" font-family="Inter" font-size="14" fill="#059669" font-weight="800">8</text>
+        <!-- Arrows -->
+        <path d="M220 76 L220 82" stroke="#94a3b8" stroke-width="1.5"/><polygon points="217,81 220,86 223,81" fill="#94a3b8"/>
+        <path d="M220 118 L220 124" stroke="#94a3b8" stroke-width="1.5"/><polygon points="217,123 220,128 223,123" fill="#94a3b8"/>
+        <path d="M220 160 L220 166" stroke="#94a3b8" stroke-width="1.5"/><polygon points="217,165 220,170 223,165" fill="#94a3b8"/>
+        <path d="M220 202 L220 208" stroke="#94a3b8" stroke-width="1.5"/><polygon points="217,207 220,212 223,207" fill="#94a3b8"/>
+        <!-- Side stats -->
+        <text x="220" y="265" font-family="Inter" font-size="9" fill="#94a3b8" text-anchor="middle">Avg. Resolution: 14 days | YTD Total: 186 incidents</text>
+    </svg>
+</div></div></div></section>
+
+<section class="key-stats"><div class="container"><div class="stats-row">
+    <div><h3>186</h3><p>Incidents Tracked YTD</p></div>
+    <div><h3>14d</h3><p>Avg Resolution Time</p></div>
+    <div><h3>92%</h3><p>Root Causes Identified</p></div>
+    <div><h3>78%</h3><p>Recurrence Prevention</p></div>
+</div></div></section>
+
+<section class="section section-alt" id="analytics"><div class="container">
+    <div class="section-header center"><span class="badge badge-mod">Analytics &amp; Dashboards</span><h2>Incident Intelligence</h2><p>Monitor incident trends, types, and resolution effectiveness with real-time dashboards for proactive safety management.</p></div>
+    <div class="analytics-grid">
+        <div class="analytics-card">
+            <h4>Incident Trend — 12 Month</h4><div class="card-sub">Monthly incident count with severity breakdown</div>
+            <svg viewBox="0 0 480 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="480" height="200" rx="8" fill="#f8fafc"/>
+                <line x1="40" y1="30" x2="460" y2="30" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+                <line x1="40" y1="70" x2="460" y2="70" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+                <line x1="40" y1="110" x2="460" y2="110" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+                <line x1="40" y1="150" x2="460" y2="150" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+                <!-- Area fill -->
+                <path d="M58 120 L96 110 L134 125 L172 105 L210 95 L248 100 L286 85 L324 90 L362 75 L400 80 L438 70 L438 165 L58 165 Z" fill="url(#roseGrad)" opacity=".15"/>
+                <path d="M58 120 L96 110 L134 125 L172 105 L210 95 L248 100 L286 85 L324 90 L362 75 L400 80 L438 70" stroke="#f43f5e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="438" cy="70" r="4" fill="#f43f5e"/>
+                <!-- Near-miss line -->
+                <path d="M58 145 L96 140 L134 150 L172 135 L210 130 L248 125 L286 120 L324 125 L362 115 L400 110 L438 100" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 3"/>
+                <circle cx="438" cy="100" r="3" fill="#f59e0b"/>
+                <text x="58" y="180" font-family="Inter" font-size="7" fill="#94a3b8" text-anchor="middle">Jan</text>
+                <text x="172" y="180" font-family="Inter" font-size="7" fill="#94a3b8" text-anchor="middle">Apr</text>
+                <text x="286" y="180" font-family="Inter" font-size="7" fill="#94a3b8" text-anchor="middle">Jul</text>
+                <text x="400" y="180" font-family="Inter" font-size="7" fill="#94a3b8" text-anchor="middle">Oct</text>
+                <line x1="58" y1="195" x2="74" y2="195" stroke="#f43f5e" stroke-width="2.5" stroke-linecap="round"/>
+                <text x="80" y="198" font-family="Inter" font-size="8" fill="#64748b">Incidents</text>
+                <line x1="140" y1="195" x2="156" y2="195" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 2"/>
+                <text x="162" y="198" font-family="Inter" font-size="8" fill="#64748b">Near-Misses</text>
+                <defs><linearGradient id="roseGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f43f5e"/><stop offset="100%" stop-color="#f43f5e" stop-opacity="0"/></linearGradient></defs>
+            </svg>
+        </div>
+        <div class="analytics-card">
+            <h4>Incidents by Category</h4><div class="card-sub">Distribution across incident types</div>
+            <svg viewBox="0 0 480 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="480" height="200" rx="8" fill="#f8fafc"/>
+                <!-- Donut chart -->
+                <circle cx="160" cy="100" r="65" fill="none" stroke="#e2e8f0" stroke-width="24"/>
+                <circle cx="160" cy="100" r="65" fill="none" stroke="#f43f5e" stroke-width="24" stroke-dasharray="122 286" stroke-dashoffset="0" transform="rotate(-90 160 100)"/>
+                <circle cx="160" cy="100" r="65" fill="none" stroke="#f59e0b" stroke-width="24" stroke-dasharray="82 326" stroke-dashoffset="-122" transform="rotate(-90 160 100)"/>
+                <circle cx="160" cy="100" r="65" fill="none" stroke="#8b5cf6" stroke-width="24" stroke-dasharray="61 347" stroke-dashoffset="-204" transform="rotate(-90 160 100)"/>
+                <circle cx="160" cy="100" r="65" fill="none" stroke="#06b6d4" stroke-width="24" stroke-dasharray="41 367" stroke-dashoffset="-265" transform="rotate(-90 160 100)"/>
+                <circle cx="160" cy="100" r="65" fill="none" stroke="#10b981" stroke-width="24" stroke-dasharray="102 306" stroke-dashoffset="-306" transform="rotate(-90 160 100)"/>
+                <text x="160" y="95" font-family="Inter" font-size="18" fill="#0f172a" text-anchor="middle" font-weight="800">186</text>
+                <text x="160" y="112" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="middle">Total YTD</text>
+                <!-- Legend -->
+                <circle cx="290" cy="45" r="5" fill="#f43f5e"/><text x="300" y="49" font-family="Inter" font-size="9" fill="#475569">Safety (30%)</text>
+                <circle cx="290" cy="70" r="5" fill="#f59e0b"/><text x="300" y="74" font-family="Inter" font-size="9" fill="#475569">Environmental (20%)</text>
+                <circle cx="290" cy="95" r="5" fill="#8b5cf6"/><text x="300" y="99" font-family="Inter" font-size="9" fill="#475569">Property (15%)</text>
+                <circle cx="290" cy="120" r="5" fill="#06b6d4"/><text x="300" y="124" font-family="Inter" font-size="9" fill="#475569">Security (10%)</text>
+                <circle cx="290" cy="145" r="5" fill="#10b981"/><text x="300" y="149" font-family="Inter" font-size="9" fill="#475569">Near-Miss (25%)</text>
+            </svg>
+        </div>
+        <div class="analytics-card full">
+            <h4>Resolution Time Distribution</h4><div class="card-sub">Days to close incidents with SLA target line at 21 days</div>
+            <svg viewBox="0 0 960 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="960" height="180" rx="8" fill="#f8fafc"/>
+                <text x="32" y="34" font-family="Inter" font-size="9" fill="#94a3b8" text-anchor="end">40</text>
+                <text x="32" y="74" font-family="Inter" font-size="9" fill="#94a3b8" text-anchor="end">30</text>
+                <text x="32" y="114" font-family="Inter" font-size="9" fill="#94a3b8" text-anchor="end">20</text>
+                <text x="32" y="154" font-family="Inter" font-size="9" fill="#94a3b8" text-anchor="end">10</text>
+                <line x1="40" y1="30" x2="940" y2="30" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+                <line x1="40" y1="70" x2="940" y2="70" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+                <line x1="40" y1="110" x2="940" y2="110" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+                <line x1="40" y1="150" x2="940" y2="150" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+                <!-- SLA Target line -->
+                <line x1="40" y1="90" x2="940" y2="90" stroke="#f43f5e" stroke-width="1.5" stroke-dasharray="8 4"/>
+                <text x="910" y="85" font-family="Inter" font-size="8" fill="#f43f5e" font-weight="600">SLA 21d</text>
+                <!-- Monthly bars -->
+                <rect x="60" y="70" width="50" height="90" rx="4" fill="#f43f5e" opacity=".2"/>
+                <rect x="60" y="90" width="50" height="70" rx="4" fill="#f43f5e" opacity=".7"/>
+                <text x="85" y="172" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="middle">Jan</text>
+                <rect x="130" y="80" width="50" height="80" rx="4" fill="#f59e0b" opacity=".7"/>
+                <text x="155" y="172" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="middle">Feb</text>
+                <rect x="200" y="95" width="50" height="65" rx="4" fill="#10b981" opacity=".7"/>
+                <text x="225" y="172" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="middle">Mar</text>
+                <rect x="270" y="85" width="50" height="75" rx="4" fill="#f59e0b" opacity=".7"/>
+                <text x="295" y="172" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="middle">Apr</text>
+                <rect x="340" y="100" width="50" height="60" rx="4" fill="#10b981" opacity=".7"/>
+                <text x="365" y="172" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="middle">May</text>
+                <rect x="410" y="95" width="50" height="65" rx="4" fill="#10b981" opacity=".7"/>
+                <text x="435" y="172" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="middle">Jun</text>
+                <rect x="480" y="75" width="50" height="85" rx="4" fill="#f43f5e" opacity=".7"/>
+                <text x="505" y="172" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="middle">Jul</text>
+                <rect x="550" y="105" width="50" height="55" rx="4" fill="#10b981" opacity=".7"/>
+                <text x="575" y="172" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="middle">Aug</text>
+                <rect x="620" y="98" width="50" height="62" rx="4" fill="#10b981" opacity=".7"/>
+                <text x="645" y="172" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="middle">Sep</text>
+                <rect x="690" y="108" width="50" height="52" rx="4" fill="#10b981" opacity=".7"/>
+                <text x="715" y="172" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="middle">Oct</text>
+                <rect x="760" y="112" width="50" height="48" rx="4" fill="#10b981" opacity=".7"/>
+                <text x="785" y="172" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="middle">Nov</text>
+                <rect x="830" y="115" width="50" height="45" rx="4" fill="#10b981" opacity=".7"/>
+                <text x="855" y="172" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="middle">Dec</text>
+                <circle cx="915" cy="130" r="4" fill="#10b981"/><text x="922" y="134" font-family="Inter" font-size="7" fill="#64748b">Within SLA</text>
+                <circle cx="915" cy="145" r="4" fill="#f43f5e"/><text x="922" y="149" font-family="Inter" font-size="7" fill="#64748b">Exceeded SLA</text>
+            </svg>
+        </div>
+    </div>
+</div></section>
+
+<section class="section" id="workflow"><div class="container">
+    <div class="section-header center"><span class="badge badge-mod">Workflow Engine</span><h2>Complete Incident Lifecycle</h2><p>From initial report through investigation to corrective action and closure — every step is tracked with full accountability.</p></div>
+    <div class="workflow-visual">
+        <svg viewBox="0 0 960 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="960" height="200" rx="12" fill="#f8fafc"/>
+            <rect x="12" y="30" width="168" height="140" rx="12" fill="white" stroke="#e2e8f0" stroke-width="1.5"/>
+            <rect x="12" y="30" width="168" height="4" rx="2" fill="#f43f5e"/>
+            <circle cx="96" cy="72" r="20" fill="rgba(244,63,94,.1)"/>
+            <path d="M88 72 L96 64 L104 72 M96 64 L96 82" stroke="#f43f5e" stroke-width="2" stroke-linecap="round"/>
+            <text x="96" y="108" font-family="Plus Jakarta Sans,Inter" font-size="11" fill="#0f172a" text-anchor="middle" font-weight="700">Report</text>
+            <text x="96" y="124" font-family="Inter" font-size="9" fill="#94a3b8" text-anchor="middle">Log incident with</text>
+            <text x="96" y="136" font-family="Inter" font-size="9" fill="#94a3b8" text-anchor="middle">details &amp; evidence</text>
+            <g transform="translate(184,90)"><line x1="0" y1="10" x2="30" y2="10" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 4"/><polygon points="30,5 40,10 30,15" fill="#f43f5e"/></g>
+            <rect x="200" y="30" width="168" height="140" rx="12" fill="white" stroke="#e2e8f0" stroke-width="1.5"/>
+            <rect x="200" y="30" width="168" height="4" rx="2" fill="#f59e0b"/>
+            <circle cx="284" cy="72" r="20" fill="rgba(245,158,11,.1)"/>
+            <path d="M276 72 L292 72 M284 64 L284 80" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/>
+            <text x="284" y="108" font-family="Plus Jakarta Sans,Inter" font-size="11" fill="#0f172a" text-anchor="middle" font-weight="700">Investigate</text>
+            <text x="284" y="124" font-family="Inter" font-size="9" fill="#94a3b8" text-anchor="middle">Gather facts &amp;</text>
+            <text x="284" y="136" font-family="Inter" font-size="9" fill="#94a3b8" text-anchor="middle">interview witnesses</text>
+            <g transform="translate(372,90)"><line x1="0" y1="10" x2="30" y2="10" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 4"/><polygon points="30,5 40,10 30,15" fill="#f59e0b"/></g>
+            <rect x="388" y="30" width="168" height="140" rx="12" fill="white" stroke="#e2e8f0" stroke-width="1.5"/>
+            <rect x="388" y="30" width="168" height="4" rx="2" fill="#8b5cf6"/>
+            <circle cx="472" cy="72" r="20" fill="rgba(139,92,246,.1)"/>
+            <path d="M464 72 L480 66 M464 72 L480 78 M464 72 L480 72" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round"/>
+            <text x="472" y="108" font-family="Plus Jakarta Sans,Inter" font-size="11" fill="#0f172a" text-anchor="middle" font-weight="700">Root Cause</text>
+            <text x="472" y="124" font-family="Inter" font-size="9" fill="#94a3b8" text-anchor="middle">Identify underlying</text>
+            <text x="472" y="136" font-family="Inter" font-size="9" fill="#94a3b8" text-anchor="middle">causes &amp; contributors</text>
+            <g transform="translate(560,90)"><line x1="0" y1="10" x2="30" y2="10" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 4"/><polygon points="30,5 40,10 30,15" fill="#8b5cf6"/></g>
+            <rect x="576" y="30" width="168" height="140" rx="12" fill="white" stroke="#e2e8f0" stroke-width="1.5"/>
+            <rect x="576" y="30" width="168" height="4" rx="2" fill="#06b6d4"/>
+            <circle cx="660" cy="72" r="20" fill="rgba(6,182,212,.1)"/>
+            <path d="M652 72 L658 78 L670 66" stroke="#06b6d4" stroke-width="2.5" stroke-linecap="round"/>
+            <text x="660" y="108" font-family="Plus Jakarta Sans,Inter" font-size="11" fill="#0f172a" text-anchor="middle" font-weight="700">Correct</text>
+            <text x="660" y="124" font-family="Inter" font-size="9" fill="#94a3b8" text-anchor="middle">Implement actions</text>
+            <text x="660" y="136" font-family="Inter" font-size="9" fill="#94a3b8" text-anchor="middle">&amp; verify fixes</text>
+            <g transform="translate(748,90)"><line x1="0" y1="10" x2="30" y2="10" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 4"/><polygon points="30,5 40,10 30,15" fill="#06b6d4"/></g>
+            <rect x="764" y="30" width="168" height="140" rx="12" fill="white" stroke="#e2e8f0" stroke-width="1.5"/>
+            <rect x="764" y="30" width="168" height="4" rx="2" fill="#10b981"/>
+            <circle cx="848" cy="72" r="20" fill="rgba(16,185,129,.1)"/>
+            <path d="M840 72 L846 78 L858 66 M840 66 L858 66 L858 78 L840 78 Z" stroke="#10b981" stroke-width="2" stroke-linecap="round"/>
+            <text x="848" y="108" font-family="Plus Jakarta Sans,Inter" font-size="11" fill="#0f172a" text-anchor="middle" font-weight="700">Close</text>
+            <text x="848" y="124" font-family="Inter" font-size="9" fill="#94a3b8" text-anchor="middle">Verify &amp; close</text>
+            <text x="848" y="136" font-family="Inter" font-size="9" fill="#94a3b8" text-anchor="middle">with lessons learned</text>
+            <path d="M932 100 Q 950 100, 950 20 Q 950 -10, 500 -10 Q 50 -10, 50 15" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5 4" fill="none"/>
+            <polygon points="46,14 50,24 54,14" fill="#cbd5e1"/>
+            <text x="500" y="0" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="middle" font-weight="600">CONTINUOUS IMPROVEMENT LOOP</text>
+        </svg>
+    </div>
+    <div class="workflow-stages">
+        <div class="wf-stage"><div class="wf-num">1</div><h4>Report</h4><p>Log incidents with classification, severity, location, and initial evidence.</p></div>
+        <div class="wf-stage"><div class="wf-num">2</div><h4>Investigate</h4><p>Assign investigators. Gather facts, interview witnesses, and collect evidence.</p></div>
+        <div class="wf-stage"><div class="wf-num">3</div><h4>Root Cause</h4><p>Apply 5-Why, Fishbone, or other RCA methods to identify underlying causes.</p></div>
+        <div class="wf-stage"><div class="wf-num">4</div><h4>Corrective Action</h4><p>Define and implement corrective and preventive actions with owner assignments.</p></div>
+        <div class="wf-stage"><div class="wf-num">5</div><h4>Close &amp; Learn</h4><p>Verify effectiveness, document lessons learned, and update risk registers.</p></div>
+    </div>
+</div></section>
+
+<section class="section section-alt" id="features"><div class="container">
+    <div class="section-header center"><span class="badge badge-mod">Key Features</span><h2>Everything You Need for<br>Proactive Incident Management</h2></div>
+    <div class="features-grid">
+        <div class="feature-card"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div><h4>Incident Reporting</h4><p>Quick capture with classification, severity, location, and real-time notifications to stakeholders.</p></div>
+        <div class="feature-card"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="2"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg></div><h4>Investigation Workflow</h4><p>Structured investigation process with task assignments, timelines, and evidence collection.</p></div>
+        <div class="feature-card"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg></div><h4>Root Cause Analysis</h4><p>Built-in 5-Why, Fishbone, and fault tree analysis tools to identify systemic causes.</p></div>
+        <div class="feature-card"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg></div><h4>Evidence Attachments</h4><p>Upload photos, documents, and videos as evidence. Geo-tagged mobile capture support.</p></div>
+        <div class="feature-card"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="2"><path d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div><h4>Near-Miss Tracking</h4><p>Capture near-misses before they become incidents. Proactive risk identification and trending.</p></div>
+        <div class="feature-card"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/></svg></div><h4>Regulatory Reporting</h4><p>Auto-generate OSHA, environmental, and regulatory compliance reports with required formats.</p></div>
+    </div>
+</div></section>
+
+<section class="section" id="integrations"><div class="container">
+    <div class="section-header"><span class="badge badge-mod">Connected Ecosystem</span><h2>Deeply Integrated Across<br>the Platform</h2><p>Incident data flows seamlessly into risk registers, corrective actions, and safety training programs.</p></div>
+    <div class="integration-layout">
+        <div class="integration-list">
+            <div class="int-item"><div class="int-dot" style="background:#3b82f6"></div><div><h4>Risk Management</h4><p>Incidents auto-populate risk registers. Root causes link to existing risk controls for gap analysis.</p></div></div>
+            <div class="int-item"><div class="int-dot" style="background:#8b5cf6"></div><div><h4>Corrective Actions</h4><p>Investigation findings automatically trigger CAPA workflows with severity-based prioritization.</p></div></div>
+            <div class="int-item"><div class="int-dot" style="background:#f43f5e"></div><div><h4>HSE Management</h4><p>Safety incidents feed into HSE metrics. Environmental incidents tracked for regulatory compliance.</p></div></div>
+            <div class="int-item"><div class="int-dot" style="background:#ec4899"></div><div><h4>Training Management</h4><p>Post-incident training needs identified automatically. Safety training tracked for recurrence prevention.</p></div></div>
+            <div class="int-item"><div class="int-dot" style="background:#10b981"></div><div><h4>Internal Audit</h4><p>Incident trends inform audit planning. Repeated incidents trigger special audit investigations.</p></div></div>
+        </div>
+        <div class="int-svg-wrap">
+            <svg viewBox="0 0 400 380" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="200" cy="190" r="50" fill="rgba(244,63,94,.08)" stroke="#f43f5e" stroke-width="2"/>
+                <text x="200" y="185" font-family="Plus Jakarta Sans" font-size="11" fill="#0f172a" text-anchor="middle" font-weight="800">INCIDENT</text>
+                <text x="200" y="200" font-family="Plus Jakarta Sans" font-size="11" fill="#0f172a" text-anchor="middle" font-weight="800">MANAGEMENT</text>
+                <circle cx="80" cy="60" r="34" fill="rgba(59,130,246,.06)" stroke="#3b82f6" stroke-width="1.5"/>
+                <text x="80" y="58" font-family="Inter" font-size="8.5" fill="#475569" text-anchor="middle" font-weight="600">Risk</text>
+                <text x="80" y="70" font-family="Inter" font-size="8.5" fill="#475569" text-anchor="middle" font-weight="600">Mgmt</text>
+                <line x1="108" y1="86" x2="160" y2="154" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="4 3" opacity=".5"/>
+                <circle cx="134" cy="120" r="3" fill="#3b82f6" opacity=".6"/>
+                <circle cx="320" cy="60" r="34" fill="rgba(139,92,246,.06)" stroke="#8b5cf6" stroke-width="1.5"/>
+                <text x="320" y="58" font-family="Inter" font-size="8.5" fill="#475569" text-anchor="middle" font-weight="600">Corrective</text>
+                <text x="320" y="70" font-family="Inter" font-size="8.5" fill="#475569" text-anchor="middle" font-weight="600">Actions</text>
+                <line x1="292" y1="86" x2="240" y2="154" stroke="#8b5cf6" stroke-width="1.5" stroke-dasharray="4 3" opacity=".5"/>
+                <circle cx="266" cy="120" r="3" fill="#8b5cf6" opacity=".6"/>
+                <circle cx="48" cy="220" r="34" fill="rgba(244,63,94,.06)" stroke="#f43f5e" stroke-width="1.5"/>
+                <text x="48" y="218" font-family="Inter" font-size="8.5" fill="#475569" text-anchor="middle" font-weight="600">HSE</text>
+                <text x="48" y="230" font-family="Inter" font-size="8.5" fill="#475569" text-anchor="middle" font-weight="600">Mgmt</text>
+                <line x1="82" y1="214" x2="152" y2="198" stroke="#f43f5e" stroke-width="1.5" stroke-dasharray="4 3" opacity=".5"/>
+                <circle cx="117" cy="206" r="3" fill="#f43f5e" opacity=".6"/>
+                <circle cx="352" cy="220" r="34" fill="rgba(236,72,153,.06)" stroke="#ec4899" stroke-width="1.5"/>
+                <text x="352" y="218" font-family="Inter" font-size="8.5" fill="#475569" text-anchor="middle" font-weight="600">Training</text>
+                <text x="352" y="230" font-family="Inter" font-size="8.5" fill="#475569" text-anchor="middle" font-weight="600">Mgmt</text>
+                <line x1="318" y1="214" x2="248" y2="198" stroke="#ec4899" stroke-width="1.5" stroke-dasharray="4 3" opacity=".5"/>
+                <circle cx="283" cy="206" r="3" fill="#ec4899" opacity=".6"/>
+                <circle cx="200" cy="340" r="34" fill="rgba(16,185,129,.06)" stroke="#10b981" stroke-width="1.5"/>
+                <text x="200" y="338" font-family="Inter" font-size="8.5" fill="#475569" text-anchor="middle" font-weight="600">Internal</text>
+                <text x="200" y="350" font-family="Inter" font-size="8.5" fill="#475569" text-anchor="middle" font-weight="600">Audit</text>
+                <line x1="200" y1="306" x2="200" y2="240" stroke="#10b981" stroke-width="1.5" stroke-dasharray="4 3" opacity=".5"/>
+                <circle cx="200" cy="273" r="3" fill="#10b981" opacity=".6"/>
+                <circle cx="200" cy="190" r="58" stroke="#f43f5e" stroke-width=".5" opacity=".2"/>
+                <circle cx="200" cy="190" r="68" stroke="#f43f5e" stroke-width=".5" opacity=".1"/>
+            </svg>
+        </div>
+    </div>
+</div></section>
+
+<section class="mod-cta" id="contact"><div class="container">
+    <h2>Ready to Transform<br>Incident Management?</h2>
+    <p>See how Next Level can help your organization capture, investigate, and prevent incidents with speed and precision.</p>
+    <div class="cta-actions"><a href="mailto:nextlevel@thinkprox.com" class="btn btn-white">Request a Demo</a><a href="../NextLevel-Product-Brochure.html#modules" class="btn btn-ghost">Explore All Modules</a></div>
+</div></section>
+
+<footer class="footer"><div class="container"><span>&copy; 2025 Think Prox LLC. All rights reserved.</span><div style="display:flex;gap:24px"><a href="mailto:nextlevel@thinkprox.com">nextlevel@thinkprox.com</a><a href="tel:+16094558483">+1 609 455 8483</a></div></div></footer>
+</body>
+</html>

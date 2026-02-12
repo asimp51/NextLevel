@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using Abp.Application.Services.Dto;
 using System.ComponentModel.DataAnnotations;
 
@@ -18,6 +19,8 @@ namespace GRC.SalesVisitManager.Dtos
         public long? UserId { get; set; }
 
         public int? SalesCompanyId { get; set; }
+
+        public List<int> ServiceIds { get; set; }
 
     }
 }

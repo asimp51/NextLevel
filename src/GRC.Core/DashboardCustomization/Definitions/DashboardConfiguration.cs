@@ -494,6 +494,67 @@ namespace GRC.DashboardCustomization.Definitions
              side: MultiTenancySides.Tenant,
              permissions: kpiWidgetsDefaultPermission);
 
+            // Report widgets (dropdown)
+            var topPerformingKPIs = new WidgetDefinition(guid: "",
+                GRCDashboardCustomizationConsts.Widgets.KPI.TopPerformingKPIs,
+                "WidgetTopPerformingKPIs",
+                side: MultiTenancySides.Tenant,
+                permissions: kpiWidgetsDefaultPermission);
+
+            var worstPerformingKPIs = new WidgetDefinition(guid: "",
+                GRCDashboardCustomizationConsts.Widgets.KPI.WorstPerformingKPIs,
+                "WidgetWorstPerformingKPIs",
+                side: MultiTenancySides.Tenant,
+                permissions: kpiWidgetsDefaultPermission);
+
+            var kPIList = new WidgetDefinition(guid: "",
+                GRCDashboardCustomizationConsts.Widgets.KPI.KPIList,
+                "WidgetKPIList",
+                side: MultiTenancySides.Tenant,
+                permissions: kpiWidgetsDefaultPermission);
+
+            var multipleKPIsBreakdown = new WidgetDefinition(guid: "",
+                GRCDashboardCustomizationConsts.Widgets.KPI.MultipleKPIsBreakdown,
+                "WidgetMultipleKPIsBreakdown",
+                side: MultiTenancySides.Tenant,
+                permissions: kpiWidgetsDefaultPermission);
+
+            var multipleKPIsPivot = new WidgetDefinition(guid: "",
+                GRCDashboardCustomizationConsts.Widgets.KPI.MultipleKPIsPivot,
+                "WidgetMultipleKPIsPivot",
+                side: MultiTenancySides.Tenant,
+                permissions: kpiWidgetsDefaultPermission);
+
+            var kPIPerformanceReport = new WidgetDefinition(guid: "",
+                GRCDashboardCustomizationConsts.Widgets.KPI.KPIPerformanceReport,
+                "WidgetKPIPerformanceReport",
+                side: MultiTenancySides.Tenant,
+                permissions: kpiWidgetsDefaultPermission);
+
+            var userKPIs = new WidgetDefinition(guid: "",
+                GRCDashboardCustomizationConsts.Widgets.KPI.UserKPIs,
+                "WidgetUserKPIs",
+                side: MultiTenancySides.Tenant,
+                permissions: kpiWidgetsDefaultPermission);
+
+            var dataEntriesByKPI = new WidgetDefinition(guid: "",
+                GRCDashboardCustomizationConsts.Widgets.KPI.DataEntriesByKPI,
+                "WidgetDataEntriesByKPI",
+                side: MultiTenancySides.Tenant,
+                permissions: kpiWidgetsDefaultPermission);
+
+            var dataEntriesByUser = new WidgetDefinition(guid: "",
+                GRCDashboardCustomizationConsts.Widgets.KPI.DataEntriesByUser,
+                "WidgetDataEntriesByUser",
+                side: MultiTenancySides.Tenant,
+                permissions: kpiWidgetsDefaultPermission);
+
+            var allDataEntries = new WidgetDefinition(guid: "",
+                GRCDashboardCustomizationConsts.Widgets.KPI.AllDataEntries,
+                "WidgetAllDataEntries",
+                side: MultiTenancySides.Tenant,
+                permissions: kpiWidgetsDefaultPermission);
+
             WidgetDefinitions.Add(columnStats);
             WidgetDefinitions.Add(lineStats);
             WidgetDefinitions.Add(singleKPIStats);
@@ -511,7 +572,18 @@ namespace GRC.DashboardCustomization.Definitions
             WidgetDefinitions.Add(multipleKPITableStats);
             WidgetDefinitions.Add(kPIPivotStats);
             WidgetDefinitions.Add(kPIEntryStats);
-          
+
+            // Report widgets (dropdown)
+            WidgetDefinitions.Add(topPerformingKPIs);
+            WidgetDefinitions.Add(worstPerformingKPIs);
+            WidgetDefinitions.Add(kPIList);
+            WidgetDefinitions.Add(multipleKPIsBreakdown);
+            WidgetDefinitions.Add(multipleKPIsPivot);
+            WidgetDefinitions.Add(kPIPerformanceReport);
+            WidgetDefinitions.Add(userKPIs);
+            WidgetDefinitions.Add(dataEntriesByKPI);
+            WidgetDefinitions.Add(dataEntriesByUser);
+            WidgetDefinitions.Add(allDataEntries);
 
             // Add your host side widgets here
 
@@ -597,7 +669,18 @@ namespace GRC.DashboardCustomization.Definitions
                    multipleKPITableStats.Id,
                    kPIPivotStats.Id,
                    kPIEntryStats.Id,
-                  
+
+                   // Report widgets (dropdown)
+                   topPerformingKPIs.Id,
+                   worstPerformingKPIs.Id,
+                   kPIList.Id,
+                   multipleKPIsBreakdown.Id,
+                   multipleKPIsPivot.Id,
+                   kPIPerformanceReport.Id,
+                   userKPIs.Id,
+                   dataEntriesByKPI.Id,
+                   dataEntriesByUser.Id,
+                   allDataEntries.Id,
 
                });
 

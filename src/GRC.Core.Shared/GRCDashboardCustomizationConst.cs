@@ -82,7 +82,18 @@
                 public const string MultipleKPITableStats = "Widgets_KPI_MultipleKPITableStats";
                 public const string KPIPivotStats = "Widgets_KPI_KPIPivotStats";
                 public const string KPIEntryStats = "Widgets_KPI_KPIEntryStats";
-                
+
+                // Report widgets (dropdown)
+                public const string TopPerformingKPIs = "Widgets_KPI_TopPerformingKPIs";
+                public const string WorstPerformingKPIs = "Widgets_KPI_WorstPerformingKPIs";
+                public const string KPIList = "Widgets_KPI_KPIList";
+                public const string MultipleKPIsBreakdown = "Widgets_KPI_MultipleKPIsBreakdown";
+                public const string MultipleKPIsPivot = "Widgets_KPI_MultipleKPIsPivot";
+                public const string KPIPerformanceReport = "Widgets_KPI_KPIPerformanceReport";
+                public const string UserKPIs = "Widgets_KPI_UserKPIs";
+                public const string DataEntriesByKPI = "Widgets_KPI_DataEntriesByKPI";
+                public const string DataEntriesByUser = "Widgets_KPI_DataEntriesByUser";
+                public const string AllDataEntries = "Widgets_KPI_AllDataEntries";
 
             }
         }
