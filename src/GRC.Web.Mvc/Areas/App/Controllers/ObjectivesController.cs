@@ -2235,19 +2235,31 @@ namespace GRC.Web.Areas.App.Controllers
             }
 
             var filteredObjectives = FilterObjectivesWithKeyResults(viewModel.Strategies);
+            //var reportPages = new List<ComprehensiveReportView>();
+            //int totalPages = (int)Math.Ceiling((double)filteredObjectives.Count / 2);
+            //int globalIndex = 1;
+            //for (int pageNum = 0; pageNum < totalPages; pageNum++)
+            //{
+            //    var pageObjectives = filteredObjectives.Skip(pageNum * 2).Take(2).ToList();
 
-            // 6️⃣ Build HTML
+            //    // Build HTML for just this page with 2 objectives
+            //    var pageHtml = BuildHtmlCheck1(pageObjectives, ref globalIndex);
+
+            //    reportPages.Add(new ComprehensiveReportView()
+            //    {
+            //        Comprehensive = pageHtml
+            //    });
+            //}
+         //   6️⃣ Build HTML
             var htmlContent = BuildHtml(filteredObjectives);
             var htmlContent1 = BuildHtmlCheck1(filteredObjectives);
-            var htmlContent2 = BuildHtmlCheck2(filteredObjectives);
             var model = new ComprehensiveReportView()
             {
-                 Comprehensive = htmlContent1,
-                 ComprehensiveCheck = htmlContent2,
+                Comprehensive = htmlContent1,
             };
 
             report.DataSource = new List<ComprehensiveReportView> { model };
-
+            // report.DataSource = reportPages;
             return View(report);
         }
         private List<DashboardStrategyDto> FilterObjectivesWithKeyResults(
@@ -2445,7 +2457,7 @@ namespace GRC.Web.Areas.App.Controllers
                     var objectiveProgressColor = GetProgressColor1((int)obj.Progress, obj.ToDate);
 
                     // Main Objective Table - MINIMUM spacing
-                    sb.AppendLine("<table cellspacing='0' cellpadding='0' style='width:100%; border-left:3px solid #000080; border-collapse:collapse; margin:0; padding:0;'>");
+                    sb.AppendLine("<table cellspacing='0' cellpadding='0' style='width:100%; border-left:3px solid #000080;border-bottom:1px solid #a6a9ad;border-right:1px solid #a6a9ad; border-collapse:collapse; margin:0; padding:0;'>");
 
                     // Objective Header - reduced padding
                     sb.AppendLine($"<tr style='background-color:#000080;'>");
@@ -2488,8 +2500,8 @@ namespace GRC.Web.Areas.App.Controllers
 
                             // KR Individual Table - NO MARGIN
                             sb.AppendLine("<tr>");
-                            sb.AppendLine("<td colspan='2' style='padding:0;'>");
-                            sb.AppendLine("<table cellspacing='0' cellpadding='0' style='width:98%; border-collapse:collapse; margin:7px; padding:0px; background:white;'>");
+                            sb.AppendLine("<td colspan='2' style='padding:8px;'>");
+                            sb.AppendLine("<table cellspacing='0' cellpadding='0' style='width:98%; border-collapse:collapse; margin:0px; padding:0px; background:white;'>");
 
                             // KR Number Column (fixed width, minimum padding)
                             sb.AppendLine("<tr>");
@@ -2562,6 +2574,7 @@ namespace GRC.Web.Areas.App.Controllers
                     }
 
                     index++;
+                  //  globalIndex++;
                 }
             }
             else
@@ -2576,8 +2589,7 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
 
-        // Helper method for progress color
-        private string BuildHtmlCheck2(List<DashboardStrategyDto> objectives)
+        private string BuildHtmlPage(List<DashboardStrategyDto> pageObjectives, ref int globalIndex)
         {
             var sb = new StringBuilder();
 
@@ -2585,206 +2597,132 @@ namespace GRC.Web.Areas.App.Controllers
             sb.AppendLine("<html>");
             sb.AppendLine("<head>");
             sb.AppendLine("<meta charset='utf-8'>");
-            sb.AppendLine("<style>");
-            sb.AppendLine(@"
-        * { box-sizing: border-box; }
-        body { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; font-size: 11px; color: #333; margin: 0; padding: 10px 20px; background: #fff; }
-        .progress-blue { background: linear-gradient(90deg, #4169E1, #7986cb); }
-        .progress-green { background: linear-gradient(90deg, #28a745, #66bb6a); }
-        .progress-red { background: linear-gradient(90deg, #dc3545, #e57373); }
-        .progress-yellow { background: linear-gradient(90deg, #ffc107, #ffca28); }
-        
-        /* Fix for column spacing */
-        .kr-main-table { 
-            border-collapse: collapse; 
-            width: 100%; 
-        }
-        .kr-number-col { 
-            width: 50px; 
-            text-align: center; 
-            vertical-align: top; 
-            background: #f9f9f9;
-            font-weight: bold;
-        }
-        .kr-content-col { 
-            width: calc(100% - 50px); 
-            vertical-align: top; 
-        }
-        .kr-details-container {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 25px;
-            align-items: center;
-        }
-        hr {
-            margin: 8px 0;
-            border: 0;
-            border-top: 1px solid #e0e0e0;
-        }
-    ");
-            sb.AppendLine("</style>");
             sb.AppendLine("</head>");
-            sb.AppendLine("<body>");
+            sb.AppendLine("<body style='font-family: Arial, Helvetica, sans-serif; font-size: 11px; margin: 0; padding: 15px; line-height: 1.1;'>");
 
-            // Objectives content
-            if (objectives != null && objectives.Any())
+            int index = 1;
+            foreach (var obj in pageObjectives)
             {
-                int index = 1;
-                foreach (var obj in objectives)
+                var objectiveProgressColor = GetProgressColor1((int)obj.Progress, obj.ToDate);
+
+                // Main Objective Table
+                sb.AppendLine("<table cellspacing='0' cellpadding='0' style='width:100%; border-left:3px solid #000080; border-bottom:1px solid #a6a9ad; border-right:1px solid #a6a9ad; border-collapse:collapse; margin:0 0 15px 0; padding:0;'>");
+
+                // Objective Header
+                sb.AppendLine($"<tr style='background-color:#000080;'>");
+                sb.AppendLine($"<th style='color: white; text-align: left; padding: 8px 4px; font-size:11px; font-weight:bold;'>{L("Objective")} {globalIndex}</th>");
+                sb.AppendLine("</tr>");
+
+                // Title Row
+                sb.AppendLine("<tr>");
+                sb.AppendLine($"<td style='padding: 6px 4px; font-weight: 600; font-size:11px;'>{obj.Description}</td>");
+                sb.AppendLine("</tr>");
+
+                // Meta Info Row
+                sb.AppendLine("<tr>");
+                sb.AppendLine("<td style='padding: 4px 4px; font-size:10px;'>");
+                sb.AppendLine($"<span>{L("Department")}:</span> <strong>{obj.Department ?? "-"}</strong> | ");
+                sb.AppendLine($"<span>{L("Responsibility")}:</span> <strong>{obj.Responsibility ?? "-"}</strong> | ");
+                sb.AppendLine($"<span>{L("Period")}:</span> <strong>{FormatPeriod(obj.FromDate, obj.ToDate)}</strong> | ");
+                sb.AppendLine($"<span>{L("Progress")}:</span> <strong style='color: {objectiveProgressColor};'>{obj.Progress}%</strong>");
+                sb.AppendLine("</td>");
+                sb.AppendLine("</tr>");
+
+                // Key Results Section
+                if (obj.SubStrategy != null && obj.SubStrategy.Any())
                 {
-                    // Get dynamic color for objective progress
-                    var objectiveProgressColor = GetProgressColor1((int)obj.Progress, obj.ToDate);
-
-                    // Main Objective Table
-                    sb.AppendLine("<table cellspacing='0' cellpadding='0' style='border:0px; width:100%; border-left:3px solid #000080; margin:0px !important; border-collapse: collapse;'>");
-
-                    // Objective Header
-                    sb.AppendLine($"<tr style='background-color:#000080;'>");
-                    sb.AppendLine($"<th style='color: white; text-align: left; padding: 4px 8px;'>{L("Objective")} {index}</th>");
-                    sb.AppendLine("</tr>");
-
-                    // Title Row
                     sb.AppendLine("<tr>");
-                    sb.AppendLine($"<td style='padding: 4px 8px; font-weight: 600;'>{obj.Description}</td>");
+                    sb.AppendLine("<td style='padding:2px 6px 8px 14px;'>");
+
+                    // Key Results Header Table
+                    sb.AppendLine("<table cellspacing='0' cellpadding='0' style='width:100%; border-left:3px solid #4169E1; border-collapse:collapse; margin:0; padding:0; background: linear-gradient(to right, #f0f4ff, #fff);'>");
+                    sb.AppendLine($"<tr style='background-color: #4169E1;'>");
+                    sb.AppendLine($"<th style='color: white; text-align: left; padding: 6px 5px; font-size:11px; font-weight:bold;'>{L("KeyResults")} ({obj.SubStrategy.Count})</th>");
                     sb.AppendLine("</tr>");
 
-                    // Meta Info Row with dynamic color
-                    sb.AppendLine("<tr>");
-                    sb.AppendLine("<td style='padding: 4px 8px;'>");
-                    sb.AppendLine("<div style='display: flex; flex-wrap: wrap; gap: 25px; align-items: center;'>");
-                    sb.AppendLine($"<span style='font-size: 11px; color: #555;'>");
-                    sb.AppendLine($"<strong style='color: #222;'>{L("Department")}:</strong> {obj.Department ?? "-"}");
-                    sb.AppendLine("</span>");
-                    sb.AppendLine($"<span style='font-size: 11px; color: #555;'>");
-                    sb.AppendLine($"<strong style='color: #222;'>{L("Responsibility")}:</strong> {obj.Responsibility ?? "-"}");
-                    sb.AppendLine("</span>");
-                    sb.AppendLine($"<span style='font-size: 11px; color: #555;'>");
-                    sb.AppendLine($"<strong style='color: #222;'>{L("Period")}:</strong> {FormatPeriod(obj.FromDate, obj.ToDate)}");
-                    sb.AppendLine("</span>");
-                    sb.AppendLine($"<span style='font-size: 11px; color: #555;'>");
-                    sb.AppendLine($"<strong style='color: #222;'>{L("Progress")}:</strong> ");
-                    sb.AppendLine($"<span style='color: {objectiveProgressColor}; font-weight: bold;'>{obj.Progress}%</span>");
-                    sb.AppendLine("</span>");
-                    sb.AppendLine("</div>");
-                    sb.AppendLine("</td>");
-                    sb.AppendLine("</tr>");
-
-                    // HR Line
-                    sb.AppendLine("<tr>");
-                    sb.AppendLine("<td style='padding: 0 8px;'><hr style='margin: 0px; border: 0; border-top: 1px solid #a6a9ad;'></td>");
-                    sb.AppendLine("</tr>");
-
-                    // Key Results Section
-                    if (obj.SubStrategy != null && obj.SubStrategy.Any())
+                    int krIndex = 1;
+                    foreach (var kr in obj.SubStrategy)
                     {
+                        var progressColor = GetProgressColorDev((int)kr.Progress, kr.ToDate);
+                        var startDisplay = FormatValueWithMetric(kr.StartValue ?? "0", kr.Metric);
+                        var targetDisplay = FormatValueWithMetric(kr.TargetValue, kr.Metric);
+
                         sb.AppendLine("<tr>");
-                        sb.AppendLine("<td style='padding-left:7px; padding-right:7px; padding-top:5px;'>");
+                        sb.AppendLine("<td colspan='2' style='padding:8px;'>");
+                        sb.AppendLine("<table cellspacing='0' cellpadding='0' style='width:98%; border-collapse:collapse; margin:0px; padding:0px; background:white;'>");
 
-                        // Inner Key Result Table
-                        sb.AppendLine("<table style='border:0px; width:100%; border-left:3px solid #4169E1; border-spacing: 0px; border-collapse: collapse;'>");
+                        // KR Number Column
+                        sb.AppendLine("<tr>");
+                        sb.AppendLine($"<td rowspan='4' style='width: 40px; padding: 2px; border-bottom:1px solid #a6a9ad; border-left:1px solid #a6a9ad; border-top:1px solid #a6a9ad; vertical-align: top; text-align: center; color:blue; background: white; font-weight: bold; font-size:11px;'>");
+                        sb.AppendLine($"{krIndex}");
+                        sb.AppendLine("</td>");
 
-                        // Key Result Header
-                        sb.AppendLine("<tr style='background-color: #4169E1;'>");
-                        sb.AppendLine($"<th colspan='2' style='color: white; text-align: left; padding: 8px 10px !important;'>{L("KeyResults")} ({obj.SubStrategy.Count})</th>");
+                        // Title Row
+                        sb.AppendLine($"<td style='padding: 2px 4px; border-right:1px solid #a6a9ad; border-top:1px solid #a6a9ad; background: white; font-weight: bold; font-size:11px;'>");
+                        sb.AppendLine($"{kr.Description}");
+                        sb.AppendLine("</td>");
                         sb.AppendLine("</tr>");
 
-                        int krIndex = 1;
-                        foreach (var kr in obj.SubStrategy)
+                        // Details Row
+                        sb.AppendLine("<tr>");
+                        sb.AppendLine($"<td style='padding: 2px 4px; border-bottom:1px solid #a6a9ad; border-right:1px solid #a6a9ad; background: white; font-size:10px;' colspan='2'>");
+                        sb.AppendLine($"<strong>{L("Start")}:</strong> {startDisplay} | ");
+                        sb.AppendLine($"<strong>{L("Target")}:</strong> {(string.IsNullOrEmpty(targetDisplay) || targetDisplay == "-" ? "-" : targetDisplay)} | ");
+                        sb.AppendLine($"<strong>{L("ResultType")}:</strong> {(string.IsNullOrEmpty(kr.Metric) ? "-" : kr.Metric)} | ");
+                        sb.AppendLine($"<strong>{L("Responsibility")}:</strong> {kr.Responsibility ?? "-"}");
+                        sb.AppendLine("</td>");
+                        sb.AppendLine("</tr>");
+
+                        // Progress Bar Row
+                        sb.AppendLine("<tr>");
+                        sb.AppendLine($"<td style='padding: 10px 10px 4px 8px; border-right:1px solid #a6a9ad; border-bottom:1px solid #a6a9ad; background: white;' colspan='2'>");
+
+                        // Progress Bar
+                        sb.AppendLine("<div style='background: #eee; border-radius: 3px; height: 16px; width: 180px; overflow: hidden; display: inline-block;'>");
+                        sb.AppendLine($"<div style='width: {kr.Progress}%; height: 100%; background: {progressColor}; color: white; font-size: 10px; font-weight: bold; text-align: center; line-height: 16px;'>");
+                        sb.AppendLine($"{kr.Progress}%");
+                        sb.AppendLine("</div>");
+                        sb.AppendLine("</div>");
+
+                        // Overdue indicator
+                        if (kr.ToDate.HasValue && kr.ToDate.Value < DateTime.Now && kr.Progress < 100)
                         {
-                            // Get dynamic color for each KR
-                            var progressColor = GetProgressColorDev((int)kr.Progress, kr.ToDate);
-                            var startDisplay = FormatValueWithMetric(kr.StartValue ?? "0", kr.Metric);
-                            var targetDisplay = FormatValueWithMetric(kr.TargetValue, kr.Metric);
-
-                            // Nested table with proper column spacing
-                            sb.AppendLine("<tr>");
-                            sb.AppendLine("<td colspan='2' style='padding: 0; background: transparent;'>");
-                            sb.AppendLine("<table class='kr-main-table' style='width:100%; border-collapse: collapse; margin: 12px; background: white;'>");
-
-                            // KR Number and Title Row
-                            sb.AppendLine("<tr>");
-                            sb.AppendLine($"<td rowspan='4' class='kr-number-col' style='width: 50px; padding: 6px; border-left: 1px solid #a6a9ad; border-top: 1px solid #a6a9ad; border-bottom: 1px solid #a6a9ad; vertical-align: top; text-align: center; background: #f5f5f5; font-weight: bold;'>");
-                            sb.AppendLine($"{krIndex}");
-                            sb.AppendLine("</td>");
-                            sb.AppendLine($"<td class='kr-content-col' style='padding: 6px; border-top: 1px solid #a6a9ad;border-right: 1px solid #a6a9ad; background: white; font-weight: bold;'>");
-                            sb.AppendLine($"{kr.Description}");
-                            sb.AppendLine("</td>");
-                            sb.AppendLine("</tr>");
-
-                            // KR Details Row
-                            sb.AppendLine("<tr>");
-                            sb.AppendLine($"<td class='kr-content-col' style='padding: 6px; border-right: 1px solid #a6a9ad;border-right: 1px solid #a6a9a background: white;'>");
-                            sb.AppendLine("<div class='kr-details-container'>");
-                            sb.AppendLine($"<span style='font-size: 11px; color: #666; white-space: nowrap;'>");
-                            sb.AppendLine($"<strong style='color: #333;'>{L("Start")}:</strong> {startDisplay}");
-                            sb.AppendLine("</span>");
-                            sb.AppendLine($"<span style='font-size: 11px; color: #666; white-space: nowrap;'>");
-                            sb.AppendLine($"<strong style='color: #333;'>{L("Target")}:</strong> {(string.IsNullOrEmpty(targetDisplay) || targetDisplay == "-" ? "-" : targetDisplay)}");
-                            sb.AppendLine("</span>");
-                            sb.AppendLine($"<span style='font-size: 11px; color: #666; white-space: nowrap;'>");
-                            sb.AppendLine($"<strong style='color: #333;'>{L("ResultType")}:</strong> {(string.IsNullOrEmpty(kr.Metric) ? "-" : kr.Metric)}");
-                            sb.AppendLine("</span>");
-                            sb.AppendLine($"<span style='font-size: 11px; color: #666; white-space: nowrap;'>");
-                            sb.AppendLine($"<strong style='color: #333;'>{L("Responsibility")}:</strong> {kr.Responsibility ?? "-"}");
-                            sb.AppendLine("</span>");
-                            sb.AppendLine("</div>");
-                            sb.AppendLine("</td>");
-                            sb.AppendLine("</tr>");
-
-                            // HR Line Row
-                            sb.AppendLine("<tr>");
-                            sb.AppendLine($"<td class='kr-content-col' style='padding: 3px; border-right: 1px solid #a6a9ad;  background: white;'>");
-                            sb.AppendLine("<hr style='margin: 0; border: 0; border-top: 1px solid #e0e0e0;'>");
-                            sb.AppendLine("</td>");
-                            sb.AppendLine("</tr>");
-
-                            // Progress Bar Row with dynamic color
-                            sb.AppendLine("<tr>");
-                            sb.AppendLine($"<td class='kr-content-col' style='padding: 6px; background: white;border-right: 1px solid #a6a9ad;border-bottom: 1px solid #a6a9ad;'>");
-                            sb.AppendLine("<div style='display: flex; align-items: center; gap: 15px;'>");
-                            sb.AppendLine("<div style='display: flex; align-items: center; gap: 10px; flex-wrap: wrap;'>");
-                            sb.AppendLine("<div style='background: #eee; border-radius: 4px; overflow: hidden; width: 200px; height: 20px;'>");
-                            sb.AppendLine($"<div style='width: {kr.Progress}%; background: {progressColor}; color: white; display: flex; align-items: center; justify-content: center; height: 100%; font-size: 11px; font-weight: bold;'>");
-                            sb.AppendLine($"{kr.Progress}%");
-                            sb.AppendLine("</div>");
-                            sb.AppendLine("</div>");
-
-                            // Overdue indicator
-                            if (kr.ToDate.HasValue && kr.ToDate.Value < DateTime.Now && kr.Progress < 100)
-                            {
-                                sb.AppendLine("<span style='color: #dc3545; font-size: 11px; font-weight: bold;'>(Overdue)</span>");
-                            }
-
-                            sb.AppendLine("</div>");
-                            sb.AppendLine("</div>");
-                            sb.AppendLine("</td>");
-                            sb.AppendLine("</tr>");
-
-                            sb.AppendLine("</table>");
-                            sb.AppendLine("</td>");
-                            sb.AppendLine("</tr>");
-
-                            // Add spacing between KR items
-                            if (krIndex < obj.SubStrategy.Count)
-                            {
-                                sb.AppendLine("<tr><td colspan='2' style='height: 5px;'></td></tr>");
-                            }
-
-                            krIndex++;
+                            sb.AppendLine($"<span style='color: #dc3545; font-size: 10px; font-weight: bold; padding-left:10px;'>(Overdue)</span>");
                         }
+
+                        sb.AppendLine("</td>");
+                        sb.AppendLine("</tr>");
 
                         sb.AppendLine("</table>");
                         sb.AppendLine("</td>");
                         sb.AppendLine("</tr>");
+
+                        // Spacing between KRs
+                        if (krIndex < obj.SubStrategy.Count)
+                        {
+                            sb.AppendLine("<tr>");
+                            sb.AppendLine("<td style='height: 10px; padding: 0;' colspan='2'></td>");
+                            sb.AppendLine("</tr>");
+                        }
+
+                        krIndex++;
                     }
 
                     sb.AppendLine("</table>");
-                    index++;
+                    sb.AppendLine("</td>");
+                    sb.AppendLine("</tr>");
                 }
-            }
-            else
-            {
-                sb.AppendLine($"<div style='padding: 20px; text-align: center; color: #666;'>{L("NoObjectivesFound")}</div>");
+
+                sb.AppendLine("</table>");
+
+                // Spacing between objectives on same page
+                if (index < pageObjectives.Count)
+                {
+                    sb.AppendLine("<div style='height: 10px; margin: 0; padding: 0;'>&nbsp;</div>");
+                }
+
+                index++;
+                globalIndex++;
             }
 
             sb.AppendLine("</body>");
@@ -2792,7 +2730,6 @@ namespace GRC.Web.Areas.App.Controllers
 
             return sb.ToString();
         }
-       
         private string GetProgressColorDev(int progress, DateTime? toDate)
         {
             if (progress >= 100) return "#28a745";        // Green
