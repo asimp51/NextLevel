@@ -37,6 +37,7 @@ namespace GRC.ObjectiveManagement.Dtos
     public class ComprehensiveReportView
     {
         public string Comprehensive { get; set; }
+        public string ComprehensiveCheck { get; set; }
 
     }
 }

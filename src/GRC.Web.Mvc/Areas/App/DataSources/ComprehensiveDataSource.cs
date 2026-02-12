@@ -20,7 +20,7 @@ namespace GRC.Web.Areas.App.DataSources
     {
        
         public string Comprehensive { get; set; }
+        public string ComprehensiveCheck { get; set; }
 
-       
     }
 }
