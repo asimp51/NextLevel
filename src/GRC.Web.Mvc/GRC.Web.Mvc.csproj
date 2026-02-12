@@ -702,7 +702,6 @@
     <Compile Remove="Areas\App\Controllers\TblQMSMediaTypesController.cs" />
     <Compile Remove="Areas\App\Controllers\TblQMSProductCategoriesController.cs" />
     <Compile Remove="Areas\App\Controllers\UiCustomizationController.cs" />
-    <Compile Remove="Areas\App\Controllers\WebhookSubscriptionController.cs" />
     <Compile Remove="Areas\App\Models\Todolists\GetTodolistForView.cs" />
   </ItemGroup>
 

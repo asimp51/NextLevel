@@ -479,9 +479,9 @@ namespace GRC.Web.Areas.App.Startup
                                        .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesVisitManager, L("SalesVisitManager"), icon: "fas fa-handshake", featureDependency: new SimpleFeatureDependency(AppFeatures.SalesVisitManager))
                                            .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesVisits, L("Home"), url: "App/SalesVisits", icon: "fas fa-home"))
 
-                                           .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesVisitManagerDashboard, L("Dashboard"), url: "App/SalesDashboard", icon: "fas fa-tachometer-alt"))
+                                           .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesVisitManagerDashboard, L("Dashboard"), url: "App/SalesVisits/SalesDashboard", icon: "fas fa-tachometer-alt"))
 
-                                           .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesVisitManagerManagerDashboard, L("ManagerDashboard"), url: "App/SalesDashboard/ManagerView", icon: "fas fa-users-cog"))
+                                           .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesVisitManagerManagerDashboard, L("ManagerDashboard"), url: "App/SalesVisits/ManagerDashboard", icon: "fas fa-users-cog"))
 
                                            .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesWeeklyPlans, L("PlanningHub"), url: "App/SalesWeeklyPlans", icon: "fas fa-calendar-week"))
 

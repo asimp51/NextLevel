@@ -1,0 +1,135 @@
+@using GRC.Web.Areas.App.Startup
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.SalesVisitManagerManagerDashboard;
+}
+@section Scripts
+{
+    <script src="~/lib/apexchart/apexcharts.min.js"></script>
+    <script abp-src="/view-resources/Areas/App/Views/SalesVisits/ManagerDashboard.js" asp-append-version="true"></script>
+}
+<style>
+    .stat-card { border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); border: none; transition: transform 0.3s ease; }
+    .stat-card:hover { transform: translateY(-5px); box-shadow: 0 8px 20px rgba(0,0,0,0.12); }
+    .stat-card .card-body { padding: 1.5rem; }
+    .stat-card h2 { font-weight: 700; margin: 0.5rem 0; }
+    .leaderboard-item { padding: 12px 16px; border-bottom: 1px solid #f0f0f0; transition: background 0.2s; }
+    .leaderboard-item:hover { background: #f8f9fa; }
+    .leaderboard-item:last-child { border-bottom: none; }
+    .alert-item { padding: 12px 16px; border-left: 4px solid; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
+    .alert-item.alert-warning { border-left-color: #ffc107; background: rgba(255,193,7,0.05); }
+    .alert-item.alert-info { border-left-color: #17a2b8; background: rgba(23,162,184,0.05); }
+    .alert-item.alert-success { border-left-color: #28a745; background: rgba(40,167,69,0.05); }
+</style>
+
+<div class="kt-content kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
+    <div class="div-wrapper" style="background:white;overflow:hidden;margin-bottom:30px;">
+        <div class="d-flex flex-wrap">
+            <div class="div-left flex-grow-2" style="flex-basis:400px;padding:10px 0;">
+                <h1 class="subheader-title">@L("ManagerDashboard")</h1>
+                <p class="kt-subheader__desc">@L("SalesVisitManager") - @L("ManagerDashboard")</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
+        <!-- Stat Cards Row -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card stat-card bg-white h-100">
+                    <div class="card-body text-center">
+                        <h6 class="card-title text-muted">@L("TeamVisits")</h6>
+                        <h2 class="text-primary" id="statTeamVisits">0</h2>
+                        <small class="text-muted">@L("ThisWeek")</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card bg-white h-100">
+                    <div class="card-body text-center">
+                        <h6 class="card-title text-muted">@L("TargetCompletion")</h6>
+                        <h2 class="text-success" id="statTargetCompletion">0%</h2>
+                        <small class="text-muted" id="statTargetDesc"></small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card bg-white h-100">
+                    <div class="card-body text-center">
+                        <h6 class="card-title text-muted">@L("NewLeads")</h6>
+                        <h2 class="text-warning" id="statMgrLeads">0</h2>
+                        <small class="text-muted">@L("ThisWeek")</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card bg-white h-100">
+                    <div class="card-body text-center">
+                        <h6 class="card-title text-muted">@L("ActiveReps")</h6>
+                        <h2 class="text-info" id="statActiveReps">0</h2>
+                        <small class="text-muted">@L("TeamMembers")</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Leaderboard + Area Chart Row -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-header bg-white">
+                        <h6 class="mb-0"><i class="fas fa-trophy mr-2"></i>@L("TeamLeaderboard")</h6>
+                    </div>
+                    <div class="card-body p-0" id="leaderboardContainer">
+                        <div class="text-center text-muted py-3">
+                            <i class="fas fa-spinner fa-spin"></i> @L("Loading")...
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-header bg-white">
+                        <h6 class="mb-0"><i class="fas fa-chart-bar mr-2"></i>@L("AreaPerformance")</h6>
+                    </div>
+                    <div class="card-body">
+                        <div id="areaChart"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alerts + Quick Actions Row -->
+        <div class="row mb-4">
+            <div class="col-md-7">
+                <div class="card h-100">
+                    <div class="card-header bg-white">
+                        <h6 class="mb-0"><i class="fas fa-bell mr-2"></i>@L("Alerts")</h6>
+                    </div>
+                    <div class="card-body" id="alertsContainer">
+                        <div class="text-center text-muted py-3">
+                            <i class="fas fa-spinner fa-spin"></i> @L("Loading")...
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-5">
+                <div class="card h-100">
+                    <div class="card-header bg-white">
+                        <h6 class="mb-0"><i class="fas fa-bolt mr-2"></i>@L("QuickActions")</h6>
+                    </div>
+                    <div class="card-body">
+                        <a href="/App/SalesVisits" class="btn btn-outline-primary btn-block mb-2">
+                            <i class="fas fa-list mr-2"></i>@L("ViewAllVisits")
+                        </a>
+                        <a href="/App/SalesVisits/Setup" class="btn btn-outline-info btn-block mb-2">
+                            <i class="fas fa-cog mr-2"></i>@L("ManageSetup")
+                        </a>
+                        <a href="/App/SalesVisits/SalesDashboard" class="btn btn-outline-success btn-block mb-2">
+                            <i class="fas fa-chart-line mr-2"></i>@L("SalesDashboard")
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

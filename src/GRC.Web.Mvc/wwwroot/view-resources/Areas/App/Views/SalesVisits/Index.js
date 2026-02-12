@@ -25,10 +25,10 @@
             modalClass: "CreateOrEditSalesVisitModal"
         });
 
-        var _viewModal = new app.ModalManager({
-            viewUrl: abp.appPath + "App/SalesVisits/ViewModal",
-            modalClass: "ViewSalesVisitModal"
-        });
+        //var _viewModal = new app.ModalManager({
+        //    viewUrl: abp.appPath + "App/SalesVisits/ViewModal",
+        //    modalClass: "ViewSalesVisitModal"
+        //});
 
         // Initialize date pickers
         _$minVisitDateFilter.datepicker({
@@ -77,7 +77,6 @@
                 maxVisitDate: _$maxVisitDateFilter.val() ? new Date(_$maxVisitDateFilter.val()) : null
             };
         };
-        debugger;
         var dataTable = _$salesVisitsTable.DataTable({
             paging: true,
             serverSide: true,
@@ -205,9 +204,9 @@
                             {
                                 text: app.localize('Edit'),
                                 iconStyle: 'far fa-edit mr-2',
-                                //visible: function () {
-                                //   // return _permissions.edit;
-                                //},
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
                                 action: function (data) {
                                     _createOrEditModal.open({ id: data.record.salesVisit.id });
                                 }
@@ -216,9 +215,9 @@
                             {
                                 text: app.localize('Delete'),
                                 iconStyle: 'fas fa-trash-alt pr-2',
-                                //visible: function () {
-                                //    return _permissions.delete;
-                                //},
+                                visible: function () {
+                                    return _permissions.delete;
+                                },
                                 action: function (data) {
                                     deleteSalesVisit(data.record);
                                 }
@@ -234,7 +233,6 @@
         }
 
         function deleteSalesVisit(salesVisit) {
-            debugger;
             abp.message.confirm(
                 app.localize("SalesVisitDeleteWarningMessage", salesVisit.salesCompanyName),
                 app.localize('AreYouSure'),
@@ -262,7 +260,6 @@
 
         // Event handlers
         $('#CreateNewSalesVisitButton').click(function () {
-            debugger;
             _createOrEditModal.open();
         });
 
@@ -302,13 +299,13 @@
 
         // Advanced filters toggle
         $('#ShowAdvancedFiltersSpan').click(function () {
-            $('#AdvancedFiltersArea').slideDown();
+            $('#AdvacedAuditFiltersArea').slideDown();
             $(this).hide();
             $('#HideAdvancedFiltersSpan').show();
         });
 
         $('#HideAdvancedFiltersSpan').click(function () {
-            $('#AdvancedFiltersArea').slideUp();
+            $('#AdvacedAuditFiltersArea').slideUp();
             $(this).hide();
             $('#ShowAdvancedFiltersSpan').show();
         });

@@ -4135,6 +4135,77 @@
 				<text name="TenantSignUp">اشتراك المستأجر</text>
 				<text name="NewTenantRegisteredNotificationDefinition">عند تسجيل مستأجر جديد في التطبيق.</text>
 				<text name="NewTenantRegisteredNotificationMessage">تم تسجيل مستأجر جديد في التطبيق. اسم المستأجر: {tenancyName}.</text>
+
+				<!-- إشعارات إدارة المهام -->
+				<text name="TaskAssignedNotificationDefinition">تعيين مهمة</text>
+				<text name="TaskAssignedNotificationDescription">عند تعيين مهمة لك أو لفريقك</text>
+				<text name="TaskCompletedNotificationDefinition">اكتمال مهمة</text>
+				<text name="TaskCompletedNotificationDescription">عند اكتمال مهمة قمت بإنشائها أو تعيينها</text>
+
+				<!-- إشعارات إدارة الوثائق -->
+				<text name="DocumentApprovalNotificationDefinition">اعتماد وثيقة</text>
+				<text name="DocumentApprovalNotificationDescription">عند الحاجة لاعتمادك على وثيقة</text>
+				<text name="DocumentRejectedNotificationDefinition">رفض وثيقة</text>
+				<text name="DocumentRejectedNotificationDescription">عند رفض وثيقة قدمتها</text>
+				<text name="DocumentOverdueNotificationDefinition">تأخر وثيقة</text>
+				<text name="DocumentOverdueNotificationDescription">عند تأخر اعتماد وثيقة عن موعدها</text>
+				<text name="WorkflowApprovalNotificationDefinition">اعتماد سير العمل</text>
+				<text name="WorkflowApprovalNotificationDescription">عند الحاجة لإجراء في خطوة سير العمل</text>
+
+				<!-- إشعارات الإجراءات التصحيحية -->
+				<text name="CorrectiveActionAssignedNotificationDefinition">تعيين إجراء تصحيحي</text>
+				<text name="CorrectiveActionAssignedNotificationDescription">عند تعيين إجراء تصحيحي لك</text>
+				<text name="CorrectiveActionStatusChangedNotificationDefinition">تغيير حالة إجراء تصحيحي</text>
+				<text name="CorrectiveActionStatusChangedNotificationDescription">عند تغيير حالة إجراء تصحيحي في سير عملك</text>
+
+				<!-- إشعارات الحوادث والتفتيش -->
+				<text name="IncidentReportedNotificationDefinition">الإبلاغ عن حادث</text>
+				<text name="IncidentReportedNotificationDescription">عند الإبلاغ عن حادث جديد في قسمك</text>
+				<text name="InspectionNotificationDefinition">إشعار تفتيش</text>
+				<text name="InspectionNotificationDescription">عند جدولة أو إكمال عملية تفتيش</text>
+				<text name="ExternalInspectionNotificationDefinition">تفتيش خارجي</text>
+				<text name="ExternalInspectionNotificationDescription">عند تعيين تفتيش خارجي لمورد</text>
+
+				<!-- إشعارات التدقيق -->
+				<text name="AuditScheduledNotificationDefinition">جدولة تدقيق</text>
+				<text name="AuditScheduledNotificationDescription">عند جدولة خطة تدقيق وتعيينك كمدقق</text>
+				<text name="AuditOverdueNotificationDefinition">تأخر تدقيق</text>
+				<text name="AuditOverdueNotificationDescription">عند تجاوز خطة التدقيق لموعدها المحدد</text>
+				<text name="AuditCommunicationNotificationDefinition">اتصال التدقيق</text>
+				<text name="AuditCommunicationNotificationDescription">عند استلام رسالة في قائمة فحص التدقيق</text>
+
+				<!-- إشعارات المخاطر -->
+				<text name="RiskOverdueNotificationDefinition">تأخر مراجعة المخاطر</text>
+				<text name="RiskOverdueNotificationDescription">عند تأخر مراجعة أو معالجة المخاطر عن موعدها</text>
+
+				<!-- إشعارات مؤشرات الأداء -->
+				<text name="KPIAlertNotificationDefinition">تنبيه مؤشر أداء</text>
+				<text name="KPIAlertNotificationDescription">عند تحديث أو حساب قيمة مؤشر الأداء</text>
+				<text name="KPITargetBreachNotificationDefinition">تجاوز هدف مؤشر الأداء</text>
+				<text name="KPITargetBreachNotificationDescription">عند تجاوز قيمة مؤشر الأداء للحد المستهدف</text>
+
+				<!-- إشعارات الأهداف -->
+				<text name="ObjectiveDueDateNotificationDefinition">موعد استحقاق الهدف</text>
+				<text name="ObjectiveDueDateNotificationDescription">عند اقتراب موعد استحقاق الهدف</text>
+
+				<!-- إشعارات إدارة التغيير -->
+				<text name="MOCWorkflowNotificationDefinition">سير عمل إدارة التغيير</text>
+				<text name="MOCWorkflowNotificationDescription">عند الحاجة لإجراءك في إدارة التغيير</text>
+
+				<!-- إشعارات الاجتماعات -->
+				<text name="MeetingScheduledNotificationDefinition">جدولة اجتماع</text>
+				<text name="MeetingScheduledNotificationDescription">عند جدولة اجتماع وأنت من الحضور</text>
+				<text name="MeetingCancelledNotificationDefinition">إلغاء اجتماع</text>
+				<text name="MeetingCancelledNotificationDescription">عند إلغاء اجتماع أنت من حضوره</text>
+
+				<!-- إشعارات التذكيرات -->
+				<text name="ApplicationReminderNotificationDefinition">تذكيرات التطبيق</text>
+				<text name="ApplicationReminderNotificationDescription">عند تشغيل تذكير مجدول</text>
+
+				<!-- إشعارات الاشتراك -->
+				<text name="TenantSubscriptionExpiringNotificationDefinition">انتهاء الاشتراك</text>
+				<text name="TenantSubscriptionExpiringNotificationDescription">عند اقتراب انتهاء اشتراك المستأجر</text>
+
 				<text name="LoginAttempts">محاولات تسجيل الدخول</text>
 				<text name="Failed">فشل</text>
 				<text name="NewTenant">مستأجر جديد</text>
@@ -9182,7 +9253,6 @@
 		<text name="OptimizeRoute">تحسين المسار</text>
 		<text name="SalesVisitManager">مدير زيارات المبيعات</text>
 		<text name="SalesVisitManagerHeaderInfo">إدارة زيارات المبيعات وفرقها وأدائها</text>
-		<text name="SalesDashboard">لوحة تحكم المبيعات</text>
 		<text name="ManagerDashboard">لوحة تحكم المدير</text>
 		<text name="SalesVisitManagerSetup">إعداد مدير زيارات المبيعات</text>
 
@@ -10287,6 +10357,23 @@
 		<text name="AtLeastOneSubCategoryRequired">يجب إضافة فئة فرعية واحدة على الأقل</text>
 		<text name="PleaseFillAllSubCategoryTitles">يرجى ملء جميع عناوين الفئات الفرعية</text>
 		<text name="PleaseSelectCategory">يرجى اختيار فئة</text>
+
+		<text name="ScanBusinessCard">مسح بطاقة العمل</text>
+		<text name="LocateFromAddress">تحديد الموقع من العنوان</text>
+		<text name="TeamVisits">زيارات الفريق</text>
+		<text name="TargetCompletion">إنجاز الهدف</text>
+		<text name="ActiveReps">المندوبين النشطين</text>
+		<text name="TeamLeaderboard">ترتيب الفريق</text>
+		<text name="AreaPerformance">أداء المناطق</text>
+		<text name="QuickActions">إجراءات سريعة</text>
+		<text name="ViewAllVisits">عرض جميع الزيارات</text>
+		<text name="ManageSetup">إدارة الإعدادات</text>
+		<text name="SalesDashboard">لوحة المبيعات</text>
+		<text name="VisitOutcomes">نتائج الزيارات</text>
+		<text name="WeeklyPerformance">الأداء الأسبوعي</text>
+		<text name="VisitLocations">مواقع الزيارات</text>
+		<text name="NewLeads">عملاء جدد</text>
+		<text name="Alerts">التنبيهات</text>
 
 	</texts>
 </localizationDictionary>

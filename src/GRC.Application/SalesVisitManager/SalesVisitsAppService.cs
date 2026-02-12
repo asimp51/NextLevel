@@ -28,13 +28,15 @@ namespace GRC.SalesVisitManager
         private readonly IRepository<SalesCompany, int> _lookup_salesCompanyRepository;
         private readonly IRepository<SalesArea> _salesAreaRepository;
         private readonly IRepository<SalesService> _salesServiceRepository;
-        public SalesVisitsAppService(IRepository<SalesVisit> salesVisitRepository, IRepository<User, long> lookup_userRepository, IRepository<SalesCompany, int> lookup_salesCompanyRepository, IRepository<SalesArea> salesAreaRepository, IRepository<SalesService> salesServiceRepository)
+        private readonly IRepository<SalesVisitService> _salesVisitServiceRepository;
+        public SalesVisitsAppService(IRepository<SalesVisit> salesVisitRepository, IRepository<User, long> lookup_userRepository, IRepository<SalesCompany, int> lookup_salesCompanyRepository, IRepository<SalesArea> salesAreaRepository, IRepository<SalesService> salesServiceRepository, IRepository<SalesVisitService> salesVisitServiceRepository)
         {
             _salesVisitRepository = salesVisitRepository;
             _lookup_userRepository = lookup_userRepository;
             _lookup_salesCompanyRepository = lookup_salesCompanyRepository;
             _salesAreaRepository = salesAreaRepository;
             _salesServiceRepository = salesServiceRepository;
+            _salesVisitServiceRepository = salesVisitServiceRepository;
         }
 
         public async Task<PagedResultDto<GetSalesVisitForViewDto>> GetAll(GetAllSalesVisitsInput input)
@@ -128,6 +130,11 @@ namespace GRC.SalesVisitManager
                 output.SalesCompanyName = _lookupSalesCompany?.Name?.ToString();
             }
 
+            output.SalesVisit.ServiceIds = await _salesVisitServiceRepository.GetAll()
+                .Where(svs => svs.SalesVisitId == input.Id)
+                .Select(svs => svs.SalesServiceId.Value)
+                .ToListAsync();
+
             return output;
         }
 
@@ -153,8 +160,20 @@ namespace GRC.SalesVisitManager
                 salesVisit.TenantId = (int?)AbpSession.TenantId;
             }
 
-            await _salesVisitRepository.InsertAsync(salesVisit);
+            var visitId = await _salesVisitRepository.InsertAndGetIdAsync(salesVisit);
 
+            if (input.ServiceIds != null && input.ServiceIds.Count > 0)
+            {
+                foreach (var serviceId in input.ServiceIds)
+                {
+                    await _salesVisitServiceRepository.InsertAsync(new SalesVisitService
+                    {
+                        SalesVisitId = visitId,
+                        SalesServiceId = serviceId,
+                        TenantId = AbpSession.TenantId
+                    });
+                }
+            }
         }
 
         [AbpAuthorize(AppPermissions.Pages_SalesVisits_Edit)]
@@ -163,6 +182,28 @@ namespace GRC.SalesVisitManager
             var salesVisit = await _salesVisitRepository.FirstOrDefaultAsync((int)input.Id);
             ObjectMapper.Map(input, salesVisit);
 
+            // Remove existing service links and re-create
+            var existingServices = await _salesVisitServiceRepository.GetAll()
+                .Where(svs => svs.SalesVisitId == input.Id)
+                .ToListAsync();
+
+            foreach (var existing in existingServices)
+            {
+                await _salesVisitServiceRepository.DeleteAsync(existing);
+            }
+
+            if (input.ServiceIds != null && input.ServiceIds.Count > 0)
+            {
+                foreach (var serviceId in input.ServiceIds)
+                {
+                    await _salesVisitServiceRepository.InsertAsync(new SalesVisitService
+                    {
+                        SalesVisitId = (int)input.Id,
+                        SalesServiceId = serviceId,
+                        TenantId = AbpSession.TenantId
+                    });
+                }
+            }
         }
 
         [AbpAuthorize(AppPermissions.Pages_SalesVisits_Delete)]

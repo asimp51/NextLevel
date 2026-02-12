@@ -606,26 +606,44 @@
     </div>
     <div class="col-md-6 mt-3">
         <label for="SalesCompany_Phone" class="form-label">@L("Phone")</label>
-        <input type="text" class="form-control" id="SalesCompany_Phone" value="@Model.SalesCompany.Phone" name="phone">
+        <input type="tel" class="form-control" id="SalesCompany_Phone" value="@Model.SalesCompany.Phone" name="phone">
 
     </div>
     <div class="col-md-6 mt-3">
         <label for="SalesCompany_Email" class="form-label">@L("Email")</label>
-        <input type="text" class="form-control" id="SalesCompany_Email" value="@Model.SalesCompany.Email" name="email">
+        <input type="email" class="form-control" id="SalesCompany_Email" value="@Model.SalesCompany.Email" name="email">
     </div>
 
-    <div class="col-md-6 mt-3">
-        <label for="SalesCompany_Latitude" class="form-label">@L("Latitude")</label>
-        <input type="number" class="form-control" id="SalesCompany_Latitude" value="@Model.SalesCompany.Latitude?.ToString(CultureInfo.InvariantCulture)" name="latitude">
-    </div>
-    <div class="col-md-6 mt-3">
-        <label for="SalesCompany_Longitude" class="form-label">@L("Longitude")</label>
-        <input type="number" class="form-control" id="SalesCompany_Longitude" value="@Model.SalesCompany.Longitude?.ToString(CultureInfo.InvariantCulture)" name="longitude">
+    <div class="col-md-12 mt-3">
+        <label class="form-label">@L("Location")</label>
+        <input type="hidden" id="SalesCompany_Latitude" name="latitude" value="@Model.SalesCompany.Latitude?.ToString(CultureInfo.InvariantCulture)" />
+        <input type="hidden" id="SalesCompany_Longitude" name="longitude" value="@Model.SalesCompany.Longitude?.ToString(CultureInfo.InvariantCulture)" />
+        <div class="mb-2">
+            <button type="button" class="btn btn-sm btn-outline-primary" id="btnLocateOnMap">
+                <i class="fas fa-search-location mr-1"></i> @L("LocateFromAddress")
+            </button>
+            <small class="text-muted ml-2" id="mapCoords">
+                @if (Model.SalesCompany.Latitude.HasValue && Model.SalesCompany.Longitude.HasValue)
+                {
+                    @:Lat: @Model.SalesCompany.Latitude?.ToString(CultureInfo.InvariantCulture), Lng: @Model.SalesCompany.Longitude?.ToString(CultureInfo.InvariantCulture)
+                }
+                else
+                {
+                    @:Click map to set location
+                }
+            </small>
+        </div>
+        <div id="companyMap" style="height:250px;width:100%;border-radius:8px;border:1px solid #dee2e6;"></div>
     </div>
 
     <div class="col-md-6 mt-3">
         <label for="SalesCompany_LastVisitDate" class="form-label">@L("LastVisitDate")</label>
         <input type="text" class="form-control date-picker" id="SalesCompany_LastVisitDate" value="@Model.SalesCompany.LastVisitDate" name="lastVisitDate">
+    </div>
+    <div class="col-md-6 mt-3 d-flex align-items-end">
+        <button type="button" class="btn btn-info btn-block" id="btnScanBusinessCard">
+            <i class="fas fa-camera mr-1"></i> @L("ScanBusinessCard")
+        </button>
     </div>
 
     <div class="col-md-12 mt-3">
@@ -651,7 +669,11 @@
 </div>
 
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
- 
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
 
 @* 
 <div class="card mb-4">
@@ -728,12 +750,12 @@
                     </div>
                     <div class="col-md-6 mt-3">
                         <label for="SalesCompany_Phone" class="form-label">@L("Phone")</label>
-                        <input type="text" class="form-control" id="SalesCompany_Phone" value="@Model.SalesCompany.Phone" name="phone">
+                        <input type="tel" class="form-control" id="SalesCompany_Phone" value="@Model.SalesCompany.Phone" name="phone">
                         
                     </div>
                     <div class="col-md-6 mt-3">
                         <label for="SalesCompany_Email" class="form-label">@L("Email")</label>
-                        <input type="text" class="form-control" id="SalesCompany_Email" value="@Model.SalesCompany.Email" name="email">
+                        <input type="email" class="form-control" id="SalesCompany_Email" value="@Model.SalesCompany.Email" name="email">
                     </div>
                     
                     <div class="col-md-6 mt-3">

@@ -107,6 +107,7 @@
 
           
 </style>
+<script abp-src="/view-resources/Areas/App/Views/KPIs/KPIChartService.js" asp-append-version="true"></script>
 	<div class="frame-wrap mb-0 w-100 mb-4">
     <input type="hidden" id="chartType" value="@Model.ChartTypes" />
     @if (Model.FilterType == 1)
@@ -290,17 +291,15 @@
                         <input type="text" class="form-control date-picker1 Sdp" value="@((Model.KPIDashboardFilter==null || (Model.KPIDashboardFilter.SecondStartDate == null && Model.KPIDashboardFilter.SecondEndDate ==null ))? "": @Model.KPIDashboardFilter.SecondStartDate.Value.ToString("dd'/'MM'/'yyyy") +" - "+@Model.KPIDashboardFilter.SecondEndDate.Value.ToString("dd'/'MM'/'yyyy"))" placeholder="@L("Optional")" id="Sdp-@(Model.WidgetId)">
                     </div>
                 </div>
-                @*             <div id="chat@(Model.WidgetId)" class="chat-container">
+            <div id="chat@(Model.WidgetId)" class="chat-container">
                 <span class="chat-list-open-close"><i class="fal fa-cog"></i></span>
 
                 <div class="chat-list-body custom-scroll">
                     <div class="accordion" id="js_demo_accordion-7">
                         <div class="card">
                             <div class="card-header">
-                                <a href="javascript:void(0);" class="card-title px-3 py-2  collapsed" data-toggle="collapse" data-target="#js_demo_accordion-7a@(
-                            Model.WidgetId
-                            )" aria-expanded="false">
-                                    @L("DataFilters")
+                                <a href="javascript:void(0);" class="card-title px-3 py-2 collapsed  " data-toggle="collapse" data-target="#js_demo_accordion-7b@(Model.WidgetId)" aria-expanded="false">
+                                    @L("ViewBy")
                                     <span class="ml-auto">
                                         <span class="collapsed-reveal">
                                             <i class="fal fa-minus fs-xl"></i>
@@ -311,26 +310,47 @@
                                     </span>
                                 </a>
                             </div>
-                            <div id="js_demo_accordion-7a@(Model.WidgetId)" class="collapse"  style="">
+                            <div id="js_demo_accordion-7b@(Model.WidgetId)" class="collapse">
                                 <div class="card-body  p-3">
                                     <div class="row">
                                         <div class="col-md-11">
-                                            @Html.DropDownList("ByUsers", new MultiSelectList(Model.KPIlistUserList, "Id", "FullName", "" , "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee",@multiple="multiple" ,@id="Bu-"+Model.WidgetId })
+                                            @Html.DropDownList("ByView", new SelectList(Model.FrequencyList, "Value", "Text", Model.KPIDashboardFilter==null ?"":Model.KPIDashboardFilter.Frequency.ToString()), new { @class = "form-control select2-employee Bfv" ,@id="Bfv-"+Model.WidgetId })
 
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
+                        <div class="card">
+                            <div class="card-header">
+                                <a href="javascript:void(0);" class="card-title px-3 py-2 collapsed  " data-toggle="collapse" data-target="#js_demo_accordion-7c@(Model.WidgetId)" aria-expanded="false">
+                                    @L("DisplayOptions")
+                                    <span class="ml-auto">
+                                        <span class="collapsed-reveal">
+                                            <i class="fal fa-minus fs-xl"></i>
+                                        </span>
+                                        <span class="collapsed-hidden">
+                                            <i class="fal fa-plus fs-xl"></i>
+                                        </span>
+                                    </span>
+                                </a>
+                            </div>
+                            <div id="js_demo_accordion-7c@(Model.WidgetId)" class="collapse">
+                                <div class="card-body  p-3">
+                                    <div class="row">
+                                        <div class="col-md-11">
+                                            @Html.DropDownList("chartType", new SelectList(Model.ChartType, "Value", "Text", Model.KPIDashboardFilter==null ?"":Model.KPIDashboardFilter.ChartType.ToString()), new { @class = "form-control select2-employee Ctv" ,@id="Ctv-"+Model.WidgetId})
 
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
                 </div>
 
             </div>
- *@
-<input type="hidden" id="Bfv-@(Model.WidgetId)" value="@(Model.KPIDashboardFilter==null ?"":Model.KPIDashboardFilter.Frequency.ToString())"/>
-           <input type="hidden" id="Ctv-@(Model.WidgetId)" value="@(Model.KPIDashboardFilter==null ?Model.ChartTypes.ToString():Model.KPIDashboardFilter.ChartType.ToString())"/>
 
 </div>
         </div>
@@ -440,7 +460,7 @@
                                 <div class="card-body  p-3">
                                     <div class="row">
                                         <div class="col-md-11">
-                                            @Html.DropDownList("ByView", new SelectList(Model.FrequencyList, "Value", "Text", Model.KPIDashboardFilter==null ?"":Model.KPIDashboardFilter.Frequency.ToString()), new { @class = "form-control select2-employee" ,@id="Bv-"+Model.WidgetId })
+                                            @Html.DropDownList("ByView", new SelectList(Model.FrequencyList, "Value", "Text", Model.KPIDashboardFilter==null ?"":Model.KPIDashboardFilter.Frequency.ToString()), new { @class = "form-control select2-employee Bfv" ,@id="Bfv-"+Model.WidgetId })
 
                                         </div>
                                     </div>
@@ -467,7 +487,7 @@
                                 <div class="card-body  p-3">
                                     <div class="row">
                                         <div class="col-md-11">
-                                            @Html.DropDownList("chartType", new SelectList(Model.ChartType, "Value", "Text", Model.KPIDashboardFilter==null ?"":Model.KPIDashboardFilter.ChartType.ToString()), new { @class = "form-control select2-employee" ,@id="Ctv-"+Model.WidgetId})
+                                            @Html.DropDownList("chartType", new SelectList(Model.ChartType, "Value", "Text", Model.KPIDashboardFilter==null ?"":Model.KPIDashboardFilter.ChartType.ToString()), new { @class = "form-control select2-employee Ctv" ,@id="Ctv-"+Model.WidgetId})
 
                                         </div>
                                     </div>
@@ -537,43 +557,14 @@
             </div>
             *@
             </div>
-@*             <div id="chat@(Model.WidgetId)" class="chat-container">
+            <div id="chat@(Model.WidgetId)" class="chat-container">
                 <span class="chat-list-open-close"><i class="fal fa-cog"></i></span>
 
                 <div class="chat-list-body custom-scroll">
                     <div class="accordion" id="js_demo_accordion-7">
-                        @* <div class="card">
-                    <div class="card-header">
-                    <a href="javascript:void(0);" class="card-title px-3 py-2  collapsed" data-toggle="collapse" data-target="#js_demo_accordion-7a@(
-                    Model.WidgetId
-                    )" aria-expanded="false">
-                    @L("DataFilters")
-                    <span class="ml-auto">
-                    <span class="collapsed-reveal">
-                    <i class="fal fa-minus fs-xl"></i>
-                    </span>
-                    <span class="collapsed-hidden">
-                    <i class="fal fa-plus fs-xl"></i>
-                    </span>
-                    </span>
-                    </a>
-                    </div>
-                    <div id="js_demo_accordion-7a@(Model.WidgetId)" class="collapse"  style="">
-                    <div class="card-body  p-3">
-                    <div class="row">
-                    <div class="col-md-11">
-                    @Html.DropDownList("ByUsers", new MultiSelectList(Model.KPIlistUserList, "Id", "FullName", "" , "Department"), @L("SelectAUser"), new { @class = "form-control select2-employee",@multiple="multiple" ,@id="Bu-"+Model.WidgetId })
-
-                    </div>
-                    </div>
-                    </div>
-                    </div>
-                    </div> 
-                         <div class="card">
+                        <div class="card">
                             <div class="card-header">
-                                <a href="javascript:void(0);" class="card-title px-3 py-2 collapsed  " data-toggle="collapse" data-target="#js_demo_accordion-7b@(
-                            Model.WidgetId
-)" aria-expanded="false">
+                                <a href="javascript:void(0);" class="card-title px-3 py-2 collapsed  " data-toggle="collapse" data-target="#js_demo_accordion-7b@(Model.WidgetId)" aria-expanded="false">
                                     @L("ViewBy")
                                     <span class="ml-auto">
                                         <span class="collapsed-reveal">
@@ -589,7 +580,7 @@
                                 <div class="card-body  p-3">
                                     <div class="row">
                                         <div class="col-md-11">
-                                            @Html.DropDownList("ByView", new SelectList(Model.FrequencyList, "Value", "Text", Model.KPIDashboardFilter==null ?"":Model.KPIDashboardFilter.Frequency.ToString()), new { @class = "form-control select2-employee" ,@id="Bv-"+Model.WidgetId })
+                                            @Html.DropDownList("ByView", new SelectList(Model.FrequencyList, "Value", "Text", Model.KPIDashboardFilter==null ?"":Model.KPIDashboardFilter.Frequency.ToString()), new { @class = "form-control select2-employee Bfv" ,@id="Bfv-"+Model.WidgetId })
 
                                         </div>
                                     </div>
@@ -598,9 +589,7 @@
                         </div>
                         <div class="card">
                             <div class="card-header">
-                                <a href="javascript:void(0);" class="card-title px-3 py-2 collapsed  " data-toggle="collapse" data-target="#js_demo_accordion-7c@(
-                            Model.WidgetId
-)" aria-expanded="false">
+                                <a href="javascript:void(0);" class="card-title px-3 py-2 collapsed  " data-toggle="collapse" data-target="#js_demo_accordion-7c@(Model.WidgetId)" aria-expanded="false">
                                     @L("DisplayOptions")
                                     <span class="ml-auto">
                                         <span class="collapsed-reveal">
@@ -616,21 +605,18 @@
                                 <div class="card-body  p-3">
                                     <div class="row">
                                         <div class="col-md-11">
-                                            @Html.DropDownList("chartType", new SelectList(Model.ChartType, "Value", "Text", Model.KPIDashboardFilter==null ?"":Model.KPIDashboardFilter.ChartType.ToString()), new { @class = "form-control select2-employee" ,@id="Ct-"+Model.WidgetId})
+                                            @Html.DropDownList("chartType", new SelectList(Model.ChartType, "Value", "Text", Model.KPIDashboardFilter==null ?"":Model.KPIDashboardFilter.ChartType.ToString()), new { @class = "form-control select2-employee Ctv" ,@id="Ctv-"+Model.WidgetId})
 
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                        </div> 
+                        </div>
                     </div>
 
                 </div>
 
             </div>
- *@
-            <input type="hidden" id="Bfv-@(Model.WidgetId)" value="@(Model.KPIDashboardFilter==null ?"":Model.KPIDashboardFilter.Frequency.ToString())" />
-                  <input type="hidden" id="Ctv-@(Model.WidgetId)" value="@(Model.KPIDashboardFilter==null ?Model.ChartTypes:Model.KPIDashboardFilter.ChartType.ToString())"/>
 
         </div>
     }
@@ -925,8 +911,10 @@ else
         }
 
         });
+        // Track active Highcharts instances for cleanup
+        var _activeCharts = {};
+
         function GetChart(WidgetId, ChartId) {
-            debugger;
             var data = {
                 FKid: $("#Fdl-" + WidgetId).val(),
                 SKid: $("#Sdl-" + WidgetId).val(),
@@ -936,239 +924,206 @@ else
                 Frequency: $("#Bfv-" + WidgetId).val(),
                 ByUsers: $("#Bu-" + WidgetId).val()
             };
-        if (ChartId=="Widgets_KPI_TrendStats" || ChartId == "Widgets_KPI_SingleColumnKPIStats" || ChartId == "Widgets_KPI_BarStats" || ChartId == "Widgets_KPI_AreaStats" || ChartId == "Widgets_KPI_LineStats" || ChartId == "Widgets_KPI_PieSingleKPIStats" || ChartId == "Widgets_KPI_LineStats" || ChartId == 1 || ChartId == "Widgets_KPI_ColumnStats") {
-            $.getJSON(abp.appPath + "App/KPIs/GetChartData/", data)
-                .done(function (data) {
 
-                    debugger;
+            var chartTypes = [
+                "Widgets_KPI_ColumnStats", "Widgets_KPI_LineStats", "Widgets_KPI_AreaStats",
+                "Widgets_KPI_BarStats", "Widgets_KPI_PieSingleKPIStats", "Widgets_KPI_PieMultipleKPIStats",
+                "Widgets_KPI_TrendStats", "Widgets_KPI_SingleColumnKPIStats", "Widgets_KPI_SingleKPIStats",
+                "Widgets_KPI_StackedKPIStats", "Widgets_KPI_MultipleKPIStats", "Widgets_KPI_RAGColumnStats",
+                "Widgets_KPI_GaugeWithTargetStats", "Widgets_KPI_GaugeWithGoalStats", "Widgets_KPI_RAGGaugeStats",
+                "Widgets_KPI_KPIPerformanceStats", "Widgets_KPI_MultipleKPITableStats",
+                "Widgets_KPI_KPIPivotStats", "Widgets_KPI_KPIEntryStats",
+                "Widgets_KPI_TopPerformingKPIs", "Widgets_KPI_WorstPerformingKPIs",
+                "Widgets_KPI_KPIList", "Widgets_KPI_MultipleKPIsBreakdown",
+                "Widgets_KPI_MultipleKPIsPivot", "Widgets_KPI_KPIPerformanceReport",
+                "Widgets_KPI_UserKPIs", "Widgets_KPI_DataEntriesByKPI",
+                "Widgets_KPI_DataEntriesByUser", "Widgets_KPI_AllDataEntries",
+                "1", "2"
+            ];
 
-                    if (data.result.chartType == 1||data.result.chartType == "Widgets_KPI_TrendStats" || data.result.chartType== "Widgets_KPI_SingleColumnKPIStats" || data.result.chartType == "Widgets_KPI_ColumnStats") {
+            var isChartType = chartTypes.indexOf(data.ChartType) >= 0 || data.ChartType == 1 || data.ChartType == 2;
 
-                        var optionsWidgetId = {
-                            chart: {
-                                height: 350,
-                                type: "line",
-                                stacked: false
-                            },
-                            dataLabels: {
-                                enabled: true,
-                                enabledOnSeries: [1]
-                            },
-                            stroke: {
-                                width: [0, 4]
-                            },
-                            series: $.parseJSON(JSON.stringify(data.result.series)),
+            if (isChartType) {
+                $.getJSON(abp.appPath + "App/KPIs/GetChartData/", data)
+                    .done(function (result) {
+                        if (!result || !result.result) {
+                            $("#chart-" + WidgetId).html('<div class="text-center text-muted p-4"><i class="fal fa-chart-bar fa-2x mb-2"></i><br/>No data available. Please configure filter and select a KPI.</div>');
+                            return;
+                        }
+                        var d = result.result;
+                        var containerId = "chart-" + WidgetId;
 
-                            plotOptions: {
-                                bar: {
-                                    horizontal: false,
-                                    columnWidth: '55%',
-                                    endingShape: 'rounded'
-                                },
-                            },
+                        // Destroy existing Highcharts instance
+                        if (_activeCharts[containerId]) {
+                            try { _activeCharts[containerId].destroy(); } catch (e) { }
+                            delete _activeCharts[containerId];
+                        }
+                        $("#" + containerId).empty();
 
-                            xaxis: {
-                                categories: data.result.categories,
-
-                            },
-
+                        // Build chart data object compatible with KPIChartService
+                        var chartData = {
+                            kpiName: (d.series && d.series.length > 0) ? d.series[0].name : '',
+                            categories: d.categories || [],
+                            series: d.series || [],
+                            targetValue: d.isTarget ? null : undefined,
+                            showTarget: d.isTarget || false,
+                            showAverage: d.isAverage || false,
+                            showDataLabels: true,
+                            metric: '',
+                            rag01: d.rag01,
+                            rag02: d.rag02,
+                            rag03: d.rag03,
+                            rag04: d.rag04,
+                            direction: d.direction,
+                            currentValue: (d.series && d.series.length > 0) ? d.series[0].actualSum : 0
                         };
 
-                        if ($("#chart-" + WidgetId).html().trim() != "") {
-                            $("#chart-" + WidgetId).html("");
-                            $("#chart-" + WidgetId).empty();
-
-                            var chartWidgetId = new ApexCharts(document.querySelector("#chart-" + WidgetId), optionsWidgetId);
-                            chartWidgetId.render();
-                        }
-                        else {
-                            var chartWidgetId = new ApexCharts(document.querySelector("#chart-" + WidgetId), optionsWidgetId);
-                            chartWidgetId.render();
-                        }
-
-
-                    }
-
-                    else if (data.result.chartType == 2 || data.result.chartType == "Widgets_KPI_LineStats") {
-
-                        var optionsWidgetId = {
-                            chart: {
-                                height: 350,
-                                type: "line",
-                                stacked: false
-                            },
-                            dataLabels: {
-                                enabled: true,
-                                // enabledOnSeries: [1]
-                            },
-
-                            series: $.parseJSON(JSON.stringify(data.result.series)),
-
-
-                            //plotOptions: {
-                            //   bar: {
-                            //     horizontal: false,
-                            //     columnWidth: '55%',
-                            //     endingShape: 'rounded'
-                            //   },
-                            // },
-
-                            xaxis: {
-                                categories: data.result.categories,
-
-                            },
-
-                        };
-                        debugger;
-                        if ($("#chart-" + WidgetId).html().trim() != "") {
-                            $("#chart-" + WidgetId).html("");
-                            $("#chart-" + WidgetId).empty();
-
-                            var chartWidgetId = new ApexCharts(document.querySelector("#chart-" + WidgetId), optionsWidgetId);
-                            chartWidgetId.render();
-                        }
-                        else {
-                            var chartWidgetId = new ApexCharts(document.querySelector("#chart-" + WidgetId), optionsWidgetId);
-                            chartWidgetId.render();
-                        }
-
-
-
-                    }
-
-                    else if (data.result.chartType == "Widgets_KPI_AreaStats") {
-
-                        var optionsWidgetId = {
-                            chart: {
-                                height: 350,
-                                type: "area",
-                                stacked: false
-                            },
-                            dataLabels: {
-                                enabled: true,
-                                enabledOnSeries: [1]
-                            },
-                            stroke: {
-                                width: [0, 4]
-                            },
-                            series: $.parseJSON(JSON.stringify(data.result.series)),
-
-
-                            //plotOptions: {
-                            //   bar: {
-                            //     horizontal: false,
-                            //     columnWidth: '55%',
-                            //     endingShape: 'rounded'
-                            //   },
-                            // },
-
-                            xaxis: {
-                                categories: data.result.categories,
-
-                            },
-
-                        };
-
-                        if ($("#chart-" + WidgetId).html().trim() != "") {
-                            $("#chart-" + WidgetId).html("");
-                            $("#chart-" + WidgetId).empty();
-
-                            var chartWidgetId = new ApexCharts(document.querySelector("#chart-" + WidgetId), optionsWidgetId);
-                            chartWidgetId.render();
-                        }
-                        else {
-                            var chartWidgetId = new ApexCharts(document.querySelector("#chart-" + WidgetId), optionsWidgetId);
-                            chartWidgetId.render();
-                        }
-
-
-                    }
-
-                else if (data.result.chartType == "Widgets_KPI_BarStats") {
-
-                        var optionsWidgetId = {
-                            chart: {
-                                height: 350,
-                                type: "bar",
-                                stacked: false
-                            },
-                            dataLabels: {
-                                enabled: true,
-                                enabledOnSeries: [1]
-                            },
-                            stroke: {
-                                width: [0, 4]
-                            },
-                            series: $.parseJSON(JSON.stringify(data.result.series)),
-
-                            plotOptions: {
-                                bar: {
-                                    horizontal: true,
-                                    columnWidth: '55%',
-                                    endingShape: 'rounded'
-                                },
-                            },
-
-                            xaxis: {
-                                categories: data.result.categories,
-
-                            },
-
-                        };
-
-                        if ($("#chart-" + WidgetId).html().trim() != "") {
-                            $("#chart-" + WidgetId).html("");
-                            $("#chart-" + WidgetId).empty();
-
-                            var chartWidgetId = new ApexCharts(document.querySelector("#chart-" + WidgetId), optionsWidgetId);
-                            chartWidgetId.render();
-                        }
-                        else {
-                            var chartWidgetId = new ApexCharts(document.querySelector("#chart-" + WidgetId), optionsWidgetId);
-                            chartWidgetId.render();
-                        }
-
-
-
-                    }
-                    else if (data.result.chartType == "Widgets_KPI_PieSingleKPIStats")
-                    {
-                        debugger;
-                        var optionsWidgetId = {
-                            series: [data.result.series[0].actualSum],
-                            chart: {
-                                width: 380,
-                                type: 'pie',
-                            },
-                            labels: [data.result.series[0].name],
-                            responsive: [{
-                                breakpoint: 480,
-                                options: {
-                                    chart: {
-                                        width: 200
-                                    },
-                                    legend: {
-                                        position: 'bottom'
-                                    }
+                        // Extract target value from target series if exists
+                        if (d.series) {
+                            for (var i = 0; i < d.series.length; i++) {
+                                if (d.series[i].name && d.series[i].name.toLowerCase() === 'target' && d.series[i].data && d.series[i].data.length > 0) {
+                                    chartData.targetValue = d.series[i].data[0];
+                                    chartData.showTarget = true;
+                                    break;
                                 }
-                            }]
-                        };
-
-                        if ($("#chart-" + WidgetId).html().trim() != "") {
-                            $("#chart-" + WidgetId).html("");
-                            $("#chart-" + WidgetId).empty();
-
-                            var chartWidgetId = new ApexCharts(document.querySelector("#chart-" + WidgetId), optionsWidgetId);
-                            chartWidgetId.render();
-                        }
-                        else {
-                            var chartWidgetId = new ApexCharts(document.querySelector("#chart-" + WidgetId), optionsWidgetId);
-                            chartWidgetId.render();
+                            }
                         }
 
-                    }
+                        var ct = d.chartType || data.ChartType;
+                        var chart = null;
 
+                        try {
+                            switch (ct) {
+                                case 1:
+                                case "1":
+                                case "Widgets_KPI_ColumnStats":
+                                case "Widgets_KPI_SingleColumnKPIStats":
+                                    chart = KPIChartService.createColumnChart(containerId, chartData, { chart: { height: 350 } });
+                                    break;
 
+                                case 2:
+                                case "2":
+                                case "Widgets_KPI_LineStats":
+                                    chart = KPIChartService.createLineChart(containerId, chartData, { chart: { height: 350 } });
+                                    break;
+
+                                case "Widgets_KPI_AreaStats":
+                                    chart = KPIChartService.createAreaChart(containerId, chartData, { chart: { height: 350 } });
+                                    break;
+
+                                case "Widgets_KPI_BarStats":
+                                    chart = KPIChartService.createColumnChart(containerId, chartData, { chart: { height: 350, inverted: true } });
+                                    break;
+
+                                case "Widgets_KPI_TrendStats":
+                                    chart = KPIChartService.createTrendChart(containerId, chartData, { chart: { height: 350 } });
+                                    break;
+
+                                case "Widgets_KPI_SingleKPIStats":
+                                    chart = KPIChartService.createSingleKPIWidget(containerId, chartData, {});
+                                    break;
+
+                                case "Widgets_KPI_StackedKPIStats":
+                                    chart = KPIChartService.createStackedColumnChart(containerId, chartData, { chart: { height: 350 } });
+                                    break;
+
+                                case "Widgets_KPI_MultipleKPIStats":
+                                    chart = KPIChartService.createMultipleSeriesChart(containerId, chartData, { chart: { height: 350 } });
+                                    break;
+
+                                case "Widgets_KPI_RAGColumnStats":
+                                    chart = KPIChartService.createRAGColumnChart(containerId, chartData, { chart: { height: 350 } });
+                                    break;
+
+                                case "Widgets_KPI_PieSingleKPIStats":
+                                    // Build pie data from series
+                                    var pieData = [];
+                                    if (d.series) {
+                                        for (var j = 0; j < d.series.length; j++) {
+                                            if (d.series[j].name && d.series[j].name.toLowerCase() !== 'target') {
+                                                pieData.push({ name: d.series[j].name, y: d.series[j].actualSum || 0 });
+                                            }
+                                        }
+                                    }
+                                    chartData.pieData = pieData;
+                                    chart = KPIChartService.createPieChart(containerId, chartData, { chart: { height: 350 } });
+                                    break;
+
+                                case "Widgets_KPI_PieMultipleKPIStats":
+                                    var multiPieData = [];
+                                    if (d.series) {
+                                        for (var k = 0; k < d.series.length; k++) {
+                                            if (d.series[k].name && d.series[k].name.toLowerCase() !== 'target') {
+                                                multiPieData.push({ name: d.series[k].name, y: d.series[k].actualSum || 0 });
+                                            }
+                                        }
+                                    }
+                                    chartData.pieData = multiPieData;
+                                    chart = KPIChartService.createPieChart(containerId, chartData, { chart: { height: 350 } });
+                                    break;
+
+                                case "Widgets_KPI_GaugeWithTargetStats":
+                                case "Widgets_KPI_GaugeWithGoalStats":
+                                    chart = KPIChartService.createGaugeChart(containerId, chartData, {});
+                                    break;
+
+                                case "Widgets_KPI_RAGGaugeStats":
+                                    chart = KPIChartService.createRAGGaugeChart(containerId, chartData, {});
+                                    break;
+
+                                // Table/Report widget types - render as HTML tables
+                                case "Widgets_KPI_KPIPerformanceStats":
+                                case "Widgets_KPI_MultipleKPITableStats":
+                                case "Widgets_KPI_KPIPivotStats":
+                                case "Widgets_KPI_KPIEntryStats":
+                                case "Widgets_KPI_TopPerformingKPIs":
+                                case "Widgets_KPI_WorstPerformingKPIs":
+                                case "Widgets_KPI_KPIList":
+                                case "Widgets_KPI_MultipleKPIsBreakdown":
+                                case "Widgets_KPI_MultipleKPIsPivot":
+                                case "Widgets_KPI_KPIPerformanceReport":
+                                case "Widgets_KPI_UserKPIs":
+                                case "Widgets_KPI_DataEntriesByKPI":
+                                case "Widgets_KPI_DataEntriesByUser":
+                                case "Widgets_KPI_AllDataEntries":
+                                    // Render data as an HTML table
+                                    var tableHtml = '<div class="table-responsive"><table class="table table-sm table-striped table-bordered mb-0">';
+                                    tableHtml += '<thead class="bg-primary-100"><tr>';
+                                    if (d.categories && d.categories.length > 0) {
+                                        tableHtml += '<th>Period</th>';
+                                        for (var si = 0; si < (d.series || []).length; si++) {
+                                            tableHtml += '<th>' + (d.series[si].name || 'Series ' + (si + 1)) + '</th>';
+                                        }
+                                        tableHtml += '</tr></thead><tbody>';
+                                        for (var ri = 0; ri < d.categories.length; ri++) {
+                                            tableHtml += '<tr><td>' + d.categories[ri] + '</td>';
+                                            for (var ci = 0; ci < (d.series || []).length; ci++) {
+                                                var val = (d.series[ci].data && d.series[ci].data[ri] != null) ? d.series[ci].data[ri] : '-';
+                                                tableHtml += '<td>' + val + '</td>';
+                                            }
+                                            tableHtml += '</tr>';
+                                        }
+                                    } else {
+                                        tableHtml += '<th colspan="2" class="text-center text-muted">No data available</th></tr></thead><tbody>';
+                                    }
+                                    tableHtml += '</tbody></table></div>';
+                                    $('#' + containerId).html(tableHtml);
+                                    break;
+
+                                default:
+                                    chart = KPIChartService.createColumnChart(containerId, chartData, { chart: { height: 350 } });
+                                    break;
+                            }
+                        } catch (ex) {
+                            console.error('Chart render error for widget ' + WidgetId + ':', ex);
+                        }
+
+                        if (chart) {
+                            _activeCharts[containerId] = chart;
+                        }
+                    })
+                    .fail(function (error) {
+                        console.error('GetChartData error:', error);
                     });
             }
             else {
@@ -1178,18 +1133,8 @@ else
                     url: abp.appPath + "App/KPIs/GetChartData",
                     data: data,
                     async: false,
-                    success: function (data) {
-                        debugger;
-                        if ($("#chart-" + WidgetId).html().trim() != "") {
-                            $("#chart-" + WidgetId).html("");
-                            $("#chart-" + WidgetId).empty();
-
-                            $("#chart-" + WidgetId).html(data);
-                        }
-                        else {
-                            $("#chart-" + WidgetId).html(data);
-
-                        }
+                    success: function (htmlData) {
+                        $("#chart-" + WidgetId).empty().html(htmlData);
                     }
                 });
             }

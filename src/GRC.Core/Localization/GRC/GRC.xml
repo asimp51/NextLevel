@@ -4294,6 +4294,76 @@
     <text name="TenantSignUp">Tenant SignUp</text>
     <text name="NewTenantRegisteredNotificationDefinition">On a new tenant registered to the application.</text>
     <text name="NewTenantRegisteredNotificationMessage">A new tenant registered to the application. Tenancy name: {tenancyName}.</text>
+
+    <!-- Task Management Notifications -->
+    <text name="TaskAssignedNotificationDefinition">Task Assignment</text>
+    <text name="TaskAssignedNotificationDescription">When a task is assigned to you or your team</text>
+    <text name="TaskCompletedNotificationDefinition">Task Completed</text>
+    <text name="TaskCompletedNotificationDescription">When a task you created or assigned is completed</text>
+
+    <!-- Document Management Notifications -->
+    <text name="DocumentApprovalNotificationDefinition">Document Approval</text>
+    <text name="DocumentApprovalNotificationDescription">When a document needs your approval</text>
+    <text name="DocumentRejectedNotificationDefinition">Document Rejected</text>
+    <text name="DocumentRejectedNotificationDescription">When a document you submitted is rejected</text>
+    <text name="DocumentOverdueNotificationDefinition">Document Overdue</text>
+    <text name="DocumentOverdueNotificationDescription">When a document approval is overdue</text>
+    <text name="WorkflowApprovalNotificationDefinition">Workflow Approval</text>
+    <text name="WorkflowApprovalNotificationDescription">When a workflow step requires your action</text>
+
+    <!-- Corrective Action Notifications -->
+    <text name="CorrectiveActionAssignedNotificationDefinition">Corrective Action Assigned</text>
+    <text name="CorrectiveActionAssignedNotificationDescription">When a corrective action is assigned to you</text>
+    <text name="CorrectiveActionStatusChangedNotificationDefinition">Corrective Action Status Changed</text>
+    <text name="CorrectiveActionStatusChangedNotificationDescription">When a corrective action status changes in your workflow</text>
+
+    <!-- Incident & Inspection Notifications -->
+    <text name="IncidentReportedNotificationDefinition">Incident Reported</text>
+    <text name="IncidentReportedNotificationDescription">When a new incident is reported in your department</text>
+    <text name="InspectionNotificationDefinition">Inspection Notification</text>
+    <text name="InspectionNotificationDescription">When an inspection is scheduled or completed</text>
+    <text name="ExternalInspectionNotificationDefinition">External Inspection</text>
+    <text name="ExternalInspectionNotificationDescription">When an external inspection is assigned to a vendor</text>
+
+    <!-- Audit Notifications -->
+    <text name="AuditScheduledNotificationDefinition">Audit Scheduled</text>
+    <text name="AuditScheduledNotificationDescription">When an audit plan is scheduled and you are assigned as auditor</text>
+    <text name="AuditOverdueNotificationDefinition">Audit Overdue</text>
+    <text name="AuditOverdueNotificationDescription">When an audit plan is past its due date</text>
+    <text name="AuditCommunicationNotificationDefinition">Audit Communication</text>
+    <text name="AuditCommunicationNotificationDescription">When you receive a message in an audit checklist</text>
+
+    <!-- Risk Notifications -->
+    <text name="RiskOverdueNotificationDefinition">Risk Review Overdue</text>
+    <text name="RiskOverdueNotificationDescription">When a risk review or mitigation is past its due date</text>
+
+    <!-- KPI Notifications -->
+    <text name="KPIAlertNotificationDefinition">KPI Alert</text>
+    <text name="KPIAlertNotificationDescription">When a KPI value update or calculation is completed</text>
+    <text name="KPITargetBreachNotificationDefinition">KPI Target Breach</text>
+    <text name="KPITargetBreachNotificationDescription">When a KPI value breaches its target threshold</text>
+
+    <!-- Objective Notifications -->
+    <text name="ObjectiveDueDateNotificationDefinition">Objective Due Date</text>
+    <text name="ObjectiveDueDateNotificationDescription">When an objective target is approaching its due date</text>
+
+    <!-- MOC Notifications -->
+    <text name="MOCWorkflowNotificationDefinition">MOC Workflow</text>
+    <text name="MOCWorkflowNotificationDescription">When a Management of Change requires your action</text>
+
+    <!-- Meeting Notifications -->
+    <text name="MeetingScheduledNotificationDefinition">Meeting Scheduled</text>
+    <text name="MeetingScheduledNotificationDescription">When a meeting is scheduled and you are an attendee</text>
+    <text name="MeetingCancelledNotificationDefinition">Meeting Cancelled</text>
+    <text name="MeetingCancelledNotificationDescription">When a meeting you are attending is cancelled</text>
+
+    <!-- Reminder Notifications -->
+    <text name="ApplicationReminderNotificationDefinition">Application Reminders</text>
+    <text name="ApplicationReminderNotificationDescription">When a scheduled reminder is triggered</text>
+
+    <!-- Tenant Notifications -->
+    <text name="TenantSubscriptionExpiringNotificationDefinition">Subscription Expiring</text>
+    <text name="TenantSubscriptionExpiringNotificationDescription">When your tenant subscription is about to expire</text>
     <text name="LoginAttempts">Login attempts</text>
     <text name="Failed">Failed</text>
     <text name="NewTenant">New tenant</text>
@@ -6674,6 +6744,22 @@
 	  <text name="AtLeastOneSubCategoryRequired">At least one sub category is required</text>
 	  <text name="PleaseFillAllSubCategoryTitles">Please fill all sub category titles</text>
 	  <text name="PleaseSelectCategory">Please select a category</text>
+
+	  <text name="ScanBusinessCard">Scan Business Card</text>
+	  <text name="LocateFromAddress">Locate from Address</text>
+	  <text name="TeamVisits">Team Visits</text>
+	  <text name="TargetCompletion">Target Completion</text>
+	  <text name="ActiveReps">Active Reps</text>
+	  <text name="TeamLeaderboard">Team Leaderboard</text>
+	  <text name="AreaPerformance">Area Performance</text>
+	  <text name="QuickActions">Quick Actions</text>
+	  <text name="ViewAllVisits">View All Visits</text>
+	  <text name="ManageSetup">Manage Setup</text>
+	  <text name="VisitOutcomes">Visit Outcomes</text>
+	  <text name="WeeklyPerformance">Weekly Performance</text>
+	  <text name="VisitLocations">Visit Locations</text>
+	  <text name="NewLeads">New Leads</text>
+	  <text name="Alerts">Alerts</text>
 
   </texts>
 </localizationDictionary>

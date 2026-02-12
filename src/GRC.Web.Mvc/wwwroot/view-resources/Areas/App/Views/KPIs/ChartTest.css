@@ -63,30 +63,10 @@
 /* Toggle Options */
 .toggle-options {
     display: flex;
-    gap: 20px;
+    gap: 24px;
     flex-wrap: wrap;
     align-items: center;
     margin-top: 5px;
-}
-
-.toggle-switch {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    cursor: pointer;
-    font-size: 13px;
-    color: #374151;
-    margin-bottom: 0;
-}
-
-.toggle-switch input[type="checkbox"] {
-    width: 16px;
-    height: 16px;
-    accent-color: #3B82F6;
-}
-
-.toggle-label {
-    user-select: none;
 }
 
 /* Breadcrumb */

@@ -1,0 +1,149 @@
+@using GRC.Web.Areas.App.Startup
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.SalesVisitManagerDashboard;
+}
+@section Scripts
+{
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="~/lib/apexchart/apexcharts.min.js"></script>
+    <script abp-src="/view-resources/Areas/App/Views/SalesVisits/SalesDashboard.js" asp-append-version="true"></script>
+}
+<style>
+    .stat-card { border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); border: none; transition: transform 0.3s ease; }
+    .stat-card:hover { transform: translateY(-5px); box-shadow: 0 8px 20px rgba(0,0,0,0.12); }
+    .stat-card .card-body { padding: 1.5rem; }
+    .stat-card h2 { font-weight: 700; margin: 0.5rem 0; }
+    .ai-suggestion { border-left: 4px solid #341F97; background-color: rgba(52,31,151,0.05); padding: 16px; border-radius: 0 8px 8px 0; margin-bottom: 16px; transition: all 0.3s ease; }
+    .ai-suggestion:hover { background-color: rgba(52,31,151,0.08); transform: translateX(5px); }
+    #dashboardMap { height: 300px; width: 100%; border-radius: 12px; border: 1px solid #dee2e6; }
+</style>
+
+<div class="kt-content kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
+    <div class="div-wrapper" style="background:white;overflow:hidden;margin-bottom:30px;">
+        <div class="d-flex flex-wrap">
+            <div class="div-left flex-grow-2" style="flex-basis:400px;padding:10px 0;">
+                <h1 class="subheader-title">@L("Dashboard")</h1>
+                <p class="kt-subheader__desc">@L("SalesVisitManager") - @L("Dashboard")</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
+        <!-- Stat Cards Row -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card stat-card bg-white h-100">
+                    <div class="card-body text-center">
+                        <h6 class="card-title text-muted">@L("TotalVisits")</h6>
+                        <h2 class="text-primary" id="statTotalVisits">0</h2>
+                        <small class="text-muted" id="statTotalVisitsDesc">@L("ThisWeek")</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card bg-white h-100">
+                    <div class="card-body text-center">
+                        <h6 class="card-title text-muted">@L("Completed")</h6>
+                        <h2 class="text-success" id="statCompleted">0</h2>
+                        <small class="text-muted" id="statCompletedDesc"></small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card bg-white h-100">
+                    <div class="card-body text-center">
+                        <h6 class="card-title text-muted">@L("Remaining")</h6>
+                        <h2 class="text-warning" id="statRemaining">0</h2>
+                        <small class="text-muted" id="statRemainingDesc"></small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stat-card bg-white h-100">
+                    <div class="card-body text-center">
+                        <h6 class="card-title text-muted">@L("NewLeads")</h6>
+                        <h2 class="text-info" id="statNewLeads">0</h2>
+                        <small class="text-muted" id="statNewLeadsDesc">@L("ThisWeek")</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-header bg-white">
+                        <h6 class="mb-0"><i class="fas fa-chart-pie mr-2"></i>@L("VisitOutcomes")</h6>
+                    </div>
+                    <div class="card-body">
+                        <div id="outcomeChart"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-header bg-white">
+                        <h6 class="mb-0"><i class="fas fa-chart-bar mr-2"></i>@L("WeeklyPerformance")</h6>
+                    </div>
+                    <div class="card-body">
+                        <div id="weeklyChart"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Visits + AI Suggestions Row -->
+        <div class="row mb-4">
+            <div class="col-md-7">
+                <div class="card h-100">
+                    <div class="card-header bg-white">
+                        <h6 class="mb-0"><i class="fas fa-list mr-2"></i>@L("RecentVisits")</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover table-sm" id="recentVisitsTable">
+                                <thead>
+                                    <tr>
+                                        <th>@L("Date")</th>
+                                        <th>@L("Company")</th>
+                                        <th>@L("Outcome")</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recentVisitsBody">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-5">
+                <div class="card h-100">
+                    <div class="card-header bg-white">
+                        <h6 class="mb-0"><i class="fas fa-robot mr-2"></i>AI Suggestions</h6>
+                    </div>
+                    <div class="card-body" id="suggestionsContainer">
+                        <div class="text-center text-muted py-3">
+                            <i class="fas fa-spinner fa-spin"></i> Loading suggestions...
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Map Row -->
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header bg-white">
+                        <h6 class="mb-0"><i class="fas fa-map-marked-alt mr-2"></i>@L("VisitLocations")</h6>
+                    </div>
+                    <div class="card-body">
+                        <div id="dashboardMap"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

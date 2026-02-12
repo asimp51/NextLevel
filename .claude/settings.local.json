@@ -3,7 +3,10 @@
     "allow": [
       "Bash(dotnet build:*)",
       "Bash(dotnet ef migrations add:*)",
-      "Bash(dotnet clean:*)"
+      "Bash(dotnet clean:*)",
+      "WebSearch",
+      "WebFetch(domain:support.simplekpi.com)",
+      "WebFetch(domain:www.simplekpi.com)"
     ],
     "deny": [],
     "ask": []

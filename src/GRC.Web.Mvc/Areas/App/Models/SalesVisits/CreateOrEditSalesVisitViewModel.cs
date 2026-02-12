@@ -22,5 +22,6 @@ namespace GRC.Web.Areas.App.Models.SalesVisits
         public List<SalesServiceDto> SalesServices { get; set; }
         public List<SalesAreaDto> SalesArea { get; set; }
         public List<SalesVisitDto> VisitType { get; set; }
+        public string SelectedServiceIdsJson { get; set; }
     }
 }

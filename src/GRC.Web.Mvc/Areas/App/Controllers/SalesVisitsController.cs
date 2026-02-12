@@ -8,7 +8,9 @@ using GRC.SalesVisitManager.Dtos;
 using GRC.Web.Areas.App.Models.SalesVisits;
 using GRC.Web.Controllers;
 using Microsoft.AspNetCore.Mvc;
+using Newtonsoft.Json;
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace GRC.Web.Areas.App.Controllers
@@ -65,6 +67,7 @@ namespace GRC.Web.Areas.App.Controllers
                 SalesArea = await _salesVisitsAppService.GetAllSalesAreaForTableDropdown(),
                 VisitType = await _salesVisitsAppService.GetAllVisitTypeForTableDropdown(),
                 SalesServices = await _salesVisitsAppService.GetAllSaleServicesForTableDropdown(),
+                SelectedServiceIdsJson = JsonConvert.SerializeObject(getSalesVisitForEditOutput.SalesVisit.ServiceIds ?? new List<int>()),
             };
 
             return PartialView("_CreateOrEditModal", viewModel);
@@ -82,7 +85,11 @@ namespace GRC.Web.Areas.App.Controllers
         {
             return View();
         }
-        
+
+        public ActionResult ManagerDashboard()
+        {
+            return View();
+        }
 
     }
     

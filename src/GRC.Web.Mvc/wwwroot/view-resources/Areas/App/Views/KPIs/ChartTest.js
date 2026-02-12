@@ -34,6 +34,26 @@ var ChartTest = (function () {
     // INITIALIZATION
     // ========================================
     function init() {
+        // Initialize flatpickr date pickers
+        flatpickr('#ChartTestStartDate', {
+            dateFormat: 'Y-m-d',
+            onChange: function () {
+                if (currentKPIId) {
+                    resetDrilldown();
+                    loadChart();
+                }
+            }
+        });
+        flatpickr('#ChartTestEndDate', {
+            dateFormat: 'Y-m-d',
+            onChange: function () {
+                if (currentKPIId) {
+                    resetDrilldown();
+                    loadChart();
+                }
+            }
+        });
+
         bindEvents();
 
         // SignalR: Auto-refresh chart when KPI data is updated
@@ -77,21 +97,18 @@ var ChartTest = (function () {
             var endDate = new Date();
             var startDate = new Date();
             startDate.setMonth(startDate.getMonth() - months);
-            $('#ChartTestStartDate').val(formatDate(startDate));
-            $('#ChartTestEndDate').val(formatDate(endDate));
+            // Use flatpickr setDate to update
+            var startPicker = document.getElementById('ChartTestStartDate')._flatpickr;
+            var endPicker = document.getElementById('ChartTestEndDate')._flatpickr;
+            if (startPicker) startPicker.setDate(startDate, false);
+            if (endPicker) endPicker.setDate(endDate, false);
             if (currentKPIId) {
                 resetDrilldown();
                 loadChart();
             }
         });
 
-        // Date pickers
-        $('#ChartTestStartDate, #ChartTestEndDate').off('change').on('change', function () {
-            if (currentKPIId) {
-                resetDrilldown();
-                loadChart();
-            }
-        });
+        // Date pickers handled by flatpickr onChange in init()
 
         // Frequency selector
         $('#ChartTestFrequency').off('change').on('change', function () {
@@ -149,7 +166,7 @@ var ChartTest = (function () {
 
     function buildInput() {
         var input = {
-            kpiId: currentKPIId,
+            kPIId: currentKPIId,
             chartType: currentChartType,
             startDate: $('#ChartTestStartDate').val() || null,
             endDate: $('#ChartTestEndDate').val() || null,

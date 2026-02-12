@@ -458,18 +458,22 @@
                 {
                     <input type="hidden" name="id" value="@Model.SalesVisit.Id" />
                 }
-                <div class="col-lg-6 mt-3">
+                <div class="col-lg-4 mt-3">
                     <div class="form-group">
                         <label for="SalesVisit_VisitDate">@L("VisitDate")</label>
                         <input class="form-control m-input date-picker" id="SalesVisit_VisitDate" type="text" name="visitDate" value="@Model.SalesVisit.VisitDate" />
-
+                    </div>
+                </div>
+                <div class="col-lg-2 mt-3">
+                    <div class="form-group">
+                        <label for="SalesVisit_VisitTime">@L("Time")</label>
+                        <input class="form-control" id="SalesVisit_VisitTime" type="time" name="visitTime" value="@(Model.SalesVisit.VisitDate.HasValue ? Model.SalesVisit.VisitDate.Value.ToString("HH:mm") : "")" />
                     </div>
                 </div>
                  <div class="col-lg-6 mt-3">
                     <div class="form-group">
                         <label for="SalesVisit_SalesUserId">@L("SalesAreas")</label>
                         @Html.DropDownList("areaId", new SelectList(Model.SalesArea, "Id", "Name", (Model.IsEditMode ? Model.SalesVisit.SalesCompanyId.ToString() : "")), @L("SelectAUser"), new { @class = "form-select" })
-
                     </div>
                 </div>
                  <div class="col-lg-6 mt-3">
@@ -548,12 +552,11 @@
                     </div>
                 </div>
                  <div class="col-lg-6 mt-3">
-
                     <div class="form-group">
                         <label for="saleserviceId">@L("SalesServices")</label>
-                        @Html.DropDownList("saleserviceId", new SelectList(Model.SalesServices, "Id", "Name", (Model.IsEditMode ? Model.SalesVisit.UserId.ToString() : "")), @L("SalesServices"), new { @class = "form-select" })
-
+                        @Html.ListBox("saleserviceId", new MultiSelectList(Model.SalesServices, "Id", "Name", Model.SalesVisit.ServiceIds ?? new List<int>()), new { @class = "form-select", multiple = "multiple" })
                     </div>
+                    <input type="hidden" id="SelectedServiceIdsJson" value="@Model.SelectedServiceIdsJson" />
                 </div>
                  <div class="col-lg-12 mt-3">
                     <div class="form-group">
@@ -665,8 +668,8 @@
                         </select>
                     </div>
                     <div class="col-md-12">
-                        <label for="SalesVisit_Outcome" class="form-label my-2">@L("SalesServices")</label>
-                        @Html.DropDownList("saleserviceId", new SelectList(Model.SalesServices, "Id", "Name", (Model.IsEditMode ? Model.SalesVisit.UserId.ToString() : "")), @L("SelectAUser"), new { @class = "form-select" })
+                        <label for="saleserviceId" class="form-label my-2">@L("SalesServices")</label>
+                        @Html.ListBox("saleserviceId", new MultiSelectList(Model.SalesServices, "Id", "Name", Model.SalesVisit.ServiceIds ?? new List<int>()), new { @class = "form-select", multiple = "multiple" })
 
                     </div>
                    
