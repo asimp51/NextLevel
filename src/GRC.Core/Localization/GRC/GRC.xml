@@ -4605,6 +4605,7 @@
     <text name="DataFilters">Data filters</text>
     <text name="ViewBy">View by</text>
     <text name="DisplayOptions">Display options</text>
+    <text name="ColoursAndSize">Colours &amp; Size</text>
 
     <text name="Optional">Optional</text>
 
@@ -6744,6 +6745,7 @@
 	  <text name="AtLeastOneSubCategoryRequired">At least one sub category is required</text>
 	  <text name="PleaseFillAllSubCategoryTitles">Please fill all sub category titles</text>
 	  <text name="PleaseSelectCategory">Please select a category</text>
+	  <text name="MOCStatus">MOC Status</text>
 
 	  <text name="ScanBusinessCard">Scan Business Card</text>
 	  <text name="LocateFromAddress">Locate from Address</text>

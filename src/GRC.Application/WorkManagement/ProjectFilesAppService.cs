@@ -228,9 +228,8 @@ namespace GRC.WorkManagement
                         .WhereIf(!string.IsNullOrWhiteSpace(input.FilePathFilter), e => e.ContentType == input.FilePathFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.FileExtensionFilter), e => e.FileExtension == input.FileExtensionFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.FileNameFilter), e => e.FileName == input.FileNameFilter)
-                                      // Include both Document (6) and MOC (13) modules
-                                      .Where(c => (c.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Document
-                                                || c.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC)
+                                      .Where(c => c.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Document
+                                                && c.ProjectId != null
                                                 && c.ProjectFileWorkflows != null
                                                 && c.ProjectFileWorkflows.Any(w => w.UserId == AbpSession.UserId && w.Status != null));
 
@@ -255,10 +254,7 @@ namespace GRC.WorkManagement
                                            FileName = o.DocumentName,
                                            Id = o.Id,
                                            CreationTime = o.CreationTime,
-                                           CreatorUserId = o.CreatorUserId,
-                                           ModuleId = o.ModuleId,
-                                           ResolutionStatus = o.ResolutionStatus,
-                                           RecordId = o.RecordId
+                                           CreatorUserId = o.CreatorUserId
                                        },
                                        ProjectName = s1 == null || s1.Name == null ? "" : s1.Name.ToString(),
                                        ApprovalStatusName = _projectFileWorkflowRepository.GetAll().Where(c => c.ProjectFileId == o.Id && c.UserId == AbpSession.UserId).FirstOrDefault().Status == 1 ? "Approved" : "Rejected",
@@ -325,19 +321,15 @@ namespace GRC.WorkManagement
 
                                           join o5 in _projectFileWorkflowRepository.GetAll() on o4.Id equals o5.ProjectFileId
 
+                                          join o6 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o6.Id into j6
+                                          from s6 in j6.DefaultIfEmpty()
+
                                           where o5.Status == null && o5.UserId == AbpSession.UserId && o4.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC
-                                          //let Projectfile = (from pf in _projectFileRepository.GetAll()
-                                          //                   where pf.RecordId == o.Id && pf.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC
-                                          //           select pf).FirstOrDefault()
-                                          let Reviewers = (from pfw in _projectFileWorkflowRepository.GetAll()
-                                                           where o.Id == o4.Id
-                                                           select pfw.UserId).ToList()
 
                                           select new GetManagementOfChangeForViewDto()
                                           {
                                               ManagementOfChange = new ManagementOfChangeDto
                                               {
-
                                                   ChangeSource = o.ChangeSource,
                                                   Description = o.Description,
                                                   IsRisk = o.IsRisk,
@@ -357,13 +349,12 @@ namespace GRC.WorkManagement
                                                   IsCustomerNotified = o.IsCustomerNotified,
                                                   Id = o.Id,
                                               },
-                                              ReviewerIds = Reviewers,
                                               TypeOfChangeTitle = o3.Title.ToString(),
                                               ProjectFileId = o4.Id,
+                                              WorkflowApprovalStatus = o4.ResolutionStatus,
                                               CreationTime = o4.CreationTime,
-                                              CreatorUserId = o4.CreatorUserId
-
-                                              //  ProjectFile = ObjectMapper.Map<ProjectFileDto>(Projectfile),
+                                              CreatorUserId = o4.CreatorUserId,
+                                              FullName = s6 == null ? "" : s6.FullName
                                           };
 
                 var totalCount = await filteredManagementOfChanges.CountAsync();

@@ -4451,6 +4451,7 @@
 				<text name="DataFilters">عوامل تصفية البيانات</text>
 				<text name="ViewBy">عرض حسب</text>
 				<text name="DisplayOptions">خيارات العرض</text>
+				<text name="ColoursAndSize">الألوان والحجم</text>
 
 				<text name="Optional">اختياري</text>
 
@@ -10357,6 +10358,7 @@
 		<text name="AtLeastOneSubCategoryRequired">يجب إضافة فئة فرعية واحدة على الأقل</text>
 		<text name="PleaseFillAllSubCategoryTitles">يرجى ملء جميع عناوين الفئات الفرعية</text>
 		<text name="PleaseSelectCategory">يرجى اختيار فئة</text>
+		<text name="MOCStatus">حالة إدارة التغيير</text>
 
 		<text name="ScanBusinessCard">مسح بطاقة العمل</text>
 		<text name="LocateFromAddress">تحديد الموقع من العنوان</text>

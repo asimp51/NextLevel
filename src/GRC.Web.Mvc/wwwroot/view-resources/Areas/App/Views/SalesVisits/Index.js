@@ -31,14 +31,14 @@
         //});
 
         // Initialize date pickers
-        _$minVisitDateFilter.datepicker({
-            autoclose: true,
-            format: 'yyyy-mm-dd'
+        flatpickr(_$minVisitDateFilter[0], {
+            dateFormat: 'Y-m-d',
+            locale: abp.localization.currentLanguage.name === 'ar' ? 'ar' : 'default'
         });
 
-        _$maxVisitDateFilter.datepicker({
-            autoclose: true,
-            format: 'yyyy-mm-dd'
+        flatpickr(_$maxVisitDateFilter[0], {
+            dateFormat: 'Y-m-d',
+            locale: abp.localization.currentLanguage.name === 'ar' ? 'ar' : 'default'
         });
 
         // Load filter data

@@ -22,9 +22,11 @@
             _modalManager = modalManager;
 
 			var modal = _modalManager.getModal();
-            modal.find('.date-picker').datetimepicker({
-                locale: abp.localization.currentLanguage.name,
-                format: 'L'
+            modal.find('.date-picker').each(function () {
+                flatpickr(this, {
+                    dateFormat: 'Y-m-d',
+                    locale: abp.localization.currentLanguage.name === 'ar' ? 'ar' : 'default'
+                });
             });
             $('#areaId').select2({
                 placeholder: 'Select Area',
@@ -121,13 +123,9 @@
             var dateVal = $('#SalesVisit_VisitDate').val();
             var timeVal = $('#SalesVisit_VisitTime').val();
             if (dateVal && timeVal) {
-                var parsedDate = moment(dateVal, 'L');
-                if (parsedDate.isValid()) {
-                    var timeParts = timeVal.split(':');
-                    parsedDate.hours(parseInt(timeParts[0]));
-                    parsedDate.minutes(parseInt(timeParts[1]));
-                    salesVisit.visitDate = parsedDate.format('YYYY-MM-DDTHH:mm:ss');
-                }
+                salesVisit.visitDate = dateVal + 'T' + timeVal + ':00';
+            } else if (dateVal) {
+                salesVisit.visitDate = dateVal + 'T00:00:00';
             }
 
             // Collect multi-select service IDs

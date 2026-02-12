@@ -26,9 +26,11 @@
             _modalManager = modalManager;
 
 			var modal = _modalManager.getModal();
-            modal.find('.date-picker').datetimepicker({
-                locale: abp.localization.currentLanguage.name,
-                format: 'L'
+            modal.find('.date-picker').each(function () {
+                flatpickr(this, {
+                    dateFormat: 'Y-m-d',
+                    locale: abp.localization.currentLanguage.name === 'ar' ? 'ar' : 'default'
+                });
             });
 
             _$salesWeeklyPlanItemInformationForm = _modalManager.getModal().find('form[name=SalesWeeklyPlanItemInformationsForm]');

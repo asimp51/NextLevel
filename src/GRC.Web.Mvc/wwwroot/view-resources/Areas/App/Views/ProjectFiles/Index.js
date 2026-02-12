@@ -176,21 +176,14 @@
                 ajaxFunction: _projectFilesService.myMOCApproval,
                 inputFilter: function () {
                     return {
-                        filter: $('#ProjectFilesTableFilter').val(),
-                        minBytesFilter: $('#MinBytesFilterId').val(),
-                        maxBytesFilter: $('#MaxBytesFilterId').val(),
-                        filePathFilter: $('#FilePathFilterId').val(),
-                        fileExtensionFilter: $('#FileExtensionFilterId').val(),
-                        fileNameFilter: $('#FileNameFilterId').val(),
-                        fileSizeFilter: $('#FileSizeFilterId').val(),
-                        projectNameFilter: $('#ProjectNameFilterId').val()
+                        filter: $('#ProjectFilesTableFilter').val()
                     };
                 }
             },
             columnDefs: [
                 {
                     width: 120,
-                    targets: 4,
+                    targets: 6,
                     data: null,
                     orderable: false,
                     autoWidth: false,
@@ -209,30 +202,8 @@
                                 }
                             },
                             {}]
-
-                        //{
-                        //                      text: app.localize('Edit'),
-                        //                      visible: function () {
-                        //                          return _permissions.edit;
-                        //                      },
-                        //                      action: function (data) {
-                        //                      _createOrEditModal.open({ id: data.record.projectFile.id });                                
-                        //                      }
-                        //                  }, 
-                        //    {
-                        //                          text: app.localize(''),
-                        //                          visible: function () {
-                        //                              return _permissions.delete;
-                        //                          },
-                        //                          action: function (data) {
-                        //                              deleteProjectFile(data.record.projectFile);
-                        //                          }
-                        //}
                     }
                 },
-
-
-
                 {
                     targets: 0,
                     data: "managementOfChange.autoCode",
@@ -243,16 +214,45 @@
                     data: "typeOfChangeTitle",
                     name: "typeOfChangeFk.title"
                 },
-                //{
-                //    targets: 2,
-                //    data: "managementOfChange.description",
-                //    name: "description"
-                //},
                 {
                     targets: 2,
+                    data: "workflowApprovalStatus",
+                    name: "workflowApprovalStatus",
+                    render: function (data) {
+                        var statusMap = {
+                            1: { title: 'Pending', css: 'label kt-badge kt-badge--warning kt-badge--inline' },
+                            2: { title: 'Approved', css: 'label kt-badge kt-badge--success kt-badge--inline' },
+                            3: { title: 'Rejected', css: 'label kt-badge kt-badge--danger kt-badge--inline' }
+                        };
+                        var status = statusMap[data];
+                        if (!status) {
+                            return '<span class="label kt-badge kt-badge--warning kt-badge--inline">Pending</span>';
+                        }
+                        return '<span class="' + status.css + '">' + status.title + '</span>';
+                    }
+                },
+                {
+                    targets: 3,
+                    data: "managementOfChange.isApproved",
+                    name: "isApproved",
+                    render: function (data) {
+                        var statusMap = {
+                            0: { title: 'Pending', css: 'label kt-badge kt-badge--warning kt-badge--inline' },
+                            1: { title: 'Approved', css: 'label kt-badge kt-badge--success kt-badge--inline' },
+                            2: { title: 'Approved', css: 'label kt-badge kt-badge--success kt-badge--inline' },
+                            3: { title: 'Rejected', css: 'label kt-badge kt-badge--danger kt-badge--inline' }
+                        };
+                        var status = statusMap[data];
+                        if (!status) {
+                            return '<span class="label kt-badge kt-badge--warning kt-badge--inline">Pending</span>';
+                        }
+                        return '<span class="' + status.css + '">' + status.title + '</span>';
+                    }
+                },
+                {
+                    targets: 4,
                     data: "fullName",
                     name: "creatorUserId",
-
                     render: function (userName3, type, row, meta) {
                         var $container = $("<span/>");
                         var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.creatorUserId;
@@ -272,14 +272,11 @@
                     }
                 },
                 {
-                    targets: 3,
+                    targets: 5,
                     data: "creationTime",
                     name: "creationTime",
-
                     render: function (creationTime) {
                         return moment.utc(creationTime).local().format('L LT');
-
-                        //    return moment(creationTime).format('L LT');
                     }
                 }
             ]
@@ -499,7 +496,7 @@
             columnDefs: [
                 {
                     width: 120,
-                    targets: 8,
+                    targets: 7,
                     data: null,
                     orderable: false,
                     autoWidth: false,
@@ -510,25 +507,8 @@
                         items: [
                             {
                                 text: app.localize('View'),
-                                visible: function (data) {
-                                    // Show View for Document approvals
-                                    return data.record.projectFile.moduleId === 6 || !data.record.projectFile.moduleId;
-                                },
                                 action: function (data) {
                                     _ProjectFileApprovalModal.open({ id: data.record.projectFile.id });
-                                }
-                            },
-                            {
-                                text: app.localize('Open'),
-                                visible: function (data) {
-                                    // Show Open for MOC approvals
-                                    return data.record.projectFile.moduleId === 13;
-                                },
-                                action: function (data) {
-                                    _mocApprovalReportModal.open({
-                                        mocId: data.record.projectFile.recordId,
-                                        projectFileId: data.record.projectFile.id
-                                    });
                                 }
                             },
                             {}]
@@ -536,66 +516,34 @@
                 },
                 {
                     targets: 0,
-                    data: "projectFile.moduleId",
-                    name: "moduleId",
-                    render: function (moduleId) {
-                        if (moduleId === 13) {
-                            return '<span class="badge badge-info"><i class="fa fa-exchange-alt mr-1"></i>' + app.localize('MOC') + '</span>';
-                        }
-                        return '<span class="badge badge-primary"><i class="fa fa-file-alt mr-1"></i>' + app.localize('Document') + '</span>';
-                    }
-                },
-                {
-                    targets: 1,
                     data: "projectFile.fileName",
                     name: "fileName"
                 },
-
                 {
-                    targets: 2,
+                    targets: 1,
                     data: "projectName",
                     name: "projectFk.name"
                 },
                 {
-                    targets: 3,
+                    targets: 2,
                     data: "projectFile.resolutionStatus",
                     name: "resolutionStatus",
-                    render: (data, type, row, meta) => {
+                    render: function (data) {
                         var Type = {
-                            1:
-                            {
-                                'title': 'Pending',
-                                'class': 'label kt-badge kt-badge--warning kt-badge--inline'
-                            },
-                            2:
-                            {
-                                'title': 'Approved',
-                                'class': 'label kt-badge kt-badge--success kt-badge--inline'
-                            },
-                            3:
-                            {
-                                'title': 'Rejected',
-                                'class': 'label kt-badge kt-badge--danger kt-badge--inline'
-                            },
-                            4:
-                            {
-                                'title': 'Draft',
-                                'class': 'label kt-badge kt-badge--danger kt-badge--inline'
-                            },
-                            5:
-                            {
-                                'title': 'Obsolete',
-                                'class': 'label kt-badge kt-badge--danger kt-badge--inline'
-                            },
+                            1: { title: 'Pending', css: 'label kt-badge kt-badge--warning kt-badge--inline' },
+                            2: { title: 'Approved', css: 'label kt-badge kt-badge--success kt-badge--inline' },
+                            3: { title: 'Rejected', css: 'label kt-badge kt-badge--danger kt-badge--inline' },
+                            4: { title: 'Draft', css: 'label kt-badge kt-badge--danger kt-badge--inline' },
+                            5: { title: 'Obsolete', css: 'label kt-badge kt-badge--danger kt-badge--inline' }
                         };
                         if (typeof Type[data] === 'undefined') {
                             return '<span class="label kt-badge kt-badge--warning kt-badge--inline">Pending</span>';
                         }
-                        return '<span class="' + Type[data].class + '">' + Type[data].title + '</span>';
+                        return '<span class="' + Type[data].css + '">' + Type[data].title + '</span>';
                     }
                 },
                 {
-                    targets: 4,
+                    targets: 3,
                     data: "approvalStatusName",
                     name: "projectFk.approvalStatusName",
                     render: function (approvalStatusName) {
@@ -606,17 +554,16 @@
                     }
                 },
                 {
-                    targets: 5,
+                    targets: 4,
                     data: "lastModificationTime",
                     render: function (lastModificationTime) {
                         return moment.utc(lastModificationTime).local().format('L LT');
                     }
                 },
                 {
-                    targets: 6,
+                    targets: 5,
                     data: "fullName",
                     name: "creatorUserId",
-
                     render: function (userName3, type, row, meta) {
                         var $container = $("<span/>");
                         var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.projectFile.creatorUserId;
@@ -636,10 +583,9 @@
                     }
                 },
                 {
-                    targets: 7,
+                    targets: 6,
                     data: "projectFile.creationTime",
                     name: "creationTime",
-
                     render: function (creationTime) {
                         return moment.utc(creationTime).local().format('L LT');
                     }

@@ -18,7 +18,48 @@
     <script abp-src="/view-resources/Areas/App/Views/_Bundles/customizable-dashboard-libs.js" asp-append-version="true"></script>
     @WebResourceManager.RenderScripts()
 
+<style>
+    /* Fix: Reports dropdown arrow was hidden by global svg.init { width:0; height:0 } */
+    #aChartReports {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+    }
+    #aChartReports svg.init {
+        width: 14px !important;
+        height: 14px !important;
+        fill: #bdc5cb;
+        flex-shrink: 0;
+    }
+    #aChartReports svg.chart-image {
+        width: 50px;
+        height: 50px;
+    }
+    #aChartReports:hover svg.init {
+        fill: #fff;
+    }
 
+    /* Fix: Text overlapping with SVG icons in reports dropdown list */
+    #dvChartReportsList > a {
+        display: flex !important;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 12px !important;
+        height: auto !important;
+        min-height: 40px;
+        line-height: normal !important;
+        white-space: nowrap;
+    }
+    #dvChartReportsList > a > svg {
+        flex-shrink: 0;
+    }
+    #dvChartReportsList > a > span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+</style>
 
 <input hidden id="DashboardName" value="@Model.DashboardOutput.Name" />
 <div id="panel-15" class="panel">
