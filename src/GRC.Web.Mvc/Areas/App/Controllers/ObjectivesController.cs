@@ -2468,7 +2468,7 @@ namespace GRC.Web.Areas.App.Controllers
                     sb.AppendLine("<tr>");
                     sb.AppendLine($"<td style='padding: 6px 4px; font-weight: 600; font-size:11px;'>{obj.Description}</td>");
                     sb.AppendLine("</tr>");
-
+ 
                     // Meta Info Row - minimum padding, inline layout
                     sb.AppendLine("<tr>");
                     sb.AppendLine("<td style='padding: 4px 4px; font-size:10px;'>");
@@ -2527,11 +2527,11 @@ namespace GRC.Web.Areas.App.Controllers
 
                             // Progress Bar Row - minimum padding
                             sb.AppendLine("<tr>");
-                            sb.AppendLine($"<td style='padding: 10px 10px 4px 8px;border-right:1px solid #a6a9ad; border-bottom:1px solid #a6a9ad; background: white;' colspan='2'>");
+                            sb.AppendLine($"<td style='padding: 12px 30px 4px 30px;border-right:1px solid #a6a9ad; border-bottom:1px solid #a6a9ad; background: white;' colspan='2'>");
 
-                            // Progress Bar
-                            sb.AppendLine("<div style='background: #eee; border-radius: 3px; height: 16px; width: 180px; overflow: hidden;'>");
-                            sb.AppendLine($"<div style='width: {kr.Progress}%; height: 100%; background: {progressColor}; color: white; font-size: 10px; font-weight: bold; display: table; width: 100%; text-align: center;'>");
+                            // Progress Bar                          
+                            sb.AppendLine("<div style='background: #eee; border-radius: 3px; height: 3px; width: 90%; overflow: hidden;'>");
+                            sb.AppendLine($"<div style='width: {kr.Progress}%; height: 5px; background: {progressColor}; color: white; font-size: 6px; font-weight: bold; display: table; width: 100%; text-align: center;'>");                            
                             sb.AppendLine($"<span style='display: table-cell; vertical-align: middle;'>{kr.Progress}%</span>");
                             sb.AppendLine("</div>");
                             sb.AppendLine("</div>");
