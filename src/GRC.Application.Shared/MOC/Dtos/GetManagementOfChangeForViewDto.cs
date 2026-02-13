@@ -30,5 +30,9 @@ namespace GRC.MOC.Dtos
 
         public string MOCSubCategoryTitle { get; set; }
 
+        public int? WorkflowApprovalStatus { get; set; }
+
+        public string FullName { get; set; }
+
     }
 }

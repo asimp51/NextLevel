@@ -105,8 +105,115 @@
             padding: 0
         }
 
-          
+    /* Display options toggles & colors */
+    .chat-list-body .custom-switch { padding-left: 2.25rem; min-height: 1.2rem; }
+    .chat-list-body .custom-switch .custom-control-label { font-size: 11px; line-height: 1.4; padding-top: 2px; }
+    .chat-list-body .form-control-sm { font-size: 11px; padding: 2px 6px; height: calc(1.5em + 0.5rem + 2px); }
+    .chat-list-body .color-picker-group { display: flex; align-items: center; margin-bottom: 4px; }
+    .chat-list-body .color-picker-group label { font-size: 11px; margin-bottom: 0; margin-right: 6px; min-width: 50px; }
+    .chat-list-body .color-picker-group input[type="color"] { width: 28px; height: 22px; padding: 1px; border: 1px solid #ced4da; border-radius: 3px; cursor: pointer; }
+    .display-opts-label { font-size: 11px; font-weight: 600; color: #666; margin-bottom: 4px; display: block; }
+    /* Ensure chat-container positions relative to frame-wrap and is not clipped */
+    .frame-wrap { position: relative; overflow: visible; }
+    .frame-wrap .multi-collapse { overflow: visible !important; }
+    /* Override overflow:hidden on ABP/gridstack widget wrappers so chat sidebar is visible */
+    .grid-stack-item-content { overflow: visible !important; }
+    .kt-portlet { overflow: visible !important; }
+    .panel { overflow: visible !important; }
 </style>
+@{
+    Func<dynamic, object> DisplayOptionsToggles = @<text>
+        <div class="row mt-2">
+            <div class="col-6 pr-1">
+                <input type="number" class="form-control form-control-sm display-opt" id="opt-yMin-@item" placeholder="Y Min" step="any">
+            </div>
+            <div class="col-6 pl-1">
+                <input type="number" class="form-control form-control-sm display-opt" id="opt-yMax-@item" placeholder="Y Max" step="any">
+            </div>
+        </div>
+        <div class="mt-2">
+            <span class="display-opts-label">Show</span>
+            <div class="custom-control custom-switch mb-1">
+                <input type="checkbox" class="custom-control-input display-opt" id="opt-showTarget-@item" checked>
+                <label class="custom-control-label small" for="opt-showTarget-@item">Target</label>
+            </div>
+            <div class="custom-control custom-switch mb-1">
+                <input type="checkbox" class="custom-control-input display-opt" id="opt-showAverage-@item" checked>
+                <label class="custom-control-label small" for="opt-showAverage-@item">Average</label>
+            </div>
+            <div class="custom-control custom-switch mb-1">
+                <input type="checkbox" class="custom-control-input display-opt" id="opt-showValues-@item">
+                <label class="custom-control-label small" for="opt-showValues-@item">Values on graph</label>
+            </div>
+            <div class="custom-control custom-switch mb-1">
+                <input type="checkbox" class="custom-control-input display-opt" id="opt-showCumulative-@item">
+                <label class="custom-control-label small" for="opt-showCumulative-@item">Cumulative</label>
+            </div>
+            <div class="custom-control custom-switch mb-1">
+                <input type="checkbox" class="custom-control-input display-opt" id="opt-hideEmpty-@item">
+                <label class="custom-control-label small" for="opt-hideEmpty-@item">Hide empty dates</label>
+            </div>
+            <div class="custom-control custom-switch mb-1">
+                <input type="checkbox" class="custom-control-input display-opt" id="opt-invertGraph-@item">
+                <label class="custom-control-label small" for="opt-invertGraph-@item">Invert graph</label>
+            </div>
+            <div class="custom-control custom-switch mb-1">
+                <input type="checkbox" class="custom-control-input display-opt" id="opt-sameYAxis-@item">
+                <label class="custom-control-label small" for="opt-sameYAxis-@item">Same Y axis</label>
+            </div>
+            <div class="custom-control custom-switch mb-1">
+                <input type="checkbox" class="custom-control-input display-opt" id="opt-reduceYRange-@item">
+                <label class="custom-control-label small" for="opt-reduceYRange-@item">Reduce Y range</label>
+            </div>
+            <div class="custom-control custom-switch mb-1">
+                <input type="checkbox" class="custom-control-input display-opt" id="opt-showNotes-@item">
+                <label class="custom-control-label small" for="opt-showNotes-@item">Show notes</label>
+            </div>
+        </div>
+    </text>;
+
+    Func<dynamic, object> ColoursAndSizeCard = @<text>
+        <div class="card">
+            <div class="card-header">
+                <a href="javascript:void(0);" class="card-title px-3 py-2 collapsed" data-toggle="collapse" data-target="#js_demo_accordion-7d@item" aria-expanded="false">
+                    Colours &amp; Size
+                    <span class="ml-auto">
+                        <span class="collapsed-reveal"><i class="fal fa-minus fs-xl"></i></span>
+                        <span class="collapsed-hidden"><i class="fal fa-plus fs-xl"></i></span>
+                    </span>
+                </a>
+            </div>
+            <div id="js_demo_accordion-7d@item" class="collapse">
+                <div class="card-body p-3">
+                    <div class="row">
+                        <div class="col-md-11">
+                            <select class="form-control form-control-sm display-opt" id="opt-chartSize-@item">
+                                <option value="Small">Small</option>
+                                <option value="Medium">Medium</option>
+                                <option value="Large" selected>Large</option>
+                                <option value="X-Large">X-Large</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        <div class="color-picker-group">
+                            <label>Actuals</label>
+                            <input type="color" class="display-opt" id="opt-colorActual-@item" value="#2fa9e9">
+                        </div>
+                        <div class="color-picker-group">
+                            <label>Targets</label>
+                            <input type="color" class="display-opt" id="opt-colorTarget-@item" value="#7DD72C">
+                        </div>
+                        <div class="color-picker-group">
+                            <label>Average</label>
+                            <input type="color" class="display-opt" id="opt-colorAverage-@item" value="#B5E68A">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </text>;
+}
 <script abp-src="/view-resources/Areas/App/Views/KPIs/KPIChartService.js" asp-append-version="true"></script>
 	<div class="frame-wrap mb-0 w-100 mb-4">
     <input type="hidden" id="chartType" value="@Model.ChartTypes" />
@@ -251,9 +358,11 @@
 
                                         </div>
                                     </div>
+                                    @DisplayOptionsToggles(Model.WidgetId)
                                 </div>
                             </div>
                         </div>
+                        @ColoursAndSizeCard(Model.WidgetId)
                     </div>
 
                 </div>
@@ -343,9 +452,11 @@
 
                                         </div>
                                     </div>
+                                    @DisplayOptionsToggles(Model.WidgetId)
                                 </div>
                             </div>
                         </div>
+                        @ColoursAndSizeCard(Model.WidgetId)
                     </div>
 
                 </div>
@@ -491,9 +602,11 @@
 
                                         </div>
                                     </div>
+                                    @DisplayOptionsToggles(Model.WidgetId)
                                 </div>
                             </div>
                         </div>
+                        @ColoursAndSizeCard(Model.WidgetId)
                     </div>
 
                 </div>
@@ -609,9 +722,11 @@
 
                                         </div>
                                     </div>
+                                    @DisplayOptionsToggles(Model.WidgetId)
                                 </div>
                             </div>
                         </div>
+                        @ColoursAndSizeCard(Model.WidgetId)
                     </div>
 
                 </div>
@@ -752,9 +867,11 @@
 
                                             </div>
                                         </div>
+                                        @DisplayOptionsToggles(Model.WidgetId)
                                     </div>
                                 </div>
                             </div>
+                            @ColoursAndSizeCard(Model.WidgetId)
                         </div>
 
                     </div>
@@ -888,6 +1005,16 @@ else
             //    start:'bottom'
         });
 		})
+
+        // Move chat-container outside collapse div so gear icon is always visible
+        (function() {
+            var $chat = $('#chat@(Model.WidgetId)');
+            var $frameWrap = $chat.closest('.frame-wrap');
+            if ($frameWrap.length) {
+                $chat.appendTo($frameWrap);
+            }
+        })();
+
         GetChart('@Model.WidgetId','@Model.ChartTypes');
         $(document).on("change", '.Fdl,.Sdl,.Bfv,.Ctv', function (event) {
             debugger;
@@ -913,6 +1040,37 @@ else
         });
         // Track active Highcharts instances for cleanup
         var _activeCharts = {};
+
+        function getDisplayOptions(widgetId) {
+            return {
+                showTarget: $('#opt-showTarget-' + widgetId).is(':checked'),
+                showAverage: $('#opt-showAverage-' + widgetId).is(':checked'),
+                showValues: $('#opt-showValues-' + widgetId).is(':checked'),
+                showCumulative: $('#opt-showCumulative-' + widgetId).is(':checked'),
+                hideEmpty: $('#opt-hideEmpty-' + widgetId).is(':checked'),
+                invertGraph: $('#opt-invertGraph-' + widgetId).is(':checked'),
+                sameYAxis: $('#opt-sameYAxis-' + widgetId).is(':checked'),
+                reduceYRange: $('#opt-reduceYRange-' + widgetId).is(':checked'),
+                showNotes: $('#opt-showNotes-' + widgetId).is(':checked'),
+                yMin: $('#opt-yMin-' + widgetId).val() ? parseFloat($('#opt-yMin-' + widgetId).val()) : null,
+                yMax: $('#opt-yMax-' + widgetId).val() ? parseFloat($('#opt-yMax-' + widgetId).val()) : null,
+                chartSize: $('#opt-chartSize-' + widgetId).val() || 'Large',
+                colorActual: $('#opt-colorActual-' + widgetId).val() || '#2fa9e9',
+                colorTarget: $('#opt-colorTarget-' + widgetId).val() || '#7DD72C',
+                colorAverage: $('#opt-colorAverage-' + widgetId).val() || '#B5E68A'
+            };
+        }
+
+        // Handle display option toggle changes
+        $(document).on("change", '.display-opt', function (event) {
+            event.stopImmediatePropagation();
+            var chatContainer = $(this).closest('.chat-container');
+            if (chatContainer.length) {
+                var widgetId = chatContainer.attr('id').replace('chat', '');
+                var ctv = $("#Ctv-" + widgetId).val();
+                GetChart(widgetId, ctv);
+            }
+        });
 
         function GetChart(WidgetId, ChartId) {
             var data = {
@@ -961,14 +1119,15 @@ else
                         $("#" + containerId).empty();
 
                         // Build chart data object compatible with KPIChartService
+                        var displayOpts = getDisplayOptions(WidgetId);
                         var chartData = {
                             kpiName: (d.series && d.series.length > 0) ? d.series[0].name : '',
                             categories: d.categories || [],
                             series: d.series || [],
                             targetValue: d.isTarget ? null : undefined,
-                            showTarget: d.isTarget || false,
-                            showAverage: d.isAverage || false,
-                            showDataLabels: true,
+                            showTarget: displayOpts.showTarget,
+                            showAverage: displayOpts.showAverage,
+                            showDataLabels: displayOpts.showValues,
                             metric: '',
                             rag01: d.rag01,
                             rag02: d.rag02,
@@ -977,6 +1136,37 @@ else
                             direction: d.direction,
                             currentValue: (d.series && d.series.length > 0) ? d.series[0].actualSum : 0
                         };
+
+                        // Apply cumulative transformation
+                        if (displayOpts.showCumulative && chartData.series) {
+                            chartData.series = chartData.series.map(function(s) {
+                                if (!s.data) return s;
+                                var cumData = [], sum = 0;
+                                for (var ci = 0; ci < s.data.length; ci++) {
+                                    sum += (s.data[ci] || 0);
+                                    cumData.push(sum);
+                                }
+                                return $.extend({}, s, { data: cumData });
+                            });
+                        }
+
+                        // Filter out empty date points
+                        if (displayOpts.hideEmpty && chartData.categories && chartData.series) {
+                            var nonEmptyIdx = [];
+                            for (var ei = 0; ei < chartData.categories.length; ei++) {
+                                var hasVal = false;
+                                for (var si2 = 0; si2 < chartData.series.length; si2++) {
+                                    if (chartData.series[si2].data && chartData.series[si2].data[ei] != null && chartData.series[si2].data[ei] !== 0) {
+                                        hasVal = true; break;
+                                    }
+                                }
+                                if (hasVal) nonEmptyIdx.push(ei);
+                            }
+                            chartData.categories = nonEmptyIdx.map(function(idx) { return chartData.categories[idx]; });
+                            chartData.series = chartData.series.map(function(s) {
+                                return $.extend({}, s, { data: nonEmptyIdx.map(function(idx) { return (s.data || [])[idx]; }) });
+                            });
+                        }
 
                         // Extract target value from target series if exists
                         if (d.series) {
@@ -992,47 +1182,65 @@ else
                         var ct = d.chartType || data.ChartType;
                         var chart = null;
 
+                        // Build dynamic chart options from display settings
+                        var chartHeight = displayOpts.chartSize === 'Small' ? 200 : displayOpts.chartSize === 'Medium' ? 300 : displayOpts.chartSize === 'X-Large' ? 500 : 350;
+                        var chartOpts = {
+                            chart: { height: chartHeight },
+                            colors: [displayOpts.colorActual, displayOpts.colorTarget, displayOpts.colorAverage]
+                        };
+                        if (displayOpts.invertGraph) chartOpts.chart.inverted = true;
+                        if (displayOpts.yMin !== null || displayOpts.yMax !== null) {
+                            chartOpts.yAxis = {};
+                            if (displayOpts.yMin !== null) chartOpts.yAxis.min = displayOpts.yMin;
+                            if (displayOpts.yMax !== null) chartOpts.yAxis.max = displayOpts.yMax;
+                        }
+                        if (displayOpts.reduceYRange) {
+                            chartOpts.yAxis = chartOpts.yAxis || {};
+                            chartOpts.yAxis.startOnTick = false;
+                            chartOpts.yAxis.endOnTick = false;
+                        }
+
                         try {
                             switch (ct) {
                                 case 1:
                                 case "1":
                                 case "Widgets_KPI_ColumnStats":
                                 case "Widgets_KPI_SingleColumnKPIStats":
-                                    chart = KPIChartService.createColumnChart(containerId, chartData, { chart: { height: 350 } });
+                                    chart = KPIChartService.createColumnChart(containerId, chartData, chartOpts);
                                     break;
 
                                 case 2:
                                 case "2":
                                 case "Widgets_KPI_LineStats":
-                                    chart = KPIChartService.createLineChart(containerId, chartData, { chart: { height: 350 } });
+                                    chart = KPIChartService.createLineChart(containerId, chartData, chartOpts);
                                     break;
 
                                 case "Widgets_KPI_AreaStats":
-                                    chart = KPIChartService.createAreaChart(containerId, chartData, { chart: { height: 350 } });
+                                    chart = KPIChartService.createAreaChart(containerId, chartData, chartOpts);
                                     break;
 
                                 case "Widgets_KPI_BarStats":
-                                    chart = KPIChartService.createColumnChart(containerId, chartData, { chart: { height: 350, inverted: true } });
+                                    chart = KPIChartService.createColumnChart(containerId, chartData, $.extend(true, {}, chartOpts, { chart: { inverted: true } }));
                                     break;
 
                                 case "Widgets_KPI_TrendStats":
-                                    chart = KPIChartService.createTrendChart(containerId, chartData, { chart: { height: 350 } });
+                                    chart = KPIChartService.createTrendChart(containerId, chartData, chartOpts);
                                     break;
 
                                 case "Widgets_KPI_SingleKPIStats":
-                                    chart = KPIChartService.createSingleKPIWidget(containerId, chartData, {});
+                                    chart = KPIChartService.createSingleKPIWidget(containerId, chartData, chartOpts);
                                     break;
 
                                 case "Widgets_KPI_StackedKPIStats":
-                                    chart = KPIChartService.createStackedColumnChart(containerId, chartData, { chart: { height: 350 } });
+                                    chart = KPIChartService.createStackedColumnChart(containerId, chartData, chartOpts);
                                     break;
 
                                 case "Widgets_KPI_MultipleKPIStats":
-                                    chart = KPIChartService.createMultipleSeriesChart(containerId, chartData, { chart: { height: 350 } });
+                                    chart = KPIChartService.createMultipleSeriesChart(containerId, chartData, chartOpts);
                                     break;
 
                                 case "Widgets_KPI_RAGColumnStats":
-                                    chart = KPIChartService.createRAGColumnChart(containerId, chartData, { chart: { height: 350 } });
+                                    chart = KPIChartService.createRAGColumnChart(containerId, chartData, chartOpts);
                                     break;
 
                                 case "Widgets_KPI_PieSingleKPIStats":
@@ -1046,7 +1254,7 @@ else
                                         }
                                     }
                                     chartData.pieData = pieData;
-                                    chart = KPIChartService.createPieChart(containerId, chartData, { chart: { height: 350 } });
+                                    chart = KPIChartService.createPieChart(containerId, chartData, chartOpts);
                                     break;
 
                                 case "Widgets_KPI_PieMultipleKPIStats":
@@ -1059,16 +1267,16 @@ else
                                         }
                                     }
                                     chartData.pieData = multiPieData;
-                                    chart = KPIChartService.createPieChart(containerId, chartData, { chart: { height: 350 } });
+                                    chart = KPIChartService.createPieChart(containerId, chartData, chartOpts);
                                     break;
 
                                 case "Widgets_KPI_GaugeWithTargetStats":
                                 case "Widgets_KPI_GaugeWithGoalStats":
-                                    chart = KPIChartService.createGaugeChart(containerId, chartData, {});
+                                    chart = KPIChartService.createGaugeChart(containerId, chartData, chartOpts);
                                     break;
 
                                 case "Widgets_KPI_RAGGaugeStats":
-                                    chart = KPIChartService.createRAGGaugeChart(containerId, chartData, {});
+                                    chart = KPIChartService.createRAGGaugeChart(containerId, chartData, chartOpts);
                                     break;
 
                                 // Table/Report widget types - render as HTML tables
@@ -1111,7 +1319,7 @@ else
                                     break;
 
                                 default:
-                                    chart = KPIChartService.createColumnChart(containerId, chartData, { chart: { height: 350 } });
+                                    chart = KPIChartService.createColumnChart(containerId, chartData, chartOpts);
                                     break;
                             }
                         } catch (ex) {

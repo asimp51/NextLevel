@@ -5,9 +5,9 @@
         var _salesWeeklyPlansService = abp.services.app.salesWeeklyPlans;
         var _entityTypeFullName = 'GRC.SalesVisitManager.SalesWeeklyPlan';
 
-        $('.date-picker').datetimepicker({
-            locale: abp.localization.currentLanguage.name,
-            format: 'L'
+        flatpickr('.date-picker', {
+            dateFormat: 'Y-m-d',
+            locale: abp.localization.currentLanguage.name === 'ar' ? 'ar' : 'default'
         });
 
         var _permissions = {
@@ -33,17 +33,19 @@
         }
 
         var getDateFilter = function (element) {
-            if (element.data("DateTimePicker").date() == null) {
+            var val = element.val();
+            if (!val) {
                 return null;
             }
-            return element.data("DateTimePicker").date().format("YYYY-MM-DDT00:00:00Z");
+            return val + "T00:00:00Z";
         }
 
         var getMaxDateFilter = function (element) {
-            if (element.data("DateTimePicker").date() == null) {
+            var val = element.val();
+            if (!val) {
                 return null;
             }
-            return element.data("DateTimePicker").date().format("YYYY-MM-DDT23:59:59Z");
+            return val + "T23:59:59Z";
         }
 
         var dataTable = _$salesWeeklyPlansTable.DataTable({
