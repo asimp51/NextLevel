@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inspections Management — Next Level</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #0f172a; --primary-light: #1e293b; --accent: #3b82f6; --emerald: #10b981; --amber: #f59e0b; --rose: #f43f5e; --violet: #8b5cf6; --cyan: #06b6d4; --orange: #f97316; --white: #ffffff;
+            --gray-50: #f8fafc; --gray-100: #f1f5f9; --gray-200: #e2e8f0; --gray-300: #cbd5e1; --gray-400: #94a3b8; --gray-500: #64748b; --gray-600: #475569; --gray-700: #334155; --gray-800: #1e293b; --gray-900: #0f172a;
+            --font-primary: 'Plus Jakarta Sans', 'Inter', sans-serif; --font-body: 'Inter', sans-serif;
+            --radius: 16px; --radius-sm: 10px; --radius-xs: 6px;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,.05); --shadow-md: 0 4px 6px -1px rgba(0,0,0,.07), 0 2px 4px -2px rgba(0,0,0,.05); --shadow-lg: 0 10px 15px -3px rgba(0,0,0,.08), 0 4px 6px -4px rgba(0,0,0,.04); --shadow-xl: 0 20px 25px -5px rgba(0,0,0,.08), 0 8px 10px -6px rgba(0,0,0,.04);
+            --mod: #14b8a6; --mod-light: #2dd4bf; --mod-dark: #0d9488;
+            --mod-50: rgba(20,184,166,.06); --mod-100: rgba(20,184,166,.12);
+        }
+        html { scroll-behavior: smooth; font-size: 16px; }
+        body { font-family: var(--font-body); background: var(--white); color: var(--gray-700); line-height: 1.7; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+        h1,h2,h3,h4,h5,h6 { font-family: var(--font-primary); line-height: 1.2; } a { text-decoration: none; color: inherit; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+        .navbar { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; padding: 16px 0; background: rgba(255,255,255,.88); backdrop-filter: blur(20px); border-bottom: 1px solid var(--gray-100); }
+        .navbar .container { display: flex; align-items: center; justify-content: space-between; }
+        .logo { display: flex; align-items: center; gap: 10px; font-family: var(--font-primary); font-weight: 800; font-size: 1.35rem; color: var(--primary); }
+        .logo-img { height: 36px; width: auto; }
+        .nav-links { display: flex; gap: 28px; align-items: center; }
+        .nav-links a { font-size: .875rem; font-weight: 500; color: var(--gray-500); transition: color .2s; } .nav-links a:hover { color: var(--primary); }
+        .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 24px; border-radius: 10px; font-size: .875rem; font-weight: 600; font-family: var(--font-primary); cursor: pointer; border: none; transition: all .25s ease; }
+        .btn-primary { background: linear-gradient(135deg, var(--mod), var(--mod-dark)); color: white; box-shadow: 0 4px 14px rgba(20,184,166,.35); }
+        .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(20,184,166,.45); }
+        .btn-outline { background: transparent; color: var(--gray-600); border: 1.5px solid var(--gray-200); } .btn-outline:hover { border-color: var(--mod); color: var(--mod); }
+        .btn-sm { padding: 8px 18px; font-size: .8rem; border-radius: 8px; }
+        .btn-white { background: white; color: var(--primary); font-weight: 700; box-shadow: 0 4px 14px rgba(0,0,0,.12); } .btn-white:hover { transform: translateY(-1px); }
+        .btn-ghost { background: transparent; color: white; border: 1.5px solid rgba(255,255,255,.2); } .btn-ghost:hover { border-color: rgba(255,255,255,.5); }
+        .badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 100px; font-size: .75rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+        .badge-mod { background: var(--mod-100); color: var(--mod); }
+        .text-gradient { background: linear-gradient(135deg, var(--mod) 0%, var(--cyan) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .module-hero { padding: 140px 0 80px; background: linear-gradient(180deg, var(--mod-50) 0%, var(--white) 100%); position: relative; overflow: hidden; }
+        .module-hero::before { content: ''; position: absolute; top: -100px; right: -100px; width: 500px; height: 500px; background: radial-gradient(circle, var(--mod-100) 0%, transparent 70%); }
+        .hero-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+        .breadcrumb { display: flex; align-items: center; gap: 8px; font-size: .8rem; color: var(--gray-400); margin-bottom: 20px; }
+        .breadcrumb a { color: var(--gray-500); } .breadcrumb a:hover { color: var(--mod); } .breadcrumb svg { width: 14px; height: 14px; }
+        .module-hero h1 { font-size: 3rem; font-weight: 800; color: var(--primary); margin-bottom: 18px; letter-spacing: -.03em; }
+        .module-hero .lead { font-size: 1.1rem; color: var(--gray-500); margin-bottom: 28px; max-width: 500px; }
+        .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+        .hero-svg-card { background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow-xl), 0 0 60px var(--mod-100); position: relative; z-index: 2; }
+        .svg-card-header { display: flex; align-items: center; gap: 8px; padding-bottom: 14px; margin-bottom: 18px; border-bottom: 1px solid var(--gray-100); font-size: .75rem; font-weight: 600; color: var(--gray-400); }
+        .svg-card-header .dot { width: 8px; height: 8px; border-radius: 50%; }
+        .key-stats { padding: 48px 0; background: var(--primary); }
+        .stats-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 32px; text-align: center; }
+        .stats-row h3 { font-size: 2.2rem; font-weight: 800; color: white; margin-bottom: 4px; }
+        .stats-row p { font-size: .82rem; color: var(--gray-400); font-weight: 500; }
+        .section { padding: 80px 0; } .section-alt { background: var(--gray-50); }
+        .section-header { max-width: 640px; margin-bottom: 48px; }
+        .section-header.center { text-align: center; margin-left: auto; margin-right: auto; }
+        .section-header h2 { font-size: 2.2rem; font-weight: 800; color: var(--primary); margin-bottom: 12px; letter-spacing: -.02em; }
+        .section-header p { font-size: 1rem; color: var(--gray-500); }
+        .analytics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .analytics-card { background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 24px; transition: all .3s; }
+        .analytics-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+        .analytics-card h4 { font-size: .9rem; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+        .analytics-card .card-sub { font-size: .75rem; color: var(--gray-400); margin-bottom: 16px; }
+        .analytics-card.full { grid-column: 1 / -1; } .analytics-card svg { width: 100%; height: auto; }
+        .workflow-visual { background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 32px; box-shadow: var(--shadow-md); margin-bottom: 40px; }
+        .workflow-visual svg { width: 100%; height: auto; }
+        .workflow-stages { display: grid; grid-template-columns: repeat(5,1fr); gap: 16px; }
+        .wf-stage { padding: 20px; background: var(--gray-50); border: 1px solid var(--gray-100); border-radius: var(--radius-sm); text-align: center; position: relative; }
+        .wf-stage::after { content: ''; position: absolute; right: -11px; top: 50%; transform: translateY(-50%); width: 0; height: 0; border-top: 8px solid transparent; border-bottom: 8px solid transparent; border-left: 8px solid var(--mod-light); }
+        .wf-stage:last-child::after { display: none; }
+        .wf-num { width: 32px; height: 32px; background: linear-gradient(135deg, var(--mod), var(--cyan)); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .8rem; font-weight: 700; margin: 0 auto 10px; }
+        .wf-stage h4 { font-size: .85rem; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+        .wf-stage p { font-size: .75rem; color: var(--gray-500); line-height: 1.5; }
+        .features-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
+        .feature-card { padding: 24px; background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); transition: all .3s; }
+        .feature-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+        .feature-icon { width: 42px; height: 42px; background: var(--mod-100); border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
+        .feature-icon svg { width: 22px; height: 22px; }
+        .feature-card h4 { font-size: .95rem; font-weight: 700; color: var(--primary); margin-bottom: 6px; }
+        .feature-card p { font-size: .82rem; color: var(--gray-500); line-height: 1.6; }
+        .integration-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+        .integration-list { display: flex; flex-direction: column; gap: 14px; }
+        .int-item { display: flex; align-items: flex-start; gap: 14px; padding: 16px 20px; background: var(--gray-50); border: 1px solid var(--gray-100); border-radius: var(--radius-sm); transition: all .3s; }
+        .int-item:hover { background: var(--white); box-shadow: var(--shadow-md); }
+        .int-dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+        .int-item h4 { font-size: .85rem; font-weight: 700; color: var(--primary); margin-bottom: 2px; }
+        .int-item p { font-size: .78rem; color: var(--gray-500); }
+        .int-svg-wrap { background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 28px; box-shadow: var(--shadow-md); }
+        .mod-cta { padding: 80px 0; background: linear-gradient(135deg, var(--primary), var(--primary-light), #1a2744); text-align: center; position: relative; overflow: hidden; }
+        .mod-cta::before { content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 500px; height: 500px; background: radial-gradient(circle, var(--mod-100) 0%, transparent 70%); }
+        .mod-cta h2 { font-size: 2.4rem; font-weight: 800; color: white; margin-bottom: 14px; position: relative; z-index: 2; }
+        .mod-cta p { font-size: 1rem; color: var(--gray-400); margin-bottom: 32px; max-width: 480px; margin-left: auto; margin-right: auto; position: relative; z-index: 2; }
+        .cta-actions { display: flex; gap: 14px; justify-content: center; position: relative; z-index: 2; }
+        .footer { background: var(--gray-900); padding: 32px 0; color: var(--gray-500); }
+        .footer .container { display: flex; justify-content: space-between; align-items: center; font-size: .8rem; }
+        .footer a { color: var(--gray-400); } .footer a:hover { color: white; }
+        @media (max-width: 1024px) { .hero-layout { grid-template-columns: 1fr; } .hero-svg-card { max-width: 500px; } .analytics-grid { grid-template-columns: 1fr; } .integration-layout { grid-template-columns: 1fr; } .features-grid { grid-template-columns: repeat(2,1fr); } }
+        @media (max-width: 768px) { .nav-links { display: none; } .module-hero { padding: 120px 0 60px; } .module-hero h1 { font-size: 2.2rem; } .section-header h2 { font-size: 1.8rem; } .stats-row { grid-template-columns: repeat(2,1fr); gap: 20px; } .features-grid { grid-template-columns: 1fr; } .workflow-stages { grid-template-columns: repeat(2,1fr); } .wf-stage::after { display: none; } }
+    </style>
+</head>
+<body>
+
+<nav class="navbar"><div class="container"><a href="../NextLevel-Product-Brochure.html" class="logo"><img src="../assets/logo.jpeg" alt="Next Level" class="logo-img"></a><div class="nav-links"><a href="../NextLevel-Product-Brochure.html#modules">All Modules</a><a href="#analytics">Analytics</a><a href="#workflow">Workflow</a><a href="#features">Features</a><a href="#integrations">Integrations</a><a href="#contact" class="btn btn-primary btn-sm">Request a Demo</a></div></div></nav>
+
+<section class="module-hero">
+    <div class="container">
+        <div class="hero-layout">
+            <div>
+                <div class="breadcrumb"><a href="../NextLevel-Product-Brochure.html">Home</a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg><a href="../NextLevel-Product-Brochure.html#modules">Modules</a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg><span style="color:var(--mod)">Inspections</span></div>
+                <span class="badge badge-mod">Inspections Module</span>
+                <h1 style="margin-top:14px">Inspect Smarter,<br><span class="text-gradient">Act Faster</span></h1>
+                <p class="lead">Schedule, conduct, and track workplace inspections with custom checklists, photo evidence, scoring, and automated corrective action workflows — on any device.</p>
+                <div class="hero-actions"><a href="#contact" class="btn btn-primary"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg> Request a Demo</a><a href="#analytics" class="btn btn-outline">View Analytics</a></div>
+            </div>
+            <div class="hero-svg-card">
+                <div class="svg-card-header"><span class="dot" style="background:#f43f5e"></span><span class="dot" style="background:#f59e0b"></span><span class="dot" style="background:#10b981"></span><span style="margin-left:auto">Inspection Dashboard — Live</span></div>
+                <svg viewBox="0 0 440 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="10" y="10" width="420" height="280" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+                    <!-- Status cards -->
+                    <rect x="25" y="28" width="95" height="52" rx="6" fill="white" stroke="#e2e8f0"/>
+                    <text x="72" y="45" font-family="Inter" font-size="7" fill="#94a3b8" text-anchor="middle" font-weight="600">SCHEDULED</text>
+                    <text x="72" y="66" font-family="Inter" font-size="20" fill="#3b82f6" text-anchor="middle" font-weight="800">12</text>
+
+                    <rect x="130" y="28" width="95" height="52" rx="6" fill="white" stroke="#e2e8f0"/>
+                    <text x="177" y="45" font-family="Inter" font-size="7" fill="#94a3b8" text-anchor="middle" font-weight="600">IN PROGRESS</text>
+                    <text x="177" y="66" font-family="Inter" font-size="20" fill="#f59e0b" text-anchor="middle" font-weight="800">5</text>
+
+                    <rect x="235" y="28" width="95" height="52" rx="6" fill="white" stroke="#e2e8f0"/>
+                    <text x="282" y="45" font-family="Inter" font-size="7" fill="#94a3b8" text-anchor="middle" font-weight="600">COMPLETED</text>
+                    <text x="282" y="66" font-family="Inter" font-size="20" fill="#10b981" text-anchor="middle" font-weight="800">87</text>
+
+                    <rect x="340" y="28" width="85" height="52" rx="6" fill="white" stroke="#e2e8f0"/>
+                    <text x="382" y="45" font-family="Inter" font-size="7" fill="#94a3b8" text-anchor="middle" font-weight="600">OVERDUE</text>
+                    <text x="382" y="66" font-family="Inter" font-size="20" fill="#f43f5e" text-anchor="middle" font-weight="800">2</text>
+
+                    <!-- Inspection checklist preview -->
+                    <text x="25" y="100" font-family="Inter" font-size="9" fill="#334155" font-weight="700">Active: Fire Safety — Warehouse B</text>
+                    <rect x="25" y="108" width="395" height="100" rx="6" fill="white" stroke="#e2e8f0"/>
+
+                    <!-- Checklist items -->
+                    <rect x="35" y="118" width="14" height="14" rx="3" fill="#10b981"/>
+                    <path d="M39,125 L42,128 L46,122" stroke="white" stroke-width="1.5" fill="none"/>
+                    <text x="55" y="129" font-family="Inter" font-size="7" fill="#334155">Fire extinguishers inspected and charged</text>
+                    <text x="380" y="129" font-family="Inter" font-size="7" fill="#10b981" font-weight="600">Pass</text>
+
+                    <rect x="35" y="138" width="14" height="14" rx="3" fill="#10b981"/>
+                    <path d="M39,145 L42,148 L46,142" stroke="white" stroke-width="1.5" fill="none"/>
+                    <text x="55" y="149" font-family="Inter" font-size="7" fill="#334155">Emergency exits unobstructed and marked</text>
+                    <text x="380" y="149" font-family="Inter" font-size="7" fill="#10b981" font-weight="600">Pass</text>
+
+                    <rect x="35" y="158" width="14" height="14" rx="3" fill="#f43f5e"/>
+                    <path d="M40,163 L46,169 M46,163 L40,169" stroke="white" stroke-width="1.5" fill="none"/>
+                    <text x="55" y="169" font-family="Inter" font-size="7" fill="#334155">Smoke detectors functional — Zone C detector offline</text>
+                    <text x="380" y="169" font-family="Inter" font-size="7" fill="#f43f5e" font-weight="600">Fail</text>
+
+                    <rect x="35" y="178" width="14" height="14" rx="3" fill="#f59e0b"/>
+                    <text x="42" y="189" font-family="Inter" font-size="9" fill="white" text-anchor="middle" font-weight="600">!</text>
+                    <text x="55" y="189" font-family="Inter" font-size="7" fill="#334155">Fire drill conducted this quarter</text>
+                    <text x="380" y="189" font-family="Inter" font-size="7" fill="#f59e0b" font-weight="600">N/A</text>
+
+                    <!-- Score bar -->
+                    <text x="25" y="225" font-family="Inter" font-size="9" fill="#334155" font-weight="700">Overall Score</text>
+                    <rect x="25" y="232" width="310" height="14" rx="4" fill="#f1f5f9"/>
+                    <rect x="25" y="232" width="240" height="14" rx="4" fill="url(#insGrad)"/>
+                    <text x="340" y="243" font-family="Inter" font-size="9" fill="#14b8a6" font-weight="700">78%</text>
+                    <defs><linearGradient id="insGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#14b8a6"/><stop offset="100%" stop-color="#06b6d4"/></linearGradient></defs>
+                    <text x="400" y="243" font-family="Inter" font-size="7" fill="#64748b">18/23 items passed</text>
+
+                    <!-- Findings count -->
+                    <rect x="25" y="255" width="395" height="28" rx="6" fill="white" stroke="#e2e8f0"/>
+                    <text x="35" y="273" font-family="Inter" font-size="7" fill="#334155" font-weight="600">Findings:</text>
+                    <rect x="85" y="263" width="28" height="14" rx="3" fill="#f43f5e" opacity=".12"/><text x="99" y="273" font-family="Inter" font-size="7" fill="#f43f5e" text-anchor="middle" font-weight="600">3</text>
+                    <text x="120" y="273" font-family="Inter" font-size="7" fill="#64748b">Critical</text>
+                    <rect x="165" y="263" width="28" height="14" rx="3" fill="#f59e0b" opacity=".12"/><text x="179" y="273" font-family="Inter" font-size="7" fill="#f59e0b" text-anchor="middle" font-weight="600">5</text>
+                    <text x="200" y="273" font-family="Inter" font-size="7" fill="#64748b">Major</text>
+                    <rect x="238" y="263" width="28" height="14" rx="3" fill="#10b981" opacity=".12"/><text x="252" y="273" font-family="Inter" font-size="7" fill="#10b981" text-anchor="middle" font-weight="600">2</text>
+                    <text x="273" y="273" font-family="Inter" font-size="7" fill="#64748b">Minor</text>
+                    <text x="350" y="273" font-family="Inter" font-size="7" fill="#14b8a6" font-weight="600">3 CARs generated</text>
+                </svg>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="key-stats"><div class="container"><div class="stats-row">
+    <div><h3>104</h3><p>Inspections YTD</p></div>
+    <div><h3>15</h3><p>Checklist Templates</p></div>
+    <div><h3>82%</h3><p>Avg Compliance Score</p></div>
+    <div><h3>96%</h3><p>On-Time Closure</p></div>
+</div></div></section>
+
+<section class="section" id="analytics">
+    <div class="container">
+        <div class="section-header"><span class="badge badge-mod">Analytics</span><h2>Inspection Intelligence</h2><p>Analyze compliance trends, identify repeat findings, and track corrective action effectiveness across all inspection types.</p></div>
+        <div class="analytics-grid">
+            <div class="analytics-card">
+                <h4>Inspections by Type</h4>
+                <p class="card-sub">Distribution of inspections across categories</p>
+                <svg viewBox="0 0 400 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="100" cy="100" r="70" fill="none" stroke="#e2e8f0" stroke-width="24"/>
+                    <circle cx="100" cy="100" r="70" fill="none" stroke="#14b8a6" stroke-width="24" stroke-dasharray="132 308" stroke-dashoffset="-66" stroke-linecap="round"/>
+                    <circle cx="100" cy="100" r="70" fill="none" stroke="#f43f5e" stroke-width="24" stroke-dasharray="88 352" stroke-dashoffset="-198" stroke-linecap="round"/>
+                    <circle cx="100" cy="100" r="70" fill="none" stroke="#3b82f6" stroke-width="24" stroke-dasharray="66 374" stroke-dashoffset="-286" stroke-linecap="round"/>
+                    <circle cx="100" cy="100" r="70" fill="none" stroke="#f59e0b" stroke-width="24" stroke-dasharray="44 396" stroke-dashoffset="-352" stroke-linecap="round"/>
+                    <text x="100" y="95" font-family="Inter" font-size="20" fill="#0f172a" text-anchor="middle" font-weight="800">104</text>
+                    <text x="100" y="112" font-family="Inter" font-size="9" fill="#94a3b8" text-anchor="middle">Total</text>
+                    <rect x="220" y="55" width="10" height="10" rx="2" fill="#14b8a6"/><text x="236" y="64" font-family="Inter" font-size="10" fill="#334155">Safety (30%)</text>
+                    <rect x="220" y="80" width="10" height="10" rx="2" fill="#f43f5e"/><text x="236" y="89" font-family="Inter" font-size="10" fill="#334155">Fire & Life Safety (20%)</text>
+                    <rect x="220" y="105" width="10" height="10" rx="2" fill="#3b82f6"/><text x="236" y="114" font-family="Inter" font-size="10" fill="#334155">Environmental (15%)</text>
+                    <rect x="220" y="130" width="10" height="10" rx="2" fill="#f59e0b"/><text x="236" y="139" font-family="Inter" font-size="10" fill="#334155">Quality (10%)</text>
+                    <rect x="220" y="155" width="10" height="10" rx="2" fill="#e2e8f0"/><text x="236" y="164" font-family="Inter" font-size="10" fill="#334155">Other (25%)</text>
+                </svg>
+            </div>
+            <div class="analytics-card">
+                <h4>Compliance Score by Area</h4>
+                <p class="card-sub">Average inspection scores across facility areas</p>
+                <svg viewBox="0 0 400 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <text x="80" y="30" font-family="Inter" font-size="9" fill="#334155" text-anchor="end">Warehouse</text>
+                    <rect x="85" y="18" width="280" height="18" rx="4" fill="#f1f5f9"/><rect x="85" y="18" width="245" height="18" rx="4" fill="#10b981"/><text x="336" y="31" font-family="Inter" font-size="9" fill="#334155" font-weight="600">88%</text>
+                    <text x="80" y="58" font-family="Inter" font-size="9" fill="#334155" text-anchor="end">Production</text>
+                    <rect x="85" y="46" width="280" height="18" rx="4" fill="#f1f5f9"/><rect x="85" y="46" width="218" height="18" rx="4" fill="#14b8a6"/><text x="310" y="59" font-family="Inter" font-size="9" fill="#334155" font-weight="600">78%</text>
+                    <text x="80" y="86" font-family="Inter" font-size="9" fill="#334155" text-anchor="end">Office</text>
+                    <rect x="85" y="74" width="280" height="18" rx="4" fill="#f1f5f9"/><rect x="85" y="74" width="260" height="18" rx="4" fill="#10b981"/><text x="352" y="87" font-family="Inter" font-size="9" fill="#334155" font-weight="600">93%</text>
+                    <text x="80" y="114" font-family="Inter" font-size="9" fill="#334155" text-anchor="end">Lab</text>
+                    <rect x="85" y="102" width="280" height="18" rx="4" fill="#f1f5f9"/><rect x="85" y="102" width="196" height="18" rx="4" fill="#f59e0b"/><text x="288" y="115" font-family="Inter" font-size="9" fill="#334155" font-weight="600">70%</text>
+                    <text x="80" y="142" font-family="Inter" font-size="9" fill="#334155" text-anchor="end">Exterior</text>
+                    <rect x="85" y="130" width="280" height="18" rx="4" fill="#f1f5f9"/><rect x="85" y="130" width="232" height="18" rx="4" fill="#14b8a6"/><text x="324" y="143" font-family="Inter" font-size="9" fill="#334155" font-weight="600">83%</text>
+                    <text x="80" y="170" font-family="Inter" font-size="9" fill="#334155" text-anchor="end">Utility</text>
+                    <rect x="85" y="158" width="280" height="18" rx="4" fill="#f1f5f9"/><rect x="85" y="158" width="168" height="18" rx="4" fill="#f43f5e"/><text x="260" y="171" font-family="Inter" font-size="9" fill="#334155" font-weight="600">60%</text>
+                </svg>
+            </div>
+            <div class="analytics-card full">
+                <h4>Monthly Inspection Completion & Findings Trend</h4>
+                <p class="card-sub">Inspections completed vs findings raised — 12-month view</p>
+                <svg viewBox="0 0 800 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <line x1="50" y1="150" x2="770" y2="150" stroke="#e2e8f0" stroke-width="1"/>
+                    <line x1="50" y1="110" x2="770" y2="110" stroke="#f1f5f9" stroke-width="1" stroke-dasharray="4 3"/>
+                    <line x1="50" y1="70" x2="770" y2="70" stroke="#f1f5f9" stroke-width="1" stroke-dasharray="4 3"/>
+                    <line x1="50" y1="30" x2="770" y2="30" stroke="#f1f5f9" stroke-width="1" stroke-dasharray="4 3"/>
+                    <!-- Inspection bars -->
+                    <rect x="62" y="90" width="22" height="60" rx="3" fill="#14b8a6" opacity=".75"/>
+                    <rect x="122" y="80" width="22" height="70" rx="3" fill="#14b8a6" opacity=".75"/>
+                    <rect x="182" y="70" width="22" height="80" rx="3" fill="#14b8a6" opacity=".75"/>
+                    <rect x="242" y="85" width="22" height="65" rx="3" fill="#14b8a6" opacity=".75"/>
+                    <rect x="302" y="75" width="22" height="75" rx="3" fill="#14b8a6" opacity=".75"/>
+                    <rect x="362" y="60" width="22" height="90" rx="3" fill="#14b8a6" opacity=".75"/>
+                    <rect x="422" y="65" width="22" height="85" rx="3" fill="#14b8a6" opacity=".75"/>
+                    <rect x="482" y="80" width="22" height="70" rx="3" fill="#14b8a6" opacity=".75"/>
+                    <rect x="542" y="55" width="22" height="95" rx="3" fill="#14b8a6" opacity=".75"/>
+                    <rect x="602" y="60" width="22" height="90" rx="3" fill="#14b8a6" opacity=".75"/>
+                    <rect x="662" y="50" width="22" height="100" rx="3" fill="#14b8a6" opacity=".75"/>
+                    <rect x="722" y="45" width="22" height="105" rx="3" fill="#14b8a6" opacity=".75"/>
+                    <!-- Findings line -->
+                    <polyline points="73,125 133,118 193,110 253,115 313,105 373,95 433,100 493,108 553,92 613,88 673,82 733,78" stroke="#f43f5e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                    <circle cx="733" cy="78" r="3" fill="#f43f5e"/>
+                    <!-- X labels -->
+                    <text x="73" y="165" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="middle">Jan</text>
+                    <text x="193" y="165" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="middle">Mar</text>
+                    <text x="313" y="165" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="middle">May</text>
+                    <text x="433" y="165" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="middle">Jul</text>
+                    <text x="553" y="165" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="middle">Sep</text>
+                    <text x="673" y="165" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="middle">Nov</text>
+                    <!-- Legend -->
+                    <rect x="300" y="2" width="10" height="10" rx="2" fill="#14b8a6" opacity=".75"/><text x="314" y="11" font-family="Inter" font-size="8" fill="#64748b">Inspections</text>
+                    <rect x="390" y="2" width="10" height="10" rx="2" fill="#f43f5e"/><text x="404" y="11" font-family="Inter" font-size="8" fill="#64748b">Findings</text>
+                </svg>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section section-alt" id="workflow">
+    <div class="container">
+        <div class="section-header"><span class="badge badge-mod">Workflow</span><h2>End-to-End Inspection Lifecycle</h2><p>From scheduling through execution, findings, corrective actions, and closure — every step is tracked and auditable.</p></div>
+        <div class="workflow-visual">
+            <svg viewBox="0 0 900 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="20" y="40" width="860" height="80" rx="10" fill="rgba(20,184,166,.04)" stroke="#14b8a6" stroke-width="1" stroke-dasharray="6 3"/>
+                <circle cx="100" cy="80" r="28" fill="white" stroke="#14b8a6" stroke-width="2.5"/><text x="100" y="76" font-family="Inter" font-size="14" fill="#14b8a6" text-anchor="middle" font-weight="800">1</text><text x="100" y="88" font-family="Inter" font-size="7" fill="#64748b" text-anchor="middle">Schedule</text><text x="100" y="30" font-family="Inter" font-size="8" fill="#334155" text-anchor="middle" font-weight="600">Plan & Schedule</text>
+                <path d="M128,80 L232,80" stroke="#14b8a6" stroke-width="2" marker-end="url(#inA1)"/>
+                <circle cx="260" cy="80" r="28" fill="white" stroke="#3b82f6" stroke-width="2.5"/><text x="260" y="76" font-family="Inter" font-size="14" fill="#3b82f6" text-anchor="middle" font-weight="800">2</text><text x="260" y="88" font-family="Inter" font-size="7" fill="#64748b" text-anchor="middle">Conduct</text><text x="260" y="30" font-family="Inter" font-size="8" fill="#334155" text-anchor="middle" font-weight="600">Execute Checklist</text>
+                <path d="M288,80 L392,80" stroke="#3b82f6" stroke-width="2" marker-end="url(#inA2)"/>
+                <circle cx="420" cy="80" r="28" fill="white" stroke="#f59e0b" stroke-width="2.5"/><text x="420" y="76" font-family="Inter" font-size="14" fill="#f59e0b" text-anchor="middle" font-weight="800">3</text><text x="420" y="88" font-family="Inter" font-size="7" fill="#64748b" text-anchor="middle">Findings</text><text x="420" y="30" font-family="Inter" font-size="8" fill="#334155" text-anchor="middle" font-weight="600">Document Findings</text>
+                <path d="M448,80 L552,80" stroke="#f59e0b" stroke-width="2" marker-end="url(#inA3)"/>
+                <circle cx="580" cy="80" r="28" fill="white" stroke="#f43f5e" stroke-width="2.5"/><text x="580" y="76" font-family="Inter" font-size="14" fill="#f43f5e" text-anchor="middle" font-weight="800">4</text><text x="580" y="88" font-family="Inter" font-size="7" fill="#64748b" text-anchor="middle">Actions</text><text x="580" y="30" font-family="Inter" font-size="8" fill="#334155" text-anchor="middle" font-weight="600">Corrective Actions</text>
+                <path d="M608,80 L732,80" stroke="#f43f5e" stroke-width="2" marker-end="url(#inA4)"/>
+                <circle cx="760" cy="80" r="28" fill="#10b981" stroke="#10b981" stroke-width="2.5"/><text x="760" y="76" font-family="Inter" font-size="14" fill="white" text-anchor="middle" font-weight="800">5</text><text x="760" y="88" font-family="Inter" font-size="7" fill="white" text-anchor="middle">Close</text><text x="760" y="30" font-family="Inter" font-size="8" fill="#334155" text-anchor="middle" font-weight="600">Verify & Close</text>
+                <defs>
+                    <marker id="inA1" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#14b8a6"/></marker>
+                    <marker id="inA2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#3b82f6"/></marker>
+                    <marker id="inA3" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#f59e0b"/></marker>
+                    <marker id="inA4" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#f43f5e"/></marker>
+                </defs>
+            </svg>
+        </div>
+        <div class="workflow-stages">
+            <div class="wf-stage"><div class="wf-num">1</div><h4>Schedule</h4><p>Plan inspections with frequency, area assignments, and inspector allocation</p></div>
+            <div class="wf-stage"><div class="wf-num">2</div><h4>Conduct</h4><p>Execute checklists on mobile with pass/fail, scoring, photos, and notes</p></div>
+            <div class="wf-stage"><div class="wf-num">3</div><h4>Document</h4><p>Record findings with severity classification, evidence, and location tagging</p></div>
+            <div class="wf-stage"><div class="wf-num">4</div><h4>Corrective Actions</h4><p>Generate CARs from findings with responsible party and deadline assignments</p></div>
+            <div class="wf-stage"><div class="wf-num">5</div><h4>Verify & Close</h4><p>Verify corrective actions, close findings, and update compliance scores</p></div>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="features">
+    <div class="container">
+        <div class="section-header center"><span class="badge badge-mod">Features</span><h2>Modern Inspection Platform</h2><p>Replace paper checklists with a powerful digital inspection system that works on any device, online or offline.</p></div>
+        <div class="features-grid">
+            <div class="feature-card"><div class="feature-icon"><svg fill="none" stroke="#0d9488" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg></div><h4>Custom Checklists</h4><p>Build inspection checklists with the Form Builder — pass/fail, scoring, dropdown, photo, and signature fields.</p></div>
+            <div class="feature-card"><div class="feature-icon"><svg fill="none" stroke="#0d9488" stroke-width="2" viewBox="0 0 24 24"><path d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg></div><h4>Mobile Inspections</h4><p>Conduct inspections on tablets and phones with offline capability — sync automatically when connected.</p></div>
+            <div class="feature-card"><div class="feature-icon"><svg fill="none" stroke="#0d9488" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg></div><h4>Photo Evidence</h4><p>Capture timestamped photos with annotations, markup tools, and automatic geotagging for finding documentation.</p></div>
+            <div class="feature-card"><div class="feature-icon"><svg fill="none" stroke="#0d9488" stroke-width="2" viewBox="0 0 24 24"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></div><h4>Recurring Schedules</h4><p>Set up daily, weekly, monthly, or custom inspection frequencies with automatic assignment and reminders.</p></div>
+            <div class="feature-card"><div class="feature-icon"><svg fill="none" stroke="#0d9488" stroke-width="2" viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg></div><h4>Scoring & Analytics</h4><p>Weighted scoring with benchmarking, trend analysis, heat maps, and compliance dashboards by area.</p></div>
+            <div class="feature-card"><div class="feature-icon"><svg fill="none" stroke="#0d9488" stroke-width="2" viewBox="0 0 24 24"><path d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg></div><h4>CAR Generation</h4><p>One-click corrective action generation from findings with auto-populated context, severity, and deadlines.</p></div>
+        </div>
+    </div>
+</section>
+
+<section class="section section-alt" id="integrations">
+    <div class="container">
+        <div class="section-header"><span class="badge badge-mod">Integrations</span><h2>Inspections Connect to Action</h2><p>Findings flow into corrective actions, risk registers, and compliance dashboards for complete traceability.</p></div>
+        <div class="integration-layout">
+            <div class="integration-list">
+                <div class="int-item"><div class="int-dot" style="background:#8b5cf6"></div><div><h4>CAPA Module</h4><p>Inspection findings automatically generate corrective action requests with full context and evidence.</p></div></div>
+                <div class="int-item"><div class="int-dot" style="background:#f43f5e"></div><div><h4>HSE Management</h4><p>Safety inspections feed into hazard register updates, near-miss tracking, and safety KPIs.</p></div></div>
+                <div class="int-item"><div class="int-dot" style="background:#10b981"></div><div><h4>Form Builder</h4><p>Custom inspection checklists built with the drag-and-drop form designer — no coding required.</p></div></div>
+                <div class="int-item"><div class="int-dot" style="background:#3b82f6"></div><div><h4>Risk Management</h4><p>Inspection results update risk assessments and control effectiveness evaluations.</p></div></div>
+            </div>
+            <div class="int-svg-wrap">
+                <svg viewBox="0 0 400 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="200" cy="160" r="50" fill="white" stroke="#14b8a6" stroke-width="3"/>
+                    <text x="200" y="155" font-family="Inter" font-size="10" fill="#0d9488" text-anchor="middle" font-weight="800">Inspections</text>
+                    <text x="200" y="171" font-family="Inter" font-size="8" fill="#64748b" text-anchor="middle">Field Hub</text>
+                    <line x1="200" y1="110" x2="200" y2="45" stroke="#8b5cf6" stroke-width="1.5" stroke-dasharray="4 2"/>
+                    <circle cx="200" cy="30" r="24" fill="white" stroke="#8b5cf6" stroke-width="2"/><text x="200" y="34" font-family="Inter" font-size="8" fill="#8b5cf6" text-anchor="middle" font-weight="600">CAPA</text>
+                    <line x1="247" y1="130" x2="320" y2="75" stroke="#f43f5e" stroke-width="1.5" stroke-dasharray="4 2"/>
+                    <circle cx="335" cy="65" r="24" fill="white" stroke="#f43f5e" stroke-width="2"/><text x="335" y="69" font-family="Inter" font-size="8" fill="#f43f5e" text-anchor="middle" font-weight="600">HSE</text>
+                    <line x1="250" y1="170" x2="325" y2="210" stroke="#10b981" stroke-width="1.5" stroke-dasharray="4 2"/>
+                    <circle cx="340" cy="220" r="24" fill="white" stroke="#10b981" stroke-width="2"/><text x="340" y="224" font-family="Inter" font-size="8" fill="#10b981" text-anchor="middle" font-weight="600">Forms</text>
+                    <line x1="150" y1="170" x2="80" y2="210" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="4 2"/>
+                    <circle cx="65" cy="220" r="24" fill="white" stroke="#3b82f6" stroke-width="2"/><text x="65" y="224" font-family="Inter" font-size="8" fill="#3b82f6" text-anchor="middle" font-weight="600">Risk</text>
+                    <line x1="153" y1="130" x2="80" y2="75" stroke="#10b981" stroke-width="1.5" stroke-dasharray="4 2"/>
+                    <circle cx="65" cy="65" r="24" fill="white" stroke="#10b981" stroke-width="2"/><text x="65" y="69" font-family="Inter" font-size="8" fill="#10b981" text-anchor="middle" font-weight="600">Audit</text>
+                    <line x1="200" y1="210" x2="200" y2="275" stroke="#84cc16" stroke-width="1.5" stroke-dasharray="4 2"/>
+                    <circle cx="200" cy="290" r="24" fill="white" stroke="#84cc16" stroke-width="2"/><text x="200" y="294" font-family="Inter" font-size="8" fill="#65a30d" text-anchor="middle" font-weight="600">Tasks</text>
+                </svg>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mod-cta" id="contact"><div class="container"><h2>Ready to Go Digital with Inspections?</h2><p>See how Next Level Inspections replaces paper checklists with a powerful mobile inspection platform that drives corrective action.</p><div class="cta-actions"><a href="#" class="btn btn-white">Schedule a Demo</a><a href="../NextLevel-Product-Brochure.html#modules" class="btn btn-ghost">Explore All Modules</a></div></div></section>
+
+<footer class="footer"><div class="container"><span>&copy; 2026 Think Prox LLC. All rights reserved.</span><div style="display:flex;gap:20px"><a href="mailto:nextlevel@thinkprox.com">nextlevel@thinkprox.com</a><a href="tel:+16094558483">+1 609 455 8483</a></div></div></footer>
+
+</body>
+</html>

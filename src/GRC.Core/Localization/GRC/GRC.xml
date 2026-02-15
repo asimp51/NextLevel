@@ -1032,6 +1032,12 @@
     <text name="NoActivityHistory">No activity history found</text>
     <text name="LoadingActivityHistory">Loading Activity History</text>
     <text name="FailedToLoadActivityHistory">Failed to load activity history</text>
+    <text name="MOCCreated">MOC Created</text>
+    <text name="MOCUpdated">MOC Updated</text>
+    <text name="MOCDeleted">MOC Deleted</text>
+    <text name="MOCChanged">MOC Changed</text>
+    <text name="AssignedToWorkflow">Assigned to Workflow</text>
+    <text name="PendingActivation">Pending Activation</text>
     <text name="RecentActivity">Recent Activity</text>
     <text name="ProjectFileFileName">Project file file name</text>
     <text name="PickProjectFile">Pick project file</text>
@@ -5761,7 +5767,11 @@
 	  <text name="OJT">OJT</text>
 	  <text name="Classroom">Classroom</text>
 	  <text name="ApproxNumberofTrainees">Approx. Number of Trainees</text>
+	  <text name="ApproxParticipantsCount">Approx. Participants Count</text>
+	  <text name="EstimatedDurationInHrs">Estimated Duration (in hrs)</text>
 	  <text name="AdditionalNotesMD">Additional Notes</text>
+	  <text name="AddNotes">Add Notes</text>
+	  <text name="HideNotes">Hide Notes</text>
 	  <text name="RemoveTraining">Remove Training</text>
 	  <text name="AddAnotherTraining">Add Another Training</text>
 	  <text name="DocumentationUpdatesRequired">Documentation Updates Required</text>
@@ -5790,6 +5800,7 @@
 	  <text name="ImplementationResponsibility">Implementation Responsibility</text>
 	  <text name="SelectImplementationResponsibility">Select Implementation Responsibility</text>
 	  <text name="SelectPersonsResponsibleForImplementingThisMOC">Select persons responsible for implementing this MOC</text>
+	  <text name="PleaseAssignImplementationResponsibilityBeforeApproving">Please assign Implementation Responsibility before approving</text>
 	  <text name="AddTask">Add Task</text>
 	  <text name="Notasksassignedyet">No tasks assigned yet</text>
 	  <text name="ClickAssignTasktocreatethefirsttaskforthisMOC">Click "Assign Task" to create the first task for this MOC.</text>

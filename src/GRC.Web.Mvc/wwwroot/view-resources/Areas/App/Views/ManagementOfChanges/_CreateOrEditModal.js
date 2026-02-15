@@ -818,7 +818,6 @@
                     // Document Change → Show Document dropdown
                     if (selectedText.includes('document')) {
                         documentContainer.show();
-                        loadApprovedAndCurrentDocuments();
                     } else if (isNewRecord) {
                         $("#ManagementOfChange_DocumentManagementId").val('').trigger('change');
                     }
@@ -859,8 +858,6 @@
             function toggleDocumentManagementVisibility() {
                 toggleConditionalFields();
             }
-
-            // Note: loadApprovedAndCurrentDocuments() is now defined in outer scope
 
             // Auto-select "Document Change" if coming from DMS (RecordId has value)
             var recordId = $("#ManagementOfChange_RecordId").val();
@@ -2010,9 +2007,10 @@
                 _modalManager.setBusy(false);
                 abp.notify.info(app.localize('SavedSuccessfully'));
 
-                // Show tabs that appear after first save (Approval + Documents Vault)
+                // Show tabs that appear after first save (Approval + Documents Vault + Activity History)
                 $('#approval-tab-item').show();
                 $('#documents-tab-item').show();
+                $('#activity-history-tab-item').show();
 
                 // Update edit mode flag
                 $('#ManagementOfChange_IsEditMode').val('true');
@@ -2436,45 +2434,6 @@
             }
         }
 
-        // Function to load approved and current documents (moved to outer scope)
-        function loadApprovedAndCurrentDocuments() {
-            var documentDropdown = $("#ManagementOfChange_DocumentManagementId");
-            var preSelectedDocumentId = $("#ManagementOfChange_RecordId").val();
-
-            // Disable while loading
-            documentDropdown.prop('disabled', true);
-
-            $.ajax({
-                url: abp.appPath + 'App/ManagementOfChanges/GetApprovedAndCurrentDocuments',
-                type: 'GET',
-                success: function(response) {
-                    // Clear current options
-                    documentDropdown.empty();
-                    documentDropdown.append('<option value="">' + (app.localize('SelectDocument') || 'Select Document') + '</option>');
-
-                    // Add approved documents
-                    if (response.result && response.result.length > 0) {
-                        $.each(response.result, function(index, item) {
-                            documentDropdown.append(
-                                $('<option></option>').val(item.id).text(item.displayName)
-                            );
-                        });
-                    }
-
-                    // Enable dropdown
-                    documentDropdown.prop('disabled', false);
-
-                    // Pre-select document if coming from DMS
-                    if (preSelectedDocumentId && preSelectedDocumentId !== '') {
-                        documentDropdown.val(preSelectedDocumentId).trigger('change');
-                    }
-                },
-                error: function() {
-                    documentDropdown.prop('disabled', false);
-                    abp.notify.error('Error loading documents');
-                }
-            });
-        }
 
         // TypeOfChange conditional field handling
         function initializeTypeOfChangeConditional() {
@@ -2504,7 +2463,6 @@
                     showDepartment = true;
                     showProcess = true;
                     showDocument = true;
-                    loadApprovedAndCurrentDocuments();
                 } else if (selectedText.includes('vendor') || selectedText.includes('supplier')) {
                     // Vendor/Supplier → show Department + Processes + Vendor dropdown
                     showDepartment = true;
@@ -2574,7 +2532,6 @@
                 var moduleId = $('#ManagementOfChange_ModuleId').val();
                 if (moduleId == "6") {
                     $('#document-container').slideDown();
-                    loadApprovedAndCurrentDocuments();
                 }
             });
 
@@ -2899,8 +2856,8 @@
             html += '<input type="text" class="form-control training-description" placeholder="' + (app.localize('DescribeTheTraining') || 'Describe the training') + '" value="' + (item.description || '') + '" />';
             html += '</div>';
             html += '<div class="col-md-3">';
-            html += '<label class="form-label">' + (app.localize('EstimatedDuration') || 'Estimated Duration') + '</label>';
-            html += '<input type="text" class="form-control training-duration" placeholder="' + (app.localize('EgTwoHours') || 'e.g. 2 hours') + '" value="' + (item.duration || '') + '" />';
+            html += '<label class="form-label">' + (app.localize('EstimatedDurationInHrs') || 'Estimated Duration (in hrs)') + '</label>';
+            html += '<input type="number" class="form-control training-duration" placeholder="' + (app.localize('EgTwo') || 'e.g. 2') + '" value="' + (item.duration || '') + '" min="0" step="0.5" />';
             html += '</div>';
             html += '<div class="col-md-4">';
             html += '<label class="form-label">' + (app.localize('TrainingType') || 'Training Type') + '</label>';
@@ -2916,12 +2873,20 @@
             html += '</div>';
             html += '<div class="row mt-2">';
             html += '<div class="col-md-3">';
-            html += '<label class="form-label">' + (app.localize('ApproxNumberOfTrainees') || 'Approx. Number of Trainees') + '</label>';
+            html += '<label class="form-label">' + (app.localize('ApproxParticipantsCount') || 'Approx. Participants Count') + '</label>';
             html += '<input type="number" class="form-control training-trainees" placeholder="' + (app.localize('EgTwelve') || 'e.g. 12') + '" value="' + (item.numberOfTrainees || '') + '" min="1" />';
             html += '</div>';
-            html += '<div class="col-md-9">';
+            html += '<div class="col-md-6">';
+            var hasNotes = item.notes && item.notes.trim() !== '';
+            html += '<div class="training-notes-wrapper" style="display: ' + (hasNotes ? 'block' : 'none') + ';">';
             html += '<label class="form-label">' + (app.localize('AdditionalNotes') || 'Additional Notes') + '</label>';
             html += '<input type="text" class="form-control training-notes" placeholder="' + (app.localize('AnyAdditionalNotes') || 'Any additional notes') + '" value="' + (item.notes || '') + '" />';
+            html += '</div>';
+            html += '</div>';
+            html += '<div class="col-md-3 d-flex align-items-end">';
+            html += '<button type="button" class="btn btn-outline-secondary btn-sm toggle-training-notes mb-1" title="' + (app.localize('AddNotes') || 'Add Notes') + '">';
+            html += '<i class="fa ' + (hasNotes ? 'fa-comment-slash' : 'fa-comment') + '"></i> ' + (hasNotes ? (app.localize('HideNotes') || 'Hide Notes') : (app.localize('AddNotes') || 'Add Notes'));
+            html += '</button>';
             html += '</div>';
             html += '</div>';
             html += '</div>';
@@ -2954,6 +2919,21 @@
             $item.find('.training-notes').on('change', function() {
                 trainingItems[index].notes = $(this).val();
                 updateTrainingItemsJson();
+            });
+
+            $item.find('.toggle-training-notes').off('click').on('click', function() {
+                var $wrapper = $item.find('.training-notes-wrapper');
+                var $btn = $(this);
+                if ($wrapper.is(':visible')) {
+                    $wrapper.slideUp(200);
+                    $item.find('.training-notes').val('');
+                    trainingItems[index].notes = '';
+                    updateTrainingItemsJson();
+                    $btn.html('<i class="fa fa-comment"></i> ' + (app.localize('AddNotes') || 'Add Notes'));
+                } else {
+                    $wrapper.slideDown(200);
+                    $btn.html('<i class="fa fa-comment-slash"></i> ' + (app.localize('HideNotes') || 'Hide Notes'));
+                }
             });
 
             $item.find('.btn-remove-training').off('click').on('click', function() {
@@ -3318,14 +3298,73 @@
             });
         }
 
+        // ============= ACTIVITY HISTORY FUNCTIONALITY =============
+        var activityHistoryLoaded = false;
+
+        function loadMOCActivityHistory() {
+            var mocId = $('#ManagementOfChange_Id').val();
+            if (!mocId || mocId === '0') {
+                $('#mocActivityHistoryBody').html('<tr><td colspan="4" class="text-center text-muted py-4"><i class="fas fa-history fa-2x mb-2 d-block"></i>' + app.localize('NoActivityHistory') + '</td></tr>');
+                return;
+            }
+
+            $('#mocActivityHistoryBody').html('<tr><td colspan="4" class="text-center"><i class="fas fa-spinner fa-spin mr-2"></i>' + app.localize('Loading') + '</td></tr>');
+
+            _managementOfChangesService.getMOCActivityHistory(parseInt(mocId))
+                .done(function (activities) {
+                    displayMOCActivityHistory(activities);
+                    activityHistoryLoaded = true;
+                })
+                .fail(function () {
+                    $('#mocActivityHistoryBody').html('<tr><td colspan="4" class="text-center text-muted">' + app.localize('FailedToLoadActivityHistory') + '</td></tr>');
+                });
+        }
+
+        function displayMOCActivityHistory(activities) {
+            if (!activities || activities.length === 0) {
+                $('#mocActivityHistoryBody').html('<tr><td colspan="4" class="text-center text-muted py-4"><i class="fas fa-inbox fa-2x mb-2 d-block"></i>' + app.localize('NoActivityHistory') + '</td></tr>');
+                return;
+            }
+
+            var html = '';
+            activities.forEach(function (activity) {
+                var activityDate = moment(activity.activityDate).format('MMM DD, YYYY HH:mm');
+                var iconClass = 'fas ' + activity.icon;
+
+                html += '<tr>';
+                html += '<td><i class="' + iconClass + ' text-' + activity.colorClass + ' mr-2"></i>' + activityDate + '</td>';
+                html += '<td>' + (activity.userName || '-') + '</td>';
+                html += '<td>' + activity.description;
+
+                if (activity.stageName) {
+                    html += ' <span class="badge badge-secondary ml-1">' + activity.stageName + '</span>';
+                }
+
+                html += '</td>';
+                html += '<td>';
+
+                if (activity.details) {
+                    html += '<small class="text-muted">' + activity.details + '</small>';
+                }
+
+                html += '</td>';
+                html += '</tr>';
+            });
+
+            $('#mocActivityHistoryBody').html(html);
+        }
+
         // ============= DOCUMENTS VAULT FUNCTIONALITY =============
         var documentsLoaded = false;
 
         function initializeDocumentsTab() {
-            // Load documents when tab is shown
+            // Load documents and activity history when tabs are shown
             $('a[data-toggle="tab"]').on('shown.bs.tab', function(e) {
                 if ($(e.target).attr('href') === '#documents' && !documentsLoaded) {
                     loadMOCDocuments();
+                }
+                if ($(e.target).attr('href') === '#activityHistory' && !activityHistoryLoaded) {
+                    loadMOCActivityHistory();
                 }
             });
         }

@@ -62,6 +62,7 @@ namespace GRC.Web.Areas.App.Models.ManagementOfChanges
             new SelectListItem { Value = "GBP", Text = "GBP (£)" },
             new SelectListItem { Value = "SAR", Text = "SAR (﷼)" },
             new SelectListItem { Value = "AED", Text = "AED (د.إ)" },
+            new SelectListItem { Value = "BHD", Text = "BHD (.د.ب)" },
             new SelectListItem { Value = "INR", Text = "INR (₹)" },
             new SelectListItem { Value = "PKR", Text = "PKR (₨)" },
             new SelectListItem { Value = "JPY", Text = "JPY (¥)" },

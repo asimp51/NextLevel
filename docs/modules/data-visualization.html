@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Visualization &amp; Analytics — Next Level</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}:root{--primary:#0f172a;--primary-light:#1e293b;--emerald:#10b981;--amber:#f59e0b;--rose:#f43f5e;--violet:#8b5cf6;--cyan:#06b6d4;--orange:#f97316;--white:#fff;--gray-50:#f8fafc;--gray-100:#f1f5f9;--gray-200:#e2e8f0;--gray-300:#cbd5e1;--gray-400:#94a3b8;--gray-500:#64748b;--gray-600:#475569;--gray-700:#334155;--gray-800:#1e293b;--gray-900:#0f172a;--font-primary:'Plus Jakarta Sans','Inter',sans-serif;--font-body:'Inter',sans-serif;--radius:16px;--radius-sm:10px;--shadow-sm:0 1px 2px rgba(0,0,0,.05);--shadow-md:0 4px 6px -1px rgba(0,0,0,.07),0 2px 4px -2px rgba(0,0,0,.05);--shadow-lg:0 10px 15px -3px rgba(0,0,0,.08),0 4px 6px -4px rgba(0,0,0,.04);--shadow-xl:0 20px 25px -5px rgba(0,0,0,.08),0 8px 10px -6px rgba(0,0,0,.04);--mod:#8b5cf6;--mod-light:#a78bfa;--mod-dark:#7c3aed;--mod-50:rgba(139,92,246,.06);--mod-100:rgba(139,92,246,.12)}
+        html{scroll-behavior:smooth;font-size:16px}body{font-family:var(--font-body);background:var(--white);color:var(--gray-700);line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden}h1,h2,h3,h4,h5,h6{font-family:var(--font-primary);line-height:1.2}a{text-decoration:none;color:inherit}.container{max-width:1200px;margin:0 auto;padding:0 32px}
+        .navbar{position:fixed;top:0;left:0;right:0;z-index:1000;padding:16px 0;background:rgba(255,255,255,.88);backdrop-filter:blur(20px);border-bottom:1px solid var(--gray-100)}.navbar .container{display:flex;align-items:center;justify-content:space-between}.logo{display:flex;align-items:center;gap:10px;font-family:var(--font-primary);font-weight:800;font-size:1.35rem;color:var(--primary)}.logo-img{height:36px;width:auto}.nav-links{display:flex;gap:28px;align-items:center}.nav-links a{font-size:.875rem;font-weight:500;color:var(--gray-500);transition:color .2s}.nav-links a:hover{color:var(--primary)}
+        .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 24px;border-radius:10px;font-size:.875rem;font-weight:600;font-family:var(--font-primary);cursor:pointer;border:none;transition:all .25s ease}.btn-primary{background:linear-gradient(135deg,var(--mod),var(--mod-dark));color:white;box-shadow:0 4px 14px rgba(139,92,246,.35)}.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(139,92,246,.45)}.btn-outline{background:transparent;color:var(--gray-600);border:1.5px solid var(--gray-200)}.btn-outline:hover{border-color:var(--mod);color:var(--mod)}.btn-sm{padding:8px 18px;font-size:.8rem;border-radius:8px}.btn-white{background:white;color:var(--primary);font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.12)}.btn-white:hover{transform:translateY(-1px)}.btn-ghost{background:transparent;color:white;border:1.5px solid rgba(255,255,255,.2)}.btn-ghost:hover{border-color:rgba(255,255,255,.5)}
+        .badge{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:100px;font-size:.75rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase}.badge-mod{background:var(--mod-100);color:var(--mod)}.text-gradient{background:linear-gradient(135deg,var(--mod) 0%,var(--cyan) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+        .module-hero{padding:140px 0 80px;background:linear-gradient(180deg,var(--mod-50) 0%,var(--white) 100%);position:relative;overflow:hidden}.module-hero::before{content:'';position:absolute;top:-100px;right:-100px;width:500px;height:500px;background:radial-gradient(circle,var(--mod-100) 0%,transparent 70%)}.hero-layout{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+        .breadcrumb{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--gray-400);margin-bottom:20px}.breadcrumb a{color:var(--gray-500);transition:color .2s}.breadcrumb a:hover{color:var(--mod)}.breadcrumb svg{width:14px;height:14px}.module-hero h1{font-size:3rem;font-weight:800;color:var(--primary);margin-bottom:18px;letter-spacing:-.03em}.module-hero .lead{font-size:1.1rem;color:var(--gray-500);margin-bottom:28px;max-width:500px}.hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+        .hero-svg-card{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow-xl),0 0 60px var(--mod-100);position:relative;z-index:2}.svg-card-header{display:flex;align-items:center;gap:8px;padding-bottom:14px;margin-bottom:18px;border-bottom:1px solid var(--gray-100);font-size:.75rem;font-weight:600;color:var(--gray-400)}.svg-card-header .dot{width:8px;height:8px;border-radius:50%}
+        .key-stats{padding:48px 0;background:var(--primary)}.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;text-align:center}.stats-row h3{font-size:2.2rem;font-weight:800;color:white;margin-bottom:4px}.stats-row p{font-size:.82rem;color:var(--gray-400);font-weight:500}
+        .section{padding:80px 0}.section-alt{background:var(--gray-50)}.section-header{max-width:640px;margin-bottom:48px}.section-header.center{text-align:center;margin-left:auto;margin-right:auto}.section-header h2{font-size:2.2rem;font-weight:800;color:var(--primary);margin-bottom:12px;letter-spacing:-.02em}.section-header p{font-size:1rem;color:var(--gray-500)}
+        .analytics-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.analytics-card{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius);padding:24px;transition:all .3s}.analytics-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px)}.analytics-card h4{font-size:.9rem;font-weight:700;color:var(--primary);margin-bottom:4px}.analytics-card .card-sub{font-size:.75rem;color:var(--gray-400);margin-bottom:16px}.analytics-card.full{grid-column:1/-1}.analytics-card svg{width:100%;height:auto}
+        .workflow-visual{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius);padding:32px;box-shadow:var(--shadow-md);margin-bottom:40px}.workflow-visual svg{width:100%;height:auto}.workflow-stages{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.wf-stage{padding:20px;background:var(--gray-50);border:1px solid var(--gray-100);border-radius:var(--radius-sm);text-align:center;position:relative}.wf-stage::after{content:'';position:absolute;right:-11px;top:50%;transform:translateY(-50%);width:0;height:0;border-top:8px solid transparent;border-bottom:8px solid transparent;border-left:8px solid var(--mod-light)}.wf-stage:last-child::after{display:none}.wf-num{width:32px;height:32px;background:linear-gradient(135deg,var(--mod),var(--cyan));color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;margin:0 auto 10px}.wf-stage h4{font-size:.85rem;font-weight:700;color:var(--primary);margin-bottom:4px}.wf-stage p{font-size:.75rem;color:var(--gray-500);line-height:1.5}
+        .features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.feature-card{padding:24px;background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius);transition:all .3s}.feature-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px)}.feature-icon{width:42px;height:42px;background:var(--mod-100);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:14px}.feature-icon svg{width:22px;height:22px}.feature-card h4{font-size:.95rem;font-weight:700;color:var(--primary);margin-bottom:6px}.feature-card p{font-size:.82rem;color:var(--gray-500);line-height:1.6}
+        .integration-layout{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}.integration-list{display:flex;flex-direction:column;gap:14px}.int-item{display:flex;align-items:flex-start;gap:14px;padding:16px 20px;background:var(--gray-50);border:1px solid var(--gray-100);border-radius:var(--radius-sm);transition:all .3s}.int-item:hover{background:var(--white);box-shadow:var(--shadow-md)}.int-dot{width:10px;height:10px;border-radius:50%;margin-top:5px;flex-shrink:0}.int-item h4{font-size:.85rem;font-weight:700;color:var(--primary);margin-bottom:2px}.int-item p{font-size:.78rem;color:var(--gray-500)}.int-svg-wrap{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius);padding:28px;box-shadow:var(--shadow-md)}
+        .mod-cta{padding:80px 0;background:linear-gradient(135deg,var(--primary),var(--primary-light),#1a2744);text-align:center;position:relative;overflow:hidden}.mod-cta::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:500px;height:500px;background:radial-gradient(circle,var(--mod-100) 0%,transparent 70%)}.mod-cta h2{font-size:2.4rem;font-weight:800;color:white;margin-bottom:14px;position:relative;z-index:2}.mod-cta p{font-size:1rem;color:var(--gray-400);margin-bottom:32px;max-width:480px;margin-left:auto;margin-right:auto;position:relative;z-index:2}.cta-actions{display:flex;gap:14px;justify-content:center;position:relative;z-index:2}
+        .footer{background:var(--gray-900);padding:32px 0;color:var(--gray-500)}.footer .container{display:flex;justify-content:space-between;align-items:center;font-size:.8rem}.footer a{color:var(--gray-400);transition:color .2s}.footer a:hover{color:white}
+        @media(max-width:1024px){.hero-layout{grid-template-columns:1fr}.hero-svg-card{max-width:500px}.analytics-grid{grid-template-columns:1fr}.integration-layout{grid-template-columns:1fr}.features-grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:768px){.nav-links{display:none}.module-hero{padding:120px 0 60px}.module-hero h1{font-size:2.2rem}.section-header h2{font-size:1.8rem}.stats-row{grid-template-columns:repeat(2,1fr);gap:20px}.features-grid{grid-template-columns:1fr}.workflow-stages{grid-template-columns:repeat(2,1fr)}.wf-stage::after{display:none}}
+    </style>
+</head>
+<body>
+
+<nav class="navbar"><div class="container"><a href="../NextLevel-Product-Brochure.html" class="logo"><img src="../assets/logo.jpeg" alt="Next Level" class="logo-img"></a><div class="nav-links"><a href="../NextLevel-Product-Brochure.html#modules">All Modules</a><a href="#analytics">Analytics</a><a href="#workflow">Workflow</a><a href="#features">Features</a><a href="#integrations">Integrations</a><a href="#contact" class="btn btn-primary btn-sm">Request a Demo</a></div></div></nav>
+
+<section class="module-hero"><div class="container"><div class="hero-layout">
+    <div>
+        <div class="breadcrumb"><a href="../NextLevel-Product-Brochure.html">Home</a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg><a href="../NextLevel-Product-Brochure.html#modules">Modules</a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg><span style="color:var(--mod)">Data Visualization</span></div>
+        <span class="badge badge-mod">Analytics Module</span>
+        <h1 style="margin-top:14px">See Your Data<br><span class="text-gradient">Like Never Before</span></h1>
+        <p class="lead">Transform raw GRC data into actionable insights with interactive dashboards, DevExpress reporting, and AI-powered analytics across every module in the platform.</p>
+        <div class="hero-actions"><a href="#contact" class="btn btn-primary"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg> Request a Demo</a><a href="#analytics" class="btn btn-outline">View Analytics</a></div>
+    </div>
+
+    <div class="hero-svg-card">
+        <div class="svg-card-header"><span class="dot" style="background:#f43f5e"></span><span class="dot" style="background:#f59e0b"></span><span class="dot" style="background:#10b981"></span><span style="margin-left:auto">Executive Dashboard — Multi-Module View</span></div>
+        <svg viewBox="0 0 440 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="10" y="10" width="420" height="280" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+
+            <!-- Dashboard grid -->
+            <!-- Chart 1: Line chart -->
+            <rect x="20" y="25" width="200" height="120" rx="6" fill="white" stroke="#e2e8f0"/>
+            <text x="30" y="40" font-family="Inter" font-size="7" fill="#475569" font-weight="600">Risk Trend Analysis</text>
+            <polyline points="35,105 60,95 85,85 110,90 135,78 160,70 185,65 205,58" stroke="#8b5cf6" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path d="M35,105 60,95 85,85 110,90 135,78 160,70 185,65 205,58 205,130 35,130 Z" fill="url(#vizGrad1)" opacity=".1"/>
+            <polyline points="35,115 60,110 85,102 110,98 135,90 160,85 185,78 205,72" stroke="#10b981" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-dasharray="4 3"/>
+            <text x="30" y="140" font-family="Inter" font-size="6" fill="#8b5cf6">— Identified</text>
+            <text x="90" y="140" font-family="Inter" font-size="6" fill="#10b981">--- Mitigated</text>
+
+            <!-- Chart 2: Donut -->
+            <rect x="230" y="25" width="190" height="120" rx="6" fill="white" stroke="#e2e8f0"/>
+            <text x="240" y="40" font-family="Inter" font-size="7" fill="#475569" font-weight="600">Compliance Score</text>
+            <circle cx="290" cy="90" r="35" fill="none" stroke="#e2e8f0" stroke-width="10"/>
+            <circle cx="290" cy="90" r="35" fill="none" stroke="#8b5cf6" stroke-width="10" stroke-dasharray="190 30" stroke-dashoffset="0" transform="rotate(-90,290,90)"/>
+            <text x="290" y="88" font-family="Inter" font-size="16" fill="#0f172a" text-anchor="middle" font-weight="800">87%</text>
+            <text x="290" y="100" font-family="Inter" font-size="7" fill="#94a3b8" text-anchor="middle">Overall</text>
+            <!-- Mini metrics -->
+            <text x="350" y="65" font-family="Inter" font-size="7" fill="#94a3b8">Audit</text>
+            <text x="398" y="65" font-family="Inter" font-size="8" fill="#10b981" font-weight="600">92%</text>
+            <text x="350" y="82" font-family="Inter" font-size="7" fill="#94a3b8">Risk</text>
+            <text x="398" y="82" font-family="Inter" font-size="8" fill="#f59e0b" font-weight="600">78%</text>
+            <text x="350" y="99" font-family="Inter" font-size="7" fill="#94a3b8">HSE</text>
+            <text x="398" y="99" font-family="Inter" font-size="8" fill="#10b981" font-weight="600">94%</text>
+            <text x="350" y="116" font-family="Inter" font-size="7" fill="#94a3b8">BCM</text>
+            <text x="398" y="116" font-family="Inter" font-size="8" fill="#8b5cf6" font-weight="600">85%</text>
+
+            <!-- Chart 3: Bar chart -->
+            <rect x="20" y="155" width="200" height="125" rx="6" fill="white" stroke="#e2e8f0"/>
+            <text x="30" y="170" font-family="Inter" font-size="7" fill="#475569" font-weight="600">Incidents by Department</text>
+            <rect x="35" y="180" width="60" height="10" rx="2" fill="#f43f5e" opacity=".8"/><text x="100" y="189" font-family="Inter" font-size="7" fill="#64748b">Ops (12)</text>
+            <rect x="35" y="195" width="45" height="10" rx="2" fill="#f59e0b" opacity=".8"/><text x="85" y="204" font-family="Inter" font-size="7" fill="#64748b">Mfg (9)</text>
+            <rect x="35" y="210" width="30" height="10" rx="2" fill="#3b82f6" opacity=".8"/><text x="70" y="219" font-family="Inter" font-size="7" fill="#64748b">Logistics (6)</text>
+            <rect x="35" y="225" width="20" height="10" rx="2" fill="#10b981" opacity=".8"/><text x="60" y="234" font-family="Inter" font-size="7" fill="#64748b">Admin (4)</text>
+            <rect x="35" y="240" width="15" height="10" rx="2" fill="#06b6d4" opacity=".8"/><text x="55" y="249" font-family="Inter" font-size="7" fill="#64748b">IT (3)</text>
+            <rect x="35" y="255" width="10" height="10" rx="2" fill="#8b5cf6" opacity=".8"/><text x="50" y="264" font-family="Inter" font-size="7" fill="#64748b">HR (2)</text>
+
+            <!-- Chart 4: KPI gauges -->
+            <rect x="230" y="155" width="190" height="125" rx="6" fill="white" stroke="#e2e8f0"/>
+            <text x="240" y="170" font-family="Inter" font-size="7" fill="#475569" font-weight="600">Key Metrics</text>
+
+            <!-- Gauge 1 -->
+            <path d="M270 230 A25 25 0 0 1 320 230" stroke="#e2e8f0" stroke-width="6" stroke-linecap="round" fill="none"/>
+            <path d="M270 230 A25 25 0 0 1 310 210" stroke="#10b981" stroke-width="6" stroke-linecap="round" fill="none"/>
+            <text x="295" y="225" font-family="Inter" font-size="10" fill="#0f172a" text-anchor="middle" font-weight="700">94%</text>
+            <text x="295" y="245" font-family="Inter" font-size="6" fill="#94a3b8" text-anchor="middle">Safety</text>
+
+            <!-- Gauge 2 -->
+            <path d="M350 230 A25 25 0 0 1 400 230" stroke="#e2e8f0" stroke-width="6" stroke-linecap="round" fill="none"/>
+            <path d="M350 230 A25 25 0 0 1 395 215" stroke="#f59e0b" stroke-width="6" stroke-linecap="round" fill="none"/>
+            <text x="375" y="225" font-family="Inter" font-size="10" fill="#0f172a" text-anchor="middle" font-weight="700">78%</text>
+            <text x="375" y="245" font-family="Inter" font-size="6" fill="#94a3b8" text-anchor="middle">Quality</text>
+
+            <!-- Sparkline mini-chart -->
+            <text x="240" y="190" font-family="Inter" font-size="6" fill="#94a3b8">CAPA Closure Rate</text>
+            <polyline points="240,200 260,198 280,195 300,192 320,188 340,185 360,180 380,176 400,172" stroke="#a78bfa" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+            <text x="405" y="175" font-family="Inter" font-size="7" fill="#8b5cf6" font-weight="600">89%</text>
+
+            <defs><linearGradient id="vizGrad1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8b5cf6"/><stop offset="100%" stop-color="#8b5cf6" stop-opacity="0"/></linearGradient></defs>
+        </svg>
+    </div>
+</div></div></section>
+
+<section class="key-stats"><div class="container"><div class="stats-row">
+    <div><h3>50+</h3><p>Dashboard Widgets</p></div>
+    <div><h3>18</h3><p>Report Templates</p></div>
+    <div><h3>Real-Time</h3><p>Data Refresh</p></div>
+    <div><h3>PDF/Excel</h3><p>Export Formats</p></div>
+</div></div></section>
+
+<section class="section section-alt" id="analytics"><div class="container">
+    <div class="section-header center"><span class="badge badge-mod">Platform Analytics</span><h2>Cross-Module Intelligence</h2><p>Unified dashboards that aggregate data from every GRC module into executive-ready insights with drill-down capability.</p></div>
+    <div class="analytics-grid">
+        <div class="analytics-card">
+            <h4>Module Data Coverage</h4>
+            <div class="card-sub">Data points tracked per module</div>
+            <svg viewBox="0 0 480 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="480" height="200" rx="8" fill="#f8fafc"/>
+                <text x="90" y="30" font-family="Inter" font-size="9" fill="#475569" text-anchor="end">Risk</text>
+                <rect x="98" y="18" width="300" height="16" rx="3" fill="#3b82f6" opacity=".8"/><text x="404" y="29" font-family="Inter" font-size="8" fill="#64748b">2,400</text>
+                <text x="90" y="52" font-family="Inter" font-size="9" fill="#475569" text-anchor="end">Audit</text>
+                <rect x="98" y="40" width="250" height="16" rx="3" fill="#10b981" opacity=".8"/><text x="354" y="51" font-family="Inter" font-size="8" fill="#64748b">1,980</text>
+                <text x="90" y="74" font-family="Inter" font-size="9" fill="#475569" text-anchor="end">Incidents</text>
+                <rect x="98" y="62" width="220" height="16" rx="3" fill="#f43f5e" opacity=".8"/><text x="324" y="73" font-family="Inter" font-size="8" fill="#64748b">1,740</text>
+                <text x="90" y="96" font-family="Inter" font-size="9" fill="#475569" text-anchor="end">CAPA</text>
+                <rect x="98" y="84" width="190" height="16" rx="3" fill="#8b5cf6" opacity=".8"/><text x="294" y="95" font-family="Inter" font-size="8" fill="#64748b">1,520</text>
+                <text x="90" y="118" font-family="Inter" font-size="9" fill="#475569" text-anchor="end">KPIs</text>
+                <rect x="98" y="106" width="170" height="16" rx="3" fill="#14b8a6" opacity=".8"/><text x="274" y="117" font-family="Inter" font-size="8" fill="#64748b">1,360</text>
+                <text x="90" y="140" font-family="Inter" font-size="9" fill="#475569" text-anchor="end">HSE</text>
+                <rect x="98" y="128" width="140" height="16" rx="3" fill="#f59e0b" opacity=".8"/><text x="244" y="139" font-family="Inter" font-size="8" fill="#64748b">1,120</text>
+                <text x="90" y="162" font-family="Inter" font-size="9" fill="#475569" text-anchor="end">BCM</text>
+                <rect x="98" y="150" width="110" height="16" rx="3" fill="#06b6d4" opacity=".8"/><text x="214" y="161" font-family="Inter" font-size="8" fill="#64748b">880</text>
+            </svg>
+        </div>
+        <div class="analytics-card">
+            <h4>Chart Types Available</h4>
+            <div class="card-sub">Interactive visualization options</div>
+            <svg viewBox="0 0 480 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="480" height="200" rx="8" fill="#f8fafc"/>
+                <!-- Chart type icons grid -->
+                <rect x="40" y="25" width="60" height="50" rx="6" fill="rgba(139,92,246,.06)" stroke="#8b5cf6" stroke-width="1"/>
+                <polyline points="50,60 60,45 70,55 80,35 90,50" stroke="#8b5cf6" stroke-width="2" fill="none" stroke-linecap="round"/>
+                <text x="70" y="85" font-family="Inter" font-size="7" fill="#475569" text-anchor="middle">Line</text>
+
+                <rect x="120" y="25" width="60" height="50" rx="6" fill="rgba(59,130,246,.06)" stroke="#3b82f6" stroke-width="1"/>
+                <rect x="130" y="45" width="12" height="22" rx="2" fill="#3b82f6" opacity=".7"/><rect x="148" y="35" width="12" height="32" rx="2" fill="#3b82f6" opacity=".8"/><rect x="166" y="40" width="12" height="27" rx="2" fill="#3b82f6" opacity=".6"/>
+                <text x="150" y="85" font-family="Inter" font-size="7" fill="#475569" text-anchor="middle">Bar</text>
+
+                <rect x="200" y="25" width="60" height="50" rx="6" fill="rgba(16,185,129,.06)" stroke="#10b981" stroke-width="1"/>
+                <circle cx="230" cy="50" r="18" fill="none" stroke="#10b981" stroke-width="8" stroke-dasharray="70 43" transform="rotate(-90,230,50)"/>
+                <text x="230" y="85" font-family="Inter" font-size="7" fill="#475569" text-anchor="middle">Donut</text>
+
+                <rect x="280" y="25" width="60" height="50" rx="6" fill="rgba(245,158,11,.06)" stroke="#f59e0b" stroke-width="1"/>
+                <path d="M290,60 L310,35 L320,55 L340,30 L340,65 L290,65 Z" fill="#f59e0b" opacity=".3"/><polyline points="290,60 310,35 320,55 340,30" stroke="#f59e0b" stroke-width="2" fill="none"/>
+                <text x="310" y="85" font-family="Inter" font-size="7" fill="#475569" text-anchor="middle">Area</text>
+
+                <rect x="360" y="25" width="60" height="50" rx="6" fill="rgba(244,63,94,.06)" stroke="#f43f5e" stroke-width="1"/>
+                <rect x="370" y="35" width="40" height="30" rx="3" fill="none" stroke="#e2e8f0"/><rect x="372" y="37" width="18" height="13" rx="2" fill="#f43f5e" opacity=".7"/><rect x="392" y="37" width="16" height="13" rx="2" fill="#f43f5e" opacity=".4"/><rect x="372" y="52" width="12" height="11" rx="2" fill="#f43f5e" opacity=".3"/><rect x="386" y="52" width="22" height="11" rx="2" fill="#f43f5e" opacity=".6"/>
+                <text x="390" y="85" font-family="Inter" font-size="7" fill="#475569" text-anchor="middle">Heatmap</text>
+
+                <!-- Row 2 -->
+                <rect x="40" y="100" width="60" height="50" rx="6" fill="rgba(6,182,212,.06)" stroke="#06b6d4" stroke-width="1"/>
+                <path d="M55 130 A20 20 0 0 1 95 130" stroke="#06b6d4" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M55 130 A20 20 0 0 1 85 115" stroke="#06b6d4" stroke-width="5" stroke-linecap="round" fill="none" opacity=".5"/>
+                <text x="70" y="160" font-family="Inter" font-size="7" fill="#475569" text-anchor="middle">Gauge</text>
+
+                <rect x="120" y="100" width="60" height="50" rx="6" fill="rgba(249,115,22,.06)" stroke="#f97316" stroke-width="1"/>
+                <circle cx="145" cy="125" r="5" fill="#f97316" opacity=".8"/><circle cx="160" cy="115" r="7" fill="#f97316" opacity=".6"/><circle cx="155" cy="135" r="4" fill="#f97316" opacity=".5"/><circle cx="170" cy="128" r="6" fill="#f97316" opacity=".7"/>
+                <text x="150" y="160" font-family="Inter" font-size="7" fill="#475569" text-anchor="middle">Scatter</text>
+
+                <rect x="200" y="100" width="60" height="50" rx="6" fill="rgba(132,204,22,.06)" stroke="#84cc16" stroke-width="1"/>
+                <rect x="210" y="108" width="40" height="4" rx="2" fill="#84cc16" opacity=".8"/><rect x="210" y="116" width="30" height="4" rx="2" fill="#84cc16" opacity=".6"/><rect x="210" y="124" width="35" height="4" rx="2" fill="#84cc16" opacity=".7"/><rect x="210" y="132" width="25" height="4" rx="2" fill="#84cc16" opacity=".5"/><rect x="210" y="140" width="38" height="4" rx="2" fill="#84cc16" opacity=".75"/>
+                <text x="230" y="160" font-family="Inter" font-size="7" fill="#475569" text-anchor="middle">Table</text>
+
+                <rect x="280" y="100" width="60" height="50" rx="6" fill="rgba(236,72,153,.06)" stroke="#ec4899" stroke-width="1"/>
+                <polygon points="310,108 320,128 300,128" fill="#ec4899" opacity=".3" stroke="#ec4899" stroke-width="1"/>
+                <polygon points="310,114 316,125 304,125" fill="#ec4899" opacity=".5" stroke="#ec4899" stroke-width="1"/>
+                <text x="310" y="160" font-family="Inter" font-size="7" fill="#475569" text-anchor="middle">Funnel</text>
+
+                <rect x="360" y="100" width="60" height="50" rx="6" fill="rgba(99,102,241,.06)" stroke="#6366f1" stroke-width="1"/>
+                <rect x="370" y="108" width="40" height="34" rx="3" fill="none" stroke="#6366f1" stroke-width="1"/><text x="390" y="128" font-family="Inter" font-size="12" fill="#6366f1" text-anchor="middle" font-weight="800">42</text>
+                <text x="390" y="160" font-family="Inter" font-size="7" fill="#475569" text-anchor="middle">KPI Card</text>
+            </svg>
+        </div>
+        <div class="analytics-card full">
+            <h4>Cross-Module Correlation Dashboard</h4>
+            <div class="card-sub">How risk levels, incident rates, and audit findings correlate across the organization</div>
+            <svg viewBox="0 0 960 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="960" height="160" rx="8" fill="#f8fafc"/>
+                <line x1="60" y1="30" x2="920" y2="30" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+                <line x1="60" y1="70" x2="920" y2="70" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+                <line x1="60" y1="110" x2="920" y2="110" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+                <text x="52" y="34" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="end">High</text>
+                <text x="52" y="74" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="end">Med</text>
+                <text x="52" y="114" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="end">Low</text>
+                <text x="130" y="140" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="middle">Q1</text>
+                <text x="330" y="140" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="middle">Q2</text>
+                <text x="530" y="140" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="middle">Q3</text>
+                <text x="730" y="140" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="middle">Q4</text>
+                <!-- Risk line -->
+                <polyline points="130,55 330,50 530,42 730,38 880,35" stroke="#3b82f6" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                <!-- Incidents line -->
+                <polyline points="130,45 330,55 530,65 730,80 880,90" stroke="#f43f5e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                <!-- Audit findings line -->
+                <polyline points="130,70 330,60 530,55 730,48 880,42" stroke="#10b981" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                <circle cx="880" cy="35" r="3" fill="#3b82f6"/><circle cx="880" cy="90" r="3" fill="#f43f5e"/><circle cx="880" cy="42" r="3" fill="#10b981"/>
+                <!-- Legend -->
+                <line x1="100" y1="152" x2="116" y2="152" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round"/><text x="122" y="155" font-family="Inter" font-size="8" fill="#64748b">Risk Score</text>
+                <line x1="220" y1="152" x2="236" y2="152" stroke="#f43f5e" stroke-width="2.5" stroke-linecap="round"/><text x="242" y="155" font-family="Inter" font-size="8" fill="#64748b">Incident Rate</text>
+                <line x1="360" y1="152" x2="376" y2="152" stroke="#10b981" stroke-width="2.5" stroke-linecap="round"/><text x="382" y="155" font-family="Inter" font-size="8" fill="#64748b">Audit Findings</text>
+            </svg>
+        </div>
+    </div>
+</div></section>
+
+<section class="section" id="workflow"><div class="container">
+    <div class="section-header center"><span class="badge badge-mod">Analytics Lifecycle</span><h2>From Raw Data to Decisions</h2><p>Collect data from every module, transform it into visual insights, share interactive dashboards, and drive data-informed decisions.</p></div>
+    <div class="workflow-visual">
+        <svg viewBox="0 0 960 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="960" height="200" rx="12" fill="#f8fafc"/>
+            <rect x="20" y="30" width="170" height="140" rx="12" fill="white" stroke="#e2e8f0" stroke-width="1.5"/><rect x="20" y="30" width="170" height="4" rx="2" fill="#8b5cf6"/><circle cx="105" cy="72" r="20" fill="rgba(139,92,246,.1)"/><path d="M97 72h16" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round"/><path d="M105 64v16" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round"/><text x="105" y="108" font-family="Plus Jakarta Sans,Inter" font-size="12" fill="#0f172a" text-anchor="middle" font-weight="700">Collect</text><text x="105" y="124" font-family="Inter" font-size="9" fill="#94a3b8" text-anchor="middle">Aggregate data from</text><text x="105" y="136" font-family="Inter" font-size="9" fill="#94a3b8" text-anchor="middle">all GRC modules</text>
+            <g transform="translate(195, 90)"><line x1="0" y1="10" x2="38" y2="10" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 4"/><polygon points="38,5 48,10 38,15" fill="#8b5cf6"/></g>
+            <rect x="248" y="30" width="170" height="140" rx="12" fill="white" stroke="#e2e8f0" stroke-width="1.5"/><rect x="248" y="30" width="170" height="4" rx="2" fill="#a78bfa"/><circle cx="333" cy="72" r="20" fill="rgba(167,139,250,.1)"/><path d="M325 72l5 5 11-11" stroke="#a78bfa" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="333" y="108" font-family="Plus Jakarta Sans,Inter" font-size="12" fill="#0f172a" text-anchor="middle" font-weight="700">Visualize</text><text x="333" y="124" font-family="Inter" font-size="9" fill="#94a3b8" text-anchor="middle">Charts, dashboards</text><text x="333" y="136" font-family="Inter" font-size="9" fill="#94a3b8" text-anchor="middle">&amp; interactive reports</text>
+            <g transform="translate(423, 90)"><line x1="0" y1="10" x2="38" y2="10" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 4"/><polygon points="38,5 48,10 38,15" fill="#a78bfa"/></g>
+            <rect x="476" y="30" width="170" height="140" rx="12" fill="white" stroke="#e2e8f0" stroke-width="1.5"/><rect x="476" y="30" width="170" height="4" rx="2" fill="#06b6d4"/><circle cx="561" cy="72" r="20" fill="rgba(6,182,212,.1)"/><path d="M553 68l8 4-8 4V68z" stroke="#06b6d4" stroke-width="2" fill="none"/><text x="561" y="108" font-family="Plus Jakarta Sans,Inter" font-size="12" fill="#0f172a" text-anchor="middle" font-weight="700">Share</text><text x="561" y="124" font-family="Inter" font-size="9" fill="#94a3b8" text-anchor="middle">Distribute to teams</text><text x="561" y="136" font-family="Inter" font-size="9" fill="#94a3b8" text-anchor="middle">&amp; schedule reports</text>
+            <g transform="translate(651, 90)"><line x1="0" y1="10" x2="38" y2="10" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 4"/><polygon points="38,5 48,10 38,15" fill="#06b6d4"/></g>
+            <rect x="704" y="30" width="170" height="140" rx="12" fill="white" stroke="#e2e8f0" stroke-width="1.5"/><rect x="704" y="30" width="170" height="4" rx="2" fill="#10b981"/><circle cx="789" cy="72" r="20" fill="rgba(16,185,129,.1)"/><path d="M781 76l6-6m0 0l8-8" stroke="#10b981" stroke-width="2" stroke-linecap="round"/><text x="789" y="108" font-family="Plus Jakarta Sans,Inter" font-size="12" fill="#0f172a" text-anchor="middle" font-weight="700">Decide</text><text x="789" y="124" font-family="Inter" font-size="9" fill="#94a3b8" text-anchor="middle">Data-driven actions</text><text x="789" y="136" font-family="Inter" font-size="9" fill="#94a3b8" text-anchor="middle">&amp; improvements</text>
+        </svg>
+    </div>
+    <div class="workflow-stages">
+        <div class="wf-stage"><div class="wf-num">1</div><h4>Collect</h4><p>Automatic data aggregation from all modules with real-time synchronization.</p></div>
+        <div class="wf-stage"><div class="wf-num">2</div><h4>Visualize</h4><p>Interactive charts, dashboards, heat maps, and DevExpress professional reports.</p></div>
+        <div class="wf-stage"><div class="wf-num">3</div><h4>Share</h4><p>Role-based dashboard access. Scheduled PDF/Excel reports. Email distribution.</p></div>
+        <div class="wf-stage"><div class="wf-num">4</div><h4>Decide</h4><p>Data-driven decisions with drill-down analysis and trend identification.</p></div>
+    </div>
+</div></section>
+
+<section class="section section-alt" id="features"><div class="container">
+    <div class="section-header center"><span class="badge badge-mod">Key Features</span><h2>Enterprise-Grade Analytics<br>&amp; Reporting</h2></div>
+    <div class="features-grid">
+        <div class="feature-card"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg></div><h4>Interactive Dashboards</h4><p>Drag-and-drop dashboard builder with 50+ widget types. Real-time data with drill-down and cross-filtering.</p></div>
+        <div class="feature-card"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div><h4>DevExpress Reporting</h4><p>Professional report templates with DevExpress components. Pixel-perfect PDF and Excel export for compliance.</p></div>
+        <div class="feature-card"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg></div><h4>Cross-Module Analytics</h4><p>Unified view across Risk, Audit, Incidents, CAPA, KPIs, and more. Correlation analysis reveals hidden patterns.</p></div>
+        <div class="feature-card"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg></div><h4>Scheduled Reports</h4><p>Automated report generation on daily, weekly, or monthly schedules. Email distribution to stakeholders.</p></div>
+        <div class="feature-card"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/></svg></div><h4>Role-Based Access</h4><p>Different dashboards for executives, managers, and operators. Data-level security ensures proper access control.</p></div>
+        <div class="feature-card"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><h4>AI-Powered Insights</h4><p>Zaki AI assistant identifies trends, anomalies, and recommendations from your GRC data automatically.</p></div>
+    </div>
+</div></section>
+
+<section class="section" id="integrations"><div class="container">
+    <div class="section-header"><span class="badge badge-mod">Connected Ecosystem</span><h2>Analytics Powered by<br>Every Module</h2><p>Data flows from all GRC modules into a unified analytics engine for comprehensive organizational intelligence.</p></div>
+    <div class="integration-layout">
+        <div class="integration-list">
+            <div class="int-item"><div class="int-dot" style="background:#3b82f6"></div><div><h4>Risk Management</h4><p>Risk heat maps, appetite gauges, trend analysis, and mitigation effectiveness dashboards.</p></div></div>
+            <div class="int-item"><div class="int-dot" style="background:#10b981"></div><div><h4>Internal Audit</h4><p>Audit coverage, finding trends, compliance scores, and 4-color status visualization.</p></div></div>
+            <div class="int-item"><div class="int-dot" style="background:#f43f5e"></div><div><h4>Incident Management</h4><p>Incident rates, category analysis, resolution trends, and near-miss reporting dashboards.</p></div></div>
+            <div class="int-item"><div class="int-dot" style="background:#14b8a6"></div><div><h4>KPI Management</h4><p>KPI performance dashboards, target vs actual tracking, and department scorecards.</p></div></div>
+            <div class="int-item"><div class="int-dot" style="background:#f97316"></div><div><h4>Strategy &amp; Objectives</h4><p>Strategy execution dashboards, balanced scorecards, and objective cascade visualization.</p></div></div>
+        </div>
+        <div class="int-svg-wrap">
+            <svg viewBox="0 0 400 380" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="200" cy="190" r="50" fill="rgba(139,92,246,.08)" stroke="#8b5cf6" stroke-width="2"/><text x="200" y="185" font-family="Plus Jakarta Sans" font-size="11" fill="#0f172a" text-anchor="middle" font-weight="800">DATA</text><text x="200" y="200" font-family="Plus Jakarta Sans" font-size="11" fill="#0f172a" text-anchor="middle" font-weight="800">ANALYTICS</text>
+                <circle cx="80" cy="60" r="34" fill="rgba(59,130,246,.06)" stroke="#3b82f6" stroke-width="1.5"/><text x="80" y="58" font-family="Inter" font-size="8.5" fill="#475569" text-anchor="middle" font-weight="600">Risk</text><text x="80" y="70" font-family="Inter" font-size="8.5" fill="#475569" text-anchor="middle" font-weight="600">Mgmt</text><line x1="108" y1="86" x2="160" y2="154" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="4 3" opacity=".5"/>
+                <circle cx="320" cy="60" r="34" fill="rgba(16,185,129,.06)" stroke="#10b981" stroke-width="1.5"/><text x="320" y="58" font-family="Inter" font-size="8.5" fill="#475569" text-anchor="middle" font-weight="600">Internal</text><text x="320" y="70" font-family="Inter" font-size="8.5" fill="#475569" text-anchor="middle" font-weight="600">Audit</text><line x1="292" y1="86" x2="240" y2="154" stroke="#10b981" stroke-width="1.5" stroke-dasharray="4 3" opacity=".5"/>
+                <circle cx="48" cy="220" r="34" fill="rgba(244,63,94,.06)" stroke="#f43f5e" stroke-width="1.5"/><text x="48" y="218" font-family="Inter" font-size="8.5" fill="#475569" text-anchor="middle" font-weight="600">Incident</text><text x="48" y="230" font-family="Inter" font-size="8.5" fill="#475569" text-anchor="middle" font-weight="600">Mgmt</text><line x1="82" y1="214" x2="152" y2="198" stroke="#f43f5e" stroke-width="1.5" stroke-dasharray="4 3" opacity=".5"/>
+                <circle cx="352" cy="220" r="34" fill="rgba(20,184,166,.06)" stroke="#14b8a6" stroke-width="1.5"/><text x="352" y="218" font-family="Inter" font-size="8.5" fill="#475569" text-anchor="middle" font-weight="600">KPI</text><text x="352" y="230" font-family="Inter" font-size="8.5" fill="#475569" text-anchor="middle" font-weight="600">Mgmt</text><line x1="318" y1="214" x2="248" y2="198" stroke="#14b8a6" stroke-width="1.5" stroke-dasharray="4 3" opacity=".5"/>
+                <circle cx="200" cy="340" r="34" fill="rgba(249,115,22,.06)" stroke="#f97316" stroke-width="1.5"/><text x="200" y="338" font-family="Inter" font-size="8.5" fill="#475569" text-anchor="middle" font-weight="600">Strategy</text><text x="200" y="350" font-family="Inter" font-size="8.5" fill="#475569" text-anchor="middle" font-weight="600">&amp; Goals</text><line x1="200" y1="306" x2="200" y2="240" stroke="#f97316" stroke-width="1.5" stroke-dasharray="4 3" opacity=".5"/>
+                <circle cx="200" cy="190" r="58" stroke="#8b5cf6" stroke-width=".5" opacity=".2"/><circle cx="200" cy="190" r="68" stroke="#8b5cf6" stroke-width=".5" opacity=".1"/>
+            </svg>
+        </div>
+    </div>
+</div></section>
+
+<section class="mod-cta" id="contact"><div class="container"><h2>Ready to Unlock Your<br>Data's Full Potential?</h2><p>See how Next Level Analytics transforms raw GRC data into executive-ready insights across your organization.</p><div class="cta-actions"><a href="mailto:nextlevel@thinkprox.com" class="btn btn-white">Request a Demo</a><a href="../NextLevel-Product-Brochure.html#modules" class="btn btn-ghost">Explore All Modules</a></div></div></section>
+
+<footer class="footer"><div class="container"><span>&copy; 2025 Think Prox LLC. All rights reserved.</span><div style="display:flex;gap:24px"><a href="mailto:nextlevel@thinkprox.com">nextlevel@thinkprox.com</a><a href="tel:+16094558483">+1 609 455 8483</a></div></div></footer>
+
+</body>
+</html>

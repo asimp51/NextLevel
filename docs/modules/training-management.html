@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Training Management — Next Level</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #0f172a; --primary-light: #1e293b;
+            --accent: #3b82f6; --accent-light: #60a5fa; --accent-dark: #2563eb;
+            --emerald: #10b981; --amber: #f59e0b; --rose: #f43f5e;
+            --violet: #8b5cf6; --cyan: #06b6d4; --orange: #f97316;
+            --white: #ffffff;
+            --gray-50: #f8fafc; --gray-100: #f1f5f9; --gray-200: #e2e8f0; --gray-300: #cbd5e1;
+            --gray-400: #94a3b8; --gray-500: #64748b; --gray-600: #475569; --gray-700: #334155;
+            --gray-800: #1e293b; --gray-900: #0f172a;
+            --font-primary: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --radius: 16px; --radius-sm: 10px; --radius-xs: 6px;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,.05);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,.07), 0 2px 4px -2px rgba(0,0,0,.05);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,.08), 0 4px 6px -4px rgba(0,0,0,.04);
+            --shadow-xl: 0 20px 25px -5px rgba(0,0,0,.08), 0 8px 10px -6px rgba(0,0,0,.04);
+            --mod: #ec4899; --mod-light: #f472b6; --mod-dark: #db2777;
+            --mod-50: rgba(236,72,153,.06); --mod-100: rgba(236,72,153,.12);
+        }
+        html { scroll-behavior: smooth; font-size: 16px; }
+        body { font-family: var(--font-body); background: var(--white); color: var(--gray-700); line-height: 1.7; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+        h1,h2,h3,h4,h5,h6 { font-family: var(--font-primary); line-height: 1.2; }
+        a { text-decoration: none; color: inherit; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+        .navbar { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; padding: 16px 0; background: rgba(255,255,255,.88); backdrop-filter: blur(20px); border-bottom: 1px solid var(--gray-100); }
+        .navbar .container { display: flex; align-items: center; justify-content: space-between; }
+        .logo { display: flex; align-items: center; gap: 10px; font-family: var(--font-primary); font-weight: 800; font-size: 1.35rem; color: var(--primary); }
+        .logo-img { height: 36px; width: auto; }
+        .nav-links { display: flex; gap: 28px; align-items: center; }
+        .nav-links a { font-size: .875rem; font-weight: 500; color: var(--gray-500); transition: color .2s; }
+        .nav-links a:hover { color: var(--primary); }
+        .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 24px; border-radius: 10px; font-size: .875rem; font-weight: 600; font-family: var(--font-primary); cursor: pointer; border: none; transition: all .25s ease; }
+        .btn-primary { background: linear-gradient(135deg, var(--mod), var(--mod-dark)); color: white; box-shadow: 0 4px 14px rgba(236,72,153,.35); }
+        .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(236,72,153,.45); }
+        .btn-outline { background: transparent; color: var(--gray-600); border: 1.5px solid var(--gray-200); }
+        .btn-outline:hover { border-color: var(--mod); color: var(--mod); }
+        .btn-sm { padding: 8px 18px; font-size: .8rem; border-radius: 8px; }
+        .btn-white { background: white; color: var(--primary); font-weight: 700; box-shadow: 0 4px 14px rgba(0,0,0,.12); }
+        .btn-white:hover { transform: translateY(-1px); }
+        .btn-ghost { background: transparent; color: white; border: 1.5px solid rgba(255,255,255,.2); }
+        .btn-ghost:hover { border-color: rgba(255,255,255,.5); }
+        .badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 100px; font-size: .75rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+        .badge-mod { background: var(--mod-100); color: var(--mod); }
+        .text-gradient { background: linear-gradient(135deg, var(--mod) 0%, var(--violet) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .module-hero { padding: 140px 0 80px; background: linear-gradient(180deg, var(--mod-50) 0%, var(--white) 100%); position: relative; overflow: hidden; }
+        .module-hero::before { content: ''; position: absolute; top: -100px; right: -100px; width: 500px; height: 500px; background: radial-gradient(circle, var(--mod-100) 0%, transparent 70%); }
+        .hero-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+        .breadcrumb { display: flex; align-items: center; gap: 8px; font-size: .8rem; color: var(--gray-400); margin-bottom: 20px; }
+        .breadcrumb a { color: var(--gray-500); transition: color .2s; }
+        .breadcrumb a:hover { color: var(--mod); }
+        .breadcrumb svg { width: 14px; height: 14px; }
+        .module-hero h1 { font-size: 3rem; font-weight: 800; color: var(--primary); margin-bottom: 18px; letter-spacing: -.03em; }
+        .module-hero .lead { font-size: 1.1rem; color: var(--gray-500); margin-bottom: 28px; max-width: 500px; }
+        .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+        .hero-svg-card { background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow-xl), 0 0 60px var(--mod-100); position: relative; z-index: 2; }
+        .svg-card-header { display: flex; align-items: center; gap: 8px; padding-bottom: 14px; margin-bottom: 18px; border-bottom: 1px solid var(--gray-100); font-size: .75rem; font-weight: 600; color: var(--gray-400); }
+        .svg-card-header .dot { width: 8px; height: 8px; border-radius: 50%; }
+        .key-stats { padding: 48px 0; background: var(--primary); }
+        .stats-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 32px; text-align: center; }
+        .stats-row h3 { font-size: 2.2rem; font-weight: 800; color: white; margin-bottom: 4px; }
+        .stats-row p { font-size: .82rem; color: var(--gray-400); font-weight: 500; }
+        .section { padding: 80px 0; }
+        .section-alt { background: var(--gray-50); }
+        .section-header { max-width: 640px; margin-bottom: 48px; }
+        .section-header.center { text-align: center; margin-left: auto; margin-right: auto; }
+        .section-header h2 { font-size: 2.2rem; font-weight: 800; color: var(--primary); margin-bottom: 12px; letter-spacing: -.02em; }
+        .section-header p { font-size: 1rem; color: var(--gray-500); }
+        .analytics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .analytics-card { background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 24px; transition: all .3s; }
+        .analytics-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+        .analytics-card h4 { font-size: .9rem; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+        .analytics-card .card-sub { font-size: .75rem; color: var(--gray-400); margin-bottom: 16px; }
+        .analytics-card.full { grid-column: 1 / -1; }
+        .analytics-card svg { width: 100%; height: auto; }
+        .workflow-visual { background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 32px; box-shadow: var(--shadow-md); margin-bottom: 40px; }
+        .workflow-visual svg { width: 100%; height: auto; }
+        .workflow-stages { display: grid; grid-template-columns: repeat(5,1fr); gap: 16px; }
+        .wf-stage { padding: 20px; background: var(--gray-50); border: 1px solid var(--gray-100); border-radius: var(--radius-sm); text-align: center; position: relative; }
+        .wf-stage::after { content: ''; position: absolute; right: -11px; top: 50%; transform: translateY(-50%); width: 0; height: 0; border-top: 8px solid transparent; border-bottom: 8px solid transparent; border-left: 8px solid var(--mod-light); }
+        .wf-stage:last-child::after { display: none; }
+        .wf-num { width: 32px; height: 32px; background: linear-gradient(135deg, var(--mod), var(--violet)); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .8rem; font-weight: 700; margin: 0 auto 10px; }
+        .wf-stage h4 { font-size: .85rem; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+        .wf-stage p { font-size: .75rem; color: var(--gray-500); line-height: 1.5; }
+        .features-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
+        .feature-card { padding: 24px; background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); transition: all .3s; }
+        .feature-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+        .feature-icon { width: 42px; height: 42px; background: var(--mod-100); border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
+        .feature-icon svg { width: 22px; height: 22px; }
+        .feature-card h4 { font-size: .95rem; font-weight: 700; color: var(--primary); margin-bottom: 6px; }
+        .feature-card p { font-size: .82rem; color: var(--gray-500); line-height: 1.6; }
+        .integration-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+        .integration-list { display: flex; flex-direction: column; gap: 14px; }
+        .int-item { display: flex; align-items: flex-start; gap: 14px; padding: 16px 20px; background: var(--gray-50); border: 1px solid var(--gray-100); border-radius: var(--radius-sm); transition: all .3s; }
+        .int-item:hover { background: var(--white); box-shadow: var(--shadow-md); }
+        .int-dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+        .int-item h4 { font-size: .85rem; font-weight: 700; color: var(--primary); margin-bottom: 2px; }
+        .int-item p { font-size: .78rem; color: var(--gray-500); }
+        .int-svg-wrap { background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 28px; box-shadow: var(--shadow-md); }
+        .mod-cta { padding: 80px 0; background: linear-gradient(135deg, var(--primary), var(--primary-light), #1a2744); text-align: center; position: relative; overflow: hidden; }
+        .mod-cta::before { content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 500px; height: 500px; background: radial-gradient(circle, var(--mod-100) 0%, transparent 70%); }
+        .mod-cta h2 { font-size: 2.4rem; font-weight: 800; color: white; margin-bottom: 14px; position: relative; z-index: 2; }
+        .mod-cta p { font-size: 1rem; color: var(--gray-400); margin-bottom: 32px; max-width: 480px; margin-left: auto; margin-right: auto; position: relative; z-index: 2; }
+        .cta-actions { display: flex; gap: 14px; justify-content: center; position: relative; z-index: 2; }
+        .footer { background: var(--gray-900); padding: 32px 0; color: var(--gray-500); }
+        .footer .container { display: flex; justify-content: space-between; align-items: center; font-size: .8rem; }
+        .footer a { color: var(--gray-400); transition: color .2s; }
+        .footer a:hover { color: white; }
+        @media (max-width: 1024px) { .hero-layout { grid-template-columns: 1fr; } .hero-svg-card { max-width: 500px; } .analytics-grid { grid-template-columns: 1fr; } .integration-layout { grid-template-columns: 1fr; } .features-grid { grid-template-columns: repeat(2,1fr); } }
+        @media (max-width: 768px) { .nav-links { display: none; } .module-hero { padding: 120px 0 60px; } .module-hero h1 { font-size: 2.2rem; } .section-header h2 { font-size: 1.8rem; } .stats-row { grid-template-columns: repeat(2,1fr); gap: 20px; } .features-grid { grid-template-columns: 1fr; } .workflow-stages { grid-template-columns: repeat(2,1fr); } .wf-stage::after { display: none; } }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="container">
+        <a href="../NextLevel-Product-Brochure.html" class="logo">
+            <img src="../assets/logo.jpeg" alt="Next Level" class="logo-img">
+        </a>
+        <div class="nav-links">
+            <a href="../NextLevel-Product-Brochure.html#modules">All Modules</a>
+            <a href="#analytics">Analytics</a>
+            <a href="#workflow">Workflow</a>
+            <a href="#features">Features</a>
+            <a href="#integrations">Integrations</a>
+            <a href="#contact" class="btn btn-primary btn-sm">Request a Demo</a>
+        </div>
+    </div>
+</nav>
+
+<section class="module-hero">
+    <div class="container">
+        <div class="hero-layout">
+            <div>
+                <div class="breadcrumb">
+                    <a href="../NextLevel-Product-Brochure.html">Home</a>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+                    <a href="../NextLevel-Product-Brochure.html#modules">Modules</a>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+                    <span style="color:var(--mod)">Training Management</span>
+                </div>
+                <span class="badge badge-mod">Training Module</span>
+                <h1 style="margin-top:14px">Build a Skilled &<br><span class="text-gradient">Competent Workforce</span></h1>
+                <p class="lead">Track skills, manage training programs, maintain compliance certifications, and build a competency matrix that ensures your workforce is always prepared and qualified.</p>
+                <div class="hero-actions">
+                    <a href="#contact" class="btn btn-primary">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                        Request a Demo
+                    </a>
+                    <a href="#analytics" class="btn btn-outline">View Analytics</a>
+                </div>
+            </div>
+
+            <div class="hero-svg-card">
+                <div class="svg-card-header">
+                    <span class="dot" style="background:#f43f5e"></span>
+                    <span class="dot" style="background:#f59e0b"></span>
+                    <span class="dot" style="background:#10b981"></span>
+                    <span style="margin-left:auto">Training Matrix — Live</span>
+                </div>
+                <svg viewBox="0 0 440 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="10" y="10" width="420" height="280" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+
+                    <!-- Skills Matrix Header -->
+                    <text x="25" y="30" font-family="Inter" font-size="9" fill="#334155" font-weight="700">Competency Matrix</text>
+                    <!-- Column headers -->
+                    <text x="140" y="50" font-family="Inter" font-size="7" fill="#94a3b8" text-anchor="middle" font-weight="600">Safety</text>
+                    <text x="195" y="50" font-family="Inter" font-size="7" fill="#94a3b8" text-anchor="middle" font-weight="600">Quality</text>
+                    <text x="250" y="50" font-family="Inter" font-size="7" fill="#94a3b8" text-anchor="middle" font-weight="600">Process</text>
+                    <text x="305" y="50" font-family="Inter" font-size="7" fill="#94a3b8" text-anchor="middle" font-weight="600">Environ.</text>
+                    <text x="360" y="50" font-family="Inter" font-size="7" fill="#94a3b8" text-anchor="middle" font-weight="600">Leader.</text>
+                    <text x="410" y="50" font-family="Inter" font-size="7" fill="#94a3b8" text-anchor="middle" font-weight="600">Tech</text>
+
+                    <!-- Row 1: Ahmad -->
+                    <text x="25" y="72" font-family="Inter" font-size="8" fill="#334155" font-weight="600">Ahmad S.</text>
+                    <text x="80" y="72" font-family="Inter" font-size="7" fill="#64748b">Engineer</text>
+                    <rect x="125" y="60" width="30" height="16" rx="3" fill="#10b981"/>
+                    <text x="140" y="72" font-family="Inter" font-size="7" fill="white" text-anchor="middle" font-weight="600">A+</text>
+                    <rect x="180" y="60" width="30" height="16" rx="3" fill="#10b981"/>
+                    <text x="195" y="72" font-family="Inter" font-size="7" fill="white" text-anchor="middle" font-weight="600">A</text>
+                    <rect x="235" y="60" width="30" height="16" rx="3" fill="#f59e0b"/>
+                    <text x="250" y="72" font-family="Inter" font-size="7" fill="white" text-anchor="middle" font-weight="600">B</text>
+                    <rect x="290" y="60" width="30" height="16" rx="3" fill="#10b981"/>
+                    <text x="305" y="72" font-family="Inter" font-size="7" fill="white" text-anchor="middle" font-weight="600">A</text>
+                    <rect x="345" y="60" width="30" height="16" rx="3" fill="#f59e0b"/>
+                    <text x="360" y="72" font-family="Inter" font-size="7" fill="white" text-anchor="middle" font-weight="600">B+</text>
+                    <rect x="395" y="60" width="30" height="16" rx="3" fill="#10b981"/>
+                    <text x="410" y="72" font-family="Inter" font-size="7" fill="white" text-anchor="middle" font-weight="600">A+</text>
+
+                    <!-- Row 2: Sara -->
+                    <text x="25" y="97" font-family="Inter" font-size="8" fill="#334155" font-weight="600">Sara M.</text>
+                    <text x="80" y="97" font-family="Inter" font-size="7" fill="#64748b">Supervisor</text>
+                    <rect x="125" y="85" width="30" height="16" rx="3" fill="#10b981"/>
+                    <text x="140" y="97" font-family="Inter" font-size="7" fill="white" text-anchor="middle" font-weight="600">A</text>
+                    <rect x="180" y="85" width="30" height="16" rx="3" fill="#f59e0b"/>
+                    <text x="195" y="97" font-family="Inter" font-size="7" fill="white" text-anchor="middle" font-weight="600">B+</text>
+                    <rect x="235" y="85" width="30" height="16" rx="3" fill="#10b981"/>
+                    <text x="250" y="97" font-family="Inter" font-size="7" fill="white" text-anchor="middle" font-weight="600">A+</text>
+                    <rect x="290" y="85" width="30" height="16" rx="3" fill="#f59e0b"/>
+                    <text x="305" y="97" font-family="Inter" font-size="7" fill="white" text-anchor="middle" font-weight="600">B</text>
+                    <rect x="345" y="85" width="30" height="16" rx="3" fill="#10b981"/>
+                    <text x="360" y="97" font-family="Inter" font-size="7" fill="white" text-anchor="middle" font-weight="600">A</text>
+                    <rect x="395" y="85" width="30" height="16" rx="3" fill="#f43f5e"/>
+                    <text x="410" y="97" font-family="Inter" font-size="7" fill="white" text-anchor="middle" font-weight="600">C</text>
+
+                    <!-- Row 3: Omar -->
+                    <text x="25" y="122" font-family="Inter" font-size="8" fill="#334155" font-weight="600">Omar K.</text>
+                    <text x="80" y="122" font-family="Inter" font-size="7" fill="#64748b">Operator</text>
+                    <rect x="125" y="110" width="30" height="16" rx="3" fill="#f59e0b"/>
+                    <text x="140" y="122" font-family="Inter" font-size="7" fill="white" text-anchor="middle" font-weight="600">B</text>
+                    <rect x="180" y="110" width="30" height="16" rx="3" fill="#f43f5e"/>
+                    <text x="195" y="122" font-family="Inter" font-size="7" fill="white" text-anchor="middle" font-weight="600">C+</text>
+                    <rect x="235" y="110" width="30" height="16" rx="3" fill="#f59e0b"/>
+                    <text x="250" y="122" font-family="Inter" font-size="7" fill="white" text-anchor="middle" font-weight="600">B+</text>
+                    <rect x="290" y="110" width="30" height="16" rx="3" fill="#10b981"/>
+                    <text x="305" y="122" font-family="Inter" font-size="7" fill="white" text-anchor="middle" font-weight="600">A</text>
+                    <rect x="345" y="110" width="30" height="16" rx="3" fill="#f43f5e"/>
+                    <text x="360" y="122" font-family="Inter" font-size="7" fill="white" text-anchor="middle" font-weight="600">C</text>
+                    <rect x="395" y="110" width="30" height="16" rx="3" fill="#f59e0b"/>
+                    <text x="410" y="122" font-family="Inter" font-size="7" fill="white" text-anchor="middle" font-weight="600">B</text>
+
+                    <!-- Row 4: Fatima -->
+                    <text x="25" y="147" font-family="Inter" font-size="8" fill="#334155" font-weight="600">Fatima A.</text>
+                    <text x="80" y="147" font-family="Inter" font-size="7" fill="#64748b">Manager</text>
+                    <rect x="125" y="135" width="30" height="16" rx="3" fill="#10b981"/>
+                    <text x="140" y="147" font-family="Inter" font-size="7" fill="white" text-anchor="middle" font-weight="600">A+</text>
+                    <rect x="180" y="135" width="30" height="16" rx="3" fill="#10b981"/>
+                    <text x="195" y="147" font-family="Inter" font-size="7" fill="white" text-anchor="middle" font-weight="600">A+</text>
+                    <rect x="235" y="135" width="30" height="16" rx="3" fill="#10b981"/>
+                    <text x="250" y="147" font-family="Inter" font-size="7" fill="white" text-anchor="middle" font-weight="600">A</text>
+                    <rect x="290" y="135" width="30" height="16" rx="3" fill="#10b981"/>
+                    <text x="305" y="147" font-family="Inter" font-size="7" fill="white" text-anchor="middle" font-weight="600">A+</text>
+                    <rect x="345" y="135" width="30" height="16" rx="3" fill="#10b981"/>
+                    <text x="360" y="147" font-family="Inter" font-size="7" fill="white" text-anchor="middle" font-weight="600">A+</text>
+                    <rect x="395" y="135" width="30" height="16" rx="3" fill="#f59e0b"/>
+                    <text x="410" y="147" font-family="Inter" font-size="7" fill="white" text-anchor="middle" font-weight="600">B+</text>
+
+                    <!-- Certification Tracker -->
+                    <text x="25" y="175" font-family="Inter" font-size="9" fill="#334155" font-weight="700">Certification Status</text>
+                    <rect x="25" y="182" width="120" height="42" rx="6" fill="white" stroke="#e2e8f0"/>
+                    <text x="85" y="196" font-family="Inter" font-size="7" fill="#94a3b8" text-anchor="middle" font-weight="600">VALID</text>
+                    <text x="85" y="214" font-family="Inter" font-size="16" fill="#10b981" text-anchor="middle" font-weight="800">142</text>
+
+                    <rect x="155" y="182" width="120" height="42" rx="6" fill="white" stroke="#e2e8f0"/>
+                    <text x="215" y="196" font-family="Inter" font-size="7" fill="#94a3b8" text-anchor="middle" font-weight="600">EXPIRING SOON</text>
+                    <text x="215" y="214" font-family="Inter" font-size="16" fill="#f59e0b" text-anchor="middle" font-weight="800">23</text>
+
+                    <rect x="285" y="182" width="120" height="42" rx="6" fill="white" stroke="#e2e8f0"/>
+                    <text x="345" y="196" font-family="Inter" font-size="7" fill="#94a3b8" text-anchor="middle" font-weight="600">EXPIRED</text>
+                    <text x="345" y="214" font-family="Inter" font-size="16" fill="#f43f5e" text-anchor="middle" font-weight="800">8</text>
+
+                    <!-- Completion Progress -->
+                    <text x="25" y="245" font-family="Inter" font-size="9" fill="#334155" font-weight="700">Annual Training Completion</text>
+                    <rect x="25" y="252" width="395" height="14" rx="4" fill="#f1f5f9"/>
+                    <rect x="25" y="252" width="300" height="14" rx="4" fill="url(#trainGrad)"/>
+                    <text x="330" y="263" font-family="Inter" font-size="8" fill="#ec4899" font-weight="700">76%</text>
+                    <defs><linearGradient id="trainGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#ec4899"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient></defs>
+
+                    <!-- Upcoming trainings -->
+                    <text x="25" y="282" font-family="Inter" font-size="7" fill="#64748b">Next: Fire Safety Drill (Mar 15) | First Aid Refresher (Mar 22) | ISO 45001 Audit Prep (Apr 1)</text>
+                </svg>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="key-stats">
+    <div class="container">
+        <div class="stats-row">
+            <div><h3>340</h3><p>Employees Tracked</p></div>
+            <div><h3>52</h3><p>Training Programs</p></div>
+            <div><h3>76%</h3><p>Annual Completion</p></div>
+            <div><h3>173</h3><p>Active Certifications</p></div>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="analytics">
+    <div class="container">
+        <div class="section-header">
+            <span class="badge badge-mod">Analytics</span>
+            <h2>Workforce Competency Intelligence</h2>
+            <p>Monitor training completion, skill gaps, certification status, and department readiness with real-time dashboards.</p>
+        </div>
+        <div class="analytics-grid">
+            <div class="analytics-card">
+                <h4>Training Completion by Department</h4>
+                <p class="card-sub">Annual training program completion rates</p>
+                <svg viewBox="0 0 400 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Horizontal bar chart -->
+                    <text x="90" y="30" font-family="Inter" font-size="9" fill="#334155" text-anchor="end">Operations</text>
+                    <rect x="95" y="18" width="280" height="18" rx="4" fill="#f1f5f9"/>
+                    <rect x="95" y="18" width="238" height="18" rx="4" fill="#ec4899"/>
+                    <text x="340" y="31" font-family="Inter" font-size="9" fill="#334155" font-weight="600">85%</text>
+
+                    <text x="90" y="58" font-family="Inter" font-size="9" fill="#334155" text-anchor="end">Engineering</text>
+                    <rect x="95" y="46" width="280" height="18" rx="4" fill="#f1f5f9"/>
+                    <rect x="95" y="46" width="218" height="18" rx="4" fill="#8b5cf6"/>
+                    <text x="320" y="59" font-family="Inter" font-size="9" fill="#334155" font-weight="600">78%</text>
+
+                    <text x="90" y="86" font-family="Inter" font-size="9" fill="#334155" text-anchor="end">HSE</text>
+                    <rect x="95" y="74" width="280" height="18" rx="4" fill="#f1f5f9"/>
+                    <rect x="95" y="74" width="263" height="18" rx="4" fill="#10b981"/>
+                    <text x="365" y="87" font-family="Inter" font-size="9" fill="#334155" font-weight="600">94%</text>
+
+                    <text x="90" y="114" font-family="Inter" font-size="9" fill="#334155" text-anchor="end">Quality</text>
+                    <rect x="95" y="102" width="280" height="18" rx="4" fill="#f1f5f9"/>
+                    <rect x="95" y="102" width="196" height="18" rx="4" fill="#f59e0b"/>
+                    <text x="298" y="115" font-family="Inter" font-size="9" fill="#334155" font-weight="600">70%</text>
+
+                    <text x="90" y="142" font-family="Inter" font-size="9" fill="#334155" text-anchor="end">Admin</text>
+                    <rect x="95" y="130" width="280" height="18" rx="4" fill="#f1f5f9"/>
+                    <rect x="95" y="130" width="168" height="18" rx="4" fill="#06b6d4"/>
+                    <text x="270" y="143" font-family="Inter" font-size="9" fill="#334155" font-weight="600">60%</text>
+
+                    <text x="90" y="170" font-family="Inter" font-size="9" fill="#334155" text-anchor="end">Maintenance</text>
+                    <rect x="95" y="158" width="280" height="18" rx="4" fill="#f1f5f9"/>
+                    <rect x="95" y="158" width="230" height="18" rx="4" fill="#f97316"/>
+                    <text x="332" y="171" font-family="Inter" font-size="9" fill="#334155" font-weight="600">82%</text>
+                </svg>
+            </div>
+            <div class="analytics-card">
+                <h4>Skill Gap Analysis</h4>
+                <p class="card-sub">Required vs actual competency levels by skill area</p>
+                <svg viewBox="0 0 400 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Grouped bars: Required (light) vs Actual (dark) -->
+                    <line x1="60" y1="170" x2="380" y2="170" stroke="#e2e8f0" stroke-width="1"/>
+                    <!-- Safety -->
+                    <rect x="75" y="50" width="16" height="120" rx="3" fill="#ec4899" opacity=".25"/>
+                    <rect x="93" y="65" width="16" height="105" rx="3" fill="#ec4899"/>
+                    <text x="92" y="185" font-family="Inter" font-size="8" fill="#64748b" text-anchor="middle">Safety</text>
+                    <!-- Quality -->
+                    <rect x="135" y="40" width="16" height="130" rx="3" fill="#8b5cf6" opacity=".25"/>
+                    <rect x="153" y="80" width="16" height="90" rx="3" fill="#8b5cf6"/>
+                    <text x="152" y="185" font-family="Inter" font-size="8" fill="#64748b" text-anchor="middle">Quality</text>
+                    <!-- Technical -->
+                    <rect x="195" y="30" width="16" height="140" rx="3" fill="#3b82f6" opacity=".25"/>
+                    <rect x="213" y="55" width="16" height="115" rx="3" fill="#3b82f6"/>
+                    <text x="212" y="185" font-family="Inter" font-size="8" fill="#64748b" text-anchor="middle">Tech</text>
+                    <!-- Leadership -->
+                    <rect x="255" y="60" width="16" height="110" rx="3" fill="#10b981" opacity=".25"/>
+                    <rect x="273" y="95" width="16" height="75" rx="3" fill="#10b981"/>
+                    <text x="272" y="185" font-family="Inter" font-size="8" fill="#64748b" text-anchor="middle">Leader.</text>
+                    <!-- Compliance -->
+                    <rect x="315" y="45" width="16" height="125" rx="3" fill="#f59e0b" opacity=".25"/>
+                    <rect x="333" y="60" width="16" height="110" rx="3" fill="#f59e0b"/>
+                    <text x="332" y="185" font-family="Inter" font-size="8" fill="#64748b" text-anchor="middle">Compliance</text>
+                    <!-- Legend -->
+                    <rect x="110" y="8" width="10" height="10" rx="2" fill="#ec4899" opacity=".25"/>
+                    <text x="124" y="17" font-family="Inter" font-size="8" fill="#64748b">Required</text>
+                    <rect x="175" y="8" width="10" height="10" rx="2" fill="#ec4899"/>
+                    <text x="189" y="17" font-family="Inter" font-size="8" fill="#64748b">Actual</text>
+                </svg>
+            </div>
+            <div class="analytics-card full">
+                <h4>Monthly Training Activity</h4>
+                <p class="card-sub">Sessions conducted and employees trained — 12-month trend</p>
+                <svg viewBox="0 0 800 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <line x1="50" y1="150" x2="770" y2="150" stroke="#e2e8f0" stroke-width="1"/>
+                    <line x1="50" y1="110" x2="770" y2="110" stroke="#f1f5f9" stroke-width="1" stroke-dasharray="4 3"/>
+                    <line x1="50" y1="70" x2="770" y2="70" stroke="#f1f5f9" stroke-width="1" stroke-dasharray="4 3"/>
+                    <line x1="50" y1="30" x2="770" y2="30" stroke="#f1f5f9" stroke-width="1" stroke-dasharray="4 3"/>
+                    <text x="42" y="153" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="end">0</text>
+                    <text x="42" y="113" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="end">20</text>
+                    <text x="42" y="73" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="end">40</text>
+                    <text x="42" y="33" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="end">60</text>
+                    <!-- Sessions bars -->
+                    <rect x="62" y="90" width="22" height="60" rx="3" fill="#ec4899" opacity=".75"/>
+                    <rect x="122" y="80" width="22" height="70" rx="3" fill="#ec4899" opacity=".75"/>
+                    <rect x="182" y="70" width="22" height="80" rx="3" fill="#ec4899" opacity=".75"/>
+                    <rect x="242" y="95" width="22" height="55" rx="3" fill="#ec4899" opacity=".75"/>
+                    <rect x="302" y="85" width="22" height="65" rx="3" fill="#ec4899" opacity=".75"/>
+                    <rect x="362" y="60" width="22" height="90" rx="3" fill="#ec4899" opacity=".75"/>
+                    <rect x="422" y="75" width="22" height="75" rx="3" fill="#ec4899" opacity=".75"/>
+                    <rect x="482" y="100" width="22" height="50" rx="3" fill="#ec4899" opacity=".75"/>
+                    <rect x="542" y="65" width="22" height="85" rx="3" fill="#ec4899" opacity=".75"/>
+                    <rect x="602" y="50" width="22" height="100" rx="3" fill="#ec4899" opacity=".75"/>
+                    <rect x="662" y="55" width="22" height="95" rx="3" fill="#ec4899" opacity=".75"/>
+                    <rect x="722" y="45" width="22" height="105" rx="3" fill="#ec4899" opacity=".75"/>
+                    <!-- Employees line -->
+                    <polyline points="73,85 133,72 193,60 253,88 313,78 373,48 433,65 493,92 553,55 613,40 673,45 733,35" stroke="#8b5cf6" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                    <circle cx="73" cy="85" r="3" fill="#8b5cf6"/><circle cx="133" cy="72" r="3" fill="#8b5cf6"/>
+                    <circle cx="193" cy="60" r="3" fill="#8b5cf6"/><circle cx="253" cy="88" r="3" fill="#8b5cf6"/>
+                    <circle cx="313" cy="78" r="3" fill="#8b5cf6"/><circle cx="373" cy="48" r="3" fill="#8b5cf6"/>
+                    <circle cx="433" cy="65" r="3" fill="#8b5cf6"/><circle cx="493" cy="92" r="3" fill="#8b5cf6"/>
+                    <circle cx="553" cy="55" r="3" fill="#8b5cf6"/><circle cx="613" cy="40" r="3" fill="#8b5cf6"/>
+                    <circle cx="673" cy="45" r="3" fill="#8b5cf6"/><circle cx="733" cy="35" r="3" fill="#8b5cf6"/>
+                    <!-- X-axis -->
+                    <text x="73" y="165" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="middle">Jan</text>
+                    <text x="193" y="165" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="middle">Mar</text>
+                    <text x="313" y="165" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="middle">May</text>
+                    <text x="433" y="165" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="middle">Jul</text>
+                    <text x="553" y="165" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="middle">Sep</text>
+                    <text x="673" y="165" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="middle">Nov</text>
+                    <!-- Legend -->
+                    <rect x="300" y="2" width="10" height="10" rx="2" fill="#ec4899" opacity=".75"/>
+                    <text x="314" y="11" font-family="Inter" font-size="8" fill="#64748b">Sessions</text>
+                    <rect x="370" y="2" width="10" height="10" rx="2" fill="#8b5cf6"/>
+                    <text x="384" y="11" font-family="Inter" font-size="8" fill="#64748b">Employees Trained</text>
+                </svg>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section section-alt" id="workflow">
+    <div class="container">
+        <div class="section-header">
+            <span class="badge badge-mod">Workflow</span>
+            <h2>End-to-End Training Lifecycle</h2>
+            <p>From needs identification through delivery, assessment, and certification tracking — every step is managed and auditable.</p>
+        </div>
+        <div class="workflow-visual">
+            <svg viewBox="0 0 900 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="20" y="50" width="860" height="80" rx="10" fill="rgba(236,72,153,.04)" stroke="#ec4899" stroke-width="1" stroke-dasharray="6 3"/>
+                <!-- Nodes -->
+                <circle cx="100" cy="90" r="28" fill="white" stroke="#ec4899" stroke-width="2.5"/>
+                <text x="100" y="86" font-family="Inter" font-size="14" fill="#ec4899" text-anchor="middle" font-weight="800">1</text>
+                <text x="100" y="98" font-family="Inter" font-size="7" fill="#64748b" text-anchor="middle">Identify</text>
+                <text x="100" y="42" font-family="Inter" font-size="8" fill="#334155" text-anchor="middle" font-weight="600">Needs Analysis</text>
+                <path d="M128,90 L212,90" stroke="#ec4899" stroke-width="2" marker-end="url(#trnArr1)"/>
+
+                <circle cx="240" cy="90" r="28" fill="white" stroke="#8b5cf6" stroke-width="2.5"/>
+                <text x="240" y="86" font-family="Inter" font-size="14" fill="#8b5cf6" text-anchor="middle" font-weight="800">2</text>
+                <text x="240" y="98" font-family="Inter" font-size="7" fill="#64748b" text-anchor="middle">Plan</text>
+                <text x="240" y="42" font-family="Inter" font-size="8" fill="#334155" text-anchor="middle" font-weight="600">Program Design</text>
+                <path d="M268,90 L352,90" stroke="#8b5cf6" stroke-width="2" marker-end="url(#trnArr2)"/>
+
+                <circle cx="380" cy="90" r="28" fill="white" stroke="#3b82f6" stroke-width="2.5"/>
+                <text x="380" y="86" font-family="Inter" font-size="14" fill="#3b82f6" text-anchor="middle" font-weight="800">3</text>
+                <text x="380" y="98" font-family="Inter" font-size="7" fill="#64748b" text-anchor="middle">Schedule</text>
+                <text x="380" y="42" font-family="Inter" font-size="8" fill="#334155" text-anchor="middle" font-weight="600">Session Planning</text>
+                <path d="M408,90 L492,90" stroke="#3b82f6" stroke-width="2" marker-end="url(#trnArr3)"/>
+
+                <circle cx="520" cy="90" r="28" fill="white" stroke="#f59e0b" stroke-width="2.5"/>
+                <text x="520" y="86" font-family="Inter" font-size="14" fill="#f59e0b" text-anchor="middle" font-weight="800">4</text>
+                <text x="520" y="98" font-family="Inter" font-size="7" fill="#64748b" text-anchor="middle">Deliver</text>
+                <text x="520" y="42" font-family="Inter" font-size="8" fill="#334155" text-anchor="middle" font-weight="600">Training Delivery</text>
+                <path d="M548,90 L632,90" stroke="#f59e0b" stroke-width="2" marker-end="url(#trnArr4)"/>
+
+                <circle cx="660" cy="90" r="28" fill="white" stroke="#06b6d4" stroke-width="2.5"/>
+                <text x="660" y="86" font-family="Inter" font-size="14" fill="#06b6d4" text-anchor="middle" font-weight="800">5</text>
+                <text x="660" y="98" font-family="Inter" font-size="7" fill="#64748b" text-anchor="middle">Assess</text>
+                <text x="660" y="42" font-family="Inter" font-size="8" fill="#334155" text-anchor="middle" font-weight="600">Evaluation</text>
+                <path d="M688,90 L772,90" stroke="#06b6d4" stroke-width="2" marker-end="url(#trnArr5)"/>
+
+                <circle cx="800" cy="90" r="28" fill="#10b981" stroke="#10b981" stroke-width="2.5"/>
+                <text x="800" y="86" font-family="Inter" font-size="14" fill="white" text-anchor="middle" font-weight="800">6</text>
+                <text x="800" y="98" font-family="Inter" font-size="7" fill="white" text-anchor="middle">Certify</text>
+                <text x="800" y="42" font-family="Inter" font-size="8" fill="#334155" text-anchor="middle" font-weight="600">Certification</text>
+
+                <!-- Recertification loop -->
+                <path d="M800,118 C800,160 660,160 660,118" stroke="#f43f5e" stroke-width="1.5" stroke-dasharray="4 2" fill="none" marker-end="url(#trnRecert)"/>
+                <text x="730" y="168" font-family="Inter" font-size="7" fill="#f43f5e" text-anchor="middle">Recertification</text>
+
+                <defs>
+                    <marker id="trnArr1" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#ec4899"/></marker>
+                    <marker id="trnArr2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#8b5cf6"/></marker>
+                    <marker id="trnArr3" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#3b82f6"/></marker>
+                    <marker id="trnArr4" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#f59e0b"/></marker>
+                    <marker id="trnArr5" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#06b6d4"/></marker>
+                    <marker id="trnRecert" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#f43f5e"/></marker>
+                </defs>
+            </svg>
+        </div>
+        <div class="workflow-stages">
+            <div class="wf-stage">
+                <div class="wf-num">1</div>
+                <h4>Needs Analysis</h4>
+                <p>Identify skill gaps from audits, MOCs, incidents, or competency assessments</p>
+            </div>
+            <div class="wf-stage">
+                <div class="wf-num">2</div>
+                <h4>Program Design</h4>
+                <p>Create training programs with objectives, materials, and assessment criteria</p>
+            </div>
+            <div class="wf-stage">
+                <div class="wf-num">3</div>
+                <h4>Session Planning</h4>
+                <p>Schedule sessions, assign trainers, invite participants, and book resources</p>
+            </div>
+            <div class="wf-stage">
+                <div class="wf-num">4</div>
+                <h4>Delivery & Assessment</h4>
+                <p>Conduct training with attendance tracking and post-training evaluation</p>
+            </div>
+            <div class="wf-stage">
+                <div class="wf-num">5</div>
+                <h4>Certification</h4>
+                <p>Issue certifications, track expiry dates, and schedule recertification</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="features">
+    <div class="container">
+        <div class="section-header center">
+            <span class="badge badge-mod">Features</span>
+            <h2>Complete Training Ecosystem</h2>
+            <p>From skills tracking to certification management, everything you need to build and maintain a competent workforce.</p>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <svg fill="none" stroke="#ec4899" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
+                </div>
+                <h4>Competency Matrix</h4>
+                <p>Visual skill-level grid mapping employees against required competencies with color-coded proficiency ratings.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <svg fill="none" stroke="#ec4899" stroke-width="2" viewBox="0 0 24 24"><path d="M12 14l9-5-9-5-9 5 9 5z"/><path d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
+                </div>
+                <h4>Training Programs</h4>
+                <p>Design structured programs with modules, learning objectives, prerequisites, and assessment criteria for each skill area.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <svg fill="none" stroke="#ec4899" stroke-width="2" viewBox="0 0 24 24"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                </div>
+                <h4>Session Scheduling</h4>
+                <p>Plan training sessions with calendar integration, resource booking, trainer assignment, and automated participant notifications.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <svg fill="none" stroke="#ec4899" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
+                </div>
+                <h4>Certification Tracking</h4>
+                <p>Track certifications with expiry alerts, renewal reminders, and automated recertification scheduling before lapse.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <svg fill="none" stroke="#ec4899" stroke-width="2" viewBox="0 0 24 24"><path d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                </div>
+                <h4>Gap Analysis</h4>
+                <p>Identify and visualize skill gaps between required and actual competency levels with targeted training recommendations.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <svg fill="none" stroke="#ec4899" stroke-width="2" viewBox="0 0 24 24"><path d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                </div>
+                <h4>Compliance Reporting</h4>
+                <p>Generate ISO-ready training records, audit-trail reports, and regulatory compliance evidence with one click.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section section-alt" id="integrations">
+    <div class="container">
+        <div class="section-header">
+            <span class="badge badge-mod">Integrations</span>
+            <h2>Training Connects Everything</h2>
+            <p>Training needs flow in from audits, incidents, MOCs, and risk assessments — ensuring your workforce stays prepared.</p>
+        </div>
+        <div class="integration-layout">
+            <div class="integration-list">
+                <div class="int-item">
+                    <div class="int-dot" style="background:#6366f1"></div>
+                    <div><h4>Management of Change</h4><p>MOC impact analysis auto-generates training requirements for affected staff before changes go live.</p></div>
+                </div>
+                <div class="int-item">
+                    <div class="int-dot" style="background:#10b981"></div>
+                    <div><h4>Internal Audits</h4><p>Audit findings trigger competency-based training assignments to address identified gaps.</p></div>
+                </div>
+                <div class="int-item">
+                    <div class="int-dot" style="background:#f43f5e"></div>
+                    <div><h4>Incident Management</h4><p>Incident investigations identify training needs and create targeted remediation programs.</p></div>
+                </div>
+                <div class="int-item">
+                    <div class="int-dot" style="background:#8b5cf6"></div>
+                    <div><h4>CAPA Module</h4><p>Corrective actions requiring retraining are linked to specific training programs with deadlines.</p></div>
+                </div>
+                <div class="int-item">
+                    <div class="int-dot" style="background:#3b82f6"></div>
+                    <div><h4>Risk Management</h4><p>Risk mitigation plans identify training as a control measure and track completion.</p></div>
+                </div>
+            </div>
+            <div class="int-svg-wrap">
+                <svg viewBox="0 0 400 350" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="200" cy="175" r="50" fill="white" stroke="#ec4899" stroke-width="3"/>
+                    <text x="200" y="170" font-family="Inter" font-size="12" fill="#ec4899" text-anchor="middle" font-weight="800">Training</text>
+                    <text x="200" y="186" font-family="Inter" font-size="8" fill="#64748b" text-anchor="middle">Skills Hub</text>
+
+                    <line x1="200" y1="125" x2="200" y2="55" stroke="#6366f1" stroke-width="1.5" stroke-dasharray="4 2"/>
+                    <circle cx="200" cy="40" r="24" fill="white" stroke="#6366f1" stroke-width="2"/>
+                    <text x="200" y="44" font-family="Inter" font-size="8" fill="#6366f1" text-anchor="middle" font-weight="600">MOC</text>
+
+                    <line x1="247" y1="145" x2="320" y2="85" stroke="#10b981" stroke-width="1.5" stroke-dasharray="4 2"/>
+                    <circle cx="335" cy="75" r="24" fill="white" stroke="#10b981" stroke-width="2"/>
+                    <text x="335" y="79" font-family="Inter" font-size="8" fill="#10b981" text-anchor="middle" font-weight="600">Audit</text>
+
+                    <line x1="250" y1="185" x2="325" y2="220" stroke="#f43f5e" stroke-width="1.5" stroke-dasharray="4 2"/>
+                    <circle cx="340" cy="230" r="24" fill="white" stroke="#f43f5e" stroke-width="2"/>
+                    <text x="340" y="234" font-family="Inter" font-size="7" fill="#f43f5e" text-anchor="middle" font-weight="600">Incident</text>
+
+                    <line x1="150" y1="185" x2="80" y2="220" stroke="#8b5cf6" stroke-width="1.5" stroke-dasharray="4 2"/>
+                    <circle cx="65" cy="230" r="24" fill="white" stroke="#8b5cf6" stroke-width="2"/>
+                    <text x="65" y="234" font-family="Inter" font-size="8" fill="#8b5cf6" text-anchor="middle" font-weight="600">CAPA</text>
+
+                    <line x1="153" y1="145" x2="80" y2="85" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="4 2"/>
+                    <circle cx="65" cy="75" r="24" fill="white" stroke="#3b82f6" stroke-width="2"/>
+                    <text x="65" y="79" font-family="Inter" font-size="8" fill="#3b82f6" text-anchor="middle" font-weight="600">Risk</text>
+
+                    <line x1="200" y1="225" x2="200" y2="295" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4 2"/>
+                    <circle cx="200" cy="310" r="24" fill="white" stroke="#f59e0b" stroke-width="2"/>
+                    <text x="200" y="314" font-family="Inter" font-size="8" fill="#f59e0b" text-anchor="middle" font-weight="600">HSE</text>
+                </svg>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mod-cta" id="contact">
+    <div class="container">
+        <h2>Ready to Build a Competent Workforce?</h2>
+        <p>See how Next Level Training Management helps organizations track skills, manage certifications, and close competency gaps.</p>
+        <div class="cta-actions">
+            <a href="#" class="btn btn-white">Schedule a Demo</a>
+            <a href="../NextLevel-Product-Brochure.html#modules" class="btn btn-ghost">Explore All Modules</a>
+        </div>
+    </div>
+</section>
+
+<footer class="footer">
+    <div class="container">
+        <span>&copy; 2026 Think Prox LLC. All rights reserved.</span>
+        <div style="display:flex;gap:20px">
+            <a href="mailto:nextlevel@thinkprox.com">nextlevel@thinkprox.com</a>
+            <a href="tel:+16094558483">+1 609 455 8483</a>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>

@@ -48,6 +48,9 @@ namespace GRC.MOC
         Task SendForApproval(SendMOCForApprovalInput input);
         Task<WorkflowDefinitionDto> GetMOCWorkflowDefinition(int mocId);
 
+        Task UpdateImplementeeSignature(int mocId, string implementeeSignature);
+        Task<List<ActivityHistoryDto>> GetMOCActivityHistory(int mocId);
+
         // Analytics Methods
         Task<IEnumerable<dynamic>> MOCCountByStatus();
         Task<IEnumerable<dynamic>> MOCCountByDepartment();

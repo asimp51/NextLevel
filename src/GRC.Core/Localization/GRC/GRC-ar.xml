@@ -957,6 +957,12 @@
 		<text name="NoActivityHistory">لم يتم العثور على سجل نشاط</text>
 		<text name="LoadingActivityHistory">جاري تحميل سجل النشاط</text>
 		<text name="FailedToLoadActivityHistory">فشل تحميل سجل النشاط</text>
+		<text name="MOCCreated">تم إنشاء طلب التغيير</text>
+		<text name="MOCUpdated">تم تحديث طلب التغيير</text>
+		<text name="MOCDeleted">تم حذف طلب التغيير</text>
+		<text name="MOCChanged">تم تغيير طلب التغيير</text>
+		<text name="AssignedToWorkflow">تم التعيين في سير العمل</text>
+		<text name="PendingActivation">في انتظار التفعيل</text>
 		<text name="RecentActivity">النشاط الحديث</text>
 		<text name="ProjectFileFileName">اسم ملف المشروع</text>
 		<text name="PickProjectFile">اختر ملف المشروع</text>
@@ -9488,6 +9494,7 @@
 		<text name="ImplementationResponsibility">مسؤولية التنفيذ</text>
 		<text name="SelectImplementationResponsibility">اختر مسؤولية التنفيذ</text>
 		<text name="SelectPersonsResponsibleForImplementingThisMOC">اختر الأشخاص المسؤولين عن تنفيذ هذا التغيير</text>
+		<text name="PleaseAssignImplementationResponsibilityBeforeApproving">يرجى تعيين مسؤولية التنفيذ قبل الموافقة</text>
 		<text name="AddTask">إضافة مهمة</text>
 		<text name="DocumentsVault">خزنة المستندات</text>
 		
@@ -9532,8 +9539,11 @@
 		<text name="OJT">تدريب أثناء العمل</text>
 		<text name="Classroom">صف دراسي</text>
 		<text name="ApproxNumberofTrainees">عدد المتدربين التقريبي</text>
-		
+		<text name="ApproxParticipantsCount">عدد المشاركين التقريبي</text>
+		<text name="EstimatedDurationInHrs">المدة المقدرة (بالساعات)</text>
 		<text name="AdditionalNotesMD">ملاحظات إضافية</text>
+		<text name="AddNotes">إضافة ملاحظات</text>
+		<text name="HideNotes">إخفاء الملاحظات</text>
 		<text name="RemoveTraining">حذف التدريب</text>
 		<text name="AddAnotherTraining">إضافة تدريب آخر</text>
 		<text name="DocumentationUpdatesRequired">تحديثات المستندات المطلوبة</text>

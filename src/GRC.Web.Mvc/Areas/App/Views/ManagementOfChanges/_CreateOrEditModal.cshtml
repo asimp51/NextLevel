@@ -149,6 +149,11 @@
                             <i class="fa fa-archive"></i> @L("DocumentsVault")
                         </a>
                     </li>
+                    <li class="nav-item" id="activity-history-tab-item" style="@showAfterSave">
+                        <a class="nav-link" id="activity-history-tab" data-toggle="tab" href="#activityHistory" role="tab">
+                            <i class="fa fa-history"></i> @L("ActivityHistory")
+                        </a>
+                    </li>
                 </ul>
 
                 <!-- Tab Content -->
@@ -776,6 +781,30 @@
                         <i class="fas fa-spinner fa-spin fa-2x text-muted"></i>
                         <p class="text-muted mt-2">@L("Loading")</p>
                     </div>
+                </div>
+            </div>
+
+            <!-- Activity History Tab -->
+            <div class="tab-pane fade" id="activityHistory" role="tabpanel">
+                <div class="p-3">
+                    <table class="table table-sm table-hover w-100">
+                        <thead>
+                            <tr>
+                                <th width="20%">@L("Date")</th>
+                                <th width="20%">@L("User")</th>
+                                <th width="30%">@L("Activity")</th>
+                                <th width="30%">@L("Details")</th>
+                            </tr>
+                        </thead>
+                        <tbody id="mocActivityHistoryBody">
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">
+                                    <i class="fas fa-history fa-2x mb-2 d-block"></i>
+                                    @L("NoActivityHistory")
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
             </div>
 

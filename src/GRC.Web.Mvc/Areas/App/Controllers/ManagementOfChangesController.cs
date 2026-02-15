@@ -438,6 +438,7 @@ namespace GRC.Web.Areas.App.Controllers
             bool isCurrentUserActiveApprover = false;
             bool hasCurrentUserAlreadyActed = false;
             bool isWorkflowComplete = false;
+            bool isLastApprover = false;
             string waitingForUserName = null;
             int currentUserWorkflowId = 0;
 
@@ -471,6 +472,12 @@ namespace GRC.Web.Areas.App.Controllers
                         else if (currentUserWorkflow.ActivateFlow == true)
                         {
                             isCurrentUserActiveApprover = true;
+
+                            // Check if this is the last approver (no other pending steps remain besides current user)
+                            var remainingPendingSteps = allWorkflows?
+                                .Where(w => (w.Status == null || w.Status == 0) && w.UserId != AbpSession.UserId)
+                                .ToList();
+                            isLastApprover = remainingPendingSteps == null || !remainingPendingSteps.Any();
                         }
                         else
                         {
@@ -489,6 +496,9 @@ namespace GRC.Web.Areas.App.Controllers
                     }
                 }
             }
+
+            // Load user list for Implementation Responsibility dropdown
+            var projectFileUserList = await _managementOfChangesAppService.UserListWithDepartment();
 
             var viewModel = new MOCApprovalReportViewModel
             {
@@ -513,7 +523,9 @@ namespace GRC.Web.Areas.App.Controllers
                 HasCurrentUserAlreadyActed = hasCurrentUserAlreadyActed,
                 IsWorkflowComplete = isWorkflowComplete,
                 WaitingForUserName = waitingForUserName,
-                CurrentUserWorkflowId = currentUserWorkflowId
+                CurrentUserWorkflowId = currentUserWorkflowId,
+                IsLastApprover = isLastApprover,
+                ProjectFileUserList = projectFileUserList
             };
 
             return PartialView("_MOCApprovalReportModal", viewModel);
@@ -635,6 +647,13 @@ namespace GRC.Web.Areas.App.Controllers
         {
             var result = await _managementOfChangesAppService.DeleteMOCDocument(fileUrl);
             return Json(new { success = result });
+        }
+
+        [HttpPost]
+        public async Task<JsonResult> UpdateImplementeeSignature(int mocId, string implementeeSignature)
+        {
+            await _managementOfChangesAppService.UpdateImplementeeSignature(mocId, implementeeSignature);
+            return Json(new { success = true });
         }
 
         public async Task<IActionResult> ViewFile(string url, string ext)

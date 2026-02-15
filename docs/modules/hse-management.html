@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HSE Management — Next Level</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #0f172a; --primary-light: #1e293b;
+            --accent: #3b82f6; --accent-light: #60a5fa; --accent-dark: #2563eb;
+            --emerald: #10b981; --amber: #f59e0b; --rose: #f43f5e;
+            --violet: #8b5cf6; --cyan: #06b6d4; --orange: #f97316;
+            --white: #ffffff;
+            --gray-50: #f8fafc; --gray-100: #f1f5f9; --gray-200: #e2e8f0; --gray-300: #cbd5e1;
+            --gray-400: #94a3b8; --gray-500: #64748b; --gray-600: #475569; --gray-700: #334155;
+            --gray-800: #1e293b; --gray-900: #0f172a;
+            --font-primary: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --radius: 16px; --radius-sm: 10px; --radius-xs: 6px;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,.05); --shadow-md: 0 4px 6px -1px rgba(0,0,0,.07), 0 2px 4px -2px rgba(0,0,0,.05);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,.08), 0 4px 6px -4px rgba(0,0,0,.04);
+            --shadow-xl: 0 20px 25px -5px rgba(0,0,0,.08), 0 8px 10px -6px rgba(0,0,0,.04);
+            --mod: #f43f5e; --mod-light: #fb7185; --mod-dark: #e11d48;
+            --mod-50: rgba(244,63,94,.06); --mod-100: rgba(244,63,94,.12);
+        }
+        html { scroll-behavior: smooth; font-size: 16px; }
+        body { font-family: var(--font-body); background: var(--white); color: var(--gray-700); line-height: 1.7; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+        h1,h2,h3,h4,h5,h6 { font-family: var(--font-primary); line-height: 1.2; } a { text-decoration: none; color: inherit; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+        .navbar { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; padding: 16px 0; background: rgba(255,255,255,.88); backdrop-filter: blur(20px); border-bottom: 1px solid var(--gray-100); }
+        .navbar .container { display: flex; align-items: center; justify-content: space-between; }
+        .logo { display: flex; align-items: center; gap: 10px; font-family: var(--font-primary); font-weight: 800; font-size: 1.35rem; color: var(--primary); }
+        .logo-img { height: 36px; width: auto; }
+        .nav-links { display: flex; gap: 28px; align-items: center; }
+        .nav-links a { font-size: .875rem; font-weight: 500; color: var(--gray-500); transition: color .2s; }
+        .nav-links a:hover { color: var(--primary); }
+        .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 24px; border-radius: 10px; font-size: .875rem; font-weight: 600; font-family: var(--font-primary); cursor: pointer; border: none; transition: all .25s ease; }
+        .btn-primary { background: linear-gradient(135deg, var(--mod), var(--mod-dark)); color: white; box-shadow: 0 4px 14px rgba(244,63,94,.35); }
+        .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(244,63,94,.45); }
+        .btn-outline { background: transparent; color: var(--gray-600); border: 1.5px solid var(--gray-200); }
+        .btn-outline:hover { border-color: var(--mod); color: var(--mod); }
+        .btn-sm { padding: 8px 18px; font-size: .8rem; border-radius: 8px; }
+        .btn-white { background: white; color: var(--primary); font-weight: 700; box-shadow: 0 4px 14px rgba(0,0,0,.12); }
+        .btn-white:hover { transform: translateY(-1px); }
+        .btn-ghost { background: transparent; color: white; border: 1.5px solid rgba(255,255,255,.2); }
+        .btn-ghost:hover { border-color: rgba(255,255,255,.5); }
+        .badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 100px; font-size: .75rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+        .badge-mod { background: var(--mod-100); color: var(--mod); }
+        .text-gradient { background: linear-gradient(135deg, var(--mod) 0%, var(--orange) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .module-hero { padding: 140px 0 80px; background: linear-gradient(180deg, var(--mod-50) 0%, var(--white) 100%); position: relative; overflow: hidden; }
+        .module-hero::before { content: ''; position: absolute; top: -100px; right: -100px; width: 500px; height: 500px; background: radial-gradient(circle, var(--mod-100) 0%, transparent 70%); }
+        .hero-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+        .breadcrumb { display: flex; align-items: center; gap: 8px; font-size: .8rem; color: var(--gray-400); margin-bottom: 20px; }
+        .breadcrumb a { color: var(--gray-500); transition: color .2s; } .breadcrumb a:hover { color: var(--mod); }
+        .breadcrumb svg { width: 14px; height: 14px; }
+        .module-hero h1 { font-size: 3rem; font-weight: 800; color: var(--primary); margin-bottom: 18px; letter-spacing: -.03em; }
+        .module-hero .lead { font-size: 1.1rem; color: var(--gray-500); margin-bottom: 28px; max-width: 500px; }
+        .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+        .hero-svg-card { background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow-xl), 0 0 60px var(--mod-100); position: relative; z-index: 2; }
+        .svg-card-header { display: flex; align-items: center; gap: 8px; padding-bottom: 14px; margin-bottom: 18px; border-bottom: 1px solid var(--gray-100); font-size: .75rem; font-weight: 600; color: var(--gray-400); }
+        .svg-card-header .dot { width: 8px; height: 8px; border-radius: 50%; }
+        .key-stats { padding: 48px 0; background: var(--primary); }
+        .stats-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 32px; text-align: center; }
+        .stats-row h3 { font-size: 2.2rem; font-weight: 800; color: white; margin-bottom: 4px; }
+        .stats-row p { font-size: .82rem; color: var(--gray-400); font-weight: 500; }
+        .section { padding: 80px 0; } .section-alt { background: var(--gray-50); }
+        .section-header { max-width: 640px; margin-bottom: 48px; }
+        .section-header.center { text-align: center; margin-left: auto; margin-right: auto; }
+        .section-header h2 { font-size: 2.2rem; font-weight: 800; color: var(--primary); margin-bottom: 12px; letter-spacing: -.02em; }
+        .section-header p { font-size: 1rem; color: var(--gray-500); }
+        .analytics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .analytics-card { background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 24px; transition: all .3s; }
+        .analytics-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+        .analytics-card h4 { font-size: .9rem; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+        .analytics-card .card-sub { font-size: .75rem; color: var(--gray-400); margin-bottom: 16px; }
+        .analytics-card.full { grid-column: 1 / -1; } .analytics-card svg { width: 100%; height: auto; }
+        .workflow-visual { background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 32px; box-shadow: var(--shadow-md); margin-bottom: 40px; }
+        .workflow-visual svg { width: 100%; height: auto; }
+        .workflow-stages { display: grid; grid-template-columns: repeat(5,1fr); gap: 16px; }
+        .wf-stage { padding: 20px; background: var(--gray-50); border: 1px solid var(--gray-100); border-radius: var(--radius-sm); text-align: center; position: relative; }
+        .wf-stage::after { content: ''; position: absolute; right: -11px; top: 50%; transform: translateY(-50%); width: 0; height: 0; border-top: 8px solid transparent; border-bottom: 8px solid transparent; border-left: 8px solid var(--mod-light); }
+        .wf-stage:last-child::after { display: none; }
+        .wf-num { width: 32px; height: 32px; background: linear-gradient(135deg, var(--mod), var(--orange)); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: .8rem; font-weight: 700; margin: 0 auto 10px; }
+        .wf-stage h4 { font-size: .85rem; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+        .wf-stage p { font-size: .75rem; color: var(--gray-500); line-height: 1.5; }
+        .features-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
+        .feature-card { padding: 24px; background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); transition: all .3s; }
+        .feature-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+        .feature-icon { width: 42px; height: 42px; background: var(--mod-100); border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
+        .feature-icon svg { width: 22px; height: 22px; }
+        .feature-card h4 { font-size: .95rem; font-weight: 700; color: var(--primary); margin-bottom: 6px; }
+        .feature-card p { font-size: .82rem; color: var(--gray-500); line-height: 1.6; }
+        .integration-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+        .integration-list { display: flex; flex-direction: column; gap: 14px; }
+        .int-item { display: flex; align-items: flex-start; gap: 14px; padding: 16px 20px; background: var(--gray-50); border: 1px solid var(--gray-100); border-radius: var(--radius-sm); transition: all .3s; }
+        .int-item:hover { background: var(--white); box-shadow: var(--shadow-md); }
+        .int-dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+        .int-item h4 { font-size: .85rem; font-weight: 700; color: var(--primary); margin-bottom: 2px; }
+        .int-item p { font-size: .78rem; color: var(--gray-500); }
+        .int-svg-wrap { background: var(--white); border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 28px; box-shadow: var(--shadow-md); }
+        .mod-cta { padding: 80px 0; background: linear-gradient(135deg, var(--primary), var(--primary-light), #1a2744); text-align: center; position: relative; overflow: hidden; }
+        .mod-cta::before { content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 500px; height: 500px; background: radial-gradient(circle, var(--mod-100) 0%, transparent 70%); }
+        .mod-cta h2 { font-size: 2.4rem; font-weight: 800; color: white; margin-bottom: 14px; position: relative; z-index: 2; }
+        .mod-cta p { font-size: 1rem; color: var(--gray-400); margin-bottom: 32px; max-width: 480px; margin-left: auto; margin-right: auto; position: relative; z-index: 2; }
+        .cta-actions { display: flex; gap: 14px; justify-content: center; position: relative; z-index: 2; }
+        .footer { background: var(--gray-900); padding: 32px 0; color: var(--gray-500); }
+        .footer .container { display: flex; justify-content: space-between; align-items: center; font-size: .8rem; }
+        .footer a { color: var(--gray-400); transition: color .2s; } .footer a:hover { color: white; }
+        @media (max-width: 1024px) { .hero-layout { grid-template-columns: 1fr; } .hero-svg-card { max-width: 500px; } .analytics-grid { grid-template-columns: 1fr; } .integration-layout { grid-template-columns: 1fr; } .features-grid { grid-template-columns: repeat(2,1fr); } }
+        @media (max-width: 768px) { .nav-links { display: none; } .module-hero { padding: 120px 0 60px; } .module-hero h1 { font-size: 2.2rem; } .section-header h2 { font-size: 1.8rem; } .stats-row { grid-template-columns: repeat(2,1fr); gap: 20px; } .features-grid { grid-template-columns: 1fr; } .workflow-stages { grid-template-columns: repeat(2,1fr); } .wf-stage::after { display: none; } }
+    </style>
+</head>
+<body>
+
+<nav class="navbar"><div class="container"><a href="../NextLevel-Product-Brochure.html" class="logo"><img src="../assets/logo.jpeg" alt="Next Level" class="logo-img"></a><div class="nav-links"><a href="../NextLevel-Product-Brochure.html#modules">All Modules</a><a href="#analytics">Analytics</a><a href="#workflow">Workflow</a><a href="#features">Features</a><a href="#integrations">Integrations</a><a href="#contact" class="btn btn-primary btn-sm">Request a Demo</a></div></div></nav>
+
+<section class="module-hero">
+    <div class="container">
+        <div class="hero-layout">
+            <div>
+                <div class="breadcrumb">
+                    <a href="../NextLevel-Product-Brochure.html">Home</a>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+                    <a href="../NextLevel-Product-Brochure.html#modules">Modules</a>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+                    <span style="color:var(--mod)">HSE Management</span>
+                </div>
+                <span class="badge badge-mod">HSE Module</span>
+                <h1 style="margin-top:14px">Protect People &<br><span class="text-gradient">The Environment</span></h1>
+                <p class="lead">Comprehensive Health, Safety, and Environment management with hazard identification, environmental aspect tracking, legal compliance, and proactive risk controls.</p>
+                <div class="hero-actions">
+                    <a href="#contact" class="btn btn-primary"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg> Request a Demo</a>
+                    <a href="#analytics" class="btn btn-outline">View Analytics</a>
+                </div>
+            </div>
+            <div class="hero-svg-card">
+                <div class="svg-card-header">
+                    <span class="dot" style="background:#f43f5e"></span>
+                    <span class="dot" style="background:#f59e0b"></span>
+                    <span class="dot" style="background:#10b981"></span>
+                    <span style="margin-left:auto">HSE Dashboard — Live</span>
+                </div>
+                <svg viewBox="0 0 440 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="10" y="10" width="420" height="280" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+                    <!-- Safety Metrics Row -->
+                    <rect x="25" y="28" width="125" height="50" rx="6" fill="white" stroke="#e2e8f0"/>
+                    <text x="87" y="46" font-family="Inter" font-size="7" fill="#94a3b8" text-anchor="middle" font-weight="600">DAYS WITHOUT LTI</text>
+                    <text x="87" y="68" font-family="Inter" font-size="22" fill="#10b981" text-anchor="middle" font-weight="800">142</text>
+
+                    <rect x="160" y="28" width="125" height="50" rx="6" fill="white" stroke="#e2e8f0"/>
+                    <text x="222" y="46" font-family="Inter" font-size="7" fill="#94a3b8" text-anchor="middle" font-weight="600">TRIR (CURRENT)</text>
+                    <text x="222" y="68" font-family="Inter" font-size="22" fill="#f59e0b" text-anchor="middle" font-weight="800">0.42</text>
+
+                    <rect x="295" y="28" width="125" height="50" rx="6" fill="white" stroke="#e2e8f0"/>
+                    <text x="357" y="46" font-family="Inter" font-size="7" fill="#94a3b8" text-anchor="middle" font-weight="600">NEAR MISSES</text>
+                    <text x="357" y="68" font-family="Inter" font-size="22" fill="#f43f5e" text-anchor="middle" font-weight="800">7</text>
+
+                    <!-- Hazard Register -->
+                    <text x="25" y="100" font-family="Inter" font-size="9" fill="#334155" font-weight="700">Hazard Register</text>
+                    <rect x="25" y="108" width="190" height="80" rx="6" fill="white" stroke="#e2e8f0"/>
+                    <!-- Hazard bars -->
+                    <text x="32" y="125" font-family="Inter" font-size="7" fill="#64748b">Chemical</text>
+                    <rect x="80" y="117" width="125" height="10" rx="3" fill="#f1f5f9"/>
+                    <rect x="80" y="117" width="95" height="10" rx="3" fill="#f43f5e"/>
+                    <text x="180" y="126" font-family="Inter" font-size="7" fill="#64748b">18</text>
+
+                    <text x="32" y="143" font-family="Inter" font-size="7" fill="#64748b">Physical</text>
+                    <rect x="80" y="135" width="125" height="10" rx="3" fill="#f1f5f9"/>
+                    <rect x="80" y="135" width="72" height="10" rx="3" fill="#f59e0b"/>
+                    <text x="156" y="144" font-family="Inter" font-size="7" fill="#64748b">14</text>
+
+                    <text x="32" y="161" font-family="Inter" font-size="7" fill="#64748b">Biological</text>
+                    <rect x="80" y="153" width="125" height="10" rx="3" fill="#f1f5f9"/>
+                    <rect x="80" y="153" width="38" height="10" rx="3" fill="#10b981"/>
+                    <text x="122" y="162" font-family="Inter" font-size="7" fill="#64748b">7</text>
+
+                    <text x="32" y="179" font-family="Inter" font-size="7" fill="#64748b">Ergonomic</text>
+                    <rect x="80" y="171" width="125" height="10" rx="3" fill="#f1f5f9"/>
+                    <rect x="80" y="171" width="55" height="10" rx="3" fill="#3b82f6"/>
+                    <text x="139" y="180" font-family="Inter" font-size="7" fill="#64748b">11</text>
+
+                    <!-- Environmental Aspects -->
+                    <text x="235" y="100" font-family="Inter" font-size="9" fill="#334155" font-weight="700">Environmental Aspects</text>
+                    <rect x="235" y="108" width="185" height="80" rx="6" fill="white" stroke="#e2e8f0"/>
+
+                    <text x="242" y="125" font-family="Inter" font-size="7" fill="#64748b">Emissions</text>
+                    <rect x="295" y="117" width="115" height="10" rx="3" fill="#f1f5f9"/>
+                    <rect x="295" y="117" width="82" height="10" rx="3" fill="#8b5cf6"/>
+                    <text x="382" y="126" font-family="Inter" font-size="7" fill="#64748b">12</text>
+
+                    <text x="242" y="143" font-family="Inter" font-size="7" fill="#64748b">Waste</text>
+                    <rect x="295" y="135" width="115" height="10" rx="3" fill="#f1f5f9"/>
+                    <rect x="295" y="135" width="62" height="10" rx="3" fill="#06b6d4"/>
+                    <text x="362" y="144" font-family="Inter" font-size="7" fill="#64748b">9</text>
+
+                    <text x="242" y="161" font-family="Inter" font-size="7" fill="#64748b">Water</text>
+                    <rect x="295" y="153" width="115" height="10" rx="3" fill="#f1f5f9"/>
+                    <rect x="295" y="153" width="48" height="10" rx="3" fill="#3b82f6"/>
+                    <text x="348" y="162" font-family="Inter" font-size="7" fill="#64748b">7</text>
+
+                    <text x="242" y="179" font-family="Inter" font-size="7" fill="#64748b">Noise</text>
+                    <rect x="295" y="171" width="115" height="10" rx="3" fill="#f1f5f9"/>
+                    <rect x="295" y="171" width="35" height="10" rx="3" fill="#f97316"/>
+                    <text x="335" y="180" font-family="Inter" font-size="7" fill="#64748b">5</text>
+
+                    <!-- Compliance gauge -->
+                    <text x="25" y="210" font-family="Inter" font-size="9" fill="#334155" font-weight="700">Legal Compliance</text>
+                    <rect x="25" y="218" width="395" height="14" rx="4" fill="#f1f5f9"/>
+                    <rect x="25" y="218" width="354" height="14" rx="4" fill="url(#hseCompGrad)"/>
+                    <text x="384" y="229" font-family="Inter" font-size="8" fill="#10b981" font-weight="700">92%</text>
+                    <defs><linearGradient id="hseCompGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#f43f5e"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs>
+
+                    <!-- Incident trend sparkline -->
+                    <text x="25" y="252" font-family="Inter" font-size="9" fill="#334155" font-weight="700">Monthly Incident Trend</text>
+                    <rect x="25" y="258" width="395" height="28" rx="4" fill="white" stroke="#e2e8f0"/>
+                    <polyline points="35,278 68,275 101,280 134,272 167,268 200,271 233,265 266,270 299,262 332,265 365,258 398,260" stroke="#f43f5e" stroke-width="2" fill="none" stroke-linecap="round"/>
+                    <circle cx="398" cy="260" r="3" fill="#f43f5e"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="key-stats">
+    <div class="container">
+        <div class="stats-row">
+            <div><h3>142</h3><p>Days Without LTI</p></div>
+            <div><h3>50</h3><p>Hazards Tracked</p></div>
+            <div><h3>92%</h3><p>Legal Compliance</p></div>
+            <div><h3>33</h3><p>Env. Aspects</p></div>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="analytics">
+    <div class="container">
+        <div class="section-header">
+            <span class="badge badge-mod">Analytics</span>
+            <h2>Safety & Environmental Intelligence</h2>
+            <p>Monitor leading and lagging safety indicators, environmental performance, and regulatory compliance in real-time.</p>
+        </div>
+        <div class="analytics-grid">
+            <div class="analytics-card">
+                <h4>Incident Classification</h4>
+                <p class="card-sub">Incidents by type and severity this year</p>
+                <svg viewBox="0 0 400 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <line x1="60" y1="170" x2="380" y2="170" stroke="#e2e8f0" stroke-width="1"/>
+                    <!-- Stacked bars -->
+                    <rect x="75" y="60" width="30" height="40" rx="2" fill="#f43f5e"/>
+                    <rect x="75" y="100" width="30" height="30" rx="2" fill="#f59e0b"/>
+                    <rect x="75" y="130" width="30" height="40" rx="2" fill="#10b981"/>
+                    <text x="90" y="185" font-family="Inter" font-size="8" fill="#64748b" text-anchor="middle">Q1</text>
+
+                    <rect x="135" y="50" width="30" height="45" rx="2" fill="#f43f5e"/>
+                    <rect x="135" y="95" width="30" height="35" rx="2" fill="#f59e0b"/>
+                    <rect x="135" y="130" width="30" height="40" rx="2" fill="#10b981"/>
+                    <text x="150" y="185" font-family="Inter" font-size="8" fill="#64748b" text-anchor="middle">Q2</text>
+
+                    <rect x="195" y="70" width="30" height="35" rx="2" fill="#f43f5e"/>
+                    <rect x="195" y="105" width="30" height="25" rx="2" fill="#f59e0b"/>
+                    <rect x="195" y="130" width="30" height="40" rx="2" fill="#10b981"/>
+                    <text x="210" y="185" font-family="Inter" font-size="8" fill="#64748b" text-anchor="middle">Q3</text>
+
+                    <rect x="255" y="80" width="30" height="25" rx="2" fill="#f43f5e"/>
+                    <rect x="255" y="105" width="30" height="20" rx="2" fill="#f59e0b"/>
+                    <rect x="255" y="125" width="30" height="45" rx="2" fill="#10b981"/>
+                    <text x="270" y="185" font-family="Inter" font-size="8" fill="#64748b" text-anchor="middle">Q4</text>
+
+                    <!-- Legend -->
+                    <rect x="310" y="70" width="10" height="10" rx="2" fill="#f43f5e"/>
+                    <text x="325" y="79" font-family="Inter" font-size="9" fill="#334155">Recordable</text>
+                    <rect x="310" y="92" width="10" height="10" rx="2" fill="#f59e0b"/>
+                    <text x="325" y="101" font-family="Inter" font-size="9" fill="#334155">First Aid</text>
+                    <rect x="310" y="114" width="10" height="10" rx="2" fill="#10b981"/>
+                    <text x="325" y="123" font-family="Inter" font-size="9" fill="#334155">Near Miss</text>
+                </svg>
+            </div>
+            <div class="analytics-card">
+                <h4>Environmental Performance</h4>
+                <p class="card-sub">Key environmental KPIs vs targets</p>
+                <svg viewBox="0 0 400 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Gauge-style meters -->
+                    <!-- CO2 -->
+                    <text x="80" y="30" font-family="Inter" font-size="9" fill="#334155" text-anchor="middle" font-weight="600">CO2 Emissions</text>
+                    <path d="M30,120 A50,50 0 0,1 130,120" fill="none" stroke="#e2e8f0" stroke-width="10" stroke-linecap="round"/>
+                    <path d="M30,120 A50,50 0 0,1 115,82" fill="none" stroke="#10b981" stroke-width="10" stroke-linecap="round"/>
+                    <text x="80" y="110" font-family="Inter" font-size="14" fill="#10b981" text-anchor="middle" font-weight="800">-12%</text>
+                    <text x="80" y="125" font-family="Inter" font-size="7" fill="#94a3b8" text-anchor="middle">vs target</text>
+                    <!-- Water -->
+                    <text x="210" y="30" font-family="Inter" font-size="9" fill="#334155" text-anchor="middle" font-weight="600">Water Usage</text>
+                    <path d="M160,120 A50,50 0 0,1 260,120" fill="none" stroke="#e2e8f0" stroke-width="10" stroke-linecap="round"/>
+                    <path d="M160,120 A50,50 0 0,1 230,78" fill="none" stroke="#f59e0b" stroke-width="10" stroke-linecap="round"/>
+                    <text x="210" y="110" font-family="Inter" font-size="14" fill="#f59e0b" text-anchor="middle" font-weight="800">-5%</text>
+                    <text x="210" y="125" font-family="Inter" font-size="7" fill="#94a3b8" text-anchor="middle">vs target</text>
+                    <!-- Waste -->
+                    <text x="340" y="30" font-family="Inter" font-size="9" fill="#334155" text-anchor="middle" font-weight="600">Waste Diversion</text>
+                    <path d="M290,120 A50,50 0 0,1 390,120" fill="none" stroke="#e2e8f0" stroke-width="10" stroke-linecap="round"/>
+                    <path d="M290,120 A50,50 0 0,1 375,80" fill="none" stroke="#3b82f6" stroke-width="10" stroke-linecap="round"/>
+                    <text x="340" y="110" font-family="Inter" font-size="14" fill="#3b82f6" text-anchor="middle" font-weight="800">78%</text>
+                    <text x="340" y="125" font-family="Inter" font-size="7" fill="#94a3b8" text-anchor="middle">recycled</text>
+                    <!-- Summary -->
+                    <rect x="40" y="150" width="320" height="30" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+                    <text x="200" y="170" font-family="Inter" font-size="9" fill="#334155" text-anchor="middle" font-weight="600">Overall Environmental Score: 87/100 — On Track</text>
+                </svg>
+            </div>
+            <div class="analytics-card full">
+                <h4>Safety Leading Indicators — 12 Month Trend</h4>
+                <p class="card-sub">Safety observations, hazard reports, and training hours per employee</p>
+                <svg viewBox="0 0 800 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <line x1="50" y1="150" x2="770" y2="150" stroke="#e2e8f0" stroke-width="1"/>
+                    <line x1="50" y1="110" x2="770" y2="110" stroke="#f1f5f9" stroke-width="1" stroke-dasharray="4 3"/>
+                    <line x1="50" y1="70" x2="770" y2="70" stroke="#f1f5f9" stroke-width="1" stroke-dasharray="4 3"/>
+                    <line x1="50" y1="30" x2="770" y2="30" stroke="#f1f5f9" stroke-width="1" stroke-dasharray="4 3"/>
+                    <!-- Safety Observations line -->
+                    <polyline points="70,120 130,110 190,95 250,100 310,85 370,90 430,80 490,75 550,65 610,70 670,60 730,55" stroke="#f43f5e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                    <!-- Hazard Reports line -->
+                    <polyline points="70,130 130,125 190,118 250,120 310,112 370,108 430,100 490,95 550,88 610,92 670,85 730,80" stroke="#f59e0b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                    <!-- Training Hours line -->
+                    <polyline points="70,140 130,132 190,128 250,130 310,122 370,118 430,112 490,108 550,100 610,105 670,95 730,90" stroke="#10b981" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                    <!-- Dots -->
+                    <circle cx="730" cy="55" r="3" fill="#f43f5e"/><circle cx="730" cy="80" r="3" fill="#f59e0b"/><circle cx="730" cy="90" r="3" fill="#10b981"/>
+                    <!-- Labels -->
+                    <text x="70" y="165" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="middle">Jan</text>
+                    <text x="190" y="165" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="middle">Mar</text>
+                    <text x="310" y="165" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="middle">May</text>
+                    <text x="430" y="165" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="middle">Jul</text>
+                    <text x="550" y="165" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="middle">Sep</text>
+                    <text x="670" y="165" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="middle">Nov</text>
+                    <!-- Legend -->
+                    <rect x="250" y="2" width="10" height="10" rx="2" fill="#f43f5e"/>
+                    <text x="264" y="11" font-family="Inter" font-size="8" fill="#64748b">Observations</text>
+                    <rect x="345" y="2" width="10" height="10" rx="2" fill="#f59e0b"/>
+                    <text x="359" y="11" font-family="Inter" font-size="8" fill="#64748b">Hazard Reports</text>
+                    <rect x="455" y="2" width="10" height="10" rx="2" fill="#10b981"/>
+                    <text x="469" y="11" font-family="Inter" font-size="8" fill="#64748b">Training Hours</text>
+                </svg>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section section-alt" id="workflow">
+    <div class="container">
+        <div class="section-header">
+            <span class="badge badge-mod">Workflow</span>
+            <h2>Proactive Safety Management</h2>
+            <p>From hazard identification through risk assessment, control implementation, and continuous monitoring.</p>
+        </div>
+        <div class="workflow-visual">
+            <svg viewBox="0 0 900 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="20" y="40" width="860" height="80" rx="10" fill="rgba(244,63,94,.04)" stroke="#f43f5e" stroke-width="1" stroke-dasharray="6 3"/>
+                <circle cx="100" cy="80" r="28" fill="white" stroke="#f43f5e" stroke-width="2.5"/>
+                <text x="100" y="76" font-family="Inter" font-size="14" fill="#f43f5e" text-anchor="middle" font-weight="800">1</text>
+                <text x="100" y="88" font-family="Inter" font-size="7" fill="#64748b" text-anchor="middle">Identify</text>
+                <text x="100" y="30" font-family="Inter" font-size="8" fill="#334155" text-anchor="middle" font-weight="600">Hazard ID</text>
+                <path d="M128,80 L232,80" stroke="#f43f5e" stroke-width="2" marker-end="url(#hA1)"/>
+
+                <circle cx="260" cy="80" r="28" fill="white" stroke="#f59e0b" stroke-width="2.5"/>
+                <text x="260" y="76" font-family="Inter" font-size="14" fill="#f59e0b" text-anchor="middle" font-weight="800">2</text>
+                <text x="260" y="88" font-family="Inter" font-size="7" fill="#64748b" text-anchor="middle">Assess</text>
+                <text x="260" y="30" font-family="Inter" font-size="8" fill="#334155" text-anchor="middle" font-weight="600">Risk Assessment</text>
+                <path d="M288,80 L392,80" stroke="#f59e0b" stroke-width="2" marker-end="url(#hA2)"/>
+
+                <circle cx="420" cy="80" r="28" fill="white" stroke="#3b82f6" stroke-width="2.5"/>
+                <text x="420" y="76" font-family="Inter" font-size="14" fill="#3b82f6" text-anchor="middle" font-weight="800">3</text>
+                <text x="420" y="88" font-family="Inter" font-size="7" fill="#64748b" text-anchor="middle">Control</text>
+                <text x="420" y="30" font-family="Inter" font-size="8" fill="#334155" text-anchor="middle" font-weight="600">Control Measures</text>
+                <path d="M448,80 L552,80" stroke="#3b82f6" stroke-width="2" marker-end="url(#hA3)"/>
+
+                <circle cx="580" cy="80" r="28" fill="white" stroke="#8b5cf6" stroke-width="2.5"/>
+                <text x="580" y="76" font-family="Inter" font-size="14" fill="#8b5cf6" text-anchor="middle" font-weight="800">4</text>
+                <text x="580" y="88" font-family="Inter" font-size="7" fill="#64748b" text-anchor="middle">Monitor</text>
+                <text x="580" y="30" font-family="Inter" font-size="8" fill="#334155" text-anchor="middle" font-weight="600">Monitoring</text>
+                <path d="M608,80 L732,80" stroke="#8b5cf6" stroke-width="2" marker-end="url(#hA4)"/>
+
+                <circle cx="760" cy="80" r="28" fill="#10b981" stroke="#10b981" stroke-width="2.5"/>
+                <text x="760" y="76" font-family="Inter" font-size="14" fill="white" text-anchor="middle" font-weight="800">5</text>
+                <text x="760" y="88" font-family="Inter" font-size="7" fill="white" text-anchor="middle">Review</text>
+                <text x="760" y="30" font-family="Inter" font-size="8" fill="#334155" text-anchor="middle" font-weight="600">Continuous Improvement</text>
+
+                <defs>
+                    <marker id="hA1" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#f43f5e"/></marker>
+                    <marker id="hA2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#f59e0b"/></marker>
+                    <marker id="hA3" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#3b82f6"/></marker>
+                    <marker id="hA4" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#8b5cf6"/></marker>
+                </defs>
+            </svg>
+        </div>
+        <div class="workflow-stages">
+            <div class="wf-stage"><div class="wf-num">1</div><h4>Hazard ID</h4><p>Identify hazards and environmental aspects through inspections and observations</p></div>
+            <div class="wf-stage"><div class="wf-num">2</div><h4>Risk Assessment</h4><p>Evaluate likelihood and severity using standardized risk matrices</p></div>
+            <div class="wf-stage"><div class="wf-num">3</div><h4>Controls</h4><p>Implement hierarchy of controls — elimination, substitution, engineering, admin, PPE</p></div>
+            <div class="wf-stage"><div class="wf-num">4</div><h4>Monitoring</h4><p>Track leading indicators, compliance metrics, and control effectiveness</p></div>
+            <div class="wf-stage"><div class="wf-num">5</div><h4>Review</h4><p>Periodic management reviews, trend analysis, and improvement planning</p></div>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="features">
+    <div class="container">
+        <div class="section-header center">
+            <span class="badge badge-mod">Features</span>
+            <h2>Complete HSE Platform</h2>
+            <p>Everything you need to manage health, safety, and environmental obligations in one integrated system.</p>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card"><div class="feature-icon"><svg fill="none" stroke="#f43f5e" stroke-width="2" viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg></div><h4>Hazard Register</h4><p>Comprehensive hazard identification with categorization, risk scoring, and control tracking across all workplace areas.</p></div>
+            <div class="feature-card"><div class="feature-icon"><svg fill="none" stroke="#f43f5e" stroke-width="2" viewBox="0 0 24 24"><path d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div><h4>Environmental Aspects</h4><p>Track environmental aspects and impacts including emissions, waste, water usage, noise, and regulatory compliance.</p></div>
+            <div class="feature-card"><div class="feature-icon"><svg fill="none" stroke="#f43f5e" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg></div><h4>Legal Compliance</h4><p>Track applicable legislation, regulations, and permit conditions with compliance status and audit evidence.</p></div>
+            <div class="feature-card"><div class="feature-icon"><svg fill="none" stroke="#f43f5e" stroke-width="2" viewBox="0 0 24 24"><path d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></div><h4>Safety KPIs</h4><p>Track TRIR, LTIR, severity rates, near-miss ratios, and leading indicators with target benchmarking.</p></div>
+            <div class="feature-card"><div class="feature-icon"><svg fill="none" stroke="#f43f5e" stroke-width="2" viewBox="0 0 24 24"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg></div><h4>Safety Observations</h4><p>Capture safe and unsafe behaviors with photo evidence, location tagging, and trending analysis.</p></div>
+            <div class="feature-card"><div class="feature-icon"><svg fill="none" stroke="#f43f5e" stroke-width="2" viewBox="0 0 24 24"><path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg></div><h4>Permit to Work</h4><p>Digital permit-to-work system for high-risk activities with approval workflows and automatic expiry controls.</p></div>
+        </div>
+    </div>
+</section>
+
+<section class="section section-alt" id="integrations">
+    <div class="container">
+        <div class="section-header"><span class="badge badge-mod">Integrations</span><h2>Connected Safety Ecosystem</h2><p>HSE connects with every compliance module to create a unified safety culture across your organization.</p></div>
+        <div class="integration-layout">
+            <div class="integration-list">
+                <div class="int-item"><div class="int-dot" style="background:#f43f5e"></div><div><h4>Incident Management</h4><p>Incidents feed directly into HSE trend analysis, root cause databases, and corrective action tracking.</p></div></div>
+                <div class="int-item"><div class="int-dot" style="background:#3b82f6"></div><div><h4>Risk Management</h4><p>HSE risks integrate with enterprise risk register for unified risk oversight and reporting.</p></div></div>
+                <div class="int-item"><div class="int-dot" style="background:#6366f1"></div><div><h4>Management of Change</h4><p>MOC safety impact assessments link to HSE hazard register and control requirements.</p></div></div>
+                <div class="int-item"><div class="int-dot" style="background:#ec4899"></div><div><h4>Training Management</h4><p>Safety training requirements generated from hazard assessments and incident learnings.</p></div></div>
+                <div class="int-item"><div class="int-dot" style="background:#14b8a6"></div><div><h4>Inspections</h4><p>Inspection findings feed hazard register updates and trigger corrective action workflows.</p></div></div>
+            </div>
+            <div class="int-svg-wrap">
+                <svg viewBox="0 0 400 350" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="200" cy="175" r="50" fill="white" stroke="#f43f5e" stroke-width="3"/>
+                    <text x="200" y="170" font-family="Inter" font-size="14" fill="#f43f5e" text-anchor="middle" font-weight="800">HSE</text>
+                    <text x="200" y="186" font-family="Inter" font-size="8" fill="#64748b" text-anchor="middle">Safety Hub</text>
+                    <line x1="200" y1="125" x2="200" y2="55" stroke="#f43f5e" stroke-width="1.5" stroke-dasharray="4 2"/>
+                    <circle cx="200" cy="40" r="24" fill="white" stroke="#f43f5e" stroke-width="2"/>
+                    <text x="200" y="44" font-family="Inter" font-size="7" fill="#f43f5e" text-anchor="middle" font-weight="600">Incidents</text>
+                    <line x1="247" y1="145" x2="320" y2="85" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="4 2"/>
+                    <circle cx="335" cy="75" r="24" fill="white" stroke="#3b82f6" stroke-width="2"/>
+                    <text x="335" y="79" font-family="Inter" font-size="8" fill="#3b82f6" text-anchor="middle" font-weight="600">Risk</text>
+                    <line x1="250" y1="185" x2="325" y2="220" stroke="#6366f1" stroke-width="1.5" stroke-dasharray="4 2"/>
+                    <circle cx="340" cy="230" r="24" fill="white" stroke="#6366f1" stroke-width="2"/>
+                    <text x="340" y="234" font-family="Inter" font-size="8" fill="#6366f1" text-anchor="middle" font-weight="600">MOC</text>
+                    <line x1="150" y1="185" x2="80" y2="220" stroke="#ec4899" stroke-width="1.5" stroke-dasharray="4 2"/>
+                    <circle cx="65" cy="230" r="24" fill="white" stroke="#ec4899" stroke-width="2"/>
+                    <text x="65" y="234" font-family="Inter" font-size="7" fill="#ec4899" text-anchor="middle" font-weight="600">Training</text>
+                    <line x1="153" y1="145" x2="80" y2="85" stroke="#14b8a6" stroke-width="1.5" stroke-dasharray="4 2"/>
+                    <circle cx="65" cy="75" r="24" fill="white" stroke="#14b8a6" stroke-width="2"/>
+                    <text x="65" y="79" font-family="Inter" font-size="7" fill="#14b8a6" text-anchor="middle" font-weight="600">Inspections</text>
+                    <line x1="200" y1="225" x2="200" y2="295" stroke="#10b981" stroke-width="1.5" stroke-dasharray="4 2"/>
+                    <circle cx="200" cy="310" r="24" fill="white" stroke="#10b981" stroke-width="2"/>
+                    <text x="200" y="314" font-family="Inter" font-size="8" fill="#10b981" text-anchor="middle" font-weight="600">Audit</text>
+                </svg>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mod-cta" id="contact">
+    <div class="container">
+        <h2>Ready to Elevate Your Safety Culture?</h2>
+        <p>See how Next Level HSE Management protects people and the environment with proactive hazard control and compliance monitoring.</p>
+        <div class="cta-actions"><a href="#" class="btn btn-white">Schedule a Demo</a><a href="../NextLevel-Product-Brochure.html#modules" class="btn btn-ghost">Explore All Modules</a></div>
+    </div>
+</section>
+
+<footer class="footer"><div class="container"><span>&copy; 2026 Think Prox LLC. All rights reserved.</span><div style="display:flex;gap:20px"><a href="mailto:nextlevel@thinkprox.com">nextlevel@thinkprox.com</a><a href="tel:+16094558483">+1 609 455 8483</a></div></div></footer>
+
+</body>
+</html>

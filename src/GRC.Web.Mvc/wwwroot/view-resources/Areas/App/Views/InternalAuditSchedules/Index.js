@@ -3661,6 +3661,14 @@ function viewCommunicationFile(encodedFilePath, fileName) {
 
 // Dashboard Analytics Charts - 3 Card Layout
 $(document).ready(function () {
+    // Helper: render a "No Data" message in a chart container
+    function renderNoData(containerId) {
+        $('#' + containerId).empty().html(
+            '<div style="display:flex;align-items:center;justify-content:center;height:170px;color:#adb5bd;">' +
+            '<div style="text-align:center;"><i class="fal fa-chart-pie fa-2x mb-2"></i><br/><span style="font-size:12px;">No Data Available</span></div></div>'
+        );
+    }
+
     // Fetch dashboard stats via AJAX
     $.ajax({
         url: abp.appPath + 'App/InternalAuditSchedules/GetDashboardStats',
@@ -3680,50 +3688,72 @@ $(document).ready(function () {
                 // Show stats
                 $('#ncStats, #statusStats, #typesStats').show();
 
-                // Initialize Non-Conformities Donut Chart (Highcharts)
+                // Non-Conformities Donut Chart
                 $('#ncChart').empty();
-                Highcharts.chart('ncChart', {
-                    chart: { type: 'pie', options3d: { enabled: true, alpha: 45, beta: 0 }, height: 120 },
-                    title: { text: '' },
-                    credits: { enabled: false },
-                    plotOptions: { pie: { innerSize: '50%', depth: 35, allowPointSelect: true, cursor: 'pointer', dataLabels: { enabled: false }, showInLegend: true } },
-                    legend: { layout: 'horizontal', align: 'center', verticalAlign: 'bottom', itemStyle: { fontSize: '10px' } },
-                    tooltip: { pointFormat: '{point.name}: <b>{point.y} NCs</b>' },
-                    series: [{ name: 'NCs', data: [
-                        { name: 'Major', y: data.major, color: '#dc3545' },
-                        { name: 'Minor', y: data.minor, color: '#ffc107' }
-                    ] }]
-                });
+                if (data.major > 0 || data.minor > 0) {
+                    Highcharts.chart('ncChart', {
+                        chart: { type: 'pie', options3d: { enabled: true, alpha: 45, beta: 0 }, height: 180, margin: [0, 0, 0, 0] },
+                        title: { text: '' },
+                        credits: { enabled: false },
+                        plotOptions: {
+                            pie: {
+                                innerSize: '50%', depth: 35, allowPointSelect: true, cursor: 'pointer',
+                                dataLabels: { enabled: true, format: '{point.name}: {point.y}', style: { fontSize: '11px', fontWeight: 'normal' }, distance: 10 },
+                                showInLegend: false
+                            }
+                        },
+                        tooltip: { pointFormat: '{point.name}: <b>{point.y} NCs</b>' },
+                        series: [{ name: 'NCs', data: [
+                            { name: 'Major', y: data.major, color: '#dc3545' },
+                            { name: 'Minor', y: data.minor, color: '#ffc107' }
+                        ] }]
+                    });
+                } else {
+                    renderNoData('ncChart');
+                }
 
-                // Initialize Audit Status Pie Chart (Highcharts)
+                // Audit Status Pie Chart
                 $('#statusChart').empty();
-                Highcharts.chart('statusChart', {
-                    chart: { type: 'pie', options3d: { enabled: true, alpha: 45, beta: 0 }, height: 120 },
-                    title: { text: '' },
-                    credits: { enabled: false },
-                    plotOptions: { pie: { depth: 35, allowPointSelect: true, cursor: 'pointer', dataLabels: { enabled: false }, showInLegend: true } },
-                    legend: { layout: 'horizontal', align: 'center', verticalAlign: 'bottom', itemStyle: { fontSize: '10px' } },
-                    tooltip: { pointFormat: '{point.name}: <b>{point.y} Audits</b>' },
-                    series: [{ name: 'Audits', data: [
-                        { name: 'Active', y: data.active, color: '#341F97' },
-                        { name: 'Completed', y: data.completed, color: '#28a745' }
-                    ] }]
-                });
+                if (data.active > 0 || data.completed > 0) {
+                    Highcharts.chart('statusChart', {
+                        chart: { type: 'pie', options3d: { enabled: true, alpha: 45, beta: 0 }, height: 180, margin: [0, 0, 0, 0] },
+                        title: { text: '' },
+                        credits: { enabled: false },
+                        plotOptions: {
+                            pie: {
+                                depth: 35, allowPointSelect: true, cursor: 'pointer',
+                                dataLabels: { enabled: true, format: '{point.name}: {point.y}', style: { fontSize: '11px', fontWeight: 'normal' }, distance: 10 },
+                                showInLegend: false
+                            }
+                        },
+                        tooltip: { pointFormat: '{point.name}: <b>{point.y} Audits</b>' },
+                        series: [{ name: 'Audits', data: [
+                            { name: 'Active', y: data.active, color: '#341F97' },
+                            { name: 'Completed', y: data.completed, color: '#28a745' }
+                        ] }]
+                    });
+                } else {
+                    renderNoData('statusChart');
+                }
 
-                // Initialize Audit Types Bar Chart (Highcharts)
+                // Audit Types Column Chart
                 $('#typesChart').empty();
-                Highcharts.chart('typesChart', {
-                    chart: { type: 'column', options3d: { enabled: true, alpha: 15, beta: 15, depth: 50 }, height: 120 },
-                    title: { text: '' },
-                    credits: { enabled: false },
-                    xAxis: { categories: ['Financial', 'Operational'] },
-                    yAxis: { min: 0, title: { text: '' }, allowDecimals: false },
-                    plotOptions: { column: { depth: 25, colorByPoint: true, dataLabels: { enabled: true, style: { fontSize: '12px' } } } },
-                    colors: ['#341F97', '#341F97'],
-                    legend: { enabled: false },
-                    tooltip: { pointFormat: '{point.category}: <b>{point.y} Audits</b>' },
-                    series: [{ name: 'Count', data: [data.financial, data.operational] }]
-                });
+                if (data.financial > 0 || data.operational > 0) {
+                    Highcharts.chart('typesChart', {
+                        chart: { type: 'column', options3d: { enabled: true, alpha: 10, beta: 10, depth: 40 }, height: 180 },
+                        title: { text: '' },
+                        credits: { enabled: false },
+                        xAxis: { categories: ['Financial', 'Operational'], labels: { style: { fontSize: '11px' } } },
+                        yAxis: { min: 0, title: { text: '' }, allowDecimals: false },
+                        plotOptions: { column: { depth: 20, colorByPoint: true, dataLabels: { enabled: true, style: { fontSize: '12px', fontWeight: 'bold' } } } },
+                        colors: ['#007bff', '#341F97'],
+                        legend: { enabled: false },
+                        tooltip: { pointFormat: '{point.category}: <b>{point.y} Audits</b>' },
+                        series: [{ name: 'Count', data: [data.financial, data.operational] }]
+                    });
+                } else {
+                    renderNoData('typesChart');
+                }
 
             } else {
                 abp.notify.error('Failed to load dashboard statistics');
@@ -3733,7 +3763,7 @@ $(document).ready(function () {
         error: function (xhr, status, error) {
             abp.notify.error('Failed to load dashboard statistics');
             console.error('AJAX error:', error);
-            $('#ncChart, #statusChart, #typesChart').html('<p class="text-danger">Failed to load data</p>');
+            $('#ncChart, #statusChart, #typesChart').html('<p class="text-danger text-center mt-4">Failed to load data</p>');
         }
     });
 });

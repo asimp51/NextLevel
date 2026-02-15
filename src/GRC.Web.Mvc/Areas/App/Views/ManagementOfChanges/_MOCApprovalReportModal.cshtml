@@ -1,5 +1,7 @@
 @using GRC.Web.Areas.App.Models.Common.Modals
 @using GRC.Web.Areas.App.Models.ManagementOfChanges
+@using GRC.MOC.Dtos
+@using System.Collections.Generic
 @model MOCApprovalReportViewModel
 
 @{
@@ -93,45 +95,53 @@
         font-style: italic;
     }
     .moc-report-modal .impact-item {
-        padding: 12px 14px;
+        padding: 6px 12px;
         background: #f8f9fa;
         border-radius: 6px;
-        margin-bottom: 10px;
+        margin-bottom: 6px;
         border-left: 3px solid #5D3FD3;
     }
-    .moc-report-modal .impact-item .impact-row {
+    .moc-report-modal .impact-item .impact-row,
+    .moc-report-modal .cost-item .impact-row,
+    .moc-report-modal .training-item .impact-row {
         display: flex;
         flex-wrap: wrap;
-        gap: 6px 20px;
+        gap: 4px 16px;
         margin-bottom: 0;
     }
-    .moc-report-modal .impact-item .impact-field {
+    .moc-report-modal .impact-item .impact-field,
+    .moc-report-modal .cost-item .impact-field,
+    .moc-report-modal .training-item .impact-field {
         flex: 1;
-        min-width: 140px;
+        min-width: 100px;
     }
-    .moc-report-modal .impact-item .impact-field-label {
+    .moc-report-modal .impact-item .impact-field-label,
+    .moc-report-modal .cost-item .impact-field-label,
+    .moc-report-modal .training-item .impact-field-label {
         font-size: 10px;
         font-weight: 600;
         color: #888;
         text-transform: uppercase;
         letter-spacing: 0.5px;
     }
-    .moc-report-modal .impact-item .impact-field-value {
+    .moc-report-modal .impact-item .impact-field-value,
+    .moc-report-modal .cost-item .impact-field-value,
+    .moc-report-modal .training-item .impact-field-value {
         font-size: 13px;
         color: #333;
     }
     .moc-report-modal .cost-item {
-        padding: 8px 12px;
+        padding: 6px 12px;
         background: #f8f9fa;
         border-radius: 6px;
-        margin-bottom: 8px;
+        margin-bottom: 6px;
         border-left: 3px solid #28a745;
     }
     .moc-report-modal .training-item {
-        padding: 8px 12px;
+        padding: 6px 12px;
         background: #f8f9fa;
         border-radius: 6px;
-        margin-bottom: 8px;
+        margin-bottom: 6px;
         border-left: 3px solid #17a2b8;
     }
     .moc-report-modal .file-item {
@@ -390,7 +400,7 @@
                             </div>
                             <div class="impact-field">
                                 <div class="impact-field-label">@L("ImpactLevel")</div>
-                                <div class="impact-field-value"><span class="badge @impactBadgeClass">@impactLevelText</span></div>
+                                <div class="impact-field-value"><span class="badge1 @impactBadgeClass">@impactLevelText</span></div>
                             </div>
                             @if (!string.IsNullOrEmpty(item.Comments))
                             {
@@ -406,6 +416,19 @@
             else
             {
                 <p class="text-muted">@L("NoImpactItemsAdded")</p>
+            }
+
+            @if (Model.ImpactItems != null && Model.ImpactItems.Any())
+            {
+                <!-- Impact Charts -->
+                <div class="row mt-2">
+                    <div class="col-md-6">
+                        <div id="mocApprovalImpactBarChart" style="height: 220px;"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <div id="mocApprovalImpactPieChart" style="height: 220px;"></div>
+                    </div>
+                </div>
             }
 
             <div class="row mt-3">
@@ -495,7 +518,7 @@
                                 </div>
                                 <div class="impact-field">
                                     <div class="impact-field-label">@L("Type")</div>
-                                    <div class="impact-field-value"><span class="badge badge-secondary">@(item.Type ?? "-")</span></div>
+                                    <div class="impact-field-value"><span class="badge1 badge-secondary">@(item.Type ?? "-")</span></div>
                                 </div>
                                 <div class="impact-field">
                                     <div class="impact-field-label">@L("Duration")</div>
@@ -515,6 +538,13 @@
                             </div>
                         </div>
                     }
+
+                    <!-- Training Chart -->
+                    <div class="row mt-2">
+                        <div class="col-md-12">
+                            <div id="mocApprovalTrainingChart" style="height: 220px;"></div>
+                        </div>
+                    </div>
                 </div>
             }
 
@@ -566,6 +596,16 @@
                         </tbody>
                     </table>
                 </div>
+
+                <!-- Cost Charts -->
+                <div class="row mt-2">
+                    <div class="col-md-6">
+                        <div id="mocApprovalCostBarChart" style="height: 220px;"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <div id="mocApprovalCostPieChart" style="height: 220px;"></div>
+                    </div>
+                </div>
             }
             else
             {
@@ -609,7 +649,37 @@
             }
         </div>
 
-        <!-- Section 6: Workflow Status -->
+        <!-- Section 6: Implementation Responsibility -->
+        <div class="report-section">
+            <div class="report-section-title">
+                <i class="fa fa-user-check"></i> @L("ImplementationResponsibility")
+            </div>
+
+            <input type="hidden" id="MOCApproval_ImplementeeSignature" value="@(Model.ManagementOfChange.ImplementeeSignature ?? "")" />
+            <input type="hidden" id="MOCApproval_MOCId" value="@(Model.ManagementOfChange.Id ?? 0)" />
+
+            <div class="row">
+                <div class="col-md-8">
+                    <ejs-dropdowntree id="MOCApproval_ImplResp" width="100%" popupHeight="350px" AllowFiltering="true" showCheckBox="true" cssClass="ddt-template" placeholder="@L("SelectImplementationResponsibility")" itemTemplate="${conditionalTemplate(data)}" valueTemplate="${valueTemplate(data)}">
+                        <e-dropdowntree-fields dataSource="@Model.ProjectFileUserList" value="Id" parentValue="ParentId" text="Fullname" hasChildren="HasTeam" expanded="Expanded" selectable="selectable"></e-dropdowntree-fields>
+                    </ejs-dropdowntree>
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <button type="button" class="btn btn-sm btn-outline-primary" id="btnSaveImplResp">
+                        <i class="fa fa-save"></i> @L("Save")
+                    </button>
+                </div>
+            </div>
+
+            @if (Model.IsLastApprover && string.IsNullOrEmpty(Model.ManagementOfChange.ImplementeeSignature))
+            {
+                <div class="alert alert-warning mt-2 mb-0" id="implRespWarning">
+                    <i class="fa fa-exclamation-triangle"></i> @L("PleaseAssignImplementationResponsibilityBeforeApproving")
+                </div>
+            }
+        </div>
+
+        <!-- Section 7: Workflow Status -->
         <div class="report-section">
             <div class="report-section-title">
                 <i class="fa fa-project-diagram"></i> @L("WorkflowStatus")
@@ -642,11 +712,14 @@
         }
         else if (Model.IsCurrentUserActiveApprover)
         {
+            @{
+                bool disableButtons = Model.IsLastApprover && string.IsNullOrEmpty(Model.ManagementOfChange.ImplementeeSignature);
+            }
             <div>
-                <button type="button" class="btn btn-danger" id="btnRejectMOC">
+                <button type="button" class="btn btn-danger" id="btnRejectMOC" @(disableButtons ? "disabled" : "")>
                     <i class="fa fa-times-circle"></i> @L("Reject")
                 </button>
-                <button type="button" class="btn btn-success ml-2" id="btnApproveMOC">
+                <button type="button" class="btn btn-success ml-2" id="btnApproveMOC" @(disableButtons ? "disabled" : "")>
                     <i class="fa fa-check-circle"></i> @L("Approve")
                 </button>
             </div>
@@ -663,3 +736,14 @@
         }
     </div>
 </div>
+
+<script src="~/lib/Highcharts-12.4.0/code/highcharts.js"></script>
+<script>
+    var mocApprovalChartData = {
+        impactItems: @Html.Raw(Json.Serialize(Model.ImpactItems ?? new List<GRC.MOC.Dtos.ImpactItemDto>())),
+        trainingItems: @Html.Raw(Json.Serialize(Model.TrainingItems ?? new List<GRC.MOC.Dtos.TrainingItemDto>())),
+        costItems: @Html.Raw(Json.Serialize(Model.CostItems ?? new List<GRC.MOC.Dtos.CostItemDto>()))
+    };
+    var mocApprovalUserData = @Html.Raw(Json.Serialize(Model.ProjectFileUserList));
+    var mocApprovalIsLastApprover = @(Model.IsLastApprover ? "true" : "false");
+</script>

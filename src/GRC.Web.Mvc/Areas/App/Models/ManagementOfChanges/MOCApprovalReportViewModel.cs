@@ -1,4 +1,5 @@
 using GRC.MOC.Dtos;
+using GRC.WorkManagement.Dtos;
 using System.Collections.Generic;
 
 namespace GRC.Web.Areas.App.Models.ManagementOfChanges
@@ -31,5 +32,9 @@ namespace GRC.Web.Areas.App.Models.ManagementOfChanges
         public bool IsWorkflowComplete { get; set; }
         public string WaitingForUserName { get; set; }
         public int CurrentUserWorkflowId { get; set; }
+
+        // Implementation Responsibility
+        public bool IsLastApprover { get; set; }
+        public IEnumerable<Employee> ProjectFileUserList { get; set; }
     }
 }

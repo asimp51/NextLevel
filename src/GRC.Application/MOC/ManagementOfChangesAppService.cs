@@ -37,6 +37,7 @@ using GRC.BCM;
 using GRC.FileStorage;
 using Microsoft.WindowsAzure.Storage.Blob;
 using System.IO;
+using Abp.EntityHistory;
 
 namespace GRC.MOC
 {
@@ -62,8 +63,11 @@ namespace GRC.MOC
         private readonly IRepository<Vendor> _vendorRepository;
         private readonly IRepository<BCSoftware> _softwareRepository;
         private readonly IBlobMethods _blobMethods;
+        private readonly IRepository<EntityChange, long> _entityChangeRepository;
+        private readonly IRepository<EntityChangeSet, long> _entityChangeSetRepository;
+        private readonly IRepository<EntityPropertyChange, long> _entityPropertyChangeRepository;
 
-        public ManagementOfChangesAppService(IRepository<GRC.DocumentControl.DocumentManagement, int> lookup_documentManagementRepository,IRepository<Todolist> todolistRepository,IRepository<ProjectFile> projectFileRepository,IRepository<ProjectFileWorkflow> projectFileWorkflowRepository, IStoreProcedureRepository storeProcedureRepository, IRepository<RiskIdentification> riskIdentificationRepository,IRepository<RiskCategory> riskCategoryRepository,IRepository<MOCCategory> mocCategoryRepository,IRepository<MOCSubCategory> mocSubCategoryRepository,IRepository<GRC.BCM.BIProcess> biProcessRepository,IRepository<ManagementOfChange> managementOfChangeRepository, IManagementOfChangesExcelExporter managementOfChangesExcelExporter, IRepository<User, long> lookup_userRepository, IRepository<TypeOfChange, int> lookup_typeOfChangeRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IHttpContextAccessor httpContextAccessor, IRepository<Vendor> vendorRepository, IRepository<BCSoftware> softwareRepository, IBlobMethods blobMethods)
+        public ManagementOfChangesAppService(IRepository<GRC.DocumentControl.DocumentManagement, int> lookup_documentManagementRepository,IRepository<Todolist> todolistRepository,IRepository<ProjectFile> projectFileRepository,IRepository<ProjectFileWorkflow> projectFileWorkflowRepository, IStoreProcedureRepository storeProcedureRepository, IRepository<RiskIdentification> riskIdentificationRepository,IRepository<RiskCategory> riskCategoryRepository,IRepository<MOCCategory> mocCategoryRepository,IRepository<MOCSubCategory> mocSubCategoryRepository,IRepository<GRC.BCM.BIProcess> biProcessRepository,IRepository<ManagementOfChange> managementOfChangeRepository, IManagementOfChangesExcelExporter managementOfChangesExcelExporter, IRepository<User, long> lookup_userRepository, IRepository<TypeOfChange, int> lookup_typeOfChangeRepository, IRepository<OrganizationUnit, long> lookup_organizationUnitRepository, IHttpContextAccessor httpContextAccessor, IRepository<Vendor> vendorRepository, IRepository<BCSoftware> softwareRepository, IBlobMethods blobMethods, IRepository<EntityChange, long> entityChangeRepository, IRepository<EntityChangeSet, long> entityChangeSetRepository, IRepository<EntityPropertyChange, long> entityPropertyChangeRepository)
         {
             _lookup_documentManagementRepository = lookup_documentManagementRepository;
             _managementOfChangeRepository = managementOfChangeRepository;
@@ -84,6 +88,9 @@ namespace GRC.MOC
             _vendorRepository = vendorRepository;
             _softwareRepository = softwareRepository;
             _blobMethods = blobMethods;
+            _entityChangeRepository = entityChangeRepository;
+            _entityChangeSetRepository = entityChangeSetRepository;
+            _entityPropertyChangeRepository = entityPropertyChangeRepository;
 
         }
 
@@ -581,6 +588,212 @@ namespace GRC.MOC
         }
 
 
+
+        public async Task UpdateImplementeeSignature(int mocId, string implementeeSignature)
+        {
+            var moc = await _managementOfChangeRepository.GetAsync(mocId);
+            moc.ImplementeeSignature = implementeeSignature;
+        }
+
+        public async Task<List<ActivityHistoryDto>> GetMOCActivityHistory(int mocId)
+        {
+            var activities = new List<ActivityHistoryDto>();
+            var moc = await _managementOfChangeRepository.FirstOrDefaultAsync(mocId);
+            if (moc == null) return activities;
+
+            // 1. MOC Entity Changes (from ABP audit system)
+            var entityChanges = await (
+                from ec in _entityChangeRepository.GetAll()
+                join ecs in _entityChangeSetRepository.GetAll() on ec.EntityChangeSetId equals ecs.Id
+                join u in _lookup_userRepository.GetAll() on ecs.UserId equals u.Id
+                where ec.EntityTypeFullName == "GRC.MOC.ManagementOfChange"
+                      && ec.EntityId == mocId.ToString()
+                select new
+                {
+                    ActivityDate = ec.ChangeTime,
+                    UserId = ecs.UserId,
+                    UserName = u.Name + " " + u.Surname,
+                    ChangeType = ec.ChangeType,
+                    EntityChangeId = ec.Id
+                }
+            ).ToListAsync();
+
+            var mocRelevantFields = new[]
+            {
+                "Description", "Reason", "Benefit", "ChangePriority", "ChangeDuration",
+                "IsApproved", "ImplementationStatus", "ImplementationNotes",
+                "ImplementeeSignature", "ImplementationDate", "ImplementationClosingDate",
+                "ActualImplementationStartDate", "ActualClosingDate",
+                "PostEvaluationMethod", "PostEvaluationResult",
+                "TypeOfChangeId", "OrganizationUnitId", "ProcessId", "VendorId", "SoftwareId",
+                "MOCCategoryId", "MOCSubCategoryId", "FlowType", "ApprovalNotes",
+                "ImpactItemsJson", "CostItemsJson", "TrainingItemsJson",
+                "InitiatorName", "InitiatorDepartment", "AssignedToId", "VerifiedById"
+            };
+
+            foreach (var change in entityChanges)
+            {
+                var propertyChanges = await _entityPropertyChangeRepository.GetAll()
+                    .Where(epc => epc.EntityChangeId == change.EntityChangeId)
+                    .ToListAsync();
+
+                var relevantChanges = propertyChanges
+                    .Where(pc => mocRelevantFields.Contains(pc.PropertyName))
+                    .ToList();
+
+                var formattedChanges = new List<string>();
+                foreach (var pc in relevantChanges)
+                {
+                    var propName = FormatMOCPropertyName(pc.PropertyName);
+                    var oldVal = pc.OriginalValue ?? "-";
+                    var newVal = pc.NewValue ?? "-";
+                    // Truncate long JSON values
+                    if (oldVal.Length > 50) oldVal = oldVal.Substring(0, 47) + "...";
+                    if (newVal.Length > 50) newVal = newVal.Substring(0, 47) + "...";
+                    formattedChanges.Add($"{propName}: {oldVal} → {newVal}");
+                }
+
+                var details = formattedChanges.Any() ? string.Join(", ", formattedChanges) : null;
+
+                string activityType, icon, colorClass, description;
+                switch (change.ChangeType)
+                {
+                    case EntityChangeType.Created:
+                        activityType = "MOCCreated";
+                        icon = "fa-plus-circle";
+                        colorClass = "success";
+                        description = L("MOCCreated");
+                        break;
+                    case EntityChangeType.Updated:
+                        activityType = "MOCUpdated";
+                        icon = "fa-edit";
+                        colorClass = "info";
+                        description = L("MOCUpdated");
+                        break;
+                    case EntityChangeType.Deleted:
+                        activityType = "MOCDeleted";
+                        icon = "fa-trash";
+                        colorClass = "danger";
+                        description = L("MOCDeleted");
+                        break;
+                    default:
+                        activityType = "MOCChanged";
+                        icon = "fa-sync";
+                        colorClass = "secondary";
+                        description = L("MOCChanged");
+                        break;
+                }
+
+                activities.Add(new ActivityHistoryDto
+                {
+                    Id = change.EntityChangeId,
+                    ActivityDate = change.ActivityDate,
+                    UserId = change.UserId,
+                    UserName = change.UserName,
+                    ActivityType = activityType,
+                    Icon = icon,
+                    ColorClass = colorClass,
+                    Description = description,
+                    Details = details
+                });
+            }
+
+            // 2. Workflow Actions (if MOC has a ProjectFile linked)
+            if (moc.ProjectFileId.HasValue && moc.ProjectFileId.Value > 0)
+            {
+                var workflowActions = await (
+                    from pfw in _projectFileWorkflowRepository.GetAll()
+                    join u in _lookup_userRepository.GetAll() on pfw.UserId equals u.Id
+                    where pfw.ProjectFileId == moc.ProjectFileId.Value
+                    select new
+                    {
+                        CreationTime = pfw.CreationTime,
+                        LastModificationTime = pfw.LastModificationTime,
+                        UserId = pfw.UserId,
+                        UserName = u.Name + " " + u.Surname,
+                        Status = pfw.Status,
+                        Comment = pfw.Comment,
+                        StageNumber = pfw.StageNumber,
+                        StageName = pfw.StageName,
+                        WorkflowStepType = pfw.WorkflowStepType,
+                        ActivateFlow = pfw.ActivateFlow,
+                        WorkflowId = pfw.Id
+                    }
+                ).ToListAsync();
+
+                foreach (var action in workflowActions)
+                {
+                    // Workflow Assignment
+                    activities.Add(new ActivityHistoryDto
+                    {
+                        Id = action.WorkflowId,
+                        ActivityDate = action.CreationTime,
+                        UserId = action.UserId,
+                        UserName = action.UserName,
+                        ActivityType = "WorkflowAssigned",
+                        Icon = "fa-user-plus",
+                        ColorClass = "secondary",
+                        Description = action.StageName != null
+                            ? $"{L("AssignedToWorkflow")} - {action.StageName}"
+                            : L("AssignedToWorkflow"),
+                        Details = action.ActivateFlow == true ? L("Active") : L("PendingActivation"),
+                        StageNumber = action.StageNumber,
+                        StageName = action.StageName,
+                        WorkflowStatus = action.Status
+                    });
+
+                    // Workflow Action (approved/rejected)
+                    if (action.Status.HasValue && action.Status != 0)
+                    {
+                        string wfActivityType, wfIcon, wfColorClass, wfDescription;
+                        if (action.Status == 1)
+                        {
+                            wfActivityType = "WorkflowApproved";
+                            wfIcon = "fa-check";
+                            wfColorClass = "success";
+                            wfDescription = action.StageName != null
+                                ? $"{L("Approved")} - {action.StageName}"
+                                : L("Approved");
+                        }
+                        else
+                        {
+                            wfActivityType = "WorkflowRejected";
+                            wfIcon = "fa-times";
+                            wfColorClass = "danger";
+                            wfDescription = action.StageName != null
+                                ? $"{L("Rejected")} - {action.StageName}"
+                                : L("Rejected");
+                        }
+
+                        activities.Add(new ActivityHistoryDto
+                        {
+                            Id = action.WorkflowId,
+                            ActivityDate = action.LastModificationTime ?? action.CreationTime,
+                            UserId = action.UserId,
+                            UserName = action.UserName,
+                            ActivityType = wfActivityType,
+                            Icon = wfIcon,
+                            ColorClass = wfColorClass,
+                            Description = wfDescription,
+                            Details = action.Comment,
+                            StageNumber = action.StageNumber,
+                            StageName = action.StageName,
+                            WorkflowStatus = action.Status
+                        });
+                    }
+                }
+            }
+
+            return activities.OrderByDescending(a => a.ActivityDate).ToList();
+        }
+
+        private string FormatMOCPropertyName(string propertyName)
+        {
+            if (propertyName.EndsWith("Id")) propertyName = propertyName.Substring(0, propertyName.Length - 2);
+            if (propertyName.EndsWith("Json")) propertyName = propertyName.Substring(0, propertyName.Length - 4);
+            // Insert spaces before capitals: "ChangePriority" -> "Change Priority"
+            return System.Text.RegularExpressions.Regex.Replace(propertyName, "(\\B[A-Z])", " $1");
+        }
 
         public async Task<int> CreateOrEdit(CreateOrEditManagementOfChangeDto input)
         {

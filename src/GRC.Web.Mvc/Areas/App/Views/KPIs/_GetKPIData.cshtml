@@ -141,63 +141,47 @@
 
                         $("#tab_direction-" +obj.mdl.frequency).html(result);
 
-                            $('#imgCalender').datepicker({
-           language: abp.localization.currentLanguage.name,
-           format:"yyyy-mm-dd",
-           calendarWeeks: false,
-           autoclose: true
-       }).on('changeDate', function (e) {
-          
-        var t = moment(e.format(),'YYYY-MM-DD')
-        console.log(t)
-            var n ;  var r ;
-                   if($("#freId").val()==1)
-                   {
-                     var entryDate =  t;
-                     n = moment(entryDate).format("YYYY-MM-DD");
+                            // Initialize flatpickr on hidden input for calendar navigation
+                            var calendarPicker = flatpickr('#calendarDatePicker', {
+                                dateFormat: 'Y-m-d',
+                                onChange: function(selectedDates, dateStr) {
+                                    if (!dateStr) return;
+                                    var t = moment(dateStr, 'YYYY-MM-DD');
+                                    var n, r;
+                                    if ($("#freId").val() == 1) {
+                                        n = t.format("YYYY-MM-DD");
+                                        $("#dentryDate").val(moment(n).subtract(1, 'days'));
+                                        r = getDatesArray(n, 0, $("#fre").val());
+                                    }
+                                    else if ($("#freId").val() == 2) {
+                                        n = t.format("YYYY-MM-DD");
+                                        $("#wentryDate").val(moment(n).subtract(1, 'weeks'));
+                                        r = getDatesArray(n, 0, $("#fre").val());
+                                    }
+                                    else if ($("#freId").val() == 3) {
+                                        n = t.format("YYYY-MM-DD");
+                                        $("#mentryDate").val(moment(n).subtract(1, 'months'));
+                                        r = getDatesArray(n, 0, $("#fre").val());
+                                    }
+                                    else if ($("#freId").val() == 4) {
+                                        n = t.format("YYYY-MM-DD");
+                                        $("#qentryDate").val(moment(n).subtract(1, 'quarters'));
+                                        r = getDatesArray(n, 0, $("#fre").val());
+                                    }
+                                    else if ($("#freId").val() == 5) {
+                                        n = t.format("YYYY-MM-DD");
+                                        $("#yentryDate").val(moment(n).subtract(1, 'years'));
+                                        r = getDatesArray(n, 0, $("#fre").val());
+                                    }
+                                    getEntries(n, r, $("#freId").val(), $("#fre").val());
+                                }
+                            });
 
-                   $("#dentryDate").val(moment(n).subtract(1, 'days'));
-                     r =  getDatesArray( n,0,$("#fre").val())
-
-                   }
-                   else if($("#freId").val()==2)
-                   {
-                     var entryDate =  t;
-                     n = moment(entryDate).format("YYYY-MM-DD");
-
-                   $("#wentryDate").val(moment(n).subtract(1, 'weeks'));
-                     r =  getDatesArray( n,0,$("#fre").val())
-
-                   }
-                    else if($("#freId").val()==3)
-                   {
-                    var entryDate =  t;
-                     n = moment(entryDate).format("YYYY-MM-DD");
-
-                   $("#mentryDate").val(moment(n).subtract(1, 'months'));
-                     r =  getDatesArray( n,0,$("#fre").val())
-                   }
-                    else if($("#freId").val()==4)
-                   {
-                    var entryDate =  t;
-                     n = moment(entryDate).format("YYYY-MM-DD");
-
-                   $("#qentryDate").val(moment(n).subtract(1, 'quarters'));
-                     r =  getDatesArray( n,0,$("#fre").val())
-                   }
-                    else if($("#freId").val()==5)
-                   {
-                       var entryDate =  t;
-                     n = moment(entryDate).format("YYYY-MM-DD");
-
-                   $("#yentryDate").val(moment(n).subtract(1, 'years'));
-                     r =  getDatesArray( n,0,$("#fre").val())
-                   }
-          
-                      getEntries(n,r,$("#freId").val(),$("#fre").val());
-
-
-    });
+                            // Wire calendar icon click to open flatpickr
+                            $(document).off('click', '#imgCalender').on('click', '#imgCalender', function(e) {
+                                e.preventDefault();
+                                calendarPicker.open();
+                            });
                 },
                 error: function (err) {
                     debugger;

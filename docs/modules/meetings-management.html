@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meetings &amp; MRM — Next Level</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}:root{--primary:#0f172a;--primary-light:#1e293b;--emerald:#10b981;--amber:#f59e0b;--rose:#f43f5e;--violet:#8b5cf6;--cyan:#06b6d4;--orange:#f97316;--white:#fff;--gray-50:#f8fafc;--gray-100:#f1f5f9;--gray-200:#e2e8f0;--gray-300:#cbd5e1;--gray-400:#94a3b8;--gray-500:#64748b;--gray-600:#475569;--gray-700:#334155;--gray-800:#1e293b;--gray-900:#0f172a;--font-primary:'Plus Jakarta Sans','Inter',sans-serif;--font-body:'Inter',sans-serif;--radius:16px;--radius-sm:10px;--shadow-sm:0 1px 2px rgba(0,0,0,.05);--shadow-md:0 4px 6px -1px rgba(0,0,0,.07),0 2px 4px -2px rgba(0,0,0,.05);--shadow-lg:0 10px 15px -3px rgba(0,0,0,.08),0 4px 6px -4px rgba(0,0,0,.04);--shadow-xl:0 20px 25px -5px rgba(0,0,0,.08),0 8px 10px -6px rgba(0,0,0,.04);--mod:#0ea5e9;--mod-light:#38bdf8;--mod-dark:#0284c7;--mod-50:rgba(14,165,233,.06);--mod-100:rgba(14,165,233,.12)}
+        html{scroll-behavior:smooth;font-size:16px}body{font-family:var(--font-body);background:var(--white);color:var(--gray-700);line-height:1.7;-webkit-font-smoothing:antialiased;overflow-x:hidden}h1,h2,h3,h4,h5,h6{font-family:var(--font-primary);line-height:1.2}a{text-decoration:none;color:inherit}.container{max-width:1200px;margin:0 auto;padding:0 32px}
+        .navbar{position:fixed;top:0;left:0;right:0;z-index:1000;padding:16px 0;background:rgba(255,255,255,.88);backdrop-filter:blur(20px);border-bottom:1px solid var(--gray-100)}.navbar .container{display:flex;align-items:center;justify-content:space-between}.logo{display:flex;align-items:center;gap:10px;font-family:var(--font-primary);font-weight:800;font-size:1.35rem;color:var(--primary)}.logo-img{height:36px;width:auto}.nav-links{display:flex;gap:28px;align-items:center}.nav-links a{font-size:.875rem;font-weight:500;color:var(--gray-500);transition:color .2s}.nav-links a:hover{color:var(--primary)}
+        .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 24px;border-radius:10px;font-size:.875rem;font-weight:600;font-family:var(--font-primary);cursor:pointer;border:none;transition:all .25s ease}.btn-primary{background:linear-gradient(135deg,var(--mod),var(--mod-dark));color:white;box-shadow:0 4px 14px rgba(14,165,233,.35)}.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(14,165,233,.45)}.btn-outline{background:transparent;color:var(--gray-600);border:1.5px solid var(--gray-200)}.btn-outline:hover{border-color:var(--mod);color:var(--mod)}.btn-sm{padding:8px 18px;font-size:.8rem;border-radius:8px}.btn-white{background:white;color:var(--primary);font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.12)}.btn-white:hover{transform:translateY(-1px)}.btn-ghost{background:transparent;color:white;border:1.5px solid rgba(255,255,255,.2)}.btn-ghost:hover{border-color:rgba(255,255,255,.5)}
+        .badge{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:100px;font-size:.75rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase}.badge-mod{background:var(--mod-100);color:var(--mod-dark)}.text-gradient{background:linear-gradient(135deg,var(--mod) 0%,var(--cyan) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+        .module-hero{padding:140px 0 80px;background:linear-gradient(180deg,var(--mod-50) 0%,var(--white) 100%);position:relative;overflow:hidden}.module-hero::before{content:'';position:absolute;top:-100px;right:-100px;width:500px;height:500px;background:radial-gradient(circle,var(--mod-100) 0%,transparent 70%)}.hero-layout{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+        .breadcrumb{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--gray-400);margin-bottom:20px}.breadcrumb a{color:var(--gray-500);transition:color .2s}.breadcrumb a:hover{color:var(--mod)}.breadcrumb svg{width:14px;height:14px}.module-hero h1{font-size:3rem;font-weight:800;color:var(--primary);margin-bottom:18px;letter-spacing:-.03em}.module-hero .lead{font-size:1.1rem;color:var(--gray-500);margin-bottom:28px;max-width:500px}.hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+        .hero-svg-card{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow-xl),0 0 60px var(--mod-100);position:relative;z-index:2}.svg-card-header{display:flex;align-items:center;gap:8px;padding-bottom:14px;margin-bottom:18px;border-bottom:1px solid var(--gray-100);font-size:.75rem;font-weight:600;color:var(--gray-400)}.svg-card-header .dot{width:8px;height:8px;border-radius:50%}
+        .key-stats{padding:48px 0;background:var(--primary)}.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;text-align:center}.stats-row h3{font-size:2.2rem;font-weight:800;color:white;margin-bottom:4px}.stats-row p{font-size:.82rem;color:var(--gray-400);font-weight:500}
+        .section{padding:80px 0}.section-alt{background:var(--gray-50)}.section-header{max-width:640px;margin-bottom:48px}.section-header.center{text-align:center;margin-left:auto;margin-right:auto}.section-header h2{font-size:2.2rem;font-weight:800;color:var(--primary);margin-bottom:12px;letter-spacing:-.02em}.section-header p{font-size:1rem;color:var(--gray-500)}
+        .analytics-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.analytics-card{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius);padding:24px;transition:all .3s}.analytics-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px)}.analytics-card h4{font-size:.9rem;font-weight:700;color:var(--primary);margin-bottom:4px}.analytics-card .card-sub{font-size:.75rem;color:var(--gray-400);margin-bottom:16px}.analytics-card.full{grid-column:1/-1}.analytics-card svg{width:100%;height:auto}
+        .workflow-visual{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius);padding:32px;box-shadow:var(--shadow-md);margin-bottom:40px}.workflow-visual svg{width:100%;height:auto}.workflow-stages{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.wf-stage{padding:20px;background:var(--gray-50);border:1px solid var(--gray-100);border-radius:var(--radius-sm);text-align:center;position:relative}.wf-stage::after{content:'';position:absolute;right:-11px;top:50%;transform:translateY(-50%);width:0;height:0;border-top:8px solid transparent;border-bottom:8px solid transparent;border-left:8px solid var(--mod-light)}.wf-stage:last-child::after{display:none}.wf-num{width:32px;height:32px;background:linear-gradient(135deg,var(--mod),var(--cyan));color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;margin:0 auto 10px}.wf-stage h4{font-size:.85rem;font-weight:700;color:var(--primary);margin-bottom:4px}.wf-stage p{font-size:.75rem;color:var(--gray-500);line-height:1.5}
+        .features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.feature-card{padding:24px;background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius);transition:all .3s}.feature-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px)}.feature-icon{width:42px;height:42px;background:var(--mod-100);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:14px}.feature-icon svg{width:22px;height:22px}.feature-card h4{font-size:.95rem;font-weight:700;color:var(--primary);margin-bottom:6px}.feature-card p{font-size:.82rem;color:var(--gray-500);line-height:1.6}
+        .integration-layout{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}.integration-list{display:flex;flex-direction:column;gap:14px}.int-item{display:flex;align-items:flex-start;gap:14px;padding:16px 20px;background:var(--gray-50);border:1px solid var(--gray-100);border-radius:var(--radius-sm);transition:all .3s}.int-item:hover{background:var(--white);box-shadow:var(--shadow-md)}.int-dot{width:10px;height:10px;border-radius:50%;margin-top:5px;flex-shrink:0}.int-item h4{font-size:.85rem;font-weight:700;color:var(--primary);margin-bottom:2px}.int-item p{font-size:.78rem;color:var(--gray-500)}.int-svg-wrap{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius);padding:28px;box-shadow:var(--shadow-md)}
+        .mod-cta{padding:80px 0;background:linear-gradient(135deg,var(--primary),var(--primary-light),#1a2744);text-align:center;position:relative;overflow:hidden}.mod-cta::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:500px;height:500px;background:radial-gradient(circle,var(--mod-100) 0%,transparent 70%)}.mod-cta h2{font-size:2.4rem;font-weight:800;color:white;margin-bottom:14px;position:relative;z-index:2}.mod-cta p{font-size:1rem;color:var(--gray-400);margin-bottom:32px;max-width:480px;margin-left:auto;margin-right:auto;position:relative;z-index:2}.cta-actions{display:flex;gap:14px;justify-content:center;position:relative;z-index:2}
+        .footer{background:var(--gray-900);padding:32px 0;color:var(--gray-500)}.footer .container{display:flex;justify-content:space-between;align-items:center;font-size:.8rem}.footer a{color:var(--gray-400);transition:color .2s}.footer a:hover{color:white}
+        @media(max-width:1024px){.hero-layout{grid-template-columns:1fr}.hero-svg-card{max-width:500px}.analytics-grid{grid-template-columns:1fr}.integration-layout{grid-template-columns:1fr}.features-grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:768px){.nav-links{display:none}.module-hero{padding:120px 0 60px}.module-hero h1{font-size:2.2rem}.section-header h2{font-size:1.8rem}.stats-row{grid-template-columns:repeat(2,1fr);gap:20px}.features-grid{grid-template-columns:1fr}.workflow-stages{grid-template-columns:repeat(2,1fr)}.wf-stage::after{display:none}}
+    </style>
+</head>
+<body>
+
+<nav class="navbar"><div class="container"><a href="../NextLevel-Product-Brochure.html" class="logo"><img src="../assets/logo.jpeg" alt="Next Level" class="logo-img"></a><div class="nav-links"><a href="../NextLevel-Product-Brochure.html#modules">All Modules</a><a href="#analytics">Analytics</a><a href="#workflow">Workflow</a><a href="#features">Features</a><a href="#integrations">Integrations</a><a href="#contact" class="btn btn-primary btn-sm">Request a Demo</a></div></div></nav>
+
+<section class="module-hero">
+    <div class="container"><div class="hero-layout">
+        <div>
+            <div class="breadcrumb"><a href="../NextLevel-Product-Brochure.html">Home</a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg><a href="../NextLevel-Product-Brochure.html#modules">Modules</a><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg><span style="color:var(--mod)">Meetings &amp; MRM</span></div>
+            <span class="badge badge-mod">Meetings Module</span>
+            <h1 style="margin-top:14px">Turn Meetings Into<br><span class="text-gradient">Actionable Outcomes</span></h1>
+            <p class="lead">Streamline Management Review Meetings with structured agendas, action item tracking, minutes management, and automated follow-ups across the organization.</p>
+            <div class="hero-actions"><a href="#contact" class="btn btn-primary"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg> Request a Demo</a><a href="#analytics" class="btn btn-outline">View Analytics</a></div>
+        </div>
+
+        <div class="hero-svg-card">
+            <div class="svg-card-header"><span class="dot" style="background:#f43f5e"></span><span class="dot" style="background:#f59e0b"></span><span class="dot" style="background:#10b981"></span><span style="margin-left:auto">MRM Dashboard — Meeting Overview</span></div>
+            <svg viewBox="0 0 440 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="10" y="10" width="420" height="280" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+
+                <!-- Upcoming meetings -->
+                <text x="25" y="30" font-family="Inter" font-size="9" fill="#475569" font-weight="600">Upcoming Meetings</text>
+
+                <rect x="25" y="38" width="190" height="50" rx="6" fill="white" stroke="#0ea5e9" stroke-width="1.5"/>
+                <rect x="25" y="38" width="4" height="50" rx="2" fill="#0ea5e9"/>
+                <text x="38" y="54" font-family="Inter" font-size="8" fill="#0f172a" font-weight="600">Q4 Management Review</text>
+                <text x="38" y="66" font-family="Inter" font-size="7" fill="#94a3b8">Dec 15, 2025 • 10:00 AM</text>
+                <text x="38" y="80" font-family="Inter" font-size="7" fill="#0ea5e9">12 Attendees • 8 Agenda Items</text>
+
+                <rect x="225" y="38" width="190" height="50" rx="6" fill="white" stroke="#e2e8f0"/>
+                <rect x="225" y="38" width="4" height="50" rx="2" fill="#f59e0b"/>
+                <text x="238" y="54" font-family="Inter" font-size="8" fill="#0f172a" font-weight="600">HSE Committee Meeting</text>
+                <text x="238" y="66" font-family="Inter" font-size="7" fill="#94a3b8">Dec 18, 2025 • 2:00 PM</text>
+                <text x="238" y="80" font-family="Inter" font-size="7" fill="#f59e0b">8 Attendees • 5 Agenda Items</text>
+
+                <!-- Action items summary -->
+                <text x="25" y="112" font-family="Inter" font-size="9" fill="#475569" font-weight="600">Action Item Status</text>
+
+                <rect x="25" y="120" width="95" height="55" rx="6" fill="white" stroke="#e2e8f0"/>
+                <text x="72" y="138" font-family="Inter" font-size="7" fill="#94a3b8" text-anchor="middle" font-weight="600">OPEN</text>
+                <text x="72" y="158" font-family="Inter" font-size="20" fill="#f43f5e" text-anchor="middle" font-weight="800">14</text>
+                <text x="72" y="170" font-family="Inter" font-size="7" fill="#f43f5e" text-anchor="middle">Actions</text>
+
+                <rect x="130" y="120" width="95" height="55" rx="6" fill="white" stroke="#e2e8f0"/>
+                <text x="177" y="138" font-family="Inter" font-size="7" fill="#94a3b8" text-anchor="middle" font-weight="600">IN PROGRESS</text>
+                <text x="177" y="158" font-family="Inter" font-size="20" fill="#0ea5e9" text-anchor="middle" font-weight="800">23</text>
+                <text x="177" y="170" font-family="Inter" font-size="7" fill="#0ea5e9" text-anchor="middle">Actions</text>
+
+                <rect x="235" y="120" width="95" height="55" rx="6" fill="white" stroke="#e2e8f0"/>
+                <text x="282" y="138" font-family="Inter" font-size="7" fill="#94a3b8" text-anchor="middle" font-weight="600">COMPLETED</text>
+                <text x="282" y="158" font-family="Inter" font-size="20" fill="#10b981" text-anchor="middle" font-weight="800">89</text>
+                <text x="282" y="170" font-family="Inter" font-size="7" fill="#10b981" text-anchor="middle">Actions</text>
+
+                <rect x="340" y="120" width="75" height="55" rx="6" fill="white" stroke="#e2e8f0"/>
+                <text x="377" y="138" font-family="Inter" font-size="7" fill="#94a3b8" text-anchor="middle" font-weight="600">OVERDUE</text>
+                <text x="377" y="158" font-family="Inter" font-size="20" fill="#f59e0b" text-anchor="middle" font-weight="800">5</text>
+                <text x="377" y="170" font-family="Inter" font-size="7" fill="#f59e0b" text-anchor="middle">Actions</text>
+
+                <!-- Meeting minutes preview -->
+                <text x="25" y="200" font-family="Inter" font-size="9" fill="#475569" font-weight="600">Recent Minutes</text>
+                <rect x="25" y="208" width="390" height="70" rx="6" fill="white" stroke="#e2e8f0"/>
+
+                <circle cx="40" cy="225" r="4" fill="#10b981"/>
+                <text x="50" y="228" font-family="Inter" font-size="7.5" fill="#475569" font-weight="600">Q3 Management Review — Minutes Approved</text>
+                <text x="360" y="228" font-family="Inter" font-size="7" fill="#10b981" text-anchor="end">Approved</text>
+
+                <line x1="35" y1="237" x2="405" y2="237" stroke="#f1f5f9"/>
+
+                <circle cx="40" cy="250" r="4" fill="#0ea5e9"/>
+                <text x="50" y="253" font-family="Inter" font-size="7.5" fill="#475569" font-weight="600">Safety Committee Oct — Minutes Under Review</text>
+                <text x="360" y="253" font-family="Inter" font-size="7" fill="#0ea5e9" text-anchor="end">In Review</text>
+
+                <line x1="35" y1="262" x2="405" y2="262" stroke="#f1f5f9"/>
+
+                <circle cx="40" cy="270" r="4" fill="#f59e0b"/>
+                <text x="50" y="273" font-family="Inter" font-size="7.5" fill="#475569" font-weight="600">Quality Council Nov — Draft Pending</text>
+                <text x="360" y="273" font-family="Inter" font-size="7" fill="#f59e0b" text-anchor="end">Draft</text>
+            </svg>
+        </div>
+    </div></div>
+</section>
+
+<section class="key-stats"><div class="container"><div class="stats-row">
+    <div><h3>48</h3><p>Meetings YTD</p></div>
+    <div><h3>126</h3><p>Action Items Tracked</p></div>
+    <div><h3>89%</h3><p>On-Time Closure</p></div>
+    <div><h3>12</h3><p>Meeting Templates</p></div>
+</div></div></section>
+
+<section class="section section-alt" id="analytics">
+    <div class="container">
+        <div class="section-header center"><span class="badge badge-mod">Analytics &amp; Dashboards</span><h2>Meeting Intelligence</h2><p>Track meeting effectiveness, action item completion, and attendance trends to ensure productive outcomes from every session.</p></div>
+        <div class="analytics-grid">
+            <div class="analytics-card">
+                <h4>Action Item Closure Rate</h4>
+                <div class="card-sub">Monthly closure rate of meeting action items</div>
+                <svg viewBox="0 0 480 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="480" height="200" rx="8" fill="#f8fafc"/>
+                    <line x1="40" y1="30" x2="460" y2="30" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+                    <line x1="40" y1="70" x2="460" y2="70" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+                    <line x1="40" y1="110" x2="460" y2="110" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+                    <line x1="40" y1="150" x2="460" y2="150" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+                    <text x="32" y="34" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="end">100%</text>
+                    <text x="32" y="74" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="end">75%</text>
+                    <text x="32" y="114" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="end">50%</text>
+                    <text x="32" y="154" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="end">25%</text>
+                    <path d="M58 100 L96 92 L134 85 L172 78 L210 72 L248 65 L286 58 L324 52 L362 48 L400 42 L438 38 L438 165 L58 165 Z" fill="url(#meetGrad)" opacity=".15"/>
+                    <polyline points="58,100 96,92 134,85 172,78 210,72 248,65 286,58 324,52 362,48 400,42 438,38" stroke="#0ea5e9" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                    <circle cx="438" cy="38" r="4" fill="#0ea5e9"/>
+                    <line x1="40" y1="50" x2="460" y2="50" stroke="#10b981" stroke-width="1.5" stroke-dasharray="6 4"/>
+                    <text x="460" y="44" font-family="Inter" font-size="8" fill="#10b981" text-anchor="end" font-weight="600">Target 90%</text>
+                    <defs><linearGradient id="meetGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0ea5e9"/><stop offset="100%" stop-color="#0ea5e9" stop-opacity="0"/></linearGradient></defs>
+                </svg>
+            </div>
+            <div class="analytics-card">
+                <h4>Meetings by Type</h4>
+                <div class="card-sub">Distribution across meeting categories</div>
+                <svg viewBox="0 0 480 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="480" height="200" rx="8" fill="#f8fafc"/>
+                    <text x="100" y="38" font-family="Inter" font-size="9" fill="#475569" text-anchor="end">MRM</text>
+                    <rect x="108" y="26" width="220" height="18" rx="4" fill="#0ea5e9" opacity=".85"/><text x="334" y="38" font-family="Inter" font-size="9" fill="#64748b">16</text>
+                    <text x="100" y="64" font-family="Inter" font-size="9" fill="#475569" text-anchor="end">Safety</text>
+                    <rect x="108" y="52" width="150" height="18" rx="4" fill="#38bdf8" opacity=".85"/><text x="264" y="64" font-family="Inter" font-size="9" fill="#64748b">12</text>
+                    <text x="100" y="90" font-family="Inter" font-size="9" fill="#475569" text-anchor="end">Quality</text>
+                    <rect x="108" y="78" width="110" height="18" rx="4" fill="#0284c7" opacity=".85"/><text x="224" y="90" font-family="Inter" font-size="9" fill="#64748b">8</text>
+                    <text x="100" y="116" font-family="Inter" font-size="9" fill="#475569" text-anchor="end">Project</text>
+                    <rect x="108" y="104" width="80" height="18" rx="4" fill="#7dd3fc" opacity=".85"/><text x="194" y="116" font-family="Inter" font-size="9" fill="#64748b">6</text>
+                    <text x="100" y="142" font-family="Inter" font-size="9" fill="#475569" text-anchor="end">Board</text>
+                    <rect x="108" y="130" width="55" height="18" rx="4" fill="#bae6fd" opacity=".85"/><text x="169" y="142" font-family="Inter" font-size="9" fill="#64748b">4</text>
+                    <text x="100" y="168" font-family="Inter" font-size="9" fill="#475569" text-anchor="end">Ad-Hoc</text>
+                    <rect x="108" y="156" width="30" height="18" rx="4" fill="#e0f2fe" opacity=".85" stroke="#0ea5e9" stroke-width=".5"/><text x="144" y="168" font-family="Inter" font-size="9" fill="#64748b">2</text>
+                </svg>
+            </div>
+            <div class="analytics-card full">
+                <h4>Attendance Rate &amp; Action Completion Correlation</h4>
+                <div class="card-sub">Higher attendance correlates with better action item follow-through</div>
+                <svg viewBox="0 0 960 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="960" height="160" rx="8" fill="#f8fafc"/>
+                    <line x1="60" y1="30" x2="920" y2="30" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+                    <line x1="60" y1="70" x2="920" y2="70" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+                    <line x1="60" y1="110" x2="920" y2="110" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+                    <text x="52" y="34" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="end">100%</text>
+                    <text x="52" y="74" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="end">75%</text>
+                    <text x="52" y="114" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="end">50%</text>
+                    <!-- Months -->
+                    <text x="130" y="140" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="middle">Jan</text>
+                    <text x="210" y="140" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="middle">Feb</text>
+                    <text x="290" y="140" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="middle">Mar</text>
+                    <text x="370" y="140" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="middle">Apr</text>
+                    <text x="450" y="140" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="middle">May</text>
+                    <text x="530" y="140" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="middle">Jun</text>
+                    <text x="610" y="140" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="middle">Jul</text>
+                    <text x="690" y="140" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="middle">Aug</text>
+                    <text x="770" y="140" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="middle">Sep</text>
+                    <text x="850" y="140" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="middle">Oct</text>
+                    <!-- Attendance bars -->
+                    <rect x="110" y="42" width="18" height="80" rx="3" fill="#0ea5e9" opacity=".25"/>
+                    <rect x="110" y="50" width="18" height="72" rx="3" fill="#0ea5e9" opacity=".7"/>
+                    <rect x="190" y="42" width="18" height="80" rx="3" fill="#0ea5e9" opacity=".25"/>
+                    <rect x="190" y="46" width="18" height="76" rx="3" fill="#0ea5e9" opacity=".7"/>
+                    <rect x="270" y="42" width="18" height="80" rx="3" fill="#0ea5e9" opacity=".25"/>
+                    <rect x="270" y="38" width="18" height="84" rx="3" fill="#0ea5e9" opacity=".7"/>
+                    <rect x="350" y="42" width="18" height="80" rx="3" fill="#0ea5e9" opacity=".25"/>
+                    <rect x="350" y="44" width="18" height="78" rx="3" fill="#0ea5e9" opacity=".7"/>
+                    <rect x="430" y="42" width="18" height="80" rx="3" fill="#0ea5e9" opacity=".25"/>
+                    <rect x="430" y="48" width="18" height="74" rx="3" fill="#0ea5e9" opacity=".7"/>
+                    <rect x="510" y="42" width="18" height="80" rx="3" fill="#0ea5e9" opacity=".25"/>
+                    <rect x="510" y="36" width="18" height="86" rx="3" fill="#0ea5e9" opacity=".7"/>
+                    <rect x="590" y="42" width="18" height="80" rx="3" fill="#0ea5e9" opacity=".25"/>
+                    <rect x="590" y="40" width="18" height="82" rx="3" fill="#0ea5e9" opacity=".7"/>
+                    <rect x="670" y="42" width="18" height="80" rx="3" fill="#0ea5e9" opacity=".25"/>
+                    <rect x="670" y="34" width="18" height="88" rx="3" fill="#0ea5e9" opacity=".7"/>
+                    <rect x="750" y="42" width="18" height="80" rx="3" fill="#0ea5e9" opacity=".25"/>
+                    <rect x="750" y="32" width="18" height="90" rx="3" fill="#0ea5e9" opacity=".7"/>
+                    <rect x="830" y="42" width="18" height="80" rx="3" fill="#0ea5e9" opacity=".25"/>
+                    <rect x="830" y="30" width="18" height="92" rx="3" fill="#0ea5e9" opacity=".7"/>
+                    <!-- Action completion line -->
+                    <polyline points="120,85 200,78 280,65 360,68 440,72 520,60 600,55 680,48 760,42 840,38" stroke="#10b981" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="840" cy="38" r="4" fill="#10b981"/>
+                    <!-- Legend -->
+                    <rect x="100" y="150" width="12" height="8" rx="2" fill="#0ea5e9" opacity=".7"/><text x="118" y="157" font-family="Inter" font-size="8" fill="#64748b">Attendance</text>
+                    <line x1="180" y1="154" x2="196" y2="154" stroke="#10b981" stroke-width="2.5" stroke-linecap="round"/><text x="202" y="157" font-family="Inter" font-size="8" fill="#64748b">Action Completion</text>
+                </svg>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="workflow">
+    <div class="container">
+        <div class="section-header center"><span class="badge badge-mod">Meeting Lifecycle</span><h2>Structured Meeting Management</h2><p>From agenda preparation through minutes approval to action item follow-up — every meeting drives accountable outcomes.</p></div>
+        <div class="workflow-visual">
+            <svg viewBox="0 0 960 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="960" height="200" rx="12" fill="#f8fafc"/>
+                <rect x="20" y="30" width="170" height="140" rx="12" fill="white" stroke="#e2e8f0" stroke-width="1.5"/><rect x="20" y="30" width="170" height="4" rx="2" fill="#0ea5e9"/><circle cx="105" cy="72" r="20" fill="rgba(14,165,233,.1)"/><path d="M97 72h16M105 64v16" stroke="#0ea5e9" stroke-width="2" stroke-linecap="round"/><text x="105" y="108" font-family="Plus Jakarta Sans,Inter" font-size="12" fill="#0f172a" text-anchor="middle" font-weight="700">Plan</text><text x="105" y="124" font-family="Inter" font-size="9" fill="#94a3b8" text-anchor="middle">Set agenda, invite</text><text x="105" y="136" font-family="Inter" font-size="9" fill="#94a3b8" text-anchor="middle">attendees &amp; schedule</text>
+                <g transform="translate(195, 90)"><line x1="0" y1="10" x2="38" y2="10" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 4"/><polygon points="38,5 48,10 38,15" fill="#0ea5e9"/></g>
+                <rect x="248" y="30" width="170" height="140" rx="12" fill="white" stroke="#e2e8f0" stroke-width="1.5"/><rect x="248" y="30" width="170" height="4" rx="2" fill="#38bdf8"/><circle cx="333" cy="72" r="20" fill="rgba(56,189,248,.1)"/><rect x="322" y="63" width="22" height="16" rx="3" stroke="#38bdf8" stroke-width="2" fill="none"/><line x1="326" y1="70" x2="340" y2="70" stroke="#38bdf8" stroke-width="1.5"/><text x="333" y="108" font-family="Plus Jakarta Sans,Inter" font-size="12" fill="#0f172a" text-anchor="middle" font-weight="700">Conduct</text><text x="333" y="124" font-family="Inter" font-size="9" fill="#94a3b8" text-anchor="middle">Run meeting, record</text><text x="333" y="136" font-family="Inter" font-size="9" fill="#94a3b8" text-anchor="middle">decisions &amp; actions</text>
+                <g transform="translate(423, 90)"><line x1="0" y1="10" x2="38" y2="10" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 4"/><polygon points="38,5 48,10 38,15" fill="#38bdf8"/></g>
+                <rect x="476" y="30" width="170" height="140" rx="12" fill="white" stroke="#e2e8f0" stroke-width="1.5"/><rect x="476" y="30" width="170" height="4" rx="2" fill="#0284c7"/><circle cx="561" cy="72" r="20" fill="rgba(2,132,199,.1)"/><path d="M553 72l5 5 11-11" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="561" y="108" font-family="Plus Jakarta Sans,Inter" font-size="12" fill="#0f172a" text-anchor="middle" font-weight="700">Document</text><text x="561" y="124" font-family="Inter" font-size="9" fill="#94a3b8" text-anchor="middle">Prepare minutes &amp;</text><text x="561" y="136" font-family="Inter" font-size="9" fill="#94a3b8" text-anchor="middle">get approval</text>
+                <g transform="translate(651, 90)"><line x1="0" y1="10" x2="38" y2="10" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 4"/><polygon points="38,5 48,10 38,15" fill="#0284c7"/></g>
+                <rect x="704" y="30" width="170" height="140" rx="12" fill="white" stroke="#e2e8f0" stroke-width="1.5"/><rect x="704" y="30" width="170" height="4" rx="2" fill="#10b981"/><circle cx="789" cy="72" r="20" fill="rgba(16,185,129,.1)"/><path d="M781 72l5 5 11-11" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="789" cy="72" r="14" stroke="#10b981" stroke-width="1.5" fill="none"/><text x="789" y="108" font-family="Plus Jakarta Sans,Inter" font-size="12" fill="#0f172a" text-anchor="middle" font-weight="700">Follow-Up</text><text x="789" y="124" font-family="Inter" font-size="9" fill="#94a3b8" text-anchor="middle">Track action items</text><text x="789" y="136" font-family="Inter" font-size="9" fill="#94a3b8" text-anchor="middle">&amp; verify closure</text>
+                <path d="M874 100 Q 920 100, 920 20 Q 920 -10, 500 -10 Q 200 -10, 50 -10 Q 20 -10, 20 15" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5 4" fill="none"/><polygon points="16,14 20,24 24,14" fill="#cbd5e1"/><text x="480" y="0" font-family="Inter" font-size="8" fill="#94a3b8" text-anchor="middle" font-weight="600">RECURRING MEETING CYCLE</text>
+            </svg>
+        </div>
+        <div class="workflow-stages">
+            <div class="wf-stage"><div class="wf-num">1</div><h4>Plan</h4><p>Create agenda, schedule meeting, invite attendees, and attach preparatory documents.</p></div>
+            <div class="wf-stage"><div class="wf-num">2</div><h4>Conduct</h4><p>Run the meeting, capture decisions, assign action items with owners and deadlines.</p></div>
+            <div class="wf-stage"><div class="wf-num">3</div><h4>Document</h4><p>Draft minutes, route for review and approval, distribute to all participants.</p></div>
+            <div class="wf-stage"><div class="wf-num">4</div><h4>Follow-Up</h4><p>Track action items, send reminders, verify completion, and report on outcomes.</p></div>
+        </div>
+    </div>
+</section>
+
+<section class="section section-alt" id="features">
+    <div class="container">
+        <div class="section-header center"><span class="badge badge-mod">Key Features</span><h2>Everything You Need for<br>Effective Meeting Management</h2></div>
+        <div class="features-grid">
+            <div class="feature-card"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><h4>Meeting Scheduler</h4><p>Schedule meetings with recurring options. Calendar integration with automatic reminders and conflict detection.</p></div>
+            <div class="feature-card"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div><h4>Agenda Builder</h4><p>Structured agenda templates with time allocations. Attach reference documents and pre-meeting materials for preparation.</p></div>
+            <div class="feature-card"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/></svg></div><h4>Action Item Tracking</h4><p>Assign actions to specific owners with deadlines. Track progress, send reminders, and escalate overdue items automatically.</p></div>
+            <div class="feature-card"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><h4>Minutes Management</h4><p>Standardized minutes templates with decisions, action items, and attendance. Route for review and approval workflow.</p></div>
+            <div class="feature-card"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg></div><h4>Meeting Templates</h4><p>Pre-configured templates for MRM, Safety, Quality, and Board meetings. Customizable agendas and checklists.</p></div>
+            <div class="feature-card"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div><h4>Meeting Analytics</h4><p>Track meeting effectiveness metrics: attendance rates, action completion, decision throughput, and time management.</p></div>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="integrations">
+    <div class="container">
+        <div class="section-header"><span class="badge badge-mod">Connected Ecosystem</span><h2>Meetings Connected to<br>Organizational Action</h2><p>Meeting decisions flow into tasks, corrective actions, and strategic initiatives across the platform.</p></div>
+        <div class="integration-layout">
+            <div class="integration-list">
+                <div class="int-item"><div class="int-dot" style="background:#84cc16"></div><div><h4>Task Management</h4><p>Meeting action items auto-create tasks with owners, deadlines, and priority levels.</p></div></div>
+                <div class="int-item"><div class="int-dot" style="background:#8b5cf6"></div><div><h4>Corrective Actions</h4><p>Meeting findings trigger CAPA workflows. Track resolution from meeting through closure.</p></div></div>
+                <div class="int-item"><div class="int-dot" style="background:#f59e0b"></div><div><h4>Document Control</h4><p>Minutes, agendas, and attachments stored in the document management system with version control.</p></div></div>
+                <div class="int-item"><div class="int-dot" style="background:#f97316"></div><div><h4>Strategy &amp; Objectives</h4><p>MRM decisions cascade into strategic objectives and performance targets.</p></div></div>
+                <div class="int-item"><div class="int-dot" style="background:#10b981"></div><div><h4>Internal Audit</h4><p>Audit findings reviewed in management meetings. Track audit response commitments.</p></div></div>
+            </div>
+            <div class="int-svg-wrap">
+                <svg viewBox="0 0 400 380" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="200" cy="190" r="50" fill="rgba(14,165,233,.08)" stroke="#0ea5e9" stroke-width="2"/><text x="200" y="185" font-family="Plus Jakarta Sans" font-size="11" fill="#0f172a" text-anchor="middle" font-weight="800">MEETINGS</text><text x="200" y="200" font-family="Plus Jakarta Sans" font-size="11" fill="#0f172a" text-anchor="middle" font-weight="800">&amp; MRM</text>
+                    <circle cx="80" cy="60" r="34" fill="rgba(132,204,22,.06)" stroke="#84cc16" stroke-width="1.5"/><text x="80" y="58" font-family="Inter" font-size="8.5" fill="#475569" text-anchor="middle" font-weight="600">Task</text><text x="80" y="70" font-family="Inter" font-size="8.5" fill="#475569" text-anchor="middle" font-weight="600">Mgmt</text><line x1="108" y1="86" x2="160" y2="154" stroke="#84cc16" stroke-width="1.5" stroke-dasharray="4 3" opacity=".5"/>
+                    <circle cx="320" cy="60" r="34" fill="rgba(139,92,246,.06)" stroke="#8b5cf6" stroke-width="1.5"/><text x="320" y="58" font-family="Inter" font-size="8.5" fill="#475569" text-anchor="middle" font-weight="600">Corrective</text><text x="320" y="70" font-family="Inter" font-size="8.5" fill="#475569" text-anchor="middle" font-weight="600">Actions</text><line x1="292" y1="86" x2="240" y2="154" stroke="#8b5cf6" stroke-width="1.5" stroke-dasharray="4 3" opacity=".5"/>
+                    <circle cx="48" cy="220" r="34" fill="rgba(245,158,11,.06)" stroke="#f59e0b" stroke-width="1.5"/><text x="48" y="218" font-family="Inter" font-size="8.5" fill="#475569" text-anchor="middle" font-weight="600">Document</text><text x="48" y="230" font-family="Inter" font-size="8.5" fill="#475569" text-anchor="middle" font-weight="600">Control</text><line x1="82" y1="214" x2="152" y2="198" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4 3" opacity=".5"/>
+                    <circle cx="352" cy="220" r="34" fill="rgba(249,115,22,.06)" stroke="#f97316" stroke-width="1.5"/><text x="352" y="218" font-family="Inter" font-size="8.5" fill="#475569" text-anchor="middle" font-weight="600">Strategy</text><text x="352" y="230" font-family="Inter" font-size="8.5" fill="#475569" text-anchor="middle" font-weight="600">&amp; Goals</text><line x1="318" y1="214" x2="248" y2="198" stroke="#f97316" stroke-width="1.5" stroke-dasharray="4 3" opacity=".5"/>
+                    <circle cx="200" cy="340" r="34" fill="rgba(16,185,129,.06)" stroke="#10b981" stroke-width="1.5"/><text x="200" y="338" font-family="Inter" font-size="8.5" fill="#475569" text-anchor="middle" font-weight="600">Internal</text><text x="200" y="350" font-family="Inter" font-size="8.5" fill="#475569" text-anchor="middle" font-weight="600">Audit</text><line x1="200" y1="306" x2="200" y2="240" stroke="#10b981" stroke-width="1.5" stroke-dasharray="4 3" opacity=".5"/>
+                    <circle cx="200" cy="190" r="58" stroke="#0ea5e9" stroke-width=".5" opacity=".2"/><circle cx="200" cy="190" r="68" stroke="#0ea5e9" stroke-width=".5" opacity=".1"/>
+                </svg>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mod-cta" id="contact"><div class="container"><h2>Ready to Make Every<br>Meeting Count?</h2><p>See how Next Level Meetings &amp; MRM turns every session into tracked, accountable outcomes.</p><div class="cta-actions"><a href="mailto:nextlevel@thinkprox.com" class="btn btn-white">Request a Demo</a><a href="../NextLevel-Product-Brochure.html#modules" class="btn btn-ghost">Explore All Modules</a></div></div></section>
+
+<footer class="footer"><div class="container"><span>&copy; 2025 Think Prox LLC. All rights reserved.</span><div style="display:flex;gap:24px"><a href="mailto:nextlevel@thinkprox.com">nextlevel@thinkprox.com</a><a href="tel:+16094558483">+1 609 455 8483</a></div></div></footer>
+
+</body>
+</html>
