@@ -612,7 +612,7 @@ namespace GRC.Web.Areas.App.Controllers
                         {
                             var serie = new Serie();
                             serie.Name = ser.Key;
-                            serie.Data = ApexDataYTD(ByCARSourceChart, ser.Key);
+                            serie.Data = ChartDataYTD(ByCARSourceChart, ser.Key);
                             // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
 
                             series.Add(serie);
@@ -673,7 +673,7 @@ namespace GRC.Web.Areas.App.Controllers
                         {
                             var serie = new Serie();
                             serie.Name = ser.Key;
-                            serie.Data = ApexDataYTD(CARByDepartmentChart, ser.Key);
+                            serie.Data = ChartDataYTD(CARByDepartmentChart, ser.Key);
                             // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
 
                             series.Add(serie);
@@ -736,7 +736,7 @@ namespace GRC.Web.Areas.App.Controllers
                         {
                             var serie = new Serie();
                             serie.Name = ser.Key;
-                            serie.Data = ApexDataYTD(CARStatusByDepartmentChart, ser.Key);
+                            serie.Data = ChartDataYTD(CARStatusByDepartmentChart, ser.Key);
                             // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
 
                             series.Add(serie);
@@ -770,7 +770,7 @@ namespace GRC.Web.Areas.App.Controllers
                         {
                             var serie = new Serie();
                             serie.Name = ser.Key;
-                            serie.Data = ApexDataYTD(CARCategoryByDepartmentChart, ser.Key);
+                            serie.Data = ChartDataYTD(CARCategoryByDepartmentChart, ser.Key);
                             // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
 
                             series.Add(serie);
@@ -795,7 +795,7 @@ namespace GRC.Web.Areas.App.Controllers
             return File(bytes, getProjectFileForEditOutput.CorrectiveActionFile.ContentType, getProjectFileForEditOutput.CorrectiveActionFile.FileName);
         }
 
-        public static object[] ApexDataYTD(dynamic chartdata, string Key)
+        public static object[] ChartDataYTD(dynamic chartdata, string Key)
         {
 
             object[] array = new object[chartdata.Count];

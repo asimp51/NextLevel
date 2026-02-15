@@ -164,9 +164,22 @@
             saveReportTemplate();
         });
 
-        // Report type change
+        // Report type change - show/hide 3D option for comparison
         $('input[name="reportType"]').on('change', function () {
-            console.log('Report type changed to:', $(this).val());
+            var reportType = $(this).val();
+            if (reportType === 'comparison') {
+                $('#Report3DSection').show();
+            } else {
+                $('#Report3DSection').hide();
+                $('#ReportEnable3D').prop('checked', false);
+            }
+        });
+
+        // Dark mode / 3D toggle - re-generate if report already visible
+        $('#ReportDarkMode, #ReportEnable3D').on('change', function () {
+            if (currentReportConfig && $('#ReportContentContainer').is(':visible')) {
+                generateReport();
+            }
         });
     }
 
@@ -431,17 +444,51 @@
     }
 
     /**
+     * Build chart options from report display toggles (dark mode, 3D)
+     */
+    function getReportChartOptions() {
+        var opts = {};
+        // Dark mode
+        if ($('#ReportDarkMode').is(':checked')) {
+            opts.chart = { backgroundColor: '#2b2b2b', style: { color: '#e0e0e0' } };
+            opts.title = { style: { color: '#e0e0e0' } };
+            opts.subtitle = { style: { color: '#aaa' } };
+            opts.xAxis = {
+                labels: { style: { color: '#ccc' } },
+                gridLineColor: '#444', lineColor: '#555', tickColor: '#555'
+            };
+            opts.yAxis = {
+                labels: { style: { color: '#ccc' } },
+                gridLineColor: '#444',
+                title: { style: { color: '#ccc' } }
+            };
+            opts.legend = { itemStyle: { color: '#ccc' }, itemHoverStyle: { color: '#fff' } };
+            opts.tooltip = { backgroundColor: '#333', style: { color: '#e0e0e0' }, borderColor: '#555' };
+        }
+        return opts;
+    }
+
+    /**
      * Generate report charts
      */
     function generateReportCharts(kpiDataArray, config) {
         var $container = $('#ReportChartsContainer');
         $container.empty();
 
+        // Show 3D toggle for comparison (column-based) reports
+        if (config.reportType === 'comparison' && kpiDataArray.length > 1) {
+            $('#Report3DSection').show();
+        } else {
+            $('#Report3DSection').hide();
+            $('#ReportEnable3D').prop('checked', false);
+        }
+
         if (config.reportType === 'comparison' && kpiDataArray.length > 1) {
             // Multi-series comparison chart
             generateComparisonChart(kpiDataArray, $container);
         } else {
             // Individual charts for each KPI
+            var chartOpts = getReportChartOptions();
             kpiDataArray.forEach(function (kpiData, index) {
                 var chartId = 'ReportChart_' + index;
                 var chartHtml =
@@ -452,8 +499,8 @@
 
                 $container.append(chartHtml);
 
-                // Create chart using KPIChartService
-                var chart = KPIChartService.createLineChart(chartId, kpiData);
+                // Create chart using KPIChartService with display options
+                var chart = KPIChartService.createLineChart(chartId, kpiData, chartOpts);
                 reportCharts.push(chart);
             });
         }
@@ -485,8 +532,8 @@
             });
         });
 
-        // Create Highcharts comparison chart using modern API
-        var chart = Highcharts.chart(chartId, {
+        // Build chart config with dark mode / 3D support
+        var chartConfig = {
             chart: { type: 'line', height: 500 },
             title: { text: null },
             xAxis: {
@@ -512,7 +559,30 @@
             series: series,
             credits: { enabled: false },
             exporting: { enabled: true }
-        });
+        };
+
+        // Dark mode
+        if ($('#ReportDarkMode').is(':checked')) {
+            chartConfig.chart.backgroundColor = '#2b2b2b';
+            chartConfig.chart.style = { color: '#e0e0e0' };
+            chartConfig.xAxis.labels = { style: { color: '#ccc' } };
+            chartConfig.xAxis.gridLineColor = '#444';
+            chartConfig.xAxis.lineColor = '#555';
+            chartConfig.yAxis.labels = { style: { color: '#ccc' } };
+            chartConfig.yAxis.gridLineColor = '#444';
+            chartConfig.yAxis.title.style = { color: '#ccc' };
+            chartConfig.legend = { itemStyle: { color: '#ccc' }, itemHoverStyle: { color: '#fff' }, align: 'center', verticalAlign: 'bottom' };
+            chartConfig.tooltip = { shared: true, backgroundColor: '#333', style: { color: '#e0e0e0' }, borderColor: '#555' };
+        }
+
+        // 3D effect for comparison chart
+        if ($('#ReportEnable3D').is(':checked')) {
+            chartConfig.chart.options3d = { enabled: true, alpha: 15, beta: 15, depth: 50, viewDistance: 25 };
+            chartConfig.chart.type = 'column';
+            chartConfig.plotOptions.column = { depth: 25 };
+        }
+
+        var chart = Highcharts.chart(chartId, chartConfig);
 
         reportCharts.push(chart);
     }

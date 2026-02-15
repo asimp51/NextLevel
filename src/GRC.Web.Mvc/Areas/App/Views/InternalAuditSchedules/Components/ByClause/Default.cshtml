@@ -1,4 +1,4 @@
-﻿
+
 @using ChartJSCore.Models;
 @using Newtonsoft.Json;
 
@@ -14,56 +14,33 @@
 
 <div class="row">
     <div class="col-lg-12">
-      
-                           
+
+
                     <div id="pieChart1"></div>
 
-               
+
         </div>
 
     </div>
 
 
 <script type="text/javascript">
-var options42 = {
-          series: @Html.Raw(PCAuditCount),
-          chart: {
-          height: 350,
-          type: 'pie',
-        },
-         title: {
-          text: "Overall Compliance"
-        },
-        fill: {
-          type: 'gradient',
-        },
-        labels: @Html.Raw(PCAuditCountField),
-        responsive: [{
-          breakpoint: 400,
-          options: {
-            chart: {
-              width: 300
-            },
-            legend: {
-              position: 'right'
+    var auditSeriesData42 = @Html.Raw(PCAuditCount);
+    var auditLabels42 = @Html.Raw(PCAuditCountField);
+    var chart42Data = [];
+    for (var i = 0; i < auditSeriesData42.length; i++) {
+        chart42Data.push({ name: auditLabels42[i], y: auditSeriesData42[i] });
+    }
+    Highcharts.chart('pieChart1', {
+        chart: { type: 'pie', options3d: { enabled: true, alpha: 45, beta: 0 } },
+        title: { text: 'Overall Compliance' },
+        plotOptions: {
+            pie: { depth: 45, allowPointSelect: true, cursor: 'pointer',
+                dataLabels: { enabled: true, format: '{point.name}: {point.y}' },
+                showInLegend: true
             }
-          }
-        }]
-        };
-
-        var chart42 = new ApexCharts(document.querySelector("#pieChart1"), options42);
-        chart42.render();    
-            function drawChart() {
-
-                
-
-            }
-    $(window).resize(function () {
-        drawChart();
-
-
-    });
-    $(document).on('shown.bs.modal', function (e) {
-        drawChart();
+        },
+        legend: { layout: 'horizontal', align: 'center', verticalAlign: 'bottom' },
+        series: [{ name: 'Count', data: chart42Data }]
     });
 </script>

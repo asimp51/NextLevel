@@ -533,103 +533,41 @@
         riskReduction: @Model.RiskReductionPercent
     };
 
-          //  Initialize ApexCharts Gauges
+          //  Initialize Highcharts Gauges (solid-gauge)
             var initializeGauges = function () {
-           //     Control Effectiveness Gauge
-                var optionsControl = {
-                    series: [Math.round(dashboardData.controlEffectiveness)],
-                    chart: {
-                        height: 200,
-                        type: 'radialBar',
-                    },
-                    plotOptions: {
-                        radialBar: {
-                            hollow: {
-                                size: '60%',
-                            },
-                            dataLabels: {
-                                name: {
-                                    show: false
-                                },
-                                value: {
-                                    fontSize: '28px',
-                                    formatter: function (val) {
-                                        return val + '%';
-                                    }
-                                }
-                            }
-                        },
-                    },
-                    colors: ['#FFC107'],
-                };
-                var chartControl = new ApexCharts(document.querySelector("#gaugeControl"), optionsControl);
-                chartControl.render();
+                // Control Effectiveness Gauge
+                Highcharts.chart('gaugeControl', {
+                    chart: { type: 'solidgauge', height: 200 },
+                    title: null,
+                    pane: { center: ['50%', '85%'], size: '140%', startAngle: -90, endAngle: 90, background: { backgroundColor: '#EEE', innerRadius: '60%', outerRadius: '100%', shape: 'arc' } },
+                    yAxis: { min: 0, max: 100, stops: [[1, '#FFC107']], lineWidth: 0, tickWidth: 0, minorTickInterval: null, labels: { enabled: false } },
+                    plotOptions: { solidgauge: { dataLabels: { y: -25, borderWidth: 0, style: { fontSize: '28px' }, format: '{y}%' } } },
+                    series: [{ name: 'Control Effectiveness', data: [Math.round(dashboardData.controlEffectiveness)] }]
+                });
 
-             //   Mitigation Progress Gauge
-                var optionsMitigation = {
-                    series: [Math.round(dashboardData.mitigationProgress)],
-                    chart: {
-                        height: 200,
-                        type: 'radialBar',
-                    },
-                    plotOptions: {
-                        radialBar: {
-                            hollow: {
-                                size: '60%',
-                            },
-                            dataLabels: {
-                                name: {
-                                    show: false
-                                },
-                                value: {
-                                    fontSize: '28px',
-                                    formatter: function (val) {
-                                        return val + '%';
-                                    }
-                                }
-                            }
-                        },
-                    },
-                    colors: ['#17A2B8'],
-                };
-                var chartMitigation = new ApexCharts(document.querySelector("#gaugeMitigation"), optionsMitigation);
-                chartMitigation.render();
+                // Mitigation Progress Gauge
+                Highcharts.chart('gaugeMitigation', {
+                    chart: { type: 'solidgauge', height: 200 },
+                    title: null,
+                    pane: { center: ['50%', '85%'], size: '140%', startAngle: -90, endAngle: 90, background: { backgroundColor: '#EEE', innerRadius: '60%', outerRadius: '100%', shape: 'arc' } },
+                    yAxis: { min: 0, max: 100, stops: [[1, '#17A2B8']], lineWidth: 0, tickWidth: 0, minorTickInterval: null, labels: { enabled: false } },
+                    plotOptions: { solidgauge: { dataLabels: { y: -25, borderWidth: 0, style: { fontSize: '28px' }, format: '{y}%' } } },
+                    series: [{ name: 'Mitigation Progress', data: [Math.round(dashboardData.mitigationProgress)] }]
+                });
 
-            //    Risk Reduction Gauge
-                var optionsRiskReduction = {
-                    series: [Math.round(dashboardData.riskReduction)],
-                    chart: {
-                        height: 200,
-                        type: 'radialBar',
-                    },
-                    plotOptions: {
-                        radialBar: {
-                            hollow: {
-                                size: '60%',
-                            },
-                            dataLabels: {
-                                name: {
-                                    show: false
-                                },
-                                value: {
-                                    fontSize: '28px',
-                                    formatter: function (val) {
-                                        return val + '%';
-                                    }
-                                }
-                            }
-                        },
-                    },
-                    colors: ['#28A745'],
-                };
-                var chartRiskReduction = new ApexCharts(document.querySelector("#gaugeRiskReduction"), optionsRiskReduction);
-                chartRiskReduction.render();
+                // Risk Reduction Gauge
+                Highcharts.chart('gaugeRiskReduction', {
+                    chart: { type: 'solidgauge', height: 200 },
+                    title: null,
+                    pane: { center: ['50%', '85%'], size: '140%', startAngle: -90, endAngle: 90, background: { backgroundColor: '#EEE', innerRadius: '60%', outerRadius: '100%', shape: 'arc' } },
+                    yAxis: { min: 0, max: 100, stops: [[1, '#28A745']], lineWidth: 0, tickWidth: 0, minorTickInterval: null, labels: { enabled: false } },
+                    plotOptions: { solidgauge: { dataLabels: { y: -25, borderWidth: 0, style: { fontSize: '28px' }, format: '{y}%' } } },
+                    series: [{ name: 'Risk Reduction', data: [Math.round(dashboardData.riskReduction)] }]
+                });
             };
 
-        //    Initialize ApexCharts
+        //    Initialize Highcharts
             var initializeCharts = function () {
-           //     Risk Progression Line Chart
-           debugger
                 // Helper function to calculate numeric value from formula string
                 function calculateScore(scoreValue) {
                     if (typeof scoreValue === 'string' && scoreValue.includes('*')) {
@@ -642,91 +580,44 @@
                 // Calculate numeric values from formula strings for chart display
                 var calculatedScores = (dashboardData.riskProgression.scoreValues || []).map(calculateScore);
 
-                var optionsProgression = {
-                    series: [{
-                        name: 'Risk Score',
-                        data: calculatedScores  // Use calculated numeric values [20, 16, 12]
-                    }],
-                    chart: {
-                        height: 400,
-                        type: 'line',
-                        toolbar: {
-                            show: true
-                        }
-                    },
-                    stroke: {
-                        width: 3,
-                        curve: 'smooth'
-                    },
-                    xaxis: {
-                        categories: dashboardData.riskProgression.Categories || [],
-                    },
+                // Risk Progression Spline Chart
+                Highcharts.chart('chartRiskProgression', {
+                    chart: { type: 'spline', height: 400 },
+                    title: { text: '' },
                     colors: ['#007BFF'],
-                    markers: {
-                        size: 6,
-                        colors: ['#007BFF', '#FFC107', '#28A745'],
-                        strokeColors: '#fff',
-                        strokeWidth: 2,
-                        hover: {
-                            size: 8
-                        }
-                    },
-                    yaxis: {
-                        title: {
-                            text: 'Risk Score'
-                        }
-                    },
+                    xAxis: { categories: dashboardData.riskProgression.Categories || [] },
+                    yAxis: { title: { text: 'Risk Score' } },
+                    plotOptions: { spline: { marker: { enabled: true, radius: 6, lineWidth: 2, lineColor: '#fff' } } },
                     tooltip: {
-                        y: {
-                            formatter: function (val, { seriesIndex, dataPointIndex, w }) {
-                                // Show the original formula string in tooltip
-                                var formulaString = dashboardData.riskProgression.scoreValues[dataPointIndex];
-                                return val + ' (' + formulaString + ')';
-                            }
+                        formatter: function () {
+                            var idx = this.point.index;
+                            var formulaString = dashboardData.riskProgression.scoreValues[idx];
+                            return this.x + '<br/>Risk Score: <b>' + this.y + '</b> (' + formulaString + ')';
                         }
-                    }
-                };
-                var chartProgression = new ApexCharts(document.querySelector("#chartRiskProgression"), optionsProgression);
-                chartProgression.render();
+                    },
+                    series: [{ name: 'Risk Score', data: calculatedScores }]
+                });
 
-           //     Tasks Breakdown Donut Chart
-                var optionsTasks = {
-                    series: [
-                        dashboardData.tasksBreakdown.completed || 0,
-                        dashboardData.tasksBreakdown.inProgress || 0,
-                        dashboardData.tasksBreakdown.pending || 0,
-                        dashboardData.tasksBreakdown.overdue || 0
-                    ],
-                    chart: {
-                        type: 'donut',
-                        height: 400
-                    },
-                    labels: ['Completed', 'In Progress', 'Pending', 'Overdue'],
+                // Tasks Breakdown Donut Chart (3D Pie with innerSize)
+                var tasksPieData = [
+                    { name: 'Completed', y: dashboardData.tasksBreakdown.completed || 0 },
+                    { name: 'In Progress', y: dashboardData.tasksBreakdown.inProgress || 0 },
+                    { name: 'Pending', y: dashboardData.tasksBreakdown.pending || 0 },
+                    { name: 'Overdue', y: dashboardData.tasksBreakdown.overdue || 0 }
+                ];
+                Highcharts.chart('chartTasksBreakdown', {
+                    chart: { type: 'pie', options3d: { enabled: true, alpha: 45, beta: 0 }, height: 400 },
+                    title: { text: '' },
                     colors: ['#28A745', '#007BFF', '#FFC107', '#DC3545'],
-                    legend: {
-                        position: 'bottom'
-                    },
                     plotOptions: {
-                        pie: {
-                            donut: {
-                                size: '70%'
-                            }
+                        pie: { innerSize: '50%', depth: 45, allowPointSelect: true, cursor: 'pointer',
+                            dataLabels: { enabled: true, format: '{point.name}: {point.y}' },
+                            showInLegend: true
                         }
                     },
-                    responsive: [{
-                        breakpoint: 480,
-                        options: {
-                            chart: {
-                                width: 300
-                            },
-                            legend: {
-                                position: 'bottom'
-                            }
-                        }
-                    }]
-                };
-                var chartTasks = new ApexCharts(document.querySelector("#chartTasksBreakdown"), optionsTasks);
-                chartTasks.render();
+                    legend: { layout: 'horizontal', align: 'center', verticalAlign: 'bottom' },
+                    series: [{ name: 'Tasks', data: tasksPieData }]
+                });
             };
 
          //   Initialize Export/Print buttons
@@ -773,7 +664,7 @@
                 initializeExportPrint();
 
                 // Wait for modal to be fully shown before initializing charts
-                // This ensures the container has proper dimensions for ApexCharts rendering
+                // This ensures the container has proper dimensions for Highcharts rendering
                 $('#AuditReportScroll').closest('.modal').on('shown.bs.modal', function() {
                     initializeCharts();
                 });

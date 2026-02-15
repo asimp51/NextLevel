@@ -77,46 +77,62 @@
                     </div>
                 </div>
 
-                <div class="row mt-2">
-                    @* Quick Date Ranges *@
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label class="form-label font-weight-bold">
-                                <i class="fal fa-clock mr-1"></i>@L("QuickDateRange")
-                            </label>
-                            <select id="QuickDateRange" class="form-control">
-                                <option value="">@L("CustomDatePicker")</option>
-                                <option value="today">@L("Today")</option>
-                                <option value="yesterday">@L("Yesterday")</option>
-                                <option value="thisWeek">@L("ThisWeek")</option>
-                                <option value="lastWeek">@L("LastWeek")</option>
-                                <option value="thisMonth" selected>@L("ThisMonth")</option>
-                                <option value="lastMonth">@L("LastMonth")</option>
-                                <option value="thisQuarter">@L("ThisQuarter")</option>
-                                <option value="lastQuarter">@L("LastQuarter")</option>
-                                <option value="thisYear">@L("ThisYear")</option>
-                                <option value="lastYear">@L("LastYear")</option>
-                                <option value="last7Days">@L("Last7Days")</option>
-                                <option value="last30Days">@L("Last30Days")</option>
-                                <option value="last90Days">@L("Last90Days")</option>
-                                <option value="last12Months">@L("Last12Months")</option>
-                            </select>
-                        </div>
+                @* Date & Frequency - collapsible card *@
+                <div class="card mb-3" id="ReportDateCard" style="border: 1px solid #e0e0e0;">
+                    <div class="card-header p-0" style="background: #f8f9fa; border-bottom: 1px solid #e0e0e0;">
+                        <a href="javascript:void(0);" class="d-flex align-items-center px-3 py-2 text-decoration-none collapsed" data-toggle="collapse" data-target="#ReportDateCardBody" aria-expanded="false" style="font-size: 13px; font-weight: 600; color: #555;">
+                            <i class="fal fa-sliders-h mr-2"></i> Quick Date Range &amp; Frequency
+                            <span class="ml-auto">
+                                <span class="collapsed-reveal"><i class="fal fa-minus fs-xl"></i></span>
+                                <span class="collapsed-hidden"><i class="fal fa-plus fs-xl"></i></span>
+                            </span>
+                        </a>
                     </div>
+                    <div id="ReportDateCardBody" class="collapse">
+                        <div class="card-body p-3">
+                            <div class="row">
+                                @* Quick Date Ranges *@
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label font-weight-bold">
+                                            <i class="fal fa-clock mr-1"></i>@L("QuickDateRange")
+                                        </label>
+                                        <select id="QuickDateRange" class="form-control">
+                                            <option value="">@L("CustomDatePicker")</option>
+                                            <option value="today">@L("Today")</option>
+                                            <option value="yesterday">@L("Yesterday")</option>
+                                            <option value="thisWeek">@L("ThisWeek")</option>
+                                            <option value="lastWeek">@L("LastWeek")</option>
+                                            <option value="thisMonth" selected>@L("ThisMonth")</option>
+                                            <option value="lastMonth">@L("LastMonth")</option>
+                                            <option value="thisQuarter">@L("ThisQuarter")</option>
+                                            <option value="lastQuarter">@L("LastQuarter")</option>
+                                            <option value="thisYear">@L("ThisYear")</option>
+                                            <option value="lastYear">@L("LastYear")</option>
+                                            <option value="last7Days">@L("Last7Days")</option>
+                                            <option value="last30Days">@L("Last30Days")</option>
+                                            <option value="last90Days">@L("Last90Days")</option>
+                                            <option value="last12Months">@L("Last12Months")</option>
+                                        </select>
+                                    </div>
+                                </div>
 
-                    @* Frequency/Grouping *@
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label class="form-label font-weight-bold">
-                                <i class="fal fa-layer-group mr-1"></i>@L("GroupBy")
-                            </label>
-                            <select id="ReportFrequency" class="form-control">
-                                <option value="Daily">@L("Daily")</option>
-                                <option value="Weekly">@L("Weekly")</option>
-                                <option value="Monthly" selected>@L("Monthly")</option>
-                                <option value="Quarterly">@L("Quarterly")</option>
-                                <option value="Yearly">@L("Yearly")</option>
-                            </select>
+                                @* Frequency/Grouping *@
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label class="form-label font-weight-bold">
+                                            <i class="fal fa-layer-group mr-1"></i>@L("GroupBy")
+                                        </label>
+                                        <select id="ReportFrequency" class="form-control">
+                                            <option value="Daily">@L("Daily")</option>
+                                            <option value="Weekly">@L("Weekly")</option>
+                                            <option value="Monthly" selected>@L("Monthly")</option>
+                                            <option value="Quarterly">@L("Quarterly")</option>
+                                            <option value="Yearly">@L("Yearly")</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -170,6 +186,14 @@
                         <div class="custom-control custom-checkbox custom-control-inline">
                             <input type="checkbox" class="custom-control-input" id="IncludeRAG">
                             <label class="custom-control-label" for="IncludeRAG">@L("RAGStatus")</label>
+                        </div>
+                        <div class="custom-control custom-checkbox custom-control-inline">
+                            <input type="checkbox" class="custom-control-input" id="ReportDarkMode">
+                            <label class="custom-control-label" for="ReportDarkMode">Dark Mode</label>
+                        </div>
+                        <div class="custom-control custom-checkbox custom-control-inline" id="Report3DSection" style="display:none;">
+                            <input type="checkbox" class="custom-control-input" id="ReportEnable3D">
+                            <label class="custom-control-label" for="ReportEnable3D">3D Effect</label>
                         </div>
                     </div>
                 </div>

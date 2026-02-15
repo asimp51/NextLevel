@@ -1627,10 +1627,10 @@ namespace GRC.Web.Areas.App.Controllers
             var treeData = await _objectivesAppService.GetObjectiveTree(id);
             var rootNodes = BuildObjectiveTree(treeData, id);
 
-            // Convert to ApexCharts format for dependency diagram
-            var apexSeries = ConvertToApexSeries(rootNodes);
+            // Convert to chart format for dependency diagram
+            var chartSeries = ConvertToChartSeries(rootNodes);
 
-            return Json(apexSeries);
+            return Json(chartSeries);
         }
 
         private List<ObjectiveDto> BuildObjectiveTree(List<ObjectiveDto> flatNodes, int requestedObjectiveId)
@@ -1684,7 +1684,7 @@ namespace GRC.Web.Areas.App.Controllers
             }
         }
 
-        private List<object> ConvertToApexSeries(List<ObjectiveDto> nodes)
+        private List<object> ConvertToChartSeries(List<ObjectiveDto> nodes)
         {
             var series = new List<object>();
 
@@ -1705,7 +1705,7 @@ namespace GRC.Web.Areas.App.Controllers
                         dueDate = node.DueDate?.ToString("yyyy-MM-dd"),
                         status = node.Status
                     },
-                    children = node.Children?.Any() == true ? ConvertToApexSeries(node.Children) : new List<object>()
+                    children = node.Children?.Any() == true ? ConvertToChartSeries(node.Children) : new List<object>()
                 });
             }
 

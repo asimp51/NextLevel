@@ -95,6 +95,9 @@
                     var bytes = new Uint8Array(arrayBuffer);
                     formData.bytes = Array.from(bytes);
                     formData.fileName = file.name;
+                    formData.contentType = file.type || 'application/octet-stream';
+                    var ext = file.name.lastIndexOf('.') > -1 ? file.name.substring(file.name.lastIndexOf('.')) : '';
+                    formData.fileExtension = ext;
 
                     // Submit the approval
                     saveApproval(formData, actionText);
@@ -161,6 +164,14 @@
                 status: formData.status,
                 comments: formData.comment || ''
             };
+
+            // Include file attachment if present
+            if (formData.bytes && formData.bytes.length > 0) {
+                input.bytes = formData.bytes;
+                input.fileName = formData.fileName || '';
+                input.contentType = formData.contentType || 'application/octet-stream';
+                input.fileExtension = formData.fileExtension || '';
+            }
 
             _projectFilesService.processCustomWorkflowStep(input)
                 .done(function () {

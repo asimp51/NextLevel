@@ -103,12 +103,16 @@
 }
 
 .view-moc-modal .status-initiated { background-color: rgba(52, 152, 219, 0.2); color: #fff; }
+.view-moc-modal .status-pending { background-color: rgba(243, 156, 18, 0.2); color: #fff; }
 .view-moc-modal .status-submitted { background-color: rgba(243, 156, 18, 0.2); color: #fff; }
 .view-moc-modal .status-approved { background-color: rgba(46, 204, 113, 0.2); color: #fff; }
 .view-moc-modal .status-rejected { background-color: rgba(231, 76, 60, 0.2); color: #fff; }
+.view-moc-modal .status-implemented { background-color: rgba(23, 162, 184, 0.2); color: #fff; }
 .view-moc-modal .status-not-started { background-color: rgba(149, 165, 166, 0.2); color: #fff; }
 .view-moc-modal .status-in-progress { background-color: rgba(52, 152, 219, 0.2); color: #fff; }
 .view-moc-modal .status-completed { background-color: rgba(46, 204, 113, 0.2); color: #fff; }
+.view-moc-modal .status-on-hold { background-color: rgba(255, 193, 7, 0.2); color: #fff; }
+.view-moc-modal .status-cancelled { background-color: rgba(108, 117, 125, 0.2); color: #fff; }
 
 /* QR Code Container in Header */
 .view-moc-modal .qrcode-container {
@@ -1125,4 +1129,9 @@
 
 [dir="rtl"] #moc-workflow-visualizer .approver-item:hover {
     transform: translateX(-3px);
+}
+
+/* Hide Workflow ViewComponent form in Review & Approval tab (read-only mode) */
+#workflow-container #formDiv {
+    display: none !important;
 }

@@ -17,8 +17,7 @@
     <script src="~/lib/turnjs4/lib/turn.js" asp-append-version="true"></script>
     <script src="~/lib/turnjs4/lib/zoom.js" asp-append-version="true"></script> *@
     
-    <!-- ApexTree for organizational chart visualization -->
-    <script src="https://cdn.jsdelivr.net/npm/apextree@latest/dist/apextree.min.js"></script>
+    @* Highcharts Organization Chart loaded globally in _SmartLayout *@
     
     <script abp-src="/view-resources/Areas/App/Views/ContextOfOrganizations/Index.js" asp-append-version="true"></script>
 }
@@ -78,11 +77,12 @@
             min-height: 300px;
         }
 
-        .apextree-node {
+        /* Highcharts organization chart nodes */
+        .highcharts-organization-series .highcharts-node {
             position: relative;
         }
 
-        .apextree-connector {
+        .highcharts-organization-series path {
             stroke: #bdc3c7;
             stroke-width: 2px;
             fill: none;

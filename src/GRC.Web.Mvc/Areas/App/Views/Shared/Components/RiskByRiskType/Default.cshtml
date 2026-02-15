@@ -88,132 +88,34 @@ else{
 
     </div>
     <script type="text/javascript">
-         var options18 = {
-             series: [{
-            data:@Html.Raw(ByRiskTypeCount)
-        }],
-          
-          chart: {
-          type: 'bar',
-          height: 350,
-                toolbar: {
-                    show: true
-                },
-                zoom: {
-                    enabled: true
-                }
-        },
-        plotOptions: {
-          bar: {
-            horizontal: true,
-            columnWidth: '55%',
-            endingShape: 'rounded'
-          },
-        },
-        dataLabels: {
-          enabled: true
-        },
-        stroke: {
-          show: true,
-          width: 2,
-          colors: ['transparent']
-        },
-        xaxis: {
-          categories:@Html.Raw(ByRiskTypeCountField) ,
-        },
-        yaxis: {
-          title: {
-            text: 'Count'
-          }
-        },
-        fill: {
-          opacity: 1
-        },
-
-        tooltip: {
-          y: {
-            //formatter: function (val) {
-            //  return "$ " + val + " thousands"
-            //}
-          }
-        }
-        };
-
-        var chart18 = new ApexCharts(document.querySelector("#chart18"), options18);
-        chart18.render();
-
-    // var options17 = {
-    //     series: [{
-    //         data: 
-    //     }],
-
-    //     chart: {
-    //         height: 350,
-    //         type: 'bar',
-    //         events: {
-    //             click: function (chart, w, e) {
-    //                 // console.log(chart, w, e)
-    //             }
-    //         }
-    //     },
-    //     plotOptions: {
-    //         bar: {
-    //             columnWidth: '45%',
-    //             distributed: true,
-    //         }
-    //     },
-    //     dataLabels: {
-    //         enabled: false
-    //     },
-    //     legend: {
-    //         show: false
-    //     },
-    //     xaxis: {
-    //         categories:  ,
-    //     }
-    // };
-    var options19 = {
-        series: @Html.Raw(ByRiskTypeCount),
-        chart: {
-            width: 380,
-                type: 'polarArea',
-            height: 350,
-        },
-        labels: @Html.Raw(ByRiskTypeCountField),
-       
-        responsive: [{
-            breakpoint: 480,
-            options: {
-                chart: {
-                    width: 200
-                },
-                legend: {
-                    position: 'bottom'
-                }
-            }
-        }]
-    };
-    var chart19 = new ApexCharts(document.querySelector("#chart19"), options19);
-    chart19.render();
-
-    function drawChart() {
-     
-          }
-
-
-       
-
-        $(window).resize(function () {
-            drawChart();
-
-         //   drawChart2();
+        // Chart 18 - Risk by Type (Horizontal Bar)
+        Highcharts.chart('chart18', {
+            chart: { type: 'bar' },
+            title: { text: '' },
+            xAxis: { categories: @Html.Raw(ByRiskTypeCountField) },
+            yAxis: { min: 0, title: { text: 'Count' } },
+            plotOptions: { bar: { dataLabels: { enabled: true } } },
+            series: [{ name: 'Count', data: @Html.Raw(ByRiskTypeCount) }]
         });
-        $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
 
-            drawChart();
-
-          //  drawChart2();
-
+        // Chart 19 - Risk by Type (3D Pie - replacing polarArea)
+        var riskTypeData19 = @Html.Raw(ByRiskTypeCount);
+        var riskTypeLabels19 = @Html.Raw(ByRiskTypeCountField);
+        var chart19Data = [];
+        for (var i = 0; i < riskTypeData19.length; i++) {
+            chart19Data.push({ name: riskTypeLabels19[i], y: riskTypeData19[i] });
+        }
+        Highcharts.chart('chart19', {
+            chart: { type: 'pie', options3d: { enabled: true, alpha: 45, beta: 0 } },
+            title: { text: '' },
+            plotOptions: {
+                pie: { depth: 45, allowPointSelect: true, cursor: 'pointer',
+                    dataLabels: { enabled: true, format: '{point.name}: {point.y}' },
+                    showInLegend: true
+                }
+            },
+            legend: { layout: 'horizontal', align: 'center', verticalAlign: 'bottom' },
+            series: [{ name: 'Count', data: chart19Data }]
         });
     </script>
     }

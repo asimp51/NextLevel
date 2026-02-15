@@ -60,7 +60,7 @@ namespace GRC.Web.Areas.App.Views.DocumentManagements.Components.DocumentManagem
                         {
                             var serie = new Serie();
                             serie.Name = ser.Key;
-                            serie.Data = ApexDataYTD(CategoryData, ser.Key);
+                            serie.Data = ChartDataYTD(CategoryData, ser.Key);
                             // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
 
                             series.Add(serie);
@@ -91,7 +91,7 @@ namespace GRC.Web.Areas.App.Views.DocumentManagements.Components.DocumentManagem
                         {
                             var serie = new Serie();
                             serie.Name = ser.Key;
-                            serie.Data = ApexDataYTD(TypeData, ser.Key);
+                            serie.Data = ChartDataYTD(TypeData, ser.Key);
                             // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
 
                             series.Add(serie);
@@ -160,7 +160,7 @@ namespace GRC.Web.Areas.App.Views.DocumentManagements.Components.DocumentManagem
 			return await Task.FromResult((IViewComponentResult)View());
         }
 
-        public static object[] ApexDataYTD(dynamic chartdata, string Key)
+        public static object[] ChartDataYTD(dynamic chartdata, string Key)
         {
 
             object[] array = new object[chartdata.Count];

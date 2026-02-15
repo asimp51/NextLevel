@@ -178,71 +178,18 @@
 
 </div>
 <script type="text/javascript">
-     
-    var options16 = {
-          series:@Html.Raw(TodoUserStatus),
-          chart: {
-          type: 'bar',
-          height: 350,
-                toolbar: {
-                    show: true
-                },
-                zoom: {
-                    enabled: true
-                }
-        },
+    var todoSeries16 = @Html.Raw(TodoUserStatus);
+    var todoCategories16 = @Html.Raw(TodoUserStatusField);
+    Highcharts.chart('chart16', {
+        chart: { type: 'column', options3d: { enabled: true, alpha: 15, beta: 15, depth: 50 } },
+        title: { text: '' },
+        xAxis: { categories: todoCategories16, crosshair: true },
+        yAxis: { min: 0, title: { text: 'Count' } },
         plotOptions: {
-          bar: {
-            horizontal: false,
-            columnWidth: '55%',
-            endingShape: 'rounded'
-          },
+            column: { depth: 25, dataLabels: { enabled: true } }
         },
-        dataLabels: {
-          enabled: true
-        },
-        stroke: {
-          show: true,
-          width: 2,
-          colors: ['transparent']
-        },
-        xaxis: {
-          categories:@Html.Raw(TodoUserStatusField) ,
-        },
-        yaxis: {
-          title: {
-            text: 'Count'
-          }
-        },
-        fill: {
-          opacity: 1
-        },
-
-        tooltip: {
-          y: {
-            //formatter: function (val) {
-            //  return "$ " + val + " thousands"
-            //}
-          }
-        }
-        };
-
-        var chart16 = new ApexCharts(document.querySelector("#chart16"), options16);
-        chart16.render();
-
-
-        $(window).resize(function () {
-            drawChart();
-
-         //   drawChart2();
-        });
-        $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
-
-            drawChart();
-
-          //  drawChart2();
-
-        });
+        series: todoSeries16
+    });
 </script>
 @section Scripts
 {

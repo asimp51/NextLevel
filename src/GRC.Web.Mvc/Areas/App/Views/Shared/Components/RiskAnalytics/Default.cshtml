@@ -287,31 +287,25 @@ else
                                 </div>
 </div>
  <script type="text/javascript">
-     var options21= {
-          series: @Html.Raw(ByRiskDepartmentCount),
-          chart: {
-          width: 500,
-          type: 'pie',
-        },
-         title: {
-          text: "Risk By Department Count"
-        },
-        labels: @Html.Raw(ByRiskDepartmentCountField),
-        responsive: [{
-          breakpoint: 480,
-          options: {
-            chart: {
-              width: 200
-            },
-            legend: {
-              position: 'bottom'
+    // Chart 21 - Risk By Department Count (3D Pie)
+    var riskDeptData = @Html.Raw(ByRiskDepartmentCount);
+    var riskDeptLabels = @Html.Raw(ByRiskDepartmentCountField);
+    var chart21Data = [];
+    for (var i = 0; i < riskDeptData.length; i++) {
+        chart21Data.push({ name: riskDeptLabels[i], y: riskDeptData[i] });
+    }
+    Highcharts.chart('chart21', {
+        chart: { type: 'pie', options3d: { enabled: true, alpha: 45, beta: 0 } },
+        title: { text: 'Risk By Department Count' },
+        plotOptions: {
+            pie: { depth: 45, allowPointSelect: true, cursor: 'pointer',
+                dataLabels: { enabled: true, format: '{point.name}: {point.y}' },
+                showInLegend: true
             }
-          }
-        }]
-        };
-
-        var chart21= new ApexCharts(document.querySelector("#chart21"), options21);
-        chart21.render();
+        },
+        legend: { layout: 'horizontal', align: 'center', verticalAlign: 'bottom' },
+        series: [{ name: 'Count', data: chart21Data }]
+    });
     function drawChart2() {
        
 

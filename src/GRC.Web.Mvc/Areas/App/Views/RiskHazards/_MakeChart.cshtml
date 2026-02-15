@@ -112,65 +112,12 @@
 </script>
  *@
 <script type="text/javascript">
-
- 
-
-
-     var options2 = {
-      series:@Html.Raw(DepartmentField),
-      chart: {
-      type: 'bar',
-      height: 350,
-            toolbar: {
-                show: false
-            },
-            zoom: {
-                enabled: true
-            }
-    },
-    markers: {
-      size: 1
-    },
-    dataLabels: {
-      enabled: true
-    },
-    stroke: {
-     curve: 'smooth'
-    },
-    xaxis: {
-      categories:@Html.Raw(DepartmentData) ,
-    },
-    yaxis: {
-      title: {
-        text: 'Amount'
-      }
-    },
-    fill: {
-      opacity: 1
-    },
-
-    title: {
-          text: '@Title',
-          floating: true,
-          align: 'center',
-          style: {
-            color: '#444'
-          }
-        }
-    };
-
-    var chart2 = new ApexCharts(document.querySelector("#chart"), options2);
-    chart2.render();
-
-    // $(window).resize(function () {
-    //     drawChart();
-
-    // });
-    // $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
-
-    //         drawChart();
-
-           
-
-    // });
+    Highcharts.chart('chart', {
+        chart: { type: 'column', options3d: { enabled: true, alpha: 15, beta: 15, depth: 50 } },
+        title: { text: '@Title', style: { color: '#444' } },
+        xAxis: { categories: @Html.Raw(DepartmentData), crosshair: true },
+        yAxis: { min: 0, title: { text: 'Amount' } },
+        plotOptions: { column: { depth: 25, dataLabels: { enabled: true } } },
+        series: @Html.Raw(DepartmentField)
+    });
 </script>

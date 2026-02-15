@@ -120,7 +120,7 @@
  *@        </div>
     </div>
     
-    <script src="/lib/apexchart/apextree.js" asp-append-version="true"></script>
+    @* Highcharts Organization Chart loaded globally in _SmartLayout *@
     <script>
         var _objectivesService = abp.services.app.objectives;
 
@@ -358,7 +358,7 @@
         var mindMapLoaded = false;
         var documentVaultLoaded = false;
         
-        // Function to load Objective Mind Map using ApexCharts
+        // Function to load Objective Mind Map using Highcharts Organization Chart
         function loadObjectiveMindMap(objectiveId) {
             if (!objectiveId) return;
             
@@ -384,152 +384,117 @@
             });
         }
         
-        // Function to render the mind map using ApexTree (same as todolist)
+        // Function to render the mind map using Highcharts Organization Chart
         function renderObjectiveMindMap(data) {
             try {
                 console.log('Rendering mind map with data:', data);
-                
+
                 // Clear the existing mind map container
                 const mindMapContainer = document.querySelector("#objectiveMindMap");
                 mindMapContainer.innerHTML = '';
-                const options = {
-                    width: 1050,
-                    height: 400, // Reduced height to fit within tab
-                    direction: 'top',
-                    enableExpandCollapse: true,
-                    contentKey: 'data',
-                    siblingSpacing: 30,
-                    childrenSpacing: 70,
-                    highlightOnHover: true,
-                    nodeWidth: 300, // Same as todolist
-                    nodeHeight: 200, // Same as todolist
-                    canvasStyle: 'background: #f6f6f6;',
-                    enableToolbar: true,
-                    nodeTemplate: (node) => {
-                        console.log('Rendering node:', node);
-                        debugger
-                        const data1 = node || {};
-                        const progress = data1.progress || 0;
-                        const assignedToName = data1.assignedTo ||  "Unassigned";
-                        const description = data1.description ||  "Untitled";
-                        const startValue = data1.startValue || "";
-                        const targetValue = data1.targetValue || "";
-                        const dueDate = data1.dueDate || "No due date";
-                        const progressColor = progress >= 100 ? "#10B981" : (progress >= 50 ? "#F59E0B" : "#EF4444");
-                        
-                        // Determine level based on node properties and parent structure
-                        let level = 1; // Default to objective level
-                        let nodeIcon, nodeTypeColor;
-                        
-                        // Check if this node has resultType (Key Result from Objectives table)
-                        if (data1.resultType !== undefined && data1.resultType !== null) {
-                            level = 2; // Key Result
-                        }
-                        // Check if this node has no resultType and no startValue/targetValue (Task from Todolists)
-                        else if (!data1.resultType && (!data1.startValue || !data1.targetValue)) {
-                            level = 3; // Task
-                        }
-                        // If it has startValue/targetValue but no resultType, it could still be a Key Result
-                        else if ((data1.startValue && data1.targetValue) && !data1.resultType) {
-                            level = 2; // Key Result
-                        }
-                        
-                        if (level === 1) {
-                            // Objective level
-                            nodeIcon = "🎯";
-                            nodeTypeColor = "#667eea";
-                        } else if (level === 2) {
-                            // Key Result level  
-                            nodeIcon = "🔑";
-                            nodeTypeColor = "#10B981";
-                        } else {
-                            // Task level (3+)
-                            nodeIcon = "📋";
-                            nodeTypeColor = "#F59E0B";
-                        }
-                        
-                        return `
-                        <div style="
-                            background: white;
-                            border-radius: 10px;
-                            padding: 16px;
-                            color: black;
-                            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-                            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-                            border-left: 5px solid ${nodeTypeColor};
-                            height: 100%;
-                            display: flex;
-                            flex-direction: column;
-                            justify-content: space-between;
-                        ">
-                            <!-- Title Row with Icon -->
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                                <div style="display: flex; align-items: center; gap: 8px;">
-                                    <span style="font-size: 16px;">${nodeIcon}</span>
-                                    <div style="font-weight: bold; font-size: 14px; line-height: 1.3;">
-                                        ${description}
-                                    </div>
-                                </div>
-                                <div style="
-                                    background: ${progressColor};
-                                    color: white;
-                                    padding: 2px 6px;
-                                    border-radius: 12px;
-                                    font-size: 10px;
-                                    font-weight: bold;
-                                ">
-                                    ${progress}%
-                                </div>
-                            </div>
-                            
-                            <!-- Additional info (title if different from description) -->
-                            ${(data1.title && data1.title !== description) ? `
-                            <div style="font-size: 11px; color: #666; margin-bottom: 8px; line-height: 1.2;">
-                                ${data1.title}
-                            </div>` : ''}
-                            
-                            <!-- Progress Bar -->
-                            <div style="background: #ecf0f1; height: 6px; border-radius: 3px; margin: 8px 0;">
-                                <div style="
-                                    background: ${progressColor};
-                                    height: 100%;
-                                    width: ${progress}%;
-                                    border-radius: 3px;
-                                    transition: width 0.3s ease;
-                                "></div>
-                            </div>
-                            
-                            <!-- Metadata Row -->
-                            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: #666;">
-                                <div>👤 ${assignedToName}</div>
-                                <div>📅 ${dueDate}</div>
-                            </div>
-                            
-                            <!-- Start/Target Values (for Key Results) -->
-                            ${(startValue && targetValue && startValue !== "" && targetValue !== "") ? `
-                            <div style="font-size: 10px; color: #666; margin-top: 4px; text-align: center;">
-                                🎯 ${startValue} → ${targetValue}
-                            </div>` : ''}
-                        </div>`;
-                    },
-                    tooltipMaxWidth: 300,
-                    tooltipBorderColor: '#bdc3c7',
-                    tooltipBGColor: '#ffffff',
-                    fontSize: '14px',
-                    fontFamily: 'Segoe UI, Tahoma, Geneva, Verdana, sans-serif',
-                    fontWeight: 400,
-                    fontColor: '#ffffff'
-                };
 
-                const tree = new ApexTree(document.querySelector("#objectiveMindMap"), options);
-                const graph = tree.render(data); // Render the root objective
-                
-                // Add layout controls if they exist
-                const layoutTop = document.getElementById('layoutTop');
-                if (layoutTop) {
-                    layoutTop.addEventListener('click', (e) => graph.changeLayout('top'));
+                // Flatten nested tree data to Highcharts organization chart format
+                var flatNodes = [];
+                var connections = [];
+
+                function flattenTree(node, parentId) {
+                    var d = node.data || {};
+                    var nodeId = 'node_' + node.id;
+
+                    // Determine level
+                    var level = 1;
+                    if (d.resultType !== undefined && d.resultType !== null) level = 2;
+                    else if (!d.resultType && (!d.startValue || !d.targetValue)) level = 3;
+                    else if ((d.startValue && d.targetValue) && !d.resultType) level = 2;
+
+                    flatNodes.push({
+                        id: nodeId,
+                        title: d.description || d.title || 'Untitled',
+                        description: d.title || '',
+                        progress: d.progress || 0,
+                        assignedTo: d.assignedTo || 'Unassigned',
+                        dueDate: d.dueDate || 'No due date',
+                        startValue: d.startValue || '',
+                        targetValue: d.targetValue || '',
+                        level: level
+                    });
+
+                    if (parentId) {
+                        connections.push([parentId, nodeId]);
+                    }
+
+                    if (node.children && node.children.length > 0) {
+                        node.children.forEach(function(child) {
+                            flattenTree(child, nodeId);
+                        });
+                    }
                 }
-                
+
+                flattenTree(data, null);
+
+                // Build Highcharts organization chart
+                Highcharts.chart('objectiveMindMap', {
+                    chart: { type: 'organization', inverted: true, height: 400 },
+                    title: { text: '' },
+                    credits: { enabled: false },
+                    series: [{
+                        type: 'organization',
+                        name: 'Objective Hierarchy',
+                        keys: ['from', 'to'],
+                        data: connections,
+                        levels: [
+                            { level: 0, color: '#667eea', dataLabels: { color: 'white' } },
+                            { level: 1, color: '#10B981', dataLabels: { color: 'white' } },
+                            { level: 2, color: '#F59E0B', dataLabels: { color: 'white' } }
+                        ],
+                        nodes: flatNodes.map(function(n) {
+                            var progressColor = n.progress >= 100 ? '#10B981' : (n.progress >= 50 ? '#F59E0B' : '#EF4444');
+                            var nodeIcon = n.level === 1 ? '&#127919;' : (n.level === 2 ? '&#128273;' : '&#128203;');
+                            var nodeColor = n.level === 1 ? '#667eea' : (n.level === 2 ? '#10B981' : '#F59E0B');
+
+                            return {
+                                id: n.id,
+                                color: nodeColor,
+                                dataLabels: {
+                                    useHTML: true,
+                                    nodeFormatter: function() {
+                                        var html = '<div style="text-align:left;padding:8px;font-family:Segoe UI,sans-serif;">';
+                                        html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">';
+                                        html += '<b style="font-size:13px;">' + nodeIcon + ' ' + n.title + '</b>';
+                                        html += '<span style="background:' + progressColor + ';color:white;padding:2px 6px;border-radius:12px;font-size:10px;">' + n.progress + '%</span>';
+                                        html += '</div>';
+                                        html += '<div style="background:#ecf0f1;height:5px;border-radius:3px;margin:6px 0;">';
+                                        html += '<div style="background:' + progressColor + ';height:100%;width:' + n.progress + '%;border-radius:3px;"></div>';
+                                        html += '</div>';
+                                        html += '<div style="display:flex;justify-content:space-between;font-size:10px;color:#666;">';
+                                        html += '<span>&#128100; ' + n.assignedTo + '</span>';
+                                        html += '<span>&#128197; ' + n.dueDate + '</span>';
+                                        html += '</div>';
+                                        if (n.startValue && n.targetValue) {
+                                            html += '<div style="font-size:10px;color:#666;margin-top:4px;text-align:center;">&#127919; ' + n.startValue + ' &rarr; ' + n.targetValue + '</div>';
+                                        }
+                                        html += '</div>';
+                                        return html;
+                                    }
+                                }
+                            };
+                        }),
+                        colorByPoint: false,
+                        nodeWidth: 280,
+                        borderColor: '#ddd',
+                        borderRadius: 10
+                    }],
+                    tooltip: {
+                        outside: true,
+                        useHTML: true,
+                        formatter: function() {
+                            var n = flatNodes.find(function(x) { return x.id === this.point.id; }.bind(this));
+                            if (!n) return this.point.name;
+                            return '<b>' + n.title + '</b><br>Progress: ' + n.progress + '%<br>Assigned: ' + n.assignedTo + '<br>Due: ' + n.dueDate;
+                        }
+                    }
+                });
+
             } catch (error) {
                 console.error('Error rendering objective mind map:', error);
                 $('#objectiveMindMap').html('<div class="alert alert-danger">Error rendering mind map: ' + error.message + '</div>');

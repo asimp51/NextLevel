@@ -18,77 +18,22 @@
 
                                         </div>
                                     </div>
-                                </div>   
+                                </div>
 </div>
 
 
 
 <script>
-     var options15 = {
-          series:@Html.Raw(CARStatusByDepartmentChart),
-          chart: {
-          type: 'bar',
-          height: 350,
-                toolbar: {
-                    show: true
-                },
-                zoom: {
-                    enabled: true
-                }
-        },
+    var statusDeptSeries15 = @Html.Raw(CARStatusByDepartmentChart);
+    var statusDeptCategories15 = @Html.Raw(CARStatusByDepartmentChartField);
+    Highcharts.chart('chart15', {
+        chart: { type: 'column', options3d: { enabled: true, alpha: 15, beta: 15, depth: 50 } },
+        title: { text: '' },
+        xAxis: { categories: statusDeptCategories15, crosshair: true },
+        yAxis: { min: 0, title: { text: 'Count' } },
         plotOptions: {
-          bar: {
-            horizontal: false,
-            columnWidth: '55%',
-            endingShape: 'rounded'
-          },
+            column: { depth: 25, dataLabels: { enabled: true } }
         },
-        dataLabels: {
-          enabled: true
-        },
-        stroke: {
-          show: true,
-          width: 2,
-          colors: ['transparent']
-        },
-        xaxis: {
-          categories:@Html.Raw(CARStatusByDepartmentChartField) ,
-        },
-        yaxis: {
-          title: {
-            text: 'Count'
-          }
-        },
-        fill: {
-          opacity: 1
-        },
-
-        tooltip: {
-          y: {
-            //formatter: function (val) {
-            //  return "$ " + val + " thousands"
-            //}
-          }
-        }
-        };
-
-        var chart15 = new ApexCharts(document.querySelector("#chart15"), options15);
-        chart15.render();
-                             
-    function drawChart26() {
-       
-
-
-    }
-      
-    $(window).resize(function () {
-
-        drawChart26();
-    });
-    $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
-
-
-        drawChart26();
-
+        series: statusDeptSeries15
     });
 </script>

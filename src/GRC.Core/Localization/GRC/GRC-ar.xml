@@ -2024,7 +2024,7 @@
 		<text name="CorrectiveActionDate">تاريخ التنفيذ</text>
 		<text name="NotificationHasBeenSent">تم إرسال الإشعار!</text>
 
-		<text name="Implementation">نسبة التنفيذ %</text>
+		<text name="Implementation">التنفيذ</text>
 
 		<text name="IsRequired">تم تعديل المستندات المطلوبة وتحديثها حسب الضرورة</text>
 		<text name="NotIsRequired">غير مطلوب</text>
@@ -4301,6 +4301,10 @@
 				<text name="WorkflowCompleted">تم اكتمال سير العمل</text>
 				<text name="YouHaveAlreadyResponded">لقد قمت بالرد بالفعل</text>
 				<text name="WaitingForPreviousApprovers">في انتظار الموافقين السابقين</text>
+				<text name="CurrentApprover">المعتمد الحالي</text>
+				<text name="EnterYourComment">أدخل تعليقك</text>
+				<text name="PleaseEnterComment">يرجى إدخال تعليق</text>
+				<text name="AddFileOptional">إضافة ملف (اختياري)</text>
 				<text name="Module">الوحدة</text>
 				<text name="TargetUserNotFoundProbablyDeleted">تعذر العثور على المستخدم المستهدف. ربما تم حذفه.</text>
 				<text name="UserLockedOutMessage">تم قفل حساب المستخدم. يرجى المحاولة مرة أخرى لاحقًا.</text>
@@ -7686,7 +7690,9 @@
 			<text name="CorrectiveActionSignature">توقيع الإجراء التصحيحي</text>
 			<text name="CorrectiveActionDate">تاريخ التنفيذ</text>
 			<text name="NotificationHasBeenSent">تم إرسال الإشعار!</text>
-			<text name="Implementation">نسبة التنفيذ %</text>
+			<text name="Implementation">التنفيذ</text>
+			<text name="InitiatedBy">بادر بها</text>
+			<text name="InitiatedOn">بتاريخ</text>
 			<text name="IsRequired">الوثائق المطلوبة تم تعديلها وتحديثها حسب الضرورة</text>
 			<text name="NotIsRequired">غير مطلوب</text>
 			<text name="IsConcerned">تم إخطار وتدريب الموظفين المعنيين حسب الضرورة</text>
@@ -9201,7 +9207,6 @@
 	    <text name="Obsolete">غير صالح</text>
 		<text name="NextLevelisaskingyoutoapproveadocument">المستوى التالي يطلب منك الموافقة على مستند</text>
         <text name="NextLevelisaskingyoutoapproveaMOC"> المستوى التالي يطلب منك الموافقة على إدارة التغيير (MOC)</text>
-		<text name="AddFileOptional">(أضف ملفاً (اختياري</text>
 	    <text name="ZoomIn">تكبير</text>
 	    <text name="ZoomOut">تصغير</text>
 	    <text name="Approve">موافقة</text>
@@ -9480,6 +9485,10 @@
 		<text name="MOCReviewApproval">مراجعة MOC والموافقة</text>
 		<text name="MOCImplementation">تنفيذ MOC</text>
 		<text name="MOCTasks">مهام MOC</text>
+		<text name="ImplementationResponsibility">مسؤولية التنفيذ</text>
+		<text name="SelectImplementationResponsibility">اختر مسؤولية التنفيذ</text>
+		<text name="SelectPersonsResponsibleForImplementingThisMOC">اختر الأشخاص المسؤولين عن تنفيذ هذا التغيير</text>
+		<text name="AddTask">إضافة مهمة</text>
 		<text name="DocumentsVault">خزنة المستندات</text>
 		
 		<text name="TypeofChange">نوع التغيير</text>
@@ -9501,6 +9510,12 @@
 		<text name="MediumImpact">تأثير متوسط</text>
 		<text name="HighImpact">تأثير عالي</text>
 		<text name="EnterComments">أدخل التعليقات</text>
+		<text name="AddComments">إضافة تعليقات</text>
+		<text name="ImpactLevelDistribution">توزيع مستوى التأثير</text>
+		<text name="TrainingOverview">نظرة عامة على التدريب</text>
+		<text name="NumberOfTrainees">عدد المتدربين</text>
+		<text name="DurationHours">المدة (ساعات)</text>
+		<text name="Trainees">المتدربون</text>
 		<text name="SelectSubCategories">اختر الفئات الفرعية</text>
 		<text name="AffectedStakeholders">أصحاب المصلحة المتأثرون</text>
 		<text name="Isaformalstudyrequired">هل هناك حاجة لدراسة رسمية؟</text>
@@ -10160,6 +10175,12 @@
 		<!-- MOC File Upload Messages -->
 		<text name="SaveFailed">فشل الحفظ</text>
 		<text name="MOCSavedButFileUploadFailed">تم حفظ إدارة التغيير ولكن فشل رفع الملف</text>
+		<text name="FilesAlreadyUploaded">تم رفع الملف(الملفات) بالفعل</text>
+		<text name="ToViewCheckDocumentVault">للعرض، تحقق من خزنة المستندات</text>
+		<text name="PreliminaryImplementationPlan">خطة التنفيذ الأولية</text>
+		<text name="SuggestedCommunicationPlan">خطة الاتصال المقترحة</text>
+		<text name="ToggleFullScreen">تبديل ملء الشاشة</text>
+		<text name="ApprovalWorkflowAlreadyExists">يوجد سير عمل موافقة بالفعل لإدارة التغيير هذه</text>
 		<text name="AttachedDocuments">المستندات المرفقة</text>
 		<text name="DragDropOrClickToUpload">اسحب وأسقط الملفات هنا أو انقر للرفع</text>
 		<text name="SupportedFormats">تنسيقات الملفات المدعومة: PDF، Word، Excel، PowerPoint، الصور</text>
@@ -10336,7 +10357,6 @@
 		<text name="WorkflowStatus">حالة سير العمل</text>
 		<text name="NoActiveWorkflowStepForYou">لا توجد خطوة سير عمل نشطة لك</text>
 		<text name="TrainingItems">عناصر التدريب</text>
-		<text name="Trainees">المتدربون</text>
 		<text name="Until">حتى</text>
 
 		<text name="ChartTest">اختبار الرسم البياني</text>
@@ -10355,6 +10375,8 @@
 		<text name="Dashboard">لوحة المعلومات</text>
 
 		<text name="DuplicateUserInStage">لا يمكن اختيار المستخدم أكثر من مرة في نفس المرحلة</text>
+		<text name="DuplicateUserInWorkflow">المستخدم "{0}" تم اختياره مسبقاً في {1}. لا يمكن اختيار نفس المستخدم أكثر من مرة في سير العمل</text>
+		<text name="DuplicateApproverSelected">لا يمكن اختيار نفس المستخدم أكثر من مرة كمعتمد</text>
 		<text name="AtLeastOneSubCategoryRequired">يجب إضافة فئة فرعية واحدة على الأقل</text>
 		<text name="PleaseFillAllSubCategoryTitles">يرجى ملء جميع عناوين الفئات الفرعية</text>
 		<text name="PleaseSelectCategory">يرجى اختيار فئة</text>
@@ -10376,6 +10398,17 @@
 		<text name="VisitLocations">مواقع الزيارات</text>
 		<text name="NewLeads">عملاء جدد</text>
 		<text name="Alerts">التنبيهات</text>
+
+		<text name="ClosingDate">تاريخ الإغلاق</text>
+		<text name="MOCClosingDate">تاريخ إغلاق MOC</text>
+		<text name="MOCTasksSummary">ملخص مهام MOC</text>
+		<text name="ImplementationTasks">مهام التنفيذ</text>
+		<text name="AddImplementationTasks">إضافة مهمة تنفيذ</text>
+
+		<!-- MOC Duration Localization -->
+		<text name="Permanent">دائم</text>
+		<text name="Temporary">مؤقت</text>
+		<text name="ExpectedDuration">المدة المتوقعة</text>
 
 	</texts>
 </localizationDictionary>

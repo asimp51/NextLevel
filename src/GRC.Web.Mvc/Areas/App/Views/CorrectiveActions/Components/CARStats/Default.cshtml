@@ -179,110 +179,58 @@ else
     </div>
 
     <script type="text/javascript">
-       
-        var options10 = {
-          series: @Html.Raw(CategoryData),
-          chart: {
-          width: 500,
-          type: 'donut',
-        },
-         title: {
-          text: "CA Category Count"
-        },
-        labels: @Html.Raw(CategoryDataField),
-        responsive: [{
-          breakpoint: 480,
-          options: {
-            chart: {
-              width: 200
-            },
-            legend: {
-              position: 'bottom'
-            }
-          }
-        }]
-        };
 
-        var chart10 = new ApexCharts(document.querySelector("#chart10"), options10);
-        chart10.render();
-
-        var options11 = {
-          series: @Html.Raw(SourceData),
-          chart: {
-          width: 390,
-          type: 'pie',
-        },
-         title: {
-          text: "CA Type Count"
-        },
-        labels: @Html.Raw(SourceDataField),
-        responsive: [{
-          breakpoint: 480,
-          options: {
-            chart: {
-              width: 200
-            },
-            legend: {
-              position: 'bottom'
-            }
-          }
-        }]
-        };
-
-        var chart11 = new ApexCharts(document.querySelector("#chart11"), options11);
-        chart11.render();
-        
-
-          var options12 = {
-          series:@Html.Raw(DepartmentData),
-          chart: {
-          type: 'bar',
-          height: 350,
-                toolbar: {
-                    show: true
-                },
-                zoom: {
-                    enabled: true
-                }
-        },
-        plotOptions: {
-          bar: {
-            horizontal: false,
-            columnWidth: '55%',
-            endingShape: 'rounded'
-          },
-        },
-        dataLabels: {
-          enabled: true
-        },
-        stroke: {
-          show: true,
-          width: 2,
-          colors: ['transparent']
-        },
-        xaxis: {
-          categories:@Html.Raw(DepartmentDataField) ,
-        },
-        yaxis: {
-          title: {
-            text: 'Count'
-          }
-        },
-        fill: {
-          opacity: 1
-        },
-
-        tooltip: {
-          y: {
-            //formatter: function (val) {
-            //  return "$ " + val + " thousands"
-            //}
-          }
+        // Chart 10 - CA Category Count (3D Donut)
+        var categorySeriesData = @Html.Raw(CategoryData);
+        var categoryLabels = @Html.Raw(CategoryDataField);
+        var chart10Data = [];
+        for (var i = 0; i < categorySeriesData.length; i++) {
+            chart10Data.push({ name: categoryLabels[i], y: categorySeriesData[i] });
         }
-        };
+        Highcharts.chart('chart10', {
+            chart: { type: 'pie', options3d: { enabled: true, alpha: 45, beta: 0 } },
+            title: { text: 'CA Category Count' },
+            plotOptions: {
+                pie: { innerSize: '50%', depth: 45, allowPointSelect: true, cursor: 'pointer',
+                    dataLabels: { enabled: true, format: '{point.name}: {point.y}' },
+                    showInLegend: true
+                }
+            },
+            series: [{ name: 'Count', data: chart10Data }]
+        });
 
-        var chart12 = new ApexCharts(document.querySelector("#chart12"), options12);
-        chart12.render();
+        // Chart 11 - CA Type Count (3D Pie)
+        var sourceSeriesData = @Html.Raw(SourceData);
+        var sourceLabels = @Html.Raw(SourceDataField);
+        var chart11Data = [];
+        for (var i = 0; i < sourceSeriesData.length; i++) {
+            chart11Data.push({ name: sourceLabels[i], y: sourceSeriesData[i] });
+        }
+        Highcharts.chart('chart11', {
+            chart: { type: 'pie', options3d: { enabled: true, alpha: 45, beta: 0 } },
+            title: { text: 'CA Type Count' },
+            plotOptions: {
+                pie: { depth: 45, allowPointSelect: true, cursor: 'pointer',
+                    dataLabels: { enabled: true, format: '{point.name}: {point.y}' },
+                    showInLegend: true
+                }
+            },
+            series: [{ name: 'Count', data: chart11Data }]
+        });
+
+        // Chart 12 - Department Count (3D Column)
+        var deptSeries = @Html.Raw(DepartmentData);
+        var deptCategories = @Html.Raw(DepartmentDataField);
+        Highcharts.chart('chart12', {
+            chart: { type: 'column', options3d: { enabled: true, alpha: 15, beta: 15, depth: 50 } },
+            title: { text: '' },
+            xAxis: { categories: deptCategories, crosshair: true },
+            yAxis: { min: 0, title: { text: 'Count' } },
+            plotOptions: {
+                column: { depth: 25, dataLabels: { enabled: true } }
+            },
+            series: deptSeries
+        });
 
       @*  $(window).resize(function () {
             drawChart();

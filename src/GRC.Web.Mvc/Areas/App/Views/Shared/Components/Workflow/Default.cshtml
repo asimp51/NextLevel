@@ -121,7 +121,13 @@
         </ul>
     }
     @{
-        var currentUserWorkflow = Model.ProjectFile.ProjectFileWorkflows?.FirstOrDefault(c => c.UserId == AbpSession.UserId);
+        // Find active pending step first (for users in multiple stages), then fallback
+        var currentUserWorkflow = Model.ProjectFile.ProjectFileWorkflows?
+            .FirstOrDefault(w => w.UserId == AbpSession.UserId && w.Status == null && w.ActivateFlow == true)
+            ?? Model.ProjectFile.ProjectFileWorkflows?
+            .FirstOrDefault(w => w.UserId == AbpSession.UserId && w.Status == null)
+            ?? Model.ProjectFile.ProjectFileWorkflows?
+            .FirstOrDefault(w => w.UserId == AbpSession.UserId);
     }
     @if (Model.ProjectFile.ResolutionStatus != 2 && Model.ProjectFile.ResolutionStatus != 3 && currentUserWorkflow != null && currentUserWorkflow.ActivateFlow == true && currentUserWorkflow.Status == null)
     {

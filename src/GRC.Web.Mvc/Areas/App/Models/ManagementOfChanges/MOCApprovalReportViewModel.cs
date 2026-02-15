@@ -29,5 +29,7 @@ namespace GRC.Web.Areas.App.Models.ManagementOfChanges
         public bool IsCurrentUserActiveApprover { get; set; }
         public bool HasCurrentUserAlreadyActed { get; set; }
         public bool IsWorkflowComplete { get; set; }
+        public string WaitingForUserName { get; set; }
+        public int CurrentUserWorkflowId { get; set; }
     }
 }

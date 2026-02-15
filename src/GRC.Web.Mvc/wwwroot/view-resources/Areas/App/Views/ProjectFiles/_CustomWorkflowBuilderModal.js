@@ -138,7 +138,40 @@
                     expanded: 'expanded',
                     selectable: 'selectable'
                 },
-                change: function() {
+                change: function (args) {
+                    // Check for duplicate user selection WITHIN THE SAME STAGE only
+                    // Same user CAN be in different stages (they approve stage by stage)
+                    if (args.value && args.value.length > 0) {
+                        var selectedValue = args.value[0];
+                        var selectedUserId = selectedValue.split('-')[1];
+                        var currentDropdownId = dropdownId;
+                        var isDuplicate = false;
+
+                        // Only check other dropdowns in the SAME stage
+                        var $currentStage = $('#' + currentDropdownId).closest('.workflow-stage');
+                        $currentStage.find('.user-selector-container').each(function () {
+                            if (this.id && this.id !== currentDropdownId) {
+                                var otherInstance = ej.base.getComponent(this, 'dropdowntree');
+                                if (otherInstance && otherInstance.value && otherInstance.value.length > 0) {
+                                    var otherUserId = otherInstance.value[0].split('-')[1];
+                                    if (otherUserId === selectedUserId) {
+                                        isDuplicate = true;
+                                    }
+                                }
+                            }
+                        });
+
+                        if (isDuplicate) {
+                            var currentInstance = ej.base.getComponent(document.getElementById(currentDropdownId), 'dropdowntree');
+                            if (currentInstance) {
+                                currentInstance.value = null;
+                                currentInstance.text = '';
+                                currentInstance.dataBind();
+                            }
+                            abp.message.warn(app.localize('DuplicateUserInStage'));
+                            return;
+                        }
+                    }
                     // Update preview when user selection changes
                     updatePreview();
                 },
@@ -304,6 +337,24 @@
 
             if (hasEmptyStage) {
                 abp.message.warn(app.localize('AllStagesMustHaveAtLeastOneUser'));
+                return;
+            }
+
+            // Check for duplicate users WITHIN each stage (same user in different stages is allowed)
+            var hasDuplicates = false;
+            definition.stages.forEach(function (stage) {
+                var stageUserIds = {};
+                stage.steps.forEach(function (step) {
+                    if (stageUserIds[step.userId]) {
+                        hasDuplicates = true;
+                        abp.message.warn(app.localize('DuplicateUserInStage'));
+                    } else {
+                        stageUserIds[step.userId] = true;
+                    }
+                });
+            });
+
+            if (hasDuplicates) {
                 return;
             }
 

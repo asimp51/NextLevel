@@ -2126,7 +2126,9 @@
     <text name="CorrectiveActionDate">Implementation date</text>
     <text name="NotificationHasBeenSent">Notification has been sent!</text>
 
-    <text name="Implementation">Implementation %</text>
+    <text name="Implementation">Implementation</text>
+    <text name="InitiatedBy">Initiated By</text>
+    <text name="InitiatedOn">Initiated On</text>
 
     <text name="IsRequired">Required documents modified and updated as necessary</text>
     <text name="NotIsRequired">Not is required</text>
@@ -5739,6 +5741,11 @@
 	  <text name="MediumImpact">Medium Impact</text>
 	  <text name="HighImpact">High Impact</text>
 	  <text name="EnterComments">Enter comments</text>
+	  <text name="AddComments">Add Comments</text>
+	  <text name="ImpactLevelDistribution">Impact Level Distribution</text>
+	  <text name="TrainingOverview">Training Overview</text>
+	  <text name="NumberOfTrainees">Number of trainees</text>
+	  <text name="DurationHours">Duration (hours)</text>
 	  <text name="SelectSubCategories">Select Sub Categories</text>
 	  <text name="AffectedStakeholders">Affected Stakeholders</text>
 	  <text name="StudyDetails">Study Details</text>
@@ -5780,6 +5787,10 @@
 	  <text name="VerifiedBy">Verified By</text>
 	  <text name="ActualClosingDate">Actual Closing Date</text>
 	  <text name="MOCTaskManagement">MOC Task Management</text>
+	  <text name="ImplementationResponsibility">Implementation Responsibility</text>
+	  <text name="SelectImplementationResponsibility">Select Implementation Responsibility</text>
+	  <text name="SelectPersonsResponsibleForImplementingThisMOC">Select persons responsible for implementing this MOC</text>
+	  <text name="AddTask">Add Task</text>
 	  <text name="Notasksassignedyet">No tasks assigned yet</text>
 	  <text name="ClickAssignTasktocreatethefirsttaskforthisMOC">Click "Assign Task" to create the first task for this MOC.</text>
 	  <text name="CannotCloseMOCWithOpenTasks">Cannot close MOC. There are {0} open task(s) that must be completed first.</text>
@@ -5808,6 +5819,10 @@
 	  <text name="WorkflowCompleted">Workflow has been completed</text>
 	  <text name="YouHaveAlreadyResponded">You have already responded</text>
 	  <text name="WaitingForPreviousApprovers">Waiting for previous approvers</text>
+	  <text name="CurrentApprover">Current approver</text>
+	  <text name="EnterYourComment">Enter your comment</text>
+	  <text name="PleaseEnterComment">Please enter a comment</text>
+	  <text name="AddFileOptional">Add file (optional)</text>
 	  <text name="Module">Module</text>
 	  <text name="TrainingItems">Training Items</text>
 	  <text name="Trainees">Trainees</text>
@@ -6558,6 +6573,12 @@
 	  <!-- MOC File Upload Messages -->
 	  <text name="SaveFailed">Save failed</text>
 	  <text name="MOCSavedButFileUploadFailed">MOC saved but file upload failed</text>
+	  <text name="FilesAlreadyUploaded">File(s) already uploaded</text>
+	  <text name="ToViewCheckDocumentVault">To view, check the Document Vault</text>
+	  <text name="PreliminaryImplementationPlan">Preliminary Implementation Plan</text>
+	  <text name="SuggestedCommunicationPlan">Suggested Communication Plan</text>
+	  <text name="ToggleFullScreen">Toggle Full Screen</text>
+	  <text name="ApprovalWorkflowAlreadyExists">An approval workflow already exists for this MOC</text>
 
 	  <!-- MOC Personnel Change -->
 	  <text name="AffectedPersonnel">Affected Personnel</text>
@@ -6742,6 +6763,8 @@
 	  <text name="Dashboard">Dashboard</text>
 
 	  <text name="DuplicateUserInStage">A user can only be selected once per stage</text>
+	  <text name="DuplicateUserInWorkflow">The user "{0}" is already selected in {1}. Each user can only appear once in the workflow</text>
+	  <text name="DuplicateApproverSelected">The same user cannot be selected multiple times as an approver</text>
 	  <text name="AtLeastOneSubCategoryRequired">At least one sub category is required</text>
 	  <text name="PleaseFillAllSubCategoryTitles">Please fill all sub category titles</text>
 	  <text name="PleaseSelectCategory">Please select a category</text>
@@ -6762,6 +6785,16 @@
 	  <text name="VisitLocations">Visit Locations</text>
 	  <text name="NewLeads">New Leads</text>
 	  <text name="Alerts">Alerts</text>
+
+	  <text name="ClosingDate">Closing Date</text>
+	  <text name="MOCClosingDate">MOC Closing Date</text>
+	  <text name="MOCTasksSummary">MOC Tasks Summary</text>
+	  <text name="ImplementationTasks">Implementation Tasks</text>
+	  <text name="AddImplementationTasks">Add Implementation Task(s)</text>
+
+	  <!-- MOC Duration Localization -->
+	  <text name="Permanent">Permanent</text>
+	  <text name="Temporary">Temporary</text>
 
   </texts>
 </localizationDictionary>

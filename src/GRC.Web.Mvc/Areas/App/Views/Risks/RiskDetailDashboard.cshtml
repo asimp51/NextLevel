@@ -627,7 +627,7 @@
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithClose.cshtml")
 
 @section Scripts {
-    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    @* Highcharts loaded globally in _SmartLayout *@
     <script>
         // Pass server data to JavaScript
         var dashboardData = {

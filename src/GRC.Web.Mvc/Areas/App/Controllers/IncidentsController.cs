@@ -1446,7 +1446,7 @@ namespace GRC.Web.Areas.App.Controllers
                             {
                                 var serie = new Serie();
                                 serie.Name = ser.Key;
-                                serie.Data = ApexDataYTD(monthIncident, ser.Key);
+                                serie.Data = ChartDataYTD(monthIncident, ser.Key);
                                 series.Add(serie);
                             }
                         }
@@ -1490,7 +1490,7 @@ namespace GRC.Web.Areas.App.Controllers
                             {
                                 var serie = new Serie();
                                 serie.Name = ser.Key;
-                                serie.Data = ApexDataYTD(inCategory, ser.Key);
+                                serie.Data = ChartDataYTD(inCategory, ser.Key);
                                 // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
 
                                 series.Add(serie);
@@ -1534,7 +1534,7 @@ namespace GRC.Web.Areas.App.Controllers
                             {
                                 var serie = new Serie();
                                 serie.Name = ser.Key;
-                                serie.Data = ApexDataYTD(sitCount, ser.Key);
+                                serie.Data = ChartDataYTD(sitCount, ser.Key);
                                 // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
 
                                 series.Add(serie);
@@ -1577,7 +1577,7 @@ namespace GRC.Web.Areas.App.Controllers
                             {
                                 var serie = new Serie();
                                 serie.Name = ser.Key;
-                                serie.Data = ApexDataYTD(shifCount, ser.Key);
+                                serie.Data = ChartDataYTD(shifCount, ser.Key);
                                 // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
 
                                 series.Add(serie);
@@ -1620,7 +1620,7 @@ namespace GRC.Web.Areas.App.Controllers
                             {
                                 var serie = new Serie();
                                 serie.Name = ser.Key;
-                                serie.Data = ApexDataYTD(calssification, ser.Key);
+                                serie.Data = ChartDataYTD(calssification, ser.Key);
                                
                                 series.Add(serie);
 
@@ -1662,7 +1662,7 @@ namespace GRC.Web.Areas.App.Controllers
                             {
                                 var serie = new Serie();
                                 serie.Name = ser.Key;
-                                serie.Data = ApexDataYTD(task, ser.Key);
+                                serie.Data = ChartDataYTD(task, ser.Key);
 
                                 series.Add(serie);
 
@@ -1704,7 +1704,7 @@ namespace GRC.Web.Areas.App.Controllers
                             {
                                 var serie = new Serie();
                                 serie.Name = ser.Key;
-                                serie.Data = ApexDataYTD(DepartmentType, ser.Key);
+                                serie.Data = ChartDataYTD(DepartmentType, ser.Key);
                                 // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
 
                                 series.Add(serie);

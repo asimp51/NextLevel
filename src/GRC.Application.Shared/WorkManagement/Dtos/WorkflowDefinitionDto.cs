@@ -53,6 +53,10 @@ namespace GRC.WorkManagement.Dtos
         public int WorkflowId { get; set; }
         public int Status { get; set; }  // 1=Approved, 2=Rejected
         public string Comments { get; set; }
+        public byte[] Bytes { get; set; }
+        public string FileName { get; set; }
+        public string ContentType { get; set; }
+        public string FileExtension { get; set; }
     }
 
     /// <summary>

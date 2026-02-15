@@ -18,6 +18,14 @@
             modal.find('#btnRejectMOC').off('click').on('click', function () {
                 handleApproval(2);
             });
+
+            // Document view buttons
+            modal.find('.btn-view-moc-file').off('click').on('click', function () {
+                var url = $(this).data('url');
+                var ext = $(this).data('ext');
+                var viewUrl = abp.appPath + 'App/ManagementOfChanges/ViewFile?url=' + encodeURIComponent(url) + '&ext=' + encodeURIComponent(ext || '');
+                window.open(viewUrl, '_blank');
+            });
         };
 
         function handleApproval(status) {
@@ -35,7 +43,6 @@
                 return;
             }
 
-            var actionText = status === 1 ? app.localize('Approve') : app.localize('Reject');
             var confirmMessage = status === 1
                 ? app.localize('AreYouSureYouWantToApproveThisDocument')
                 : app.localize('AreYouSureYouWantToRejectThisDocument');
@@ -70,6 +77,9 @@
                     var bytes = new Uint8Array(arrayBuffer);
                     formData.bytes = Array.from(bytes);
                     formData.fileName = file.name;
+                    formData.contentType = file.type || 'application/octet-stream';
+                    var dotIndex = file.name.lastIndexOf('.');
+                    formData.fileExtension = dotIndex >= 0 ? file.name.substring(dotIndex) : '';
                     saveApproval(formData, flowType);
                 };
 
@@ -85,7 +95,11 @@
                 var input = {
                     workflowId: parseInt(formData.id),
                     status: formData.status,
-                    comments: formData.comment || ''
+                    comments: formData.comment || '',
+                    bytes: formData.bytes || null,
+                    fileName: formData.fileName || null,
+                    contentType: formData.contentType || null,
+                    fileExtension: formData.fileExtension || null
                 };
 
                 _projectFilesService.processCustomWorkflowStep(input)

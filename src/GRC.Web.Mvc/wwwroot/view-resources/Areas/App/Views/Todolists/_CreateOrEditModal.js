@@ -950,323 +950,135 @@ _todolistsService.createList(data).done(function () {
                             const json = JSON.parse(response);
                             const tododata = json.result[0];
                             const data = transformTodoItem(tododata);
-                            // Initialize ApexCharts
-                            //const data = {
-                            //    id: 'ms',
-                            //    data: {
-                            //        imageURL: 'https://i.pravatar.cc/300?img=68',
-                            //        name: 'Margret Swanson',
-                            //    },
-                            //    options: {
-                            //        nodeBGColor: '#cdb4db',
-                            //        nodeBGColorHover: '#cdb4db',
-                            //    },
-                            //    children: [
-                            //        {
-                            //            id: 'mh',
-                            //            data: {
-                            //                imageURL: 'https://i.pravatar.cc/300?img=69',
-                            //                name: 'Mark Hudson',
-                            //            },
-                            //            options: {
-                            //                nodeBGColor: '#ffafcc',
-                            //                nodeBGColorHover: '#ffafcc',
-                            //            },
-                            //            children: [
-                            //                {
-                            //                    id: 'kb',
-                            //                    data: {
-                            //                        imageURL: 'https://i.pravatar.cc/300?img=65',
-                            //                        name: 'Karyn Borbas',
-                            //                    },
-                            //                    options: {
-                            //                        nodeBGColor: '#f8ad9d',
-                            //                        nodeBGColorHover: '#f8ad9d',
-                            //                    },
-                            //                },
-                            //                {
-                            //                    id: 'cr',
-                            //                    data: {
-                            //                        imageURL: 'https://i.pravatar.cc/300?img=60',
-                            //                        name: 'Chris Rup',
-                            //                    },
-                            //                    options: {
-                            //                        nodeBGColor: '#c9cba3',
-                            //                        nodeBGColorHover: '#c9cba3',
-                            //                    },
-                            //                },
-                            //            ],
-                            //        },
-                            //        {
-                            //            id: 'cs',
-                            //            data: {
-                            //                imageURL: 'https://i.pravatar.cc/300?img=59',
-                            //                name: 'Chris Lysek',
-                            //            },
-                            //            options: {
-                            //                nodeBGColor: '#00afb9',
-                            //                nodeBGColorHover: '#00afb9',
-                            //            },
-                            //            children: [
-                            //                {
-                            //                    id: 'Noah_Chandler',
-                            //                    data: {
-                            //                        imageURL: 'https://i.pravatar.cc/300?img=57',
-                            //                        name: 'Noah Chandler',
-                            //                    },
-                            //                    options: {
-                            //                        nodeBGColor: '#84a59d',
-                            //                        nodeBGColorHover: '#84a59d',
-                            //                    },
-                            //                },
-                            //                {
-                            //                    id: 'Felix_Wagner',
-                            //                    data: {
-                            //                        imageURL: 'https://i.pravatar.cc/300?img=52',
-                            //                        name: 'Felix Wagner',
-                            //                    },
-                            //                    options: {
-                            //                        nodeBGColor: '#0081a7',
-                            //                        nodeBGColorHover: '#0081a7',
-                            //                    },
-                            //                },
-                            //            ],
-                            //        },
-                            //    ],
-                            //};
+                            // Initialize Highcharts Organization Chart
+                            // Flatten nested tree data to Highcharts format
+                            var flatNodes = [];
+                            var connections = [];
 
-                            // Initialize ApexTree with documentation-compliant configuration
-                            const options = {
-                                width: 1050,
-                                height: 700,
-                                direction: 'top',
-                                enableExpandCollapse: true,
-                                contentKey: 'data', // Changed to match your data's title property
-                                siblingSpacing: 30,
-                                childrenSpacing: 70,
-                                highlightOnHover: true,
-                                nodeWidth: 300,
-                                nodeHeight: 200,
-         //                       nodeTemplate: (content) =>
-         //                           `<div style='display: flex;flex-direction: column;gap: 10px;justify-content: center;align-items: center;height: 100%;'>
-         // <img style='width: 50px;height: 50px;border-radius: 50%;' src='${content.imageURL}' alt='' />
-         // <div style="font-weight: bold; font-family: Arial; font-size: 14px">${content.name}</div>
-         //</div>`,
-                                canvasStyle: 'background: #f6f6f6;',
-                                enableToolbar: true,
-                                nodeTemplate: (node) => {
-                                    // Format dates and status
-                                    const dueDate = node.dueDate ? new Date(node.dueDate).toLocaleDateString() : "No due date";
-                                    const status = node.isCompleted ? "Completed" : "In Progress";
-                                    const statusColor = node.isCompleted ? "#10B981" : (node.progress > 50 ? "#F59E0B" : "#EF4444");
-                                    const priorityColors = {
-                                        1: "#EF4444", // High - Red
-                                        2: "#F59E0B", // Medium - Orange
-                                        3: "#10B981", // Low - Green
-                                        4: "#3B82F6"  // Default - Blue
-                                    };
-                                    const priorityText = ["High", "Medium", "Low"][node.priority - 1] || "Not Set";
-                                    const priorityColor = priorityColors[node.priority] || priorityColors[4];
+                            function flattenTodoTree(node, parentId) {
+                                var d = node.data || {};
+                                var nodeId = 'todo_' + node.id;
 
-                                    return `
-    <div style="
-        height: 100%;
-        display: flex;
-        flex-direction: column;
-        padding: 16px;
-        background: white;
-        border-radius: 10px;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        color: #374151;
-        border-left: 5px solid ${priorityColor};
-        transition: transform 0.2s ease-in-out;
-    ">
-        <!-- Title Row -->
-        <div style="
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
-        ">
-            <h3 style="
-                margin: 0;
-                font-size: 16px;
-                font-weight: 600;
-                color: #111827;
-            ">${node.title || 'Untitled Task'}</h3>
-            
-            <span style="
-                background: ${statusColor};
-                color: white;
-                padding: 4px 10px;
-                border-radius: 12px;
-                font-size: 12px;
-                font-weight: 500;
-            ">${status}</span>
-        </div>
-        
-        <!-- Description -->
-        ${node.description ? `
-        <div style="
-            font-size: 13px;
-            color: #6B7280;
-            margin-bottom: 12px;
-            line-height: 1.5;
-        ">${node.description}</div>
-        ` : ''}
+                                var dueDate = d.dueDate ? new Date(d.dueDate).toLocaleDateString() : 'No due date';
+                                var status = d.isCompleted ? 'Completed' : 'In Progress';
+                                var statusColor = d.isCompleted ? '#10B981' : (d.progress > 50 ? '#F59E0B' : '#EF4444');
+                                var priorityColors = { 1: '#EF4444', 2: '#F59E0B', 3: '#10B981', 4: '#3B82F6' };
+                                var priorityText = ['High', 'Medium', 'Low'][d.priority - 1] || 'Not Set';
+                                var priorityColor = priorityColors[d.priority] || priorityColors[4];
+                                var nodeColor = d.isCompleted ? '#2ecc71' : (d.progress > 50 ? '#f39c12' : '#e74c3c');
 
-        <!-- Progress Bar -->
-        <div style="margin-bottom: 12px;">
-            <div style="
-                display: flex;
-                justify-content: space-between;
-                margin-bottom: 6px;
-                font-size: 12px;
-                font-weight: 500;
-            ">
-                <span>Progress</span>
-                <span>${node.progress || 0}%</span>
-            </div>
-            <div style="
-                height: 8px;
-                background: #E5E7EB;
-                border-radius: 4px;
-                overflow: hidden;
-            ">
-                <div style="
-                    height: 100%;
-                    width: ${node.progress || 0}%;
-                    background: ${statusColor};
-                    border-radius: 4px;
-                "></div>
-            </div>
-        </div>
-        
-        <!-- Metadata Row -->
-        <div style="
-            display: flex;
-            justify-content: space-between;
-            font-size: 12px;
-            color: #6B7280;
-        ">
-            <!-- Left Column -->
-            <div>
-                <div style="margin-bottom: 6px;">
-                    <span style="display: inline-block; width: 70px; font-weight: 500;">Due:</span>
-                    <strong>${dueDate}</strong>
-                </div>
-                <div>
-                    <span style="display: inline-block; width: 70px; font-weight: 500;">Priority:</span>
-                    <strong style="color: ${priorityColor}">${priorityText}</strong>
-                </div>
-            </div>
-            
-            <!-- Right Column -->
-            <div style="text-align: right;">
-                ${node.assignedToName ? `
-                <div style="
-                    display: flex;
-                    align-items: center;
-                    justify-content: flex-end;
-                    margin-bottom: 6px;
-                ">
-                    <span style="margin-right: 8px;">Assigned to:</span>
-                    <div style="
-                        width: 24px;
-                        height: 24px;
-                        border-radius: 50%;
-                        background: #E5E7EB;
-                        display: flex;
-                        align-items: center;
-                        justify-content: center;
-                        color: #6B7280;
-                        font-size: 12px;
-                        font-weight: bold;
-                    ">${node.assignedToName.charAt(0).toUpperCase()}</div>
-                </div>
-                ` : ''}
-                
-                ${node.commentCount > 0 ? `
-                <div>
-                    <span>${node.commentCount} comment${node.commentCount !== 1 ? 's' : ''}</span>
-                </div>
-                ` : ''}
-            </div>
-        </div>
-    </div>
-    `;
+                                flatNodes.push({
+                                    id: nodeId,
+                                    title: d.title || 'Untitled Task',
+                                    description: d.description || '',
+                                    progress: d.progress || 0,
+                                    dueDate: dueDate,
+                                    status: status,
+                                    statusColor: statusColor,
+                                    priorityText: priorityText,
+                                    priorityColor: priorityColor,
+                                    nodeColor: nodeColor,
+                                    assignedToName: d.assignedToName || '',
+                                    isCompleted: d.isCompleted
+                                });
 
+                                if (parentId) {
+                                    connections.push([parentId, nodeId]);
+                                }
 
-                                   
-                                },
-                                nodeBGColor: (nodeData) => {
-                                    return nodeData.isCompleted ? "#2ecc71" :
-                                        nodeData.progress > 50 ? "#f39c12" : "#e74c3c";
-                                },
-                                nodeBGColorHover: (nodeData) => {
-                                    return nodeData.isCompleted ? "#27ae60" :
-                                        nodeData.progress > 50 ? "#e67e22" : "#c0392b";
-                                },
-                                borderWidth: 1,
-                                borderStyle: 'solid',
-                                borderRadius: '5px',
-                                borderColor: '#ffffff',
-                                borderColorHover: '#ffffff',
-                                edgeColor: '#bdc3c7',
-                                edgeColorHover: '#95a5a6',
-                                enableTooltip: true,
-                                tooltipTemplate: (nodeData) => {
-                                    const dueDate = nodeData.dueDate ? new Date(nodeData.dueDate).toLocaleDateString() : "No due date";
-                                    const status = nodeData.isCompleted ? "Completed" :
-                                        nodeData.progress > 0 ? "In Progress" : "Not Started";
+                                if (node.children && node.children.length > 0) {
+                                    node.children.forEach(function(child) {
+                                        flattenTodoTree(child, nodeId);
+                                    });
+                                }
+                            }
 
-                                    return `
-      <div style="padding: 10px; background: white; border-radius: 5px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); max-width: 250px">
-        <div style="font-weight: bold; margin-bottom: 5px; color: #2c3e50">${nodeData.title || 'Untitled'}</div>
-        ${nodeData.description ? `<div style="color: #7f8c8d; margin-bottom: 8px">${nodeData.description}</div>` : ''}
-        <div><strong>Status:</strong> <span style="color: ${status === "Completed" ? "#2ecc71" :
-                                            status === "In Progress" ? "#f39c12" : "#e74c3c"
-                                        }">${status}</span></div>
-        <div><strong>Progress:</strong> ${nodeData.progress || 0}%</div>
-        <div><strong>Due Date:</strong> ${dueDate}</div>
-        <div><strong>Priority:</strong> ${nodeData.priority || "N/A"}</div>
-        ${nodeData.weightage ? `<div><strong>Weightage:</strong> ${nodeData.weightage} (${nodeData.weightagePercentage}%)</div>` : ''}
-      </div>
-    `;
-                                },
-                                tooltipMaxWidth: 300,
-                                tooltipBorderColor: '#bdc3c7',
-                                tooltipBGColor: '#ffffff',
-                                fontSize: '14px',
-                                fontFamily: 'Segoe UI, Tahoma, Geneva, Verdana, sans-serif',
-                                fontWeight: 400,
-                                fontColor: '#ffffff'
+                            flattenTodoTree(data, null);
+
+                            // Build Highcharts organization chart
+                            Highcharts.chart('chart', {
+                                chart: { type: 'organization', inverted: true, height: 700 },
+                                title: { text: '' },
+                                credits: { enabled: false },
+                                series: [{
+                                    type: 'organization',
+                                    name: 'Task Hierarchy',
+                                    keys: ['from', 'to'],
+                                    data: connections,
+                                    nodes: flatNodes.map(function(n) {
+                                        return {
+                                            id: n.id,
+                                            color: n.nodeColor,
+                                            dataLabels: {
+                                                useHTML: true,
+                                                nodeFormatter: function() {
+                                                    var html = '<div style="text-align:left;padding:10px;font-family:Segoe UI,sans-serif;color:#374151;">';
+                                                    html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">';
+                                                    html += '<b style="font-size:14px;color:#111827;">' + n.title + '</b>';
+                                                    html += '<span style="background:' + n.statusColor + ';color:white;padding:3px 8px;border-radius:12px;font-size:11px;">' + n.status + '</span>';
+                                                    html += '</div>';
+                                                    if (n.description) {
+                                                        html += '<div style="font-size:12px;color:#6B7280;margin-bottom:8px;">' + n.description + '</div>';
+                                                    }
+                                                    html += '<div style="margin-bottom:8px;">';
+                                                    html += '<div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px;"><span>Progress</span><span>' + n.progress + '%</span></div>';
+                                                    html += '<div style="height:6px;background:#E5E7EB;border-radius:3px;overflow:hidden;">';
+                                                    html += '<div style="height:100%;width:' + n.progress + '%;background:' + n.statusColor + ';border-radius:3px;"></div>';
+                                                    html += '</div></div>';
+                                                    html += '<div style="display:flex;justify-content:space-between;font-size:11px;color:#6B7280;">';
+                                                    html += '<span>Due: <b>' + n.dueDate + '</b></span>';
+                                                    html += '<span>Priority: <b style="color:' + n.priorityColor + '">' + n.priorityText + '</b></span>';
+                                                    html += '</div>';
+                                                    html += '</div>';
+                                                    return html;
+                                                }
+                                            }
+                                        };
+                                    }),
+                                    colorByPoint: false,
+                                    nodeWidth: 280,
+                                    borderColor: '#ddd',
+                                    borderRadius: 10
+                                }],
+                                tooltip: {
+                                    outside: true,
+                                    useHTML: true,
+                                    formatter: function() {
+                                        var n = flatNodes.find(function(x) { return x.id === this.point.id; }.bind(this));
+                                        if (!n) return this.point.name;
+                                        var html = '<div style="padding:8px;max-width:250px;">';
+                                        html += '<b style="color:#2c3e50;">' + n.title + '</b>';
+                                        if (n.description) html += '<div style="color:#7f8c8d;margin:5px 0;">' + n.description + '</div>';
+                                        html += '<div><b>Status:</b> <span style="color:' + n.statusColor + '">' + n.status + '</span></div>';
+                                        html += '<div><b>Progress:</b> ' + n.progress + '%</div>';
+                                        html += '<div><b>Due:</b> ' + n.dueDate + '</div>';
+                                        html += '<div><b>Priority:</b> ' + n.priorityText + '</div>';
+                                        html += '</div>';
+                                        return html;
+                                    }
+                                }
+                            });
+
+                            // Layout direction change buttons
+                            var layoutBtns = {
+                                'layoutTop': true,     // inverted = true (top-down)
+                                'layoutBottom': true,   // inverted = true, reversed
+                                'layoutLeft': false,    // inverted = false (left-right)
+                                'layoutRight': false    // inverted = false, reversed
                             };
-
-                            const tree = new ApexTree(document.getElementById('chart'), options);
-                           // const transformedData = transformTodoItem(tododata);
-
-                            const graph = tree.render(data);
-                            document.getElementById('layoutTop').addEventListener('click', (e) => {
-                                graph.changeLayout('top');
-                            });
-                            document.getElementById('layoutBottom').addEventListener('click', (e) => {
-                                graph.changeLayout('bottom');
-                            });
-
-                            document.getElementById('layoutLeft').addEventListener('click', (e) => {
-                                graph.changeLayout('left');
-                            });
-                            document.getElementById('layoutRight').addEventListener('click', (e) => {
-                                graph.changeLayout('right');
+                            ['layoutTop', 'layoutBottom', 'layoutLeft', 'layoutRight'].forEach(function(btnId) {
+                                var btn = document.getElementById(btnId);
+                                if (btn) {
+                                    btn.addEventListener('click', function() {
+                                        var chart = Highcharts.charts.find(function(c) { return c && c.renderTo && c.renderTo.id === 'chart'; });
+                                        if (chart) {
+                                            var inverted = (btnId === 'layoutTop' || btnId === 'layoutBottom');
+                                            chart.update({ chart: { inverted: inverted } });
+                                        }
+                                    });
+                                }
                             });
 
-                                // Center and fit the tree initially
-                                //setTimeout(() => {
-                                //    tree.zoomToFit();
-                                //}, 100);
-                            
 
                         }
                         catch (error) {

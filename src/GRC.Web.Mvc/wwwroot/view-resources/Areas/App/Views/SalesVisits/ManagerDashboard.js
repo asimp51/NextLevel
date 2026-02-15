@@ -85,39 +85,20 @@
                 }
             }
 
-            var options = {
+            areaChart = Highcharts.chart('areaChart', {
+                chart: { type: 'bar', height: 300 },
+                title: { text: '' },
+                credits: { enabled: false },
+                xAxis: { categories: categories, crosshair: true },
+                yAxis: { min: 0, title: { text: '' } },
+                plotOptions: { bar: { dataLabels: { enabled: true } } },
+                colors: ['#341F97', '#28a745'],
+                legend: { layout: 'horizontal', align: 'center', verticalAlign: 'top' },
                 series: [
                     { name: app.localize('Visits'), data: visitSeries },
                     { name: app.localize('AvgOutcome'), data: outcomeSeries }
-                ],
-                chart: {
-                    type: 'bar',
-                    height: 300
-                },
-                plotOptions: {
-                    bar: {
-                        horizontal: true,
-                        barHeight: '60%',
-                        borderRadius: 4
-                    }
-                },
-                yaxis: {
-                    categories: categories
-                },
-                xaxis: {
-                    categories: categories
-                },
-                colors: ['#341F97', '#28a745'],
-                legend: {
-                    position: 'top'
-                },
-                noData: {
-                    text: 'No area data yet'
-                }
-            };
-
-            areaChart = new ApexCharts(document.querySelector('#areaChart'), options);
-            areaChart.render();
+                ]
+            });
         }
 
         function renderAlerts(alerts) {

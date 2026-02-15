@@ -2993,13 +2993,13 @@
                 $metrics.eq(3).find('.metric-trend').html('<span class="' + data.metrics[3].trendClass + '"><i class="fas fa-arrow-up"></i> ' + data.metrics[3].trendText + '</span>');
             }
 
-            // Render charts using ApexCharts
-            if (typeof ApexCharts !== 'undefined') {
+            // Render charts using Highcharts
+            if (typeof Highcharts !== 'undefined') {
                 renderComplianceChart(data.complianceOverview);
                 renderDepartmentChart(data.departmentComparison);
                 renderTrendsChart(data.conversationTrends);
             } else {
-                console.warn('ApexCharts not loaded. Charts will not be rendered.');
+                console.warn('Highcharts not loaded. Charts will not be rendered.');
             }
         }
 
@@ -3012,62 +3012,20 @@
                 window.chartInstances.complianceChart.destroy();
             }
 
-            var options = {
-                series: [data.compliant, data.nonCompliant, data.inDiscussion, data.notStarted],
-                chart: {
-                    type: 'donut',
-                    height: 300,
-                    animations: {
-                        enabled: true,
-                        speed: 800
-                    }
-                },
-                labels: ['Compliant', 'Non-Compliant', 'In Discussion', 'Not Started'],
-                colors: ['#27ae60', '#e74c3c', '#f39c12', '#95a5a6'],
-                legend: {
-                    position: 'bottom',
-                    horizontalAlign: 'center',
-                    fontSize: '12px'
-                },
-                plotOptions: {
-                    pie: {
-                        donut: {
-                            size: '65%',
-                            labels: {
-                                show: true,
-                                total: {
-                                    show: true,
-                                    label: 'Total',
-                                    fontSize: '16px',
-                                    fontWeight: 'bold'
-                                }
-                            }
-                        }
-                    }
-                },
-                responsive: [{
-                    breakpoint: 480,
-                    options: {
-                        chart: {
-                            width: 200,
-                            height: 250
-                        },
-                        legend: {
-                            position: 'bottom'
-                        }
-                    }
-                }],
-                tooltip: {
-                    y: {
-                        formatter: function (value) {
-                            return value + ' questions';
-                        }
-                    }
-                }
-            };
-
-            window.chartInstances.complianceChart = new ApexCharts(chartElement, options);
-            window.chartInstances.complianceChart.render();
+            window.chartInstances.complianceChart = Highcharts.chart('complianceChart', {
+                chart: { type: 'pie', options3d: { enabled: true, alpha: 45, beta: 0 }, height: 300 },
+                title: { text: '' },
+                credits: { enabled: false },
+                plotOptions: { pie: { innerSize: '50%', depth: 45, allowPointSelect: true, cursor: 'pointer', dataLabels: { enabled: true, format: '{point.name}: {point.y}' }, showInLegend: true } },
+                legend: { layout: 'horizontal', align: 'center', verticalAlign: 'bottom', itemStyle: { fontSize: '12px' } },
+                tooltip: { pointFormat: '{point.name}: <b>{point.y} questions</b>' },
+                series: [{ name: 'Questions', data: [
+                    { name: 'Compliant', y: data.compliant, color: '#27ae60' },
+                    { name: 'Non-Compliant', y: data.nonCompliant, color: '#e74c3c' },
+                    { name: 'In Discussion', y: data.inDiscussion, color: '#f39c12' },
+                    { name: 'Not Started', y: data.notStarted, color: '#95a5a6' }
+                ] }]
+            });
         }
 
         function renderDepartmentChart(data) {
@@ -3084,97 +3042,22 @@
             var nonCompliantData = data.map(function (d) { return d.nonCompliantCount; });
             var pendingData = data.map(function (d) { return d.pendingCount; });
 
-            var options = {
+            window.chartInstances.departmentChart = Highcharts.chart('departmentChart', {
+                chart: { type: 'column', options3d: { enabled: true, alpha: 15, beta: 15, depth: 50 }, height: 300 },
+                title: { text: '' },
+                credits: { enabled: false },
+                xAxis: { categories: categories, crosshair: true, labels: { rotation: -45, style: { fontSize: '12px' } } },
+                yAxis: { min: 0, title: { text: 'Number of Questions', style: { fontSize: '14px' } }, allowDecimals: false },
+                plotOptions: { column: { depth: 25, stacking: 'normal', dataLabels: { enabled: false } } },
+                colors: ['#27ae60', '#e74c3c', '#f39c12'],
+                legend: { layout: 'horizontal', align: 'center', verticalAlign: 'top' },
+                tooltip: { pointFormat: '{series.name}: <b>{point.y} questions</b><br/>' },
                 series: [
                     { name: 'Compliant', data: compliantData },
                     { name: 'Non-Compliant', data: nonCompliantData },
                     { name: 'Pending', data: pendingData }
-                ],
-                chart: {
-                    type: 'bar',
-                    height: 300,
-                    stacked: true,
-                    toolbar: {
-                        show: true,
-                        tools: {
-                            download: true,
-                            selection: true,
-                            zoom: true,
-                            zoomin: true,
-                            zoomout: true,
-                            pan: true,
-                            reset: true
-                        }
-                    },
-                    animations: {
-                        enabled: true,
-                        speed: 800
-                    }
-                },
-                colors: ['#27ae60', '#e74c3c', '#f39c12'],
-                plotOptions: {
-                    bar: {
-                        horizontal: false,
-                        columnWidth: '70%',
-                        borderRadius: 4,
-                        dataLabels: {
-                            position: 'top'
-                        }
-                    }
-                },
-                dataLabels: {
-                    enabled: false,
-                    offsetY: -20,
-                    style: {
-                        fontSize: '12px',
-                        colors: ["#304758"]
-                    }
-                },
-                stroke: {
-                    show: true,
-                    width: 2,
-                    colors: ['transparent']
-                },
-                xaxis: {
-                    categories: categories,
-                    labels: {
-                        rotate: -45,
-                        style: {
-                            fontSize: '12px'
-                        }
-                    }
-                },
-                yaxis: {
-                    title: {
-                        text: 'Number of Questions',
-                        style: {
-                            fontSize: '14px'
-                        }
-                    },
-                    labels: {
-                        formatter: function (val) {
-                            return Math.round(val);
-                        }
-                    }
-                },
-                fill: {
-                    opacity: 0.9
-                },
-                legend: {
-                    position: 'top',
-                    horizontalAlign: 'center'
-                },
-                tooltip: {
-                    y: {
-                        formatter: function (val) {
-                            return val + " questions";
-                        }
-                    }
-                }
-            };
-
-            window.chartInstances.departmentChart = new ApexCharts(chartElement, options);
-            window.chartInstances.departmentChart.render();
+                ]
+            });
         }
 
         function renderTrendsChart(data) {
@@ -3186,85 +3069,15 @@
                 window.chartInstances.trendsChart.destroy();
             }
 
-            var options = {
-                series: [{
-                    name: 'Messages',
-                    data: data.messageCounts
-                }],
-                chart: {
-                    type: 'area',
-                    height: 300,
-                    toolbar: {
-                        show: true,
-                        tools: {
-                            download: true,
-                            selection: false,
-                            zoom: true,
-                            zoomin: true,
-                            zoomout: true,
-                            pan: true,
-                            reset: true
-                        }
-                    },
-                    zoom: {
-                        enabled: true
-                    },
-                    animations: {
-                        enabled: true,
-                        speed: 800
-                    }
-                },
-                colors: ['#341F97'],
-                dataLabels: {
-                    enabled: false
-                },
-                stroke: {
-                    curve: 'smooth',
-                    width: 3
-                },
-                fill: {
-                    type: 'gradient',
-                    gradient: {
-                        shadeIntensity: 1,
-                        opacityFrom: 0.7,
-                        opacityTo: 0.2,
-                        stops: [0, 90, 100]
-                    }
-                },
-                xaxis: {
-                    categories: data.dates,
-                    type: 'datetime',
-                    labels: {
-                        format: 'dd MMM',
-                        style: {
-                            fontSize: '12px'
-                        }
-                    }
-                },
-                yaxis: {
-                    title: {
-                        text: 'Number of Messages',
-                        style: {
-                            fontSize: '14px'
-                        }
-                    },
-                    min: 0
-                },
-                tooltip: {
-                    x: {
-                        format: 'dd MMM yyyy'
-                    }
-                },
-                markers: {
-                    size: 5,
-                    hover: {
-                        size: 7
-                    }
-                }
-            };
-
-            window.chartInstances.trendsChart = new ApexCharts(chartElement, options);
-            window.chartInstances.trendsChart.render();
+            window.chartInstances.trendsChart = Highcharts.chart('timelineChart', {
+                chart: { type: 'areaspline', height: 300 },
+                title: { text: '' },
+                credits: { enabled: false },
+                xAxis: { categories: data.dates, labels: { style: { fontSize: '12px' } } },
+                yAxis: { min: 0, title: { text: 'Number of Messages', style: { fontSize: '14px' } } },
+                plotOptions: { areaspline: { fillOpacity: 0.3, marker: { radius: 5 } } },
+                series: [{ name: 'Messages', data: data.messageCounts, color: '#341F97' }]
+            });
         }
 
         // Function to destroy all charts (call when leaving the tab)
@@ -3867,120 +3680,50 @@ $(document).ready(function () {
                 // Show stats
                 $('#ncStats, #statusStats, #typesStats').show();
 
-                // Initialize Non-Conformities Donut Chart
-                var ncOptions = {
-                    series: [data.major, data.minor],
-                    chart: {
-                        type: 'donut',
-                        height: 120
-                    },
-                    labels: ['Major', 'Minor'],
-                    colors: ['#dc3545', '#ffc107'],
-                    legend: {
-                        show: true,
-                        position: 'bottom'
-                    },
-                    dataLabels: {
-                        enabled: false
-                    },
-                    plotOptions: {
-                        pie: {
-                            donut: {
-                                size: '65%'
-                            }
-                        }
-                    },
-                    tooltip: {
-                        y: {
-                            formatter: function (val) {
-                                return val + ' NCs';
-                            }
-                        }
-                    }
-                };
+                // Initialize Non-Conformities Donut Chart (Highcharts)
                 $('#ncChart').empty();
-                var ncChart = new ApexCharts(document.querySelector("#ncChart"), ncOptions);
-                ncChart.render();
+                Highcharts.chart('ncChart', {
+                    chart: { type: 'pie', options3d: { enabled: true, alpha: 45, beta: 0 }, height: 120 },
+                    title: { text: '' },
+                    credits: { enabled: false },
+                    plotOptions: { pie: { innerSize: '50%', depth: 35, allowPointSelect: true, cursor: 'pointer', dataLabels: { enabled: false }, showInLegend: true } },
+                    legend: { layout: 'horizontal', align: 'center', verticalAlign: 'bottom', itemStyle: { fontSize: '10px' } },
+                    tooltip: { pointFormat: '{point.name}: <b>{point.y} NCs</b>' },
+                    series: [{ name: 'NCs', data: [
+                        { name: 'Major', y: data.major, color: '#dc3545' },
+                        { name: 'Minor', y: data.minor, color: '#ffc107' }
+                    ] }]
+                });
 
-                // Initialize Audit Status Pie Chart
-                var statusOptions = {
-                    series: [data.active, data.completed],
-                    chart: {
-                        type: 'pie',
-                        height: 120
-                    },
-                    labels: ['Active', 'Completed'],
-                    colors: ['#341F97', '#28a745'],
-                    legend: {
-                        show: true,
-                        position: 'bottom'
-                    },
-                    dataLabels: {
-                        enabled: false
-                    },
-                    tooltip: {
-                        y: {
-                            formatter: function (val) {
-                                return val + ' Audits';
-                            }
-                        }
-                    }
-                };
+                // Initialize Audit Status Pie Chart (Highcharts)
                 $('#statusChart').empty();
-                var statusChart = new ApexCharts(document.querySelector("#statusChart"), statusOptions);
-                statusChart.render();
+                Highcharts.chart('statusChart', {
+                    chart: { type: 'pie', options3d: { enabled: true, alpha: 45, beta: 0 }, height: 120 },
+                    title: { text: '' },
+                    credits: { enabled: false },
+                    plotOptions: { pie: { depth: 35, allowPointSelect: true, cursor: 'pointer', dataLabels: { enabled: false }, showInLegend: true } },
+                    legend: { layout: 'horizontal', align: 'center', verticalAlign: 'bottom', itemStyle: { fontSize: '10px' } },
+                    tooltip: { pointFormat: '{point.name}: <b>{point.y} Audits</b>' },
+                    series: [{ name: 'Audits', data: [
+                        { name: 'Active', y: data.active, color: '#341F97' },
+                        { name: 'Completed', y: data.completed, color: '#28a745' }
+                    ] }]
+                });
 
-                // Initialize Audit Types Bar Chart
-                var typesOptions = {
-                    series: [{
-                        name: 'Count',
-                        data: [data.financial, data.operational]
-                    }],
-                    chart: {
-                        type: 'bar',
-                        height: 120,
-                        toolbar: {
-                            show: false
-                        }
-                    },
-                    plotOptions: {
-                        bar: {
-                            horizontal: false,
-                            columnWidth: '50%',
-                            borderRadius: 4
-                        }
-                    },
-                    dataLabels: {
-                        enabled: true,
-                        style: {
-                            fontSize: '12px',
-                            colors: ['#fff']
-                        }
-                    },
-                    xaxis: {
-                        categories: ['Financial', 'Operational'],
-                        labels: {
-                            show: true
-                        }
-                    },
-                    colors: ['#341F97'],
-                    yaxis: {
-                        show: true
-                    },
-                    grid: {
-                        show: false
-                    },
-                    tooltip: {
-                        y: {
-                            formatter: function (val) {
-                                return val + ' Audits';
-                            }
-                        }
-                    }
-                };
+                // Initialize Audit Types Bar Chart (Highcharts)
                 $('#typesChart').empty();
-                var typesChart = new ApexCharts(document.querySelector("#typesChart"), typesOptions);
-                typesChart.render();
+                Highcharts.chart('typesChart', {
+                    chart: { type: 'column', options3d: { enabled: true, alpha: 15, beta: 15, depth: 50 }, height: 120 },
+                    title: { text: '' },
+                    credits: { enabled: false },
+                    xAxis: { categories: ['Financial', 'Operational'] },
+                    yAxis: { min: 0, title: { text: '' }, allowDecimals: false },
+                    plotOptions: { column: { depth: 25, colorByPoint: true, dataLabels: { enabled: true, style: { fontSize: '12px' } } } },
+                    colors: ['#341F97', '#341F97'],
+                    legend: { enabled: false },
+                    tooltip: { pointFormat: '{point.category}: <b>{point.y} Audits</b>' },
+                    series: [{ name: 'Count', data: [data.financial, data.operational] }]
+                });
 
             } else {
                 abp.notify.error('Failed to load dashboard statistics');

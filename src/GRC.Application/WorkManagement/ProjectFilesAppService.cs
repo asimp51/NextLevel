@@ -257,8 +257,8 @@ namespace GRC.WorkManagement
                                            CreatorUserId = o.CreatorUserId
                                        },
                                        ProjectName = s1 == null || s1.Name == null ? "" : s1.Name.ToString(),
-                                       ApprovalStatusName = _projectFileWorkflowRepository.GetAll().Where(c => c.ProjectFileId == o.Id && c.UserId == AbpSession.UserId).FirstOrDefault().Status == 1 ? "Approved" : "Rejected",
-                                       LastModificationTime = _projectFileWorkflowRepository.GetAll().Where(c => c.ProjectFileId == o.Id && c.UserId == AbpSession.UserId).FirstOrDefault().LastModificationTime,
+                                       ApprovalStatusName = (_projectFileWorkflowRepository.GetAll().Where(c => c.ProjectFileId == o.Id && c.UserId == AbpSession.UserId).OrderByDescending(c => c.ActivateFlow).ThenByDescending(c => c.StageNumber).FirstOrDefault().Status == 1) ? "Approved" : "Rejected",
+                                       LastModificationTime = _projectFileWorkflowRepository.GetAll().Where(c => c.ProjectFileId == o.Id && c.UserId == AbpSession.UserId).OrderByDescending(c => c.ActivateFlow).ThenByDescending(c => c.StageNumber).FirstOrDefault().LastModificationTime,
                                        FullName = s7 == null || s7.FullName == null ? "" : s7.FullName.ToString(),
 
                                    };
@@ -274,42 +274,53 @@ namespace GRC.WorkManagement
 
         public async Task<PagedResultDto<GetManagementOfChangeForViewDto>> MyMOCApproval(GetAllManagementOfChangesInput input)
         {
-          
-                var filteredManagementOfChanges = _managementOfChangeRepository.GetAll()
-                       .Include(e => e.AssignedToFk)
-                       .Include(e => e.ImplementedByFk)
-                       .Include(e => e.TypeOfChangeFk)
-                       .Include(e => e.OrganizationUnitFk)
-                       .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Description.Contains(input.Filter) || e.ModuleName.Contains(input.Filter) || e.Signature.Contains(input.Filter) || e.ImplementeeSignature.Contains(input.Filter) || e.AutoCode.Contains(input.Filter) || e.MitigationAction.Contains(input.Filter) || e.CustomerEmails.Contains(input.Filter))
-                       .WhereIf(input.MinChangeSourceFilter != null, e => e.ChangeSource >= input.MinChangeSourceFilter)
-                       .WhereIf(input.MaxChangeSourceFilter != null, e => e.ChangeSource <= input.MaxChangeSourceFilter)
-                       .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
-                       .WhereIf(input.MinIsRiskFilter != null, e => e.IsRisk >= input.MinIsRiskFilter)
-                       .WhereIf(input.MaxIsRiskFilter != null, e => e.IsRisk <= input.MaxIsRiskFilter)
-                       .WhereIf(input.MinModuleIdFilter != null, e => e.ModuleId >= input.MinModuleIdFilter)
-                       .WhereIf(input.MaxModuleIdFilter != null, e => e.ModuleId <= input.MaxModuleIdFilter)
-                       .WhereIf(!string.IsNullOrWhiteSpace(input.ModuleNameFilter), e => e.ModuleName == input.ModuleNameFilter)
-                       .WhereIf(input.MinRecordIdFilter != null, e => e.RecordId >= input.MinRecordIdFilter)
-                       .WhereIf(input.MaxRecordIdFilter != null, e => e.RecordId <= input.MaxRecordIdFilter)
-                       .WhereIf(input.MinIsApprovedFilter != null, e => e.IsApproved >= input.MinIsApprovedFilter)
-                       .WhereIf(input.MaxIsApprovedFilter != null, e => e.IsApproved <= input.MaxIsApprovedFilter)
-                       .WhereIf(!string.IsNullOrWhiteSpace(input.SignatureFilter), e => e.Signature == input.SignatureFilter)
-                       .WhereIf(input.MinImplementationDateFilter != null, e => e.ImplementationDate >= input.MinImplementationDateFilter)
-                       .WhereIf(input.MaxImplementationDateFilter != null, e => e.ImplementationDate <= input.MaxImplementationDateFilter)
-                       .WhereIf(!string.IsNullOrWhiteSpace(input.ImplementeeSignatureFilter), e => e.ImplementeeSignature == input.ImplementeeSignatureFilter)
-                       // .WhereIf(!string.IsNullOrWhiteSpace(input.MOCCodeFilter), e => e.MOCCode == input.MOCCodeFilter)
-                       .WhereIf(!string.IsNullOrWhiteSpace(input.MitigationActionFilter), e => e.MitigationAction == input.MitigationActionFilter)
-                       .WhereIf(input.IsCustomerFilter.HasValue && input.IsCustomerFilter > -1, e => (input.IsCustomerFilter == 1 && e.IsCustomer) || (input.IsCustomerFilter == 0 && !e.IsCustomer))
-                       .WhereIf(!string.IsNullOrWhiteSpace(input.CustomerEmailsFilter), e => e.CustomerEmails == input.CustomerEmailsFilter)
-                       .WhereIf(input.IsDocumentModifiedFilter.HasValue && input.IsDocumentModifiedFilter > -1, e => (input.IsDocumentModifiedFilter == 1 && e.IsDocumentModified) || (input.IsDocumentModifiedFilter == 0 && !e.IsDocumentModified))
-                       .WhereIf(input.IsPersonnelTrainedFilter.HasValue && input.IsPersonnelTrainedFilter > -1, e => (input.IsPersonnelTrainedFilter == 1 && e.IsPersonnelTrained) || (input.IsPersonnelTrainedFilter == 0 && !e.IsPersonnelTrained))
-                       .WhereIf(input.IsCustomerNotifiedFilter.HasValue && input.IsCustomerNotifiedFilter > -1, e => (input.IsCustomerNotifiedFilter == 1 && e.IsCustomerNotified) || (input.IsCustomerNotifiedFilter == 0 && !e.IsCustomerNotified))
-                       .WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.AssignedToFk != null && e.AssignedToFk.Name == input.UserNameFilter)
-                       .WhereIf(!string.IsNullOrWhiteSpace(input.UserName2Filter), e => e.ImplementedByFk != null && e.ImplementedByFk.Name == input.UserName2Filter)
-                       .WhereIf(!string.IsNullOrWhiteSpace(input.TypeOfChangeTitleFilter), e => e.TypeOfChangeFk != null && e.TypeOfChangeFk.Title == input.TypeOfChangeTitleFilter)
-                       .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter);
 
-                var pagedAndFilteredManagementOfChanges = filteredManagementOfChanges
+            var filteredManagementOfChanges = _managementOfChangeRepository.GetAll()
+                   .Include(e => e.AssignedToFk)
+                   .Include(e => e.ImplementedByFk)
+                   .Include(e => e.TypeOfChangeFk)
+                   .Include(e => e.OrganizationUnitFk);
+                       //.WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Description.Contains(input.Filter) || e.ModuleName.Contains(input.Filter) || e.Signature.Contains(input.Filter) || e.ImplementeeSignature.Contains(input.Filter) || e.AutoCode.Contains(input.Filter) || e.MitigationAction.Contains(input.Filter) || e.CustomerEmails.Contains(input.Filter))
+                       //.WhereIf(input.MinChangeSourceFilter != null, e => e.ChangeSource >= input.MinChangeSourceFilter)
+                       //.WhereIf(input.MaxChangeSourceFilter != null, e => e.ChangeSource <= input.MaxChangeSourceFilter)
+                       //.WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
+                       //.WhereIf(input.MinIsRiskFilter != null, e => e.IsRisk >= input.MinIsRiskFilter)
+                       //.WhereIf(input.MaxIsRiskFilter != null, e => e.IsRisk <= input.MaxIsRiskFilter)
+                       //.WhereIf(input.MinModuleIdFilter != null, e => e.ModuleId >= input.MinModuleIdFilter)
+                       //.WhereIf(input.MaxModuleIdFilter != null, e => e.ModuleId <= input.MaxModuleIdFilter)
+                       //.WhereIf(!string.IsNullOrWhiteSpace(input.ModuleNameFilter), e => e.ModuleName == input.ModuleNameFilter)
+                       //.WhereIf(input.MinRecordIdFilter != null, e => e.RecordId >= input.MinRecordIdFilter)
+                       //.WhereIf(input.MaxRecordIdFilter != null, e => e.RecordId <= input.MaxRecordIdFilter)
+                       //.WhereIf(input.MinIsApprovedFilter != null, e => e.IsApproved >= input.MinIsApprovedFilter)
+                       //.WhereIf(input.MaxIsApprovedFilter != null, e => e.IsApproved <= input.MaxIsApprovedFilter)
+                       //.WhereIf(!string.IsNullOrWhiteSpace(input.SignatureFilter), e => e.Signature == input.SignatureFilter)
+                       //.WhereIf(input.MinImplementationDateFilter != null, e => e.ImplementationDate >= input.MinImplementationDateFilter)
+                       //.WhereIf(input.MaxImplementationDateFilter != null, e => e.ImplementationDate <= input.MaxImplementationDateFilter)
+                       //.WhereIf(!string.IsNullOrWhiteSpace(input.ImplementeeSignatureFilter), e => e.ImplementeeSignature == input.ImplementeeSignatureFilter)
+                       //// .WhereIf(!string.IsNullOrWhiteSpace(input.MOCCodeFilter), e => e.MOCCode == input.MOCCodeFilter)
+                       //.WhereIf(!string.IsNullOrWhiteSpace(input.MitigationActionFilter), e => e.MitigationAction == input.MitigationActionFilter)
+                       //.WhereIf(input.IsCustomerFilter.HasValue && input.IsCustomerFilter > -1, e => (input.IsCustomerFilter == 1 && e.IsCustomer) || (input.IsCustomerFilter == 0 && !e.IsCustomer))
+                       //.WhereIf(!string.IsNullOrWhiteSpace(input.CustomerEmailsFilter), e => e.CustomerEmails == input.CustomerEmailsFilter)
+                       //.WhereIf(input.IsDocumentModifiedFilter.HasValue && input.IsDocumentModifiedFilter > -1, e => (input.IsDocumentModifiedFilter == 1 && e.IsDocumentModified) || (input.IsDocumentModifiedFilter == 0 && !e.IsDocumentModified))
+                       //.WhereIf(input.IsPersonnelTrainedFilter.HasValue && input.IsPersonnelTrainedFilter > -1, e => (input.IsPersonnelTrainedFilter == 1 && e.IsPersonnelTrained) || (input.IsPersonnelTrainedFilter == 0 && !e.IsPersonnelTrained))
+                       //.WhereIf(input.IsCustomerNotifiedFilter.HasValue && input.IsCustomerNotifiedFilter > -1, e => (input.IsCustomerNotifiedFilter == 1 && e.IsCustomerNotified) || (input.IsCustomerNotifiedFilter == 0 && !e.IsCustomerNotified))
+                       //.WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.AssignedToFk != null && e.AssignedToFk.Name == input.UserNameFilter)
+                       //.WhereIf(!string.IsNullOrWhiteSpace(input.UserName2Filter), e => e.ImplementedByFk != null && e.ImplementedByFk.Name == input.UserName2Filter)
+                       //.WhereIf(!string.IsNullOrWhiteSpace(input.TypeOfChangeTitleFilter), e => e.TypeOfChangeFk != null && e.TypeOfChangeFk.Title == input.TypeOfChangeTitleFilter)
+                       //.WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter);
+
+                // Pre-filter: all MOCs where current user is part of the workflow (with ModuleId = MOC)
+                // Shows both pending and already acted, so user can see Workflow Status + MOC Status
+                var mocsWithPendingWorkflow = filteredManagementOfChanges
+                    .Where(o => _projectFileRepository.GetAll()
+                        .Any(pf => pf.RecordId == o.Id
+                            && pf.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC
+                            && _projectFileWorkflowRepository.GetAll()
+                                .Any(w => w.ProjectFileId == pf.Id && w.UserId == AbpSession.UserId)));
+
+                var totalCount = await mocsWithPendingWorkflow.CountAsync();
+
+                var pagedAndFilteredManagementOfChanges = mocsWithPendingWorkflow
                     .OrderBy(input.Sorting ?? "id asc")
                     .PageBy(input);
 
@@ -317,14 +328,10 @@ namespace GRC.WorkManagement
 
                                           join o3 in _lookup_typeOfChangeRepository.GetAll() on o.TypeOfChangeId equals o3.Id
 
-                                          join o4 in _projectFileRepository.GetAll() on o.Id equals o4.RecordId
-
-                                          join o5 in _projectFileWorkflowRepository.GetAll() on o4.Id equals o5.ProjectFileId
+                                          join o4 in _projectFileRepository.GetAll().Where(pf => pf.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC) on o.Id equals o4.RecordId
 
                                           join o6 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o6.Id into j6
                                           from s6 in j6.DefaultIfEmpty()
-
-                                          where o5.Status == null && o5.UserId == AbpSession.UserId && o4.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC
 
                                           select new GetManagementOfChangeForViewDto()
                                           {
@@ -357,11 +364,9 @@ namespace GRC.WorkManagement
                                               FullName = s6 == null ? "" : s6.FullName
                                           };
 
-                var totalCount = await filteredManagementOfChanges.CountAsync();
-
                 return new PagedResultDto<GetManagementOfChangeForViewDto>(
                     totalCount,
-                    await managementOfChanges.Distinct().ToListAsync()
+                    await managementOfChanges.ToListAsync()
                 );
             
         }
@@ -527,13 +532,14 @@ namespace GRC.WorkManagement
         }
         public int GetProjectFileWorkflowId(int Id)
         {
-         
+                // Find active pending step first (for users in multiple stages), then fallback
                 return (from pf in _projectFileRepository.GetAll()
                         join pfw in _projectFileWorkflowRepository.GetAll() on pf.Id equals pfw.ProjectFileId
                         where pfw.ProjectFileId == Id && pfw.UserId == AbpSession.UserId
+                        orderby pfw.Status == null && pfw.ActivateFlow == true ? 0 : 1,
+                                pfw.Status == null ? 0 : 1,
+                                pfw.StageNumber
                         select pfw.Id).FirstOrDefault();
-
-            
         }
 
         public async Task<List<ProjectFileWorkflowDto>> GetSelectedUser(int? id)
@@ -1409,6 +1415,25 @@ namespace GRC.WorkManagement
             workflow.Status = input.Status;  // 1=Approved, 2=Rejected
             workflow.Comment = input.Comments;
 
+            // Upload attachment to Azure Blob Storage if present
+            if (input.Bytes != null && input.Bytes.Length > 0)
+            {
+                try
+                {
+                    var container = await _blobMethods.SetUpContainer();
+                    var fileName = $"workflow-attachments/{workflow.ProjectFileId}/{Guid.NewGuid()}{Path.GetExtension(input.FileName)}";
+                    var blob = await _blobMethods.UploadFromByteArray(input.Bytes, fileName, input.ContentType ?? "application/octet-stream");
+                    workflow.FilePath = blob.Uri.AbsoluteUri;
+                    workflow.FileName = input.FileName;
+                    workflow.ContentType = input.ContentType;
+                    workflow.FileExtension = input.FileExtension;
+                }
+                catch (Exception ex)
+                {
+                    Logger.Error("Error uploading workflow attachment to Azure", ex);
+                }
+            }
+
             await _projectFileWorkflowRepository.UpdateAsync(workflow);
 
             // Check if stage is complete and activate next
@@ -1618,8 +1643,9 @@ namespace GRC.WorkManagement
             if (isSerialStage)
             {
                 // For serial stages: find the next unactivated step
+                // Status == null or Status == 0 both mean pending
                 var nextSerialStep = allCurrentStageSteps
-                    .Where(w => !w.ActivateFlow && !w.Status.HasValue)
+                    .Where(w => !w.ActivateFlow && (!w.Status.HasValue || w.Status == 0))
                     .OrderBy(w => w.StepOrder)
                     .FirstOrDefault();
 
@@ -1638,7 +1664,8 @@ namespace GRC.WorkManagement
             }
 
             // Check if all steps in current stage are complete
-            bool allStepsComplete = allCurrentStageSteps.All(w => w.Status.HasValue);
+            // Status == null or Status == 0 both mean pending (not complete)
+            bool allStepsComplete = allCurrentStageSteps.All(w => w.Status.HasValue && w.Status != 0);
 
             if (!allStepsComplete)
                 return;  // Wait for other steps in this stage
@@ -1666,6 +1693,17 @@ namespace GRC.WorkManagement
                 projectFile.ResolutionStatus = 2; // Approved
                 projectFile.ApprovalDate = DateTime.Now;
                 await _projectFileRepository.UpdateAsync(projectFile);
+
+                // Update MOC status if this is a MOC workflow
+                if (projectFile.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC && projectFile.RecordId.HasValue)
+                {
+                    var moc = await _managementOfChangeRepository.FirstOrDefaultAsync(projectFile.RecordId.Value);
+                    if (moc != null)
+                    {
+                        moc.IsApproved = 2; // Approved
+                        await _managementOfChangeRepository.UpdateAsync(moc);
+                    }
+                }
 
                 // Send completion notification
                 await SendWorkflowCompletionNotificationAsync(projectFileId);
@@ -1732,6 +1770,17 @@ namespace GRC.WorkManagement
             projectFile.Resolution = rejectionDetails;
 
             await _projectFileRepository.UpdateAsync(projectFile);
+
+            // Update MOC status if this is a MOC workflow
+            if (projectFile.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC && projectFile.RecordId.HasValue)
+            {
+                var moc = await _managementOfChangeRepository.FirstOrDefaultAsync(projectFile.RecordId.Value);
+                if (moc != null)
+                {
+                    moc.IsApproved = 3; // Rejected
+                    await _managementOfChangeRepository.UpdateAsync(moc);
+                }
+            }
 
             // Send rejection notification with details
             await SendWorkflowRejectionNotificationAsync(projectFileId, stageNumber, rejectorName, rejectionComment);

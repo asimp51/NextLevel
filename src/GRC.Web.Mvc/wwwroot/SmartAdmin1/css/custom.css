@@ -39151,6 +39151,9 @@ img {
         background-color: transparent;
         border: 2px solid #fabd17;
     }
+    .status-ball.gray, .status-square.gray {
+        background-color: #bbb;
+    }
 
 
 .resolution-invitees li .resolution-invitee .resolution-response {

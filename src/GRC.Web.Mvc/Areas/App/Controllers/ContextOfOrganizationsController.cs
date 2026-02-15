@@ -652,10 +652,10 @@ namespace GRC.Web.Areas.App.Controllers
                     return Json(new { success = false, isEmpty = true, message = "No users found in this organization unit" });
                 }
 
-                // Build tree structure for ApexTree
+                // Build tree structure for Highcharts Organization Chart
                 List<dynamic> dynamicList = usersList.Select(item => (dynamic)item).ToList();
 
-                var treeData = BuildApexTreeStructure(dynamicList);
+                var treeData = BuildOrgTreeStructure(dynamicList);
                 
                 return Json(new { success = true, data = treeData, isEmpty = false });
             }
@@ -665,9 +665,9 @@ namespace GRC.Web.Areas.App.Controllers
             }
         }
 
-        private object BuildApexTreeStructure(List<dynamic> users)
+        private object BuildOrgTreeStructure(List<dynamic> users)
         {
-            // Return structure compatible with ApexTree
+            // Return structure compatible with Highcharts Organization Chart
             if (users.Any())
             {
                 // For now, create a simple flat structure - first user as root, others as children

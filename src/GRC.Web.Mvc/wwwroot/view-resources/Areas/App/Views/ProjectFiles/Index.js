@@ -43,7 +43,7 @@
             modalClass: 'CreateOrEditManagementOfChangeModal'
         });
 
-        var _mocApprovalReportModal = new app.ModalManager({
+        var _mocApprovalReportModal = new app.XLModalManager({
             viewUrl: abp.appPath + 'App/ManagementOfChanges/MOCApprovalReportModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ManagementOfChanges/_MOCApprovalReportModal.js',
             modalClass: 'MOCApprovalReportModal'
@@ -217,13 +217,16 @@
                 {
                     targets: 2,
                     data: "workflowApprovalStatus",
-                    name: "workflowApprovalStatus",
+                    defaultContent: '',
                     render: function (data) {
                         var statusMap = {
                             1: { title: 'Pending', css: 'label kt-badge kt-badge--warning kt-badge--inline' },
                             2: { title: 'Approved', css: 'label kt-badge kt-badge--success kt-badge--inline' },
                             3: { title: 'Rejected', css: 'label kt-badge kt-badge--danger kt-badge--inline' }
                         };
+                        if (data == null) {
+                            return '<span class="label kt-badge kt-badge--warning kt-badge--inline">Pending</span>';
+                        }
                         var status = statusMap[data];
                         if (!status) {
                             return '<span class="label kt-badge kt-badge--warning kt-badge--inline">Pending</span>';
@@ -234,7 +237,7 @@
                 {
                     targets: 3,
                     data: "managementOfChange.isApproved",
-                    name: "isApproved",
+                    defaultContent: '',
                     render: function (data) {
                         var statusMap = {
                             0: { title: 'Pending', css: 'label kt-badge kt-badge--warning kt-badge--inline' },
@@ -242,6 +245,9 @@
                             2: { title: 'Approved', css: 'label kt-badge kt-badge--success kt-badge--inline' },
                             3: { title: 'Rejected', css: 'label kt-badge kt-badge--danger kt-badge--inline' }
                         };
+                        if (data == null) {
+                            return '<span class="label kt-badge kt-badge--warning kt-badge--inline">Pending</span>';
+                        }
                         var status = statusMap[data];
                         if (!status) {
                             return '<span class="label kt-badge kt-badge--warning kt-badge--inline">Pending</span>';
@@ -252,8 +258,9 @@
                 {
                     targets: 4,
                     data: "fullName",
-                    name: "creatorUserId",
+                    defaultContent: '',
                     render: function (userName3, type, row, meta) {
+                        if (!userName3) return '';
                         var $container = $("<span/>");
                         var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + row.creatorUserId;
 
@@ -274,8 +281,9 @@
                 {
                     targets: 5,
                     data: "creationTime",
-                    name: "creationTime",
+                    defaultContent: '',
                     render: function (creationTime) {
+                        if (!creationTime) return '';
                         return moment.utc(creationTime).local().format('L LT');
                     }
                 }

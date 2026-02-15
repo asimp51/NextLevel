@@ -156,209 +156,34 @@
 
     </div>
     <script type="text/javascript">
-        debugger;
-         var options16 = {
-          series:@Html.Raw(TodoUserStatus),
-          chart: {
-          type: 'bar',
-          height: 350,
-                toolbar: {
-                    show: true
-                },
-                zoom: {
-                    enabled: true
-                }
-        },
-        title: {
-            text: 'Task By Owners',
-            style: {
-                fontSize: '20px',
-                fontWeight: 'bold',
-                fontFamily: undefined,
-                //   color: '#263238'
-            },
-        },
-        plotOptions: {
-          bar: {
-            horizontal: false,
-            columnWidth: '55%',
-            endingShape: 'rounded'
-          },
-        },
-        dataLabels: {
-          enabled: true
-        },
-        stroke: {
-          show: true,
-          width: 2,
-          colors: ['transparent']
-        },
-        xaxis: {
-          categories:@Html.Raw(TodoUserStatusField) ,
-        },
-        yaxis: {
-          title: {
-            text: 'Count'
-          }
-        },
-        fill: {
-          opacity: 1
-        },
-
-        tooltip: {
-          y: {
-            //formatter: function (val) {
-            //  return "$ " + val + " thousands"
-            //}
-          }
-        }
-        };
-
-        var chart16 = new ApexCharts(document.querySelector("#chart16"), options16);
-        chart16.render();
-
-    // // var options17 = {
-    // //     series: [{
-    // //         data: 
-    // //     }],
-
-    // //     chart: {
-    // //         height: 350,
-    // //         type: 'bar',
-    // //         events: {
-    // //             click: function (chart, w, e) {
-    // //                 // console.log(chart, w, e)
-    // //             }
-    // //         }
-    // //     },
-    // //     plotOptions: {
-    // //         bar: {
-    // //             columnWidth: '45%',
-    // //             distributed: true,
-    // //         }
-    // //     },
-    // //     dataLabels: {
-    // //         enabled: false
-    // //     },
-    // //     legend: {
-    // //         show: false
-    // //     },
-    // //     xaxis: {
-    // //         categories:  ,
-    // //     }
-    // // };
-    // var options17 = {
-    //     series:,
-    //     chart: {
-    //         width: 380,
-    //         type: 'pie',
-    //         height: 350,
-    //     },
-    //     labels: ,
-    //     responsive: [{
-    //         breakpoint: 480,
-    //         options: {
-    //             chart: {
-    //                 width: 200
-    //             },
-    //             legend: {
-    //                 position: 'bottom'
-    //             }
-    //         }
-    //     }]
-    // };
-    // var chart17 = new ApexCharts(document.querySelector("#chart17"), options17);
-    // chart17.render();
-
-
-    var options17 = {
-        series: @Html.Raw(ByTodoCount),
-        chart: {
-            height: 390,
-            type: 'radialBar',
-        },
-        plotOptions: {
-            radialBar: {
-                offsetY: 0,
-                startAngle: 0,
-                endAngle: 270,
-                hollow: {
-                    margin: 5,
-                    size: '30%',
-                    background: 'transparent',
-                    image: undefined,
-                },
-                dataLabels: {
-                    name: {
-                        show: false,
-                    },
-                    value: {
-                        show: false,
-                    }
-                }
-            }
-        },
-        labels: @Html.Raw(ByTodoCountField),
-        title: {
-            text: 'Task By Status',
-            style: {
-                fontSize: '20px',
-                fontWeight: 'bold',
-                fontFamily: undefined,
-             //   color: '#263238'
-            },
-        },
-        legend: {
-            show: true,
-            floating: true,
-            fontSize: '16px',
-            position: 'left',
-            offsetX: 160,
-            offsetY: 15,
-            labels: {
-                useSeriesColors: true,
-            },
-            markers: {
-                size: 0
-            },
-            // formatter: function (seriesName, opts) {
-            //     return seriesName + ":  " + opts.w.globals.series[opts.seriesIndex]
-            // },
-            itemMargin: {
-                vertical: 3
-            }
-        },
-        responsive: [{
-            breakpoint: 480,
-            options: {
-                legend: {
-                    show: false
-                }
-            }
-        }]
-    };
-
-    var chart17 = new ApexCharts(document.querySelector("#chart17"), options17);
-    chart17.render();
-
-    function drawChart() {
-     
-          }
-
-
-       
-
-        $(window).resize(function () {
-            drawChart();
-
-         //   drawChart2();
+        // Chart 16 - Task By Owners (3D Column)
+        Highcharts.chart('chart16', {
+            chart: { type: 'column', options3d: { enabled: true, alpha: 15, beta: 15, depth: 50 } },
+            title: { text: 'Task By Owners', style: { fontSize: '20px', fontWeight: 'bold' } },
+            xAxis: { categories: @Html.Raw(TodoUserStatusField), crosshair: true },
+            yAxis: { min: 0, title: { text: 'Count' } },
+            plotOptions: { column: { depth: 25, dataLabels: { enabled: true } } },
+            series: @Html.Raw(TodoUserStatus)
         });
-        $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
 
-            drawChart();
-
-          //  drawChart2();
-
+        // Chart 17 - Task By Status (3D Pie - replacing radialBar)
+        var todoStatusData = @Html.Raw(ByTodoCount);
+        var todoStatusLabels = @Html.Raw(ByTodoCountField);
+        var chart17Data = [];
+        for (var i = 0; i < todoStatusData.length; i++) {
+            chart17Data.push({ name: todoStatusLabels[i], y: todoStatusData[i] });
+        }
+        Highcharts.chart('chart17', {
+            chart: { type: 'pie', options3d: { enabled: true, alpha: 45, beta: 0 } },
+            title: { text: 'Task By Status', style: { fontSize: '20px', fontWeight: 'bold' } },
+            plotOptions: {
+                pie: { depth: 45, allowPointSelect: true, cursor: 'pointer',
+                    dataLabels: { enabled: true, format: '{point.name}: {point.y}' },
+                    showInLegend: true
+                }
+            },
+            legend: { layout: 'horizontal', align: 'center', verticalAlign: 'bottom' },
+            series: [{ name: 'Count', data: chart17Data }]
         });
     </script>
     @section Scripts

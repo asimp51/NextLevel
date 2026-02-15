@@ -523,7 +523,7 @@
 </div>
 
 @section Scripts {
-    <script src="~/lib/apexchart/apexcharts.min.js" asp-append-version="true"></script>
+    @* Highcharts loaded globally in _SmartLayout *@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <script>
         var hierarchyData = @Html.Raw(Model.HierarchyJson ?? "[]");

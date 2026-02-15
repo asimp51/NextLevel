@@ -25,73 +25,16 @@
 
 
 <script>
-      var options7 = {
-          series:@Html.Raw(CategoryData),
-          chart: {
-          type: 'bar',
-          height: 350,
-                toolbar: {
-                    show: true
-                },
-                zoom: {
-                    enabled: true
-                }
-        },
+    var catSeries7 = @Html.Raw(CategoryData);
+    var catCategories7 = @Html.Raw(CategoryDataField);
+    Highcharts.chart('chart7', {
+        chart: { type: 'column', options3d: { enabled: true, alpha: 15, beta: 15, depth: 50 } },
+        title: { text: 'Document By Category' },
+        xAxis: { categories: catCategories7, crosshair: true },
+        yAxis: { min: 0, title: { text: 'Count' } },
         plotOptions: {
-          bar: {
-            horizontal: false,
-            columnWidth: '55%',
-            endingShape: 'rounded'
-
-          },
+            column: { depth: 25, dataLabels: { enabled: true } }
         },
-        dataLabels: {
-          enabled: true
-        },
-          title: {
-          text: "Document By Category"
-        },
-        stroke: {
-          show: true,
-          width: 2,
-          colors: ['transparent']
-        },
-        xaxis: {
-          categories:@Html.Raw(CategoryDataField) ,
-        },
-        yaxis: {
-          title: {
-            text: 'Count'
-          }
-        },
-        fill: {
-          opacity: 1
-        },
-
-        tooltip: {
-          y: {
-            //formatter: function (val) {
-            //  return "$ " + val + " thousands"
-            //}
-          }
-        }
-        };
-
-        var chart7 = new ApexCharts(document.querySelector("#chart7"), options7);
-        chart7.render();
-
-    function drawChart29() {
-      
-          
-    }
-    $(window).resize(function () {
-
-        drawChart29();
-    });
-    $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
-
-
-        drawChart29();
-
+        series: catSeries7
     });
 </script>

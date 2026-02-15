@@ -10,7 +10,7 @@
 
 
 <div id="barChart41" >
-   
+
                                 <div class="card">
                                     <div class="card-body row row-bordered g-0">
                                         <div class="col-md-12">
@@ -26,70 +26,16 @@
 
 
 <script>
-      var options5 = {
-          series:@Html.Raw(MRMDepartmentData),
-          chart: {
-          type: 'bar',
-          height: 350,
-                toolbar: {
-                    show: true
-                },
-                zoom: {
-                    enabled: true
-                }
-        },
+    var mrmDeptSeries5 = @Html.Raw(MRMDepartmentData);
+    var mrmDeptCategories5 = @Html.Raw(MRMDepartmentField);
+    Highcharts.chart('chart5', {
+        chart: { type: 'column', options3d: { enabled: true, alpha: 15, beta: 15, depth: 50 } },
+        title: { text: '' },
+        xAxis: { categories: mrmDeptCategories5, crosshair: true },
+        yAxis: { min: 0, title: { text: 'Count' } },
         plotOptions: {
-          bar: {
-            horizontal: false,
-            columnWidth: '55%',
-            endingShape: 'rounded'
-          },
+            column: { depth: 25, dataLabels: { enabled: true } }
         },
-        dataLabels: {
-          enabled: true
-        },
-        stroke: {
-          show: true,
-          width: 2,
-          colors: ['transparent']
-        },
-        xaxis: {
-          categories:@Html.Raw(MRMDepartmentField) ,
-        },
-        yaxis: {
-          title: {
-            text: 'Count'
-          }
-        },
-        fill: {
-          opacity: 1
-        },
-
-        tooltip: {
-          y: {
-            //formatter: function (val) {
-            //  return "$ " + val + " thousands"
-            //}
-          }
-        }
-        };
-
-        var chart5 = new ApexCharts(document.querySelector("#chart5"), options5);
-        chart5.render();
-
-                              
-    function drawChart31() {
-        
-
-        }
-    $(window).resize(function () {
-
-        drawChart31();
-    });
-    $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
-
-
-        drawChart31();
-
+        series: mrmDeptSeries5
     });
 </script>

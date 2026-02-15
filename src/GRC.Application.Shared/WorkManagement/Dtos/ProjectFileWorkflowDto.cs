@@ -29,6 +29,8 @@ namespace GRC.WorkManagement.Dtos
 		public long? FileSize { get; set; }
 		public bool ActivateFlow { get; set; }
 
+		public int? StageNumber { get; set; }
+		public int? StepOrder { get; set; }
 
 	}
 }

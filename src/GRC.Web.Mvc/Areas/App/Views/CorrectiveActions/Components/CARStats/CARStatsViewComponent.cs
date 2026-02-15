@@ -110,7 +110,7 @@ namespace GRC.Web.Areas.App.Views.CorrectiveActions.Components.CARStats
                         {
                             var serie = new Serie();
                             serie.Name = ser.Key;
-                            serie.Data = ApexDataYTD(DepartmentData, ser.Key);
+                            serie.Data = ChartDataYTD(DepartmentData, ser.Key);
                             // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
 
                             series.Add(serie);
@@ -127,7 +127,7 @@ namespace GRC.Web.Areas.App.Views.CorrectiveActions.Components.CARStats
 			return await Task.FromResult((IViewComponentResult)View());
         }
 
-        public static object[] ApexDataYTD(dynamic chartdata, string Key)
+        public static object[] ChartDataYTD(dynamic chartdata, string Key)
         {
 
             object[] array = new object[chartdata.Count];

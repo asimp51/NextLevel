@@ -3,7 +3,7 @@
 @{
 
  var DepartmentData = ViewBag.DepartmentData == null ? null : JsonConvert.DeserializeObject(ViewBag.DepartmentData);
-    
+
         var DepartmentField = ViewBag.DepartmentField == null ? null : JsonConvert.DeserializeObject(ViewBag.DepartmentField);
 
 }
@@ -21,68 +21,16 @@
 
 
     <script type="text/javascript">
-          var options2 = {
-          series:@Html.Raw(DepartmentData),
-          chart: {
-          type: 'line',
-          height: 350,
-                toolbar: {
-                    show: false
-                },
-                zoom: {
-                    enabled: true
-                }
+    var deptSeries2 = @Html.Raw(DepartmentData);
+    var deptCategories2 = @Html.Raw(DepartmentField);
+    Highcharts.chart('chart2', {
+        chart: { type: 'spline' },
+        title: { text: '' },
+        xAxis: { categories: deptCategories2, crosshair: true },
+        yAxis: { min: 0, title: { text: 'Count' } },
+        plotOptions: {
+            spline: { dataLabels: { enabled: true }, marker: { enabled: true } }
         },
-        markers: {
-          size: 1
-        },
-        dataLabels: {
-          enabled: true
-        },
-        stroke: {
-         curve: 'smooth'
-        },
-        xaxis: {
-          categories:@Html.Raw(DepartmentField) ,
-        },
-        yaxis: {
-          title: {
-            text: 'Count'
-          }
-        },
-        fill: {
-          opacity: 1
-        },
-
-        tooltip: {
-          y: {
-            //formatter: function (val) {
-            //  return "$ " + val + " thousands"
-            //}
-          }
-        }
-        };
-
-
-        var chart2 = new ApexCharts(document.querySelector("#chart2"), options2);
-        chart2.render();      
-    function drawChart2() {
-             
-
-
-
-        }
-
-    $(window).resize(function () {
-
-        drawChart2();
+        series: deptSeries2
     });
-    $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
-
-        debugger;
-        drawChart2();
-
-    });
-
-
     </script>

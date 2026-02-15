@@ -117,7 +117,7 @@
                 }
             </div>
 
-            <!-- Visual Summary with ApexCharts -->
+            <!-- Visual Summary with Highcharts -->
             <div id="summaryChart"></div>
         }
         else
@@ -149,67 +149,16 @@
             var weakCount = @Model.WeakCount;
             var ineffectiveCount = @Model.IneffectiveCount;
 
-            var options = {
-                series: [{
-                    name: 'Number of Controls',
-                    data: [strongCount, moderateCount, weakCount, ineffectiveCount]
-                }],
-                chart: {
-                    type: 'bar',
-                    height: 250,
-                    toolbar: {
-                        show: false
-                    }
-                },
-                plotOptions: {
-                    bar: {
-                        horizontal: false,
-                        columnWidth: '55%',
-                        distributed: true
-                    }
-                },
+            Highcharts.chart('summaryChart', {
+                chart: { type: 'column', options3d: { enabled: true, alpha: 15, beta: 15, depth: 50 } },
+                title: { text: 'Control Effectiveness Distribution', style: { fontSize: '16px', fontWeight: 'bold' } },
                 colors: ['#28a745', '#ffc107', '#fd7e14', '#dc3545'],
-                dataLabels: {
-                    enabled: true,
-                    style: {
-                        fontSize: '14px',
-                        fontWeight: 'bold'
-                    }
-                },
-                legend: {
-                    show: false
-                },
-                xaxis: {
-                    categories: ['Strong', 'Moderate', 'Weak', 'Ineffective'],
-                    labels: {
-                        style: {
-                            fontSize: '12px',
-                            fontWeight: 600
-                        }
-                    }
-                },
-                yaxis: {
-                    title: {
-                        text: 'Number of Controls'
-                    },
-                    labels: {
-                        formatter: function(val) {
-                            return Math.floor(val);
-                        }
-                    }
-                },
-                title: {
-                    text: 'Control Effectiveness Distribution',
-                    align: 'center',
-                    style: {
-                        fontSize: '16px',
-                        fontWeight: 'bold'
-                    }
-                }
-            };
-
-            var chart = new ApexCharts(document.querySelector("#summaryChart"), options);
-            chart.render();
+                xAxis: { categories: ['Strong', 'Moderate', 'Weak', 'Ineffective'], labels: { style: { fontSize: '12px', fontWeight: '600' } } },
+                yAxis: { min: 0, title: { text: 'Number of Controls' }, allowDecimals: false },
+                plotOptions: { column: { depth: 25, colorByPoint: true, dataLabels: { enabled: true, style: { fontSize: '14px', fontWeight: 'bold' } } } },
+                legend: { enabled: false },
+                series: [{ name: 'Number of Controls', data: [strongCount, moderateCount, weakCount, ineffectiveCount] }]
+            });
         }
     </script>
 }

@@ -123,7 +123,7 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats
                         {
                             var serie = new Serie();
                             serie.Name = ser.Key;
-                            serie.Data = ApexDataYTD(DepartmentData, ser.Key);
+                            serie.Data = ChartDataYTD(DepartmentData, ser.Key);
                             // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
 
                             series.Add(serie);
@@ -186,7 +186,7 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats
                         {
                             var serie = new Serie();
                             serie.Name = ser.Key;
-                            serie.Data = ApexDataYTD(AuditData, ser.Key);
+                            serie.Data = ChartDataYTD(AuditData, ser.Key);
                             // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
                            
                             series.Add(serie);
@@ -215,7 +215,7 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats
                         {
                             var serie = new Serie();
                             serie.Name = ser.Key;
-                            serie.Data = ApexDataYTD(ClassificationData, ser.Key);
+                            serie.Data = ChartDataYTD(ClassificationData, ser.Key);
                             // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
 
                             series.Add(serie);
@@ -242,7 +242,7 @@ namespace GRC.Web.Areas.App.Views.InternalAuditSchedules.Components.AuditStats
 
             return await Task.FromResult((IViewComponentResult)View());
         }
-        public static object[] ApexDataYTD(dynamic chartdata,string Key)
+        public static object[] ChartDataYTD(dynamic chartdata,string Key)
         {
 
             object[] array = new object[chartdata.Count];

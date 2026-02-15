@@ -1037,8 +1037,8 @@ IWebHostEnvironment hostingEnvironment, IAbpSession session, IHttpContextAccesso
             var treeData = await _todolistsAppService.GetTodoTree(id);
             var rootNodes = BuildTree(treeData);
 
-            // Convert to ApexCharts format
-          //  var apexSeries = ConvertToApexSeries(rootNodes);
+            // Convert to chart format
+          //  var chartSeries = ConvertToChartSeries(rootNodes);
 
             return Json(rootNodes);
         }
@@ -1064,7 +1064,7 @@ IWebHostEnvironment hostingEnvironment, IAbpSession session, IHttpContextAccesso
             return rootNodes;
         }
 
-        private List<object> ConvertToApexSeries(List<TodolistDto> nodes)
+        private List<object> ConvertToChartSeries(List<TodolistDto> nodes)
         {
             var series = new List<object>();
 
@@ -1091,7 +1091,7 @@ IWebHostEnvironment hostingEnvironment, IAbpSession session, IHttpContextAccesso
                         strokeColor = "#775DD0"
                     }
                 },
-                    children = node.Children?.Any() == true ? ConvertToApexSeries(node.Children) : null
+                    children = node.Children?.Any() == true ? ConvertToChartSeries(node.Children) : null
                 });
             }
 

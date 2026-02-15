@@ -10,7 +10,7 @@
 
 
 <div id="barChart15">
-    
+
                                 <div class="card">
                                     <div class="card-body row row-bordered g-0">
                                         <div class="col-md-12">
@@ -26,56 +26,22 @@
 
 
 <script>
-       var options6 = {
-          series: @Html.Raw(ByMeetingTypeCount),
-          chart: {
-          width: 380,
-          type: 'pie',
-        },
-         title: {
-          text: "Meeting Type Count"
-        },
-        labels: @Html.Raw(ByMeetingTypeCountField),
-       legend: {
-            show: !0,
-            position: "bottom",
-            horizontalAlign: "center",
-            verticalAlign: "middle",
-            floating: !1,
-            fontSize: "14px",
-            offsetX: 0,
-            offsetY: 6
-        },
-        responsive: [{
-            breakpoint: 600,
-            options: {
-                chart: {
-                    height: 240
-                },
-                legend: {
-                    show: !1
-                }
+    var meetingSeriesData6 = @Html.Raw(ByMeetingTypeCount);
+    var meetingLabels6 = @Html.Raw(ByMeetingTypeCountField);
+    var chart6Data = [];
+    for (var i = 0; i < meetingSeriesData6.length; i++) {
+        chart6Data.push({ name: meetingLabels6[i], y: meetingSeriesData6[i] });
+    }
+    Highcharts.chart('chart6', {
+        chart: { type: 'pie', options3d: { enabled: true, alpha: 45, beta: 0 } },
+        title: { text: 'Meeting Type Count' },
+        plotOptions: {
+            pie: { depth: 45, allowPointSelect: true, cursor: 'pointer',
+                dataLabels: { enabled: true, format: '{point.name}: {point.y}' },
+                showInLegend: true
             }
-        }]
-        };
-
-        var chart6 = new ApexCharts(document.querySelector("#chart6"), options6);
-        chart6.render();
-                              
-    function drawChart32() {
-         
-
-
-        }
-
-    $(window).resize(function () {
-
-        drawChart32();
-    });
-    $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
-
-
-        drawChart32();
-
+        },
+        legend: { layout: 'horizontal', align: 'center', verticalAlign: 'bottom' },
+        series: [{ name: 'Count', data: chart6Data }]
     });
 </script>

@@ -45,40 +45,22 @@
                 outcomeChart.destroy();
             }
 
-            var labels = [];
-            var series = [];
+            var colors = ['#28a745', '#17a2b8', '#ffc107', '#dc3545', '#343a40'];
+            var pieData = [];
             if (outcomeData && outcomeData.length > 0) {
                 for (var i = 0; i < outcomeData.length; i++) {
-                    labels.push(outcomeData[i].label);
-                    series.push(outcomeData[i].count);
+                    pieData.push({ name: outcomeData[i].label, y: outcomeData[i].count, color: colors[i % colors.length] });
                 }
             }
 
-            var options = {
-                series: series,
-                chart: {
-                    type: 'donut',
-                    height: 300
-                },
-                labels: labels,
-                colors: ['#28a745', '#17a2b8', '#ffc107', '#dc3545', '#343a40'],
-                legend: {
-                    position: 'bottom'
-                },
-                plotOptions: {
-                    pie: {
-                        donut: {
-                            size: '55%'
-                        }
-                    }
-                },
-                noData: {
-                    text: 'No visit data yet'
-                }
-            };
-
-            outcomeChart = new ApexCharts(document.querySelector('#outcomeChart'), options);
-            outcomeChart.render();
+            outcomeChart = Highcharts.chart('outcomeChart', {
+                chart: { type: 'pie', options3d: { enabled: true, alpha: 45, beta: 0 }, height: 300 },
+                title: { text: '' },
+                credits: { enabled: false },
+                plotOptions: { pie: { innerSize: '55%', depth: 45, allowPointSelect: true, cursor: 'pointer', dataLabels: { enabled: true, format: '{point.name}: {point.y}' }, showInLegend: true } },
+                legend: { layout: 'horizontal', align: 'center', verticalAlign: 'bottom' },
+                series: [{ name: 'Outcomes', data: pieData }]
+            });
         }
 
         function renderWeeklyChart(weeklyData) {
@@ -98,36 +80,20 @@
                 }
             }
 
-            var options = {
+            weeklyChart = Highcharts.chart('weeklyChart', {
+                chart: { type: 'column', options3d: { enabled: true, alpha: 15, beta: 15, depth: 50 }, height: 300 },
+                title: { text: '' },
+                credits: { enabled: false },
+                xAxis: { categories: categories, crosshair: true },
+                yAxis: { min: 0, title: { text: '' }, allowDecimals: false },
+                plotOptions: { column: { depth: 25, dataLabels: { enabled: true } } },
+                colors: ['#341F97', '#dee2e6'],
+                legend: { layout: 'horizontal', align: 'center', verticalAlign: 'top' },
                 series: [
                     { name: app.localize('Visits'), data: visitSeries },
                     { name: app.localize('Target'), data: targetSeries }
-                ],
-                chart: {
-                    type: 'bar',
-                    height: 300
-                },
-                plotOptions: {
-                    bar: {
-                        horizontal: false,
-                        columnWidth: '55%',
-                        borderRadius: 4
-                    }
-                },
-                xaxis: {
-                    categories: categories
-                },
-                colors: ['#341F97', '#dee2e6'],
-                legend: {
-                    position: 'top'
-                },
-                noData: {
-                    text: 'No weekly data yet'
-                }
-            };
-
-            weeklyChart = new ApexCharts(document.querySelector('#weeklyChart'), options);
-            weeklyChart.render();
+                ]
+            });
         }
 
         function renderRecentVisits(visits) {

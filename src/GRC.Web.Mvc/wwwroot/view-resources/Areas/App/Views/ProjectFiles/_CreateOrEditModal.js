@@ -805,6 +805,7 @@
 
             var Approvers = [];
             var elements = document.getElementsByClassName('aprrover');
+            var duplicateFound = false;
 
             // Iterate through the elements and get each DropDownTree instance
             for (var i = 0; i < elements.length; i++) {
@@ -813,9 +814,20 @@
                 if (instance.value && instance.value.length > 0) {
                     for (var j = 0; j < instance.value.length; j++) {
                         var selectedItem = instance.value[j].split("-");
-                        Approvers.push(selectedItem[1]);
+                        var userId = selectedItem[1];
+                        // Check for duplicate user
+                        if (Approvers.indexOf(userId) !== -1) {
+                            duplicateFound = true;
+                        } else {
+                            Approvers.push(userId);
+                        }
                     }
                 }
+            }
+
+            if (duplicateFound) {
+                abp.message.warn(app.localize('DuplicateApproverSelected'));
+                return;
             }
 
             projectFile.Approvers = Approvers;

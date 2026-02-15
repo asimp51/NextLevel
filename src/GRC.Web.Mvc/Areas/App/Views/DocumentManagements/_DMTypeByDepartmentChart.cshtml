@@ -23,69 +23,16 @@
 
 
 <script>
-
-     var options8 = {
-          series:@Html.Raw(TypeData),
-          chart: {
-          type: 'line',
-          height: 350,
-                toolbar: {
-                    show: false
-                },
-                zoom: {
-                    enabled: true
-                }
+    var typeSeries8 = @Html.Raw(TypeData);
+    var typeCategories8 = @Html.Raw(TypeDataField);
+    Highcharts.chart('chart8', {
+        chart: { type: 'spline' },
+        title: { text: 'Document By Type' },
+        xAxis: { categories: typeCategories8, crosshair: true },
+        yAxis: { min: 0, title: { text: 'Count' } },
+        plotOptions: {
+            spline: { dataLabels: { enabled: true }, marker: { enabled: true } }
         },
-          title: {
-          text: "Document By Type "
-        },
-        markers: {
-          size: 1
-        },
-        dataLabels: {
-          enabled: true
-        },
-        stroke: {
-         curve: 'smooth'
-        },
-        xaxis: {
-          categories:@Html.Raw(TypeDataField) ,
-        },
-        yaxis: {
-          title: {
-            text: 'Count'
-          }
-        },
-        fill: {
-          opacity: 1
-        },
-
-        tooltip: {
-          y: {
-            //formatter: function (val) {
-            //  return "$ " + val + " thousands"
-            //}
-          }
-        }
-        };
-
-        var chart8 = new ApexCharts(document.querySelector("#chart8"), options8);
-        chart8.render();
-
-    function drawChart30() {
-      
-
-
-    }
-
-    $(window).resize(function () {
-      
-        drawChart30();
-    });
-    $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
-
-       
-        drawChart30();
-
+        series: typeSeries8
     });
 </script>

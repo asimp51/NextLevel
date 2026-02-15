@@ -24,60 +24,22 @@
 
 
 <script>
-     var options19 = {
-          series: @Html.Raw(CARCountByStatusData),
-          chart: {
-          width: 380,
-          type: 'pie',
-        },
-         title: {
-          text: "CAR Status Count"
-        },
-        labels: @Html.Raw(CARCountByStatus),
-       legend: {
-            show: !0,
-            position: "bottom",
-            horizontalAlign: "center",
-            verticalAlign: "middle",
-            floating: !1,
-            fontSize: "14px",
-            offsetX: 0,
-            offsetY: 6
-        },
-        responsive: [{
-            breakpoint: 600,
-            options: {
-                chart: {
-                    height: 240
-                },
-                legend: {
-                    show: !1
-                }
-            }
-        }]
-        };
-
-        var chart19 = new ApexCharts(document.querySelector("#chart19"), options19);
-        chart19.render();
-    
-    function drawChart221() {
-       
-
-
-       
-
-
-
+    var statusSeriesData19 = @Html.Raw(CARCountByStatusData);
+    var statusLabels19 = @Html.Raw(CARCountByStatus);
+    var chart19Data = [];
+    for (var i = 0; i < statusSeriesData19.length; i++) {
+        chart19Data.push({ name: statusLabels19[i], y: statusSeriesData19[i] });
     }
-
-     $(window).resize(function () {
-      
-        drawChart221();
-    });
-    $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
-
-       
-        drawChart221();
-
+    Highcharts.chart('chart19', {
+        chart: { type: 'pie', options3d: { enabled: true, alpha: 45, beta: 0 } },
+        title: { text: 'CAR Status Count' },
+        plotOptions: {
+            pie: { depth: 45, allowPointSelect: true, cursor: 'pointer',
+                dataLabels: { enabled: true, format: '{point.name}: {point.y}' },
+                showInLegend: true
+            }
+        },
+        legend: { layout: 'horizontal', align: 'center', verticalAlign: 'bottom' },
+        series: [{ name: 'Count', data: chart19Data }]
     });
 </script>

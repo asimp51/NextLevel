@@ -2027,44 +2027,23 @@ else
 
     </div>
     <script type="text/javascript">
-       var options41 = {
-          series: @Html.Raw(AuditCount),
-          chart: {
-          height: 350,
-          type: 'pie',
-        },
-         title: {
-          text: "Overall Compliance"
-        },
-        labels: @Html.Raw(ByAuditData),
-        responsive: [{
-         breakpoint: 400,
-          options: {
-            chart: {
-              width: 300
-            },
-            legend: {
-              position: 'right'
+    var auditSeriesData41 = @Html.Raw(AuditCount);
+    var auditLabels41 = @Html.Raw(ByAuditData);
+    var chart41Data = [];
+    for (var i = 0; i < auditSeriesData41.length; i++) {
+        chart41Data.push({ name: auditLabels41[i], y: auditSeriesData41[i] });
+    }
+    Highcharts.chart('pieChart', {
+        chart: { type: 'pie', options3d: { enabled: true, alpha: 45, beta: 0 } },
+        title: { text: 'Overall Compliance' },
+        plotOptions: {
+            pie: { depth: 45, allowPointSelect: true, cursor: 'pointer',
+                dataLabels: { enabled: true, format: '{point.name}: {point.y}' },
+                showInLegend: true
             }
-          }
-        }]
-        };
-
-        var chart41 = new ApexCharts(document.querySelector("#pieChart"), options41);
-        chart41.render();
-            function drawChart1() {
-
-              
-
-        }
-        $(window).resize(function () {
-            drawChart1();
-
-
-        });
-        $(document).on('shown.bs.modal', function (e) {
-            drawChart1();
-        });
-
+        },
+        legend: { layout: 'horizontal', align: 'center', verticalAlign: 'bottom' },
+        series: [{ name: 'Count', data: chart41Data }]
+    });
     </script>
 }

@@ -419,7 +419,7 @@ namespace GRC.Web.Areas.App.Controllers
                         {
                             var serie = new Serie();
                             serie.Name = ser.Key;
-                            serie.Data = ApexDataYTD(MRMByDepartmentChart, ser.Key);
+                            serie.Data = ChartDataYTD(MRMByDepartmentChart, ser.Key);
                             // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
 
                             series.Add(serie);
@@ -462,7 +462,7 @@ namespace GRC.Web.Areas.App.Controllers
             return ViewComponent("MeetingStats");
         }
 
-        public static object[] ApexDataYTD(dynamic chartdata, string Key)
+        public static object[] ChartDataYTD(dynamic chartdata, string Key)
         {
 
             object[] array = new object[chartdata.Count];

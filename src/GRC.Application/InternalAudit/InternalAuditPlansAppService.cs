@@ -620,7 +620,10 @@ namespace GRC.InternalAudit
                     return output;
 
                 // Extract question data from strongly-typed QuesDto
-                string questionGuid = currentQuestion.QuestionGuid ?? "";
+                // Use guid if available, fallback to page number as string (ensures SaveToJson = true for JSON checklists)
+                string questionGuid = !string.IsNullOrEmpty(currentQuestion.QuestionGuid)
+                    ? currentQuestion.QuestionGuid
+                    : pageNumber.ToString();
                 string questionText = currentQuestion.Question ?? "";
 
                 // Extract audit data

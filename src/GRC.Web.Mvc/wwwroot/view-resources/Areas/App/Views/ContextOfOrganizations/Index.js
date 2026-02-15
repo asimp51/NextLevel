@@ -319,7 +319,7 @@
                             // Show controls and render chart
                             $('#orgChartControls').show();
                             $('#orgChartEmpty').hide();
-                            RenderApexTreeChart(currentChartData);
+                            RenderOrgChart(currentChartData);
                         } catch (e) {
                             console.error('Error parsing chart data:', e);
                             showEmptyChart();
@@ -361,31 +361,75 @@
             return userIds;
         }
 
-        function RenderApexTreeChart(chartData) {
+        function RenderOrgChart(chartData) {
             try {
                 // Clear previous chart
                 $('#orgTreeChart').empty();
-                
+
                 if (!chartData || chartData.length === 0) {
                     $('#orgTreeChart').html('<div class="text-center p-4"><p class="text-muted">No organizational chart data available</p></div>');
                     return;
                 }
-                
-                // Initialize ApexTree
-                if (typeof ApexTree !== 'undefined') {
-                    currentOrgChart = new ApexTree('#orgTreeChart', {
-                        data: chartData,
-                        layout: 'vertical',
-                        nodeWidth: 150,
-                        nodeHeight: 80,
-                        levelHeight: 100,
-                        siblingInterval: 20,
-                        levelInterval: 50
+
+                // Initialize Highcharts Organization Chart
+                if (typeof Highcharts !== 'undefined') {
+                    // Flatten hierarchical data to Highcharts org chart format
+                    var flatNodes = [];
+                    var connections = [];
+
+                    function flattenOrgTree(nodes, parentId) {
+                        var nodeList = Array.isArray(nodes) ? nodes : [nodes];
+                        nodeList.forEach(function(node) {
+                            var nodeId = 'org_' + (node.userId || node.id || Math.random().toString(36).substr(2, 9));
+                            flatNodes.push({
+                                id: nodeId,
+                                name: node.name || node.title || 'Unnamed',
+                                title: node.jobTitle || node.department || '',
+                                color: '#3498db'
+                            });
+                            if (parentId) {
+                                connections.push([parentId, nodeId]);
+                            }
+                            if (node.children && node.children.length > 0) {
+                                flattenOrgTree(node.children, nodeId);
+                            }
+                        });
+                    }
+
+                    flattenOrgTree(chartData, null);
+
+                    currentOrgChart = Highcharts.chart('orgTreeChart', {
+                        chart: { type: 'organization', inverted: true, height: Math.max(300, flatNodes.length * 60) },
+                        title: { text: '' },
+                        credits: { enabled: false },
+                        series: [{
+                            type: 'organization',
+                            name: 'Organization',
+                            keys: ['from', 'to'],
+                            data: connections,
+                            nodes: flatNodes.map(function(n) {
+                                return {
+                                    id: n.id,
+                                    name: n.name,
+                                    title: n.title,
+                                    color: n.color
+                                };
+                            }),
+                            colorByPoint: false,
+                            nodeWidth: 150,
+                            borderColor: '#ddd',
+                            borderRadius: 8
+                        }],
+                        tooltip: {
+                            outside: true,
+                            formatter: function() {
+                                return '<b>' + this.point.name + '</b>' + (this.point.title ? '<br>' + this.point.title : '');
+                            }
+                        }
                     });
-                    currentOrgChart.render();
                 } else {
-                    console.error('ApexTree library not loaded');
-                    $('#orgTreeChart').html('<div class="alert alert-warning">ApexTree library not loaded. Please refresh the page.</div>');
+                    console.error('Highcharts library not loaded');
+                    $('#orgTreeChart').html('<div class="alert alert-warning">Highcharts library not loaded. Please refresh the page.</div>');
                 }
             } catch (error) {
                 console.error('Error rendering organizational chart:', error);
@@ -572,7 +616,7 @@
             $('#addNodeModal').modal('hide');
             
             // Re-render chart
-            RenderApexTreeChart(currentChartData);
+            RenderOrgChart(currentChartData);
             
             // Show controls
             $('#orgChartControls').show();

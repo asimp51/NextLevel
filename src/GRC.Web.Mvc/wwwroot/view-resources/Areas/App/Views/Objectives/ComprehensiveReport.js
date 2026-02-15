@@ -77,25 +77,23 @@
             return;
         }
 
-        var options = {
-            series: departmentCounts,
-            chart: { type: 'pie', height: 260 },
-            labels: departmentLabels,
-            colors: ['#000080', '#4169E1', '#6495ED', '#00CED1', '#20B2AA', '#3CB371', '#9370DB', '#FF6347'],
-            legend: { position: 'bottom', fontSize: '11px' },
-            dataLabels: {
-                enabled: true,
-                formatter: function (val) { return val.toFixed(1) + '%'; },
-                style: { fontSize: '11px' }
-            }
-        };
+        var colors = ['#000080', '#4169E1', '#6495ED', '#00CED1', '#20B2AA', '#3CB371', '#9370DB', '#FF6347'];
+        var pieData = [];
+        for (var i = 0; i < departmentCounts.length; i++) {
+            pieData.push({ name: departmentLabels[i] || 'Unknown', y: departmentCounts[i], color: colors[i % colors.length] });
+        }
 
-        departmentChart = new ApexCharts(document.querySelector("#chartDepartment"), options);
-        departmentChart.render();
+        departmentChart = Highcharts.chart('chartDepartment', {
+            chart: { type: 'pie', options3d: { enabled: true, alpha: 45, beta: 0 }, height: 260 },
+            title: { text: '' },
+            credits: { enabled: false },
+            plotOptions: { pie: { depth: 45, allowPointSelect: true, cursor: 'pointer', dataLabels: { enabled: true, format: '{point.name}: {point.percentage:.1f}%', style: { fontSize: '11px' } }, showInLegend: true } },
+            legend: { layout: 'horizontal', align: 'center', verticalAlign: 'bottom', itemStyle: { fontSize: '11px' } },
+            series: [{ name: 'Objectives', data: pieData }]
+        });
     }
 
     function initStatusChart() {
-        debugger;
         var total = parseInt($('#kpiTotal').text()) || 0;
         var completed = parseInt($('#kpiCompleted').text()) || 0;
         var onTrack = parseInt($('#kpiOnTrack').text()) || 0;
@@ -107,24 +105,17 @@
             return;
         }
 
-        var options = {
-            series: [{ data: [completed, onTrack, atRisk, overdue] }],
-            chart: { type: 'bar', height: 260, toolbar: { show: false } },
-            plotOptions: {
-                bar: { horizontal: true, borderRadius: 4, distributed: true, barHeight: '65%' }
-            },
+        statusChart = Highcharts.chart('chartStatus', {
+            chart: { type: 'bar', height: 260 },
+            title: { text: '' },
+            credits: { enabled: false },
+            xAxis: { categories: [app.localize('Completed'), app.localize('OnTrack'), app.localize('AtRisk'), app.localize('Overdue')] },
+            yAxis: { min: 0, title: { text: '' }, allowDecimals: false },
+            plotOptions: { bar: { colorByPoint: true, dataLabels: { enabled: true, style: { fontSize: '12px', color: '#fff' } } } },
             colors: ['#28a745', '#17a2b8', '#ffc107', '#dc3545'],
-            dataLabels: {
-                enabled: true,
-                formatter: function (val) { return val; },
-                style: { fontSize: '12px', colors: ['#fff'] }
-            },
-            xaxis: { categories: [app.localize('Completed'), app.localize('OnTrack'), app.localize('AtRisk'), app.localize('Overdue')] },
-            legend: { show: false }
-        };
-
-        statusChart = new ApexCharts(document.querySelector("#chartStatus"), options);
-        statusChart.render();
+            legend: { enabled: false },
+            series: [{ name: 'Count', data: [completed, onTrack, atRisk, overdue] }]
+        });
     }
 
     // Filter and render report - Auto loads Objectives
@@ -510,9 +501,7 @@
     // Update status chart
     function updateStatusChart(stats) {
         if (statusChart) {
-            statusChart.updateSeries([{
-                data: [stats.completed, stats.onTrack, stats.atRisk, stats.overdue]
-            }]);
+            statusChart.series[0].setData([stats.completed, stats.onTrack, stats.atRisk, stats.overdue], true);
         }
     }
 

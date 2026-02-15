@@ -38,51 +38,66 @@
         </div>
     </div>
 
-    <!-- Row 2: Date Presets + Date Pickers + Frequency + Compare -->
-    <div class="row mb-3">
-        <div class="col-md-3">
-            <label><strong>@L("DateRange")</strong></label>
-            <div class="date-preset-buttons">
-                <button type="button" class="btn btn-sm btn-outline-secondary date-preset" data-months="3">3M</button>
-                <button type="button" class="btn btn-sm btn-outline-secondary date-preset" data-months="6">6M</button>
-                <button type="button" class="btn btn-sm btn-outline-secondary date-preset active" data-months="12">12M</button>
-                <button type="button" class="btn btn-sm btn-outline-secondary date-preset" data-months="24">24M</button>
-            </div>
+    <!-- Row 2: Date Presets + Date Pickers + Frequency + Compare (collapsible) -->
+    <div class="card mb-3" id="ChartTestDateCard">
+        <div class="card-header p-0" style="background: #f8f9fa; border-bottom: 1px solid #e0e0e0;">
+            <a href="javascript:void(0);" class="d-flex align-items-center px-3 py-2 text-decoration-none collapsed" data-toggle="collapse" data-target="#ChartTestDateBody" aria-expanded="false" style="font-size: 13px; font-weight: 600; color: #555;">
+                <i class="fal fa-calendar-alt mr-2"></i> @L("DateRange") &amp; Frequency
+                <span class="ml-auto">
+                    <span class="collapsed-reveal"><i class="fal fa-minus fs-xl"></i></span>
+                    <span class="collapsed-hidden"><i class="fal fa-plus fs-xl"></i></span>
+                </span>
+            </a>
         </div>
-        <div class="col-md-2">
-            <div class="form-group">
-                <label for="ChartTestStartDate">@L("StartDate")</label>
-                <input type="text" id="ChartTestStartDate" class="form-control form-control-sm flatpickr" placeholder="@L("SelectDate")" value="@Model.DefaultStartDate.ToString("yyyy-MM-dd")" />
-            </div>
-        </div>
-        <div class="col-md-2">
-            <div class="form-group">
-                <label for="ChartTestEndDate">@L("EndDate")</label>
-                <input type="text" id="ChartTestEndDate" class="form-control form-control-sm flatpickr" placeholder="@L("SelectDate")" value="@Model.DefaultEndDate.ToString("yyyy-MM-dd")" />
-            </div>
-        </div>
-        <div class="col-md-2">
-            <div class="form-group">
-                <label for="ChartTestFrequency">@L("Frequency")</label>
-                <select id="ChartTestFrequency" class="form-control form-control-sm">
-                    <option value="Daily">@L("Daily")</option>
-                    <option value="Weekly">@L("Weekly")</option>
-                    <option value="Monthly" selected>@L("Monthly")</option>
-                    <option value="Quarterly">@L("Quarterly")</option>
-                    <option value="Yearly">@L("Yearly")</option>
-                </select>
-            </div>
-        </div>
-        <div class="col-md-3">
-            <div class="form-group">
-                <label for="ChartTestCompareKPI">@L("CompareWith")</label>
-                <select id="ChartTestCompareKPI" class="form-control form-control-sm">
-                    <option value="">-- @L("None") --</option>
-                    @foreach (var kpi in Model.KPIList)
-                    {
-                        <option value="@kpi.Id">@kpi.DisplayName</option>
-                    }
-                </select>
+        <div id="ChartTestDateBody" class="collapse">
+            <div class="card-body p-3">
+                <div class="row">
+                    <div class="col-md-3">
+                        <label><strong>@L("DateRange")</strong></label>
+                        <div class="date-preset-buttons">
+                            <button type="button" class="btn btn-sm btn-outline-secondary date-preset" data-months="3">3M</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary date-preset" data-months="6">6M</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary date-preset active" data-months="12">12M</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary date-preset" data-months="24">24M</button>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label for="ChartTestStartDate">@L("StartDate")</label>
+                            <input type="text" id="ChartTestStartDate" class="form-control form-control-sm flatpickr" placeholder="@L("SelectDate")" value="@Model.DefaultStartDate.ToString("yyyy-MM-dd")" />
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label for="ChartTestEndDate">@L("EndDate")</label>
+                            <input type="text" id="ChartTestEndDate" class="form-control form-control-sm flatpickr" placeholder="@L("SelectDate")" value="@Model.DefaultEndDate.ToString("yyyy-MM-dd")" />
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label for="ChartTestFrequency">@L("Frequency")</label>
+                            <select id="ChartTestFrequency" class="form-control form-control-sm">
+                                <option value="Daily">@L("Daily")</option>
+                                <option value="Weekly">@L("Weekly")</option>
+                                <option value="Monthly" selected>@L("Monthly")</option>
+                                <option value="Quarterly">@L("Quarterly")</option>
+                                <option value="Yearly">@L("Yearly")</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="ChartTestCompareKPI">@L("CompareWith")</label>
+                            <select id="ChartTestCompareKPI" class="form-control form-control-sm">
+                                <option value="">-- @L("None") --</option>
+                                @foreach (var kpi in Model.KPIList)
+                                {
+                                    <option value="@kpi.Id">@kpi.DisplayName</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -107,6 +122,14 @@
                 <div class="custom-control custom-switch">
                     <input type="checkbox" class="custom-control-input" id="ChartTestShowDataLabels" />
                     <label class="custom-control-label" for="ChartTestShowDataLabels">@L("ShowDataLabels")</label>
+                </div>
+                <div class="custom-control custom-switch">
+                    <input type="checkbox" class="custom-control-input" id="ChartTestDarkMode" />
+                    <label class="custom-control-label" for="ChartTestDarkMode">Dark Mode</label>
+                </div>
+                <div class="custom-control custom-switch" id="ChartTest3DSection" style="display:none;">
+                    <input type="checkbox" class="custom-control-input" id="ChartTestEnable3D" />
+                    <label class="custom-control-label" for="ChartTestEnable3D">3D Effect</label>
                 </div>
             </div>
         </div>

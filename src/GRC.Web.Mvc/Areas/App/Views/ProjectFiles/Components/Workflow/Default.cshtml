@@ -15,10 +15,10 @@
     {
         <ul class="resolution-invitees" style="padding:0">
 
-                @foreach (var itm in Model.ProjectFile.ProjectFileWorkflows)
+                @foreach (var itm in Model.ProjectFile.ProjectFileWorkflows.OrderBy(w => w.StageNumber ?? 0).ThenBy(w => w.StepOrder ?? 0).ThenBy(w => w.Id))
                 {
             <li class="mt-2">
-                @if (itm.Status == null && itm.ActivateFlow == true)
+                @if ((itm.Status == null || itm.Status == 0) && itm.ActivateFlow == true)
                 {
                     <div class="resolution-status-small"><span class="status-ball yellow" title="Pending"></span></div>
                     <div class="resolution-invitee">
@@ -30,7 +30,7 @@
                         </div>
                     </div>
                 }
-                else if (itm.Status == null && itm.ActivateFlow == false)
+                else if ((itm.Status == null || itm.Status == 0) && itm.ActivateFlow == false)
                 {
                     <div class="resolution-status-small"><span class="status-ball yellow-border" title="Pending"></span></div>
                     <div class="resolution-invitee">
@@ -79,7 +79,7 @@
                     </div>
 
                 }
-                else
+                else if (itm.Status == 2)
                 {
                     <div class="resolution-status-small"><span class="status-ball red" title="Rejected"></span></div>
                     <div class="resolution-invitee">
@@ -121,11 +121,15 @@
         </ul>
     }
     @{
-        var currentUserWorkflow = Model.ProjectFile.ProjectFileWorkflows?.FirstOrDefault(c => c.UserId == AbpSession.UserId);
+        // Find active pending step first (for users in multiple stages), then fallback to any step
+        // Status == null or Status == 0 both mean pending
+        var currentUserWorkflow = Model.ProjectFile.ProjectFileWorkflows?.FirstOrDefault(c => c.UserId == AbpSession.UserId && (c.Status == null || c.Status == 0) && c.ActivateFlow == true)
+            ?? Model.ProjectFile.ProjectFileWorkflows?.FirstOrDefault(c => c.UserId == AbpSession.UserId && (c.Status == null || c.Status == 0))
+            ?? Model.ProjectFile.ProjectFileWorkflows?.FirstOrDefault(c => c.UserId == AbpSession.UserId);
     }
     @if (Model.ProjectFile.ResolutionStatus != 2 && currentUserWorkflow != null)
     {
-    <div id="formDiv" @(currentUserWorkflow.Status != null ? "style=display:none" : "")>
+    <div id="formDiv" @(currentUserWorkflow.Status != null && currentUserWorkflow.Status != 0 ? "style=display:none" : "")>
         <form name="ProjectFileWorkflowInformationsForm" role="form" novalidate class="form-validation" enctype="multipart/form-data">
 
 

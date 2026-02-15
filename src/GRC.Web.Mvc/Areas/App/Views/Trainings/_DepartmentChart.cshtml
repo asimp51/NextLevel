@@ -4,137 +4,41 @@
 
 
 <script>
-
-          $(document).ready(function() {
-         var options = {
-            chart: {
-                type: 'bar',
-                height: 500,
-                stacked: false,
-                toolbar: {
-                    show: true,
-                    tools: {
-                        download: true,
-                        selection: true,
-                        zoom: true,
-                        zoomin: true,
-                        zoomout: true,
-                        pan: true,
-                        reset: true
-                    }
-                }
-            },
-            series: [
-                {
-                    name: 'Personnel',
-                    data: @Html.Raw(Json.Serialize(Model.Personnel))
-                },
-                {
-                    name: 'Trainings',
-                    data: @Html.Raw(Json.Serialize(Model.Trainings))
-                }
-            ],
-            plotOptions: {
-                bar: {
-                    horizontal: false,
-                    columnWidth: '75%',
-                    endingShape: 'rounded',
-                    dataLabels: {
-                        position: 'top'
-                    }
-                }
-            },
-            dataLabels: {
-                enabled: true,
-                offsetX: -6,
-                style: {
-                    fontSize: '12px',
-                    colors: ['#fff']
-                }
-            },
-            stroke: {
-                show: true,
-                width: 1,
-                colors: ['#fff']
-            },
-            xaxis: {
+    $(document).ready(function() {
+        Highcharts.chart('departmentChart', {
+            chart: { type: 'column', options3d: { enabled: true, alpha: 15, beta: 15, depth: 50 } },
+            title: { text: '' },
+            xAxis: {
                 categories: @Html.Raw(Json.Serialize(Model.Departments)),
                 labels: {
-                    style: {
-                        fontSize: '12px'
-                    },
-                    formatter: function(value) {
-                        return value.length > 20 ? value.substring(0, 20) + '...' : value;
+                    style: { fontSize: '12px' },
+                    formatter: function() {
+                        return this.value.length > 20 ? this.value.substring(0, 20) + '...' : this.value;
                     }
                 },
-                title: {
-                    text: 'Departments',
-                    style: {
-                        fontSize: '14px',
-                        fontWeight: 'bold'
-                    }
-                }
+                title: { text: 'Departments', style: { fontSize: '14px', fontWeight: 'bold' } }
             },
-            yaxis: {
-                title: {
-                    text: 'Count',
-                    style: {
-                        fontSize: '14px',
-                        fontWeight: 'bold'
-                    }
-                },
+            yAxis: {
+                min: 0,
+                title: { text: 'Count', style: { fontSize: '14px', fontWeight: 'bold' } },
                 labels: {
-                    formatter: function(val) {
-                        return Math.round(val);
-                    }
+                    formatter: function() { return Math.round(this.value); }
                 }
             },
-            fill: {
-                opacity: 1
+            plotOptions: {
+                column: { depth: 25, dataLabels: { enabled: true, style: { fontSize: '12px' } } }
             },
             tooltip: {
-                y: {
-                    formatter: function(val) {
-                        return val + (val === 1 ? " person/training" : " people/trainings");
-                    }
+                pointFormatter: function() {
+                    return this.series.name + ': <b>' + this.y + (this.y === 1 ? ' person/training' : ' people/trainings') + '</b>';
                 }
             },
             colors: ['#3f51b5', '#4caf50'],
-            legend: {
-                position: 'top',
-                horizontalAlign: 'right',
-                fontSize: '14px'
-            },
-            responsive: [{
-                breakpoint: 1000,
-                options: {
-                    chart: {
-                        height: 800
-                    },
-                    plotOptions: {
-                        bar: {
-                            horizontal: false
-                        }
-                    }
-                }
-            }]
-        };
-
-        var chart = new ApexCharts(document.querySelector("#departmentChart"), options);
-        chart.render();
-
-        // Handle window resize
-        window.addEventListener('resize', function() {
-            chart.updateOptions({
-                chart: {
-                    height: window.innerWidth < 1000 ? 800 : 600
-                },
-                plotOptions: {
-                    bar: {
-                        horizontal: window.innerWidth >= 1000
-                    }
-                }
-            });
+            legend: { align: 'right', verticalAlign: 'top', layout: 'horizontal' },
+            series: [
+                { name: 'Personnel', data: @Html.Raw(Json.Serialize(Model.Personnel)) },
+                { name: 'Trainings', data: @Html.Raw(Json.Serialize(Model.Trainings)) }
+            ]
         });
     });
 </script>

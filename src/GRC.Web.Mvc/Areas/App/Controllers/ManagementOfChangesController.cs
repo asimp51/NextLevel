@@ -438,6 +438,8 @@ namespace GRC.Web.Areas.App.Controllers
             bool isCurrentUserActiveApprover = false;
             bool hasCurrentUserAlreadyActed = false;
             bool isWorkflowComplete = false;
+            string waitingForUserName = null;
+            int currentUserWorkflowId = 0;
 
             if (projectFileId > 0)
             {
@@ -446,18 +448,43 @@ namespace GRC.Web.Areas.App.Controllers
                 {
                     isWorkflowComplete = projectFileData.ProjectFile.ResolutionStatus == 2 || projectFileData.ProjectFile.ResolutionStatus == 3;
 
-                    var currentUserWorkflow = projectFileData.ProjectFile.ProjectFileWorkflows?
+                    var allWorkflows = projectFileData.ProjectFile.ProjectFileWorkflows;
+
+                    // Find active pending step first (for users in multiple stages), then fallback
+                    // Status == null or Status == 0 both mean pending
+                    var currentUserWorkflow = allWorkflows?
+                        .FirstOrDefault(w => w.UserId == AbpSession.UserId && (w.Status == null || w.Status == 0) && w.ActivateFlow == true)
+                        ?? allWorkflows?
+                        .FirstOrDefault(w => w.UserId == AbpSession.UserId && (w.Status == null || w.Status == 0))
+                        ?? allWorkflows?
                         .FirstOrDefault(w => w.UserId == AbpSession.UserId);
 
                     if (currentUserWorkflow != null)
                     {
-                        if (currentUserWorkflow.Status != null)
+                        currentUserWorkflowId = currentUserWorkflow.Id;
+
+                        if (currentUserWorkflow.Status != null && currentUserWorkflow.Status != 0)
                         {
+                            // All steps for this user are acted on
                             hasCurrentUserAlreadyActed = true;
                         }
                         else if (currentUserWorkflow.ActivateFlow == true)
                         {
                             isCurrentUserActiveApprover = true;
+                        }
+                        else
+                        {
+                            // Find who the user is waiting for (active user(s) with pending status)
+                            var activeApprovers = allWorkflows?
+                                .Where(w => w.ActivateFlow == true && (w.Status == null || w.Status == 0))
+                                .Select(w => w.UserFk != null ? $"{w.UserFk.Name} {w.UserFk.Surname}".Trim() : "")
+                                .Where(n => !string.IsNullOrEmpty(n))
+                                .ToList();
+
+                            if (activeApprovers != null && activeApprovers.Any())
+                            {
+                                waitingForUserName = string.Join(", ", activeApprovers);
+                            }
                         }
                     }
                 }
@@ -484,7 +511,9 @@ namespace GRC.Web.Areas.App.Controllers
                 VerifiedByName = verifiedByName,
                 IsCurrentUserActiveApprover = isCurrentUserActiveApprover,
                 HasCurrentUserAlreadyActed = hasCurrentUserAlreadyActed,
-                IsWorkflowComplete = isWorkflowComplete
+                IsWorkflowComplete = isWorkflowComplete,
+                WaitingForUserName = waitingForUserName,
+                CurrentUserWorkflowId = currentUserWorkflowId
             };
 
             return PartialView("_MOCApprovalReportModal", viewModel);

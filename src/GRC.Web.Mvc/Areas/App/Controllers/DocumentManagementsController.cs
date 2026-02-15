@@ -1372,7 +1372,7 @@ return PartialView("_FileExplorer");
                         {
                             var serie = new Serie();
                             serie.Name = ser.Key;
-                            serie.Data = ApexDataYTD(CategoryData, ser.Key);
+                            serie.Data = ChartDataYTD(CategoryData, ser.Key);
                             // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
 
                             series.Add(serie);
@@ -1408,7 +1408,7 @@ return PartialView("_FileExplorer");
                         {
                             var serie = new Serie();
                             serie.Name = ser.Key;
-                            serie.Data = ApexDataYTD(TypeData, ser.Key);
+                            serie.Data = ChartDataYTD(TypeData, ser.Key);
                             // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
 
                             series.Add(serie);
@@ -1425,7 +1425,7 @@ return PartialView("_FileExplorer");
             return PartialView("_DMTypeByDepartmentChart");
         }
 
-        public static object[] ApexDataYTD(dynamic chartdata, string Key)
+        public static object[] ChartDataYTD(dynamic chartdata, string Key)
         {
 
             object[] array = new object[chartdata.Count];

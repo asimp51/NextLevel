@@ -57,7 +57,7 @@
                 $('#totalScore').text(score);
                 $('#effectivenessRating').text(ratingText);
 
-                // Update the ApexChart
+                // Update the Highchart
                 updateChart(score, ratingText, color);
 
                 // Store for save
@@ -122,7 +122,7 @@
 
             $('#effectivenessRating').text(rating);
 
-            // Update the ApexChart
+            // Update the Highchart
             updateChart(totalScore, rating, color);
         };
 
@@ -152,7 +152,7 @@
             }
         };
 
-        // Initialize ApexChart for effectiveness visualization
+        // Initialize Highcharts solidgauge for effectiveness visualization
         var initializeChart = function() {
             var chartContainer = document.querySelector("#effectivenessChart");
             if (!chartContainer) {
@@ -160,73 +160,49 @@
                 return;
             }
 
-            var options = {
-                series: [0],
-                chart: {
-                    height: 250,
-                    type: 'radialBar',
-                },
-                plotOptions: {
-                    radialBar: {
-                        hollow: {
-                            size: '60%',
-                        },
-                        dataLabels: {
-                            name: {
-                                fontSize: '16px',
-                                color: '#6c757d',
-                                offsetY: -10
-                            },
-                            value: {
-                                fontSize: '28px',
-                                fontWeight: 'bold',
-                                color: '#dc3545',
-                                offsetY: 5,
-                                formatter: function(val) {
-                                    return Math.round(val) + '%';
-                                }
-                            }
-                        }
-                    }
-                },
-                fill: {
-                    colors: ['#dc3545']
-                },
-                stroke: {
-                    lineCap: 'round'
-                },
-                labels: ['Not Evaluated']
-            };
-
             try {
-                effectivenessChart = new ApexCharts(chartContainer, options);
-                effectivenessChart.render();
+                effectivenessChart = Highcharts.chart('effectivenessChart', {
+                    chart: { type: 'solidgauge', height: 250 },
+                    title: null, credits: { enabled: false },
+                    pane: { center: ['50%', '70%'], size: '120%', startAngle: -90, endAngle: 90,
+                        background: { backgroundColor: '#f0f0f0', innerRadius: '70%', outerRadius: '100%', shape: 'arc', borderWidth: 0 }
+                    },
+                    tooltip: { enabled: false },
+                    yAxis: { min: 0, max: 100, lineWidth: 0, tickWidth: 0, minorTickInterval: null, labels: { enabled: false }, stops: [[1, '#dc3545']] },
+                    plotOptions: { solidgauge: { innerRadius: '70%', rounded: true,
+                        dataLabels: { y: -25, borderWidth: 0, useHTML: true,
+                            format: '<div style="text-align:center"><span style="font-size:28px;font-weight:bold;color:#dc3545">{y}%</span><br/><span style="font-size:16px;color:#6c757d">Not Evaluated</span></div>'
+                        }
+                    } },
+                    series: [{ name: 'Effectiveness', data: [0], color: '#dc3545' }]
+                });
             } catch (e) {
-                console.error('Error initializing ApexChart:', e);
+                console.error('Error initializing Highcharts gauge:', e);
             }
         };
 
         // Update chart with new score
         var updateChart = function(score, rating, color) {
             if (effectivenessChart) {
-                var percentage = (score / 4) * 100;
+                var percentage = Math.round((score / 4) * 100);
 
                 try {
-                    effectivenessChart.updateOptions({
-                        series: [percentage],
-                        labels: [rating],
-                        fill: {
-                            colors: [color]
+                    // Destroy and recreate with new values
+                    effectivenessChart.destroy();
+                    effectivenessChart = Highcharts.chart('effectivenessChart', {
+                        chart: { type: 'solidgauge', height: 250 },
+                        title: null, credits: { enabled: false },
+                        pane: { center: ['50%', '70%'], size: '120%', startAngle: -90, endAngle: 90,
+                            background: { backgroundColor: '#f0f0f0', innerRadius: '70%', outerRadius: '100%', shape: 'arc', borderWidth: 0 }
                         },
-                        plotOptions: {
-                            radialBar: {
-                                dataLabels: {
-                                    value: {
-                                        color: color
-                                    }
-                                }
+                        tooltip: { enabled: false },
+                        yAxis: { min: 0, max: 100, lineWidth: 0, tickWidth: 0, minorTickInterval: null, labels: { enabled: false }, stops: [[1, color]] },
+                        plotOptions: { solidgauge: { innerRadius: '70%', rounded: true,
+                            dataLabels: { y: -25, borderWidth: 0, useHTML: true,
+                                format: '<div style="text-align:center"><span style="font-size:28px;font-weight:bold;color:' + color + '">' + percentage + '%</span><br/><span style="font-size:16px;color:' + color + '">' + rating + '</span></div>'
                             }
-                        }
+                        } },
+                        series: [{ name: 'Effectiveness', data: [percentage], color: color }]
                     });
                 } catch (e) {
                     console.error('Error updating chart:', e);

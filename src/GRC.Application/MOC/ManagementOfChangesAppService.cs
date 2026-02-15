@@ -504,7 +504,7 @@ namespace GRC.MOC
         {
            
                 var managementOfChange = await _managementOfChangeRepository.FirstOrDefaultAsync(input.Id);
-                var Pf = await _projectFileRepository.FirstOrDefaultAsync(c => c.RecordId == input.Id);
+                var Pf = await _projectFileRepository.FirstOrDefaultAsync(c => c.RecordId == input.Id && c.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC);
 
                 var output = new GetManagementOfChangeForEditOutput { ManagementOfChange = ObjectMapper.Map<CreateOrEditManagementOfChangeDto>(managementOfChange) };
 
@@ -553,12 +553,17 @@ namespace GRC.MOC
 
         public async Task<List<ManagementOfChangeUserLookupTableDto>> GetAllDocumentManagementForTableDropdown()
         {
-            return await _projectFileRepository.GetAll().Where(c=>c.IsApproved==true && c.CurrentFile==true)
+            return await _projectFileRepository.GetAll()
+                .Where(c => c.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Document
+                    && c.IsApproved == true
+                    && c.CurrentFile == true)
                 .Select(documentManagement => new ManagementOfChangeUserLookupTableDto
                 {
                     Id = documentManagement.Id,
-                    DisplayName = documentManagement == null || documentManagement.DocumentName == null ? "" : documentManagement.DocumentName.ToString()
-                }).ToListAsync();
+                    DisplayName = documentManagement.DocumentName ?? ""
+                })
+                .OrderBy(d => d.DisplayName)
+                .ToListAsync();
         }
 
         public async Task<List<ManagementOfChangeUserLookupTableDto>> GetApprovedAndCurrentDocuments()
@@ -890,6 +895,12 @@ namespace GRC.MOC
         public async Task SendForApproval(SendMOCForApprovalInput input)
         {
             var moc = await _managementOfChangeRepository.GetAsync(input.ManagementOfChangeId);
+
+            // Prevent duplicate workflows
+            if (moc.ProjectFileId.HasValue && moc.ProjectFileId.Value > 0)
+            {
+                throw new UserFriendlyException(L("ApprovalWorkflowAlreadyExists"));
+            }
 
             if (input.WorkflowDefinition == null || !input.WorkflowDefinition.Stages.Any())
             {

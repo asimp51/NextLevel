@@ -296,10 +296,91 @@
             _$managementOfChangeInformationForm = _modalManager.getModal().find('form[name=ManagementOfChangeInformationsForm]');
             _$managementOfChangeInformationForm.validate();
 
-            // Initialize Select2 on all dropdowns with .select2 class
-            _modalManager.getModal().find('.select2').select2({
+            // Priority color flag formatter (same pattern as Todolists)
+            function formatPriorityState(state) {
+                if (!state.id) {
+                    return state.text;
+                }
+                var html;
+                if (state.id == '1') {
+                    html = '<span><i style="color: #28a745" class="fas fa-flag mr-1"></i>' + state.text + '</span>';
+                } else if (state.id == '2') {
+                    html = '<span><i style="color: #17a2b8" class="fas fa-flag mr-1"></i>' + state.text + '</span>';
+                } else if (state.id == '3') {
+                    html = '<span><i style="color: #ffc107" class="fas fa-flag mr-1"></i>' + state.text + '</span>';
+                } else if (state.id == '4') {
+                    html = '<span><i style="color: #dc3545" class="fas fa-flag mr-1"></i>' + state.text + '</span>';
+                } else {
+                    return state.text;
+                }
+                return $(html);
+            }
+
+            // Impact Level badge formatter using badge1 class
+            function formatImpactLevelState(state) {
+                if (!state.id) { return state.text; }
+                var html;
+                if (state.id == '0') {
+                    html = '<span><span class="badge1 badge-secondary mr-1">' + state.text + '</span></span>';
+                } else if (state.id == '1') {
+                    html = '<span><span class="badge1 badge-success mr-1">' + state.text + '</span></span>';
+                } else if (state.id == '2') {
+                    html = '<span><span class="badge1 badge-warning mr-1">' + state.text + '</span></span>';
+                } else if (state.id == '3') {
+                    html = '<span><span class="badge1 badge-danger mr-1">' + state.text + '</span></span>';
+                } else {
+                    return state.text;
+                }
+                return $(html);
+            }
+
+            // Initialize Select2 on all dropdowns with .select2 class (except priority)
+            _modalManager.getModal().find('.select2').not('#ManagementOfChange_ChangePriority').select2({
                 dropdownParent: _modalManager.getModal(),
                 width: '100%'
+            });
+
+            // Initialize Priority dropdown with colored flag icons
+            _modalManager.getModal().find('#ManagementOfChange_ChangePriority').select2({
+                dropdownParent: _modalManager.getModal(),
+                width: '100%',
+                templateResult: formatPriorityState,
+                templateSelection: formatPriorityState
+            });
+
+            // Implementation Status icon formatter
+            function formatImplStatus(state) {
+                if (!state.id) { return state.text; }
+                var icon;
+                if (state.id == '1') {
+                    icon = '<span><i style="color: #6c757d" class="fas fa-circle mr-1"></i>' + state.text + '</span>';
+                } else if (state.id == '2') {
+                    icon = '<span><i style="color: #007bff" class="fas fa-spinner mr-1"></i>' + state.text + '</span>';
+                } else if (state.id == '3') {
+                    icon = '<span><i style="color: #28a745" class="fas fa-check-circle mr-1"></i>' + state.text + '</span>';
+                } else if (state.id == '4') {
+                    icon = '<span><i style="color: #ffc107" class="fas fa-pause-circle mr-1"></i>' + state.text + '</span>';
+                } else if (state.id == '5') {
+                    icon = '<span><i style="color: #dc3545" class="fas fa-times-circle mr-1"></i>' + state.text + '</span>';
+                } else {
+                    return state.text;
+                }
+                return $(icon);
+            }
+
+            // Initialize Implementation Status dropdown with icons
+            _modalManager.getModal().find('.moc-impl-status-input').select2({
+                dropdownParent: _modalManager.getModal(),
+                width: '100%',
+                templateResult: formatImplStatus,
+                templateSelection: formatImplStatus
+            });
+
+            // Initialize Flatpickr on Temporary End Date
+            flatpickr('#ManagementOfChange_ImplementationDate', {
+                dateFormat: 'Y-m-d',
+                allowInput: true,
+                locale: abp.localization.currentLanguage.name === 'ar' ? 'ar' : 'default'
             });
 
             // Initialize Select2 multiselect for MOC SubCategory
@@ -329,6 +410,9 @@
             function getMOCTasks() {
                 if (mocTasksDataTable) {
                     mocTasksDataTable.ajax.reload();
+                }
+                if (mocImplTasksDataTable) {
+                    mocImplTasksDataTable.ajax.reload();
                 }
             }
 
@@ -401,11 +485,11 @@
                         data: "assignees",
                         name: "assignees",
                         render: function (assignees, type, row, meta) {
-                            var html = "<div class='dropdown fs-sm d-flex align-items-center'>";
+                            var html = "<div class='d-flex align-items-center flex-wrap'>";
                             if (assignees && assignees.length > 0) {
-                                for (i = 0; i < Math.min(assignees.length, 3); i++) {
+                                for (var i = 0; i < Math.min(assignees.length, 3); i++) {
                                     var profilePicture = "/Profile/GetProfilePictureByUser?userId=" + assignees[i].id;
-                                    html += '<a href="#" class="btn-m-s" title="' + assignees[i].fullName + '"><img src = "' + profilePicture + '" class="profile-image-sm rounded-circle">  </a >';
+                                    html += '<span class="d-inline-flex align-items-center mr-2 mb-1"><img src="' + profilePicture + '" class="profile-image-sm rounded-circle mr-1" title="' + assignees[i].fullName + '"> <small>' + assignees[i].fullName + '</small></span>';
                                 }
                                 if (assignees.length > 3) {
                                     html += '<span class="badge badge-secondary">+' + (assignees.length - 3) + '</span>';
@@ -432,19 +516,19 @@
                         name: "Status",
                         render: function (Status) {
                             if (Status == 1) {
-                                return '<span>ðŸ†• New</span>';
+                                return '<span><i style="color: #6c757d" class="fas fa-circle mr-1"></i> New</span>';
                             }
                             if (Status == 2) {
-                                return '<span>ðŸƒâ€ In Progress</span>';
+                                return '<span><i style="color: #007bff" class="fas fa-spinner mr-1"></i> In Progress</span>';
                             }
                             if (Status == 3) {
-                                return '<span>ðŸš© On Hold</span>';
+                                return '<span><i style="color: #ffc107" class="fas fa-pause-circle mr-1"></i> On Hold</span>';
                             }
                             if (Status == 4) {
-                                return '<span>âœ…  Completed</span>';
+                                return '<span><i style="color: #28a745" class="fas fa-check-circle mr-1"></i> Completed</span>';
                             }
                             else {
-                                return '<span>â°  Overdue</span>';
+                                return '<span><i style="color: #dc3545" class="fas fa-exclamation-circle mr-1"></i> Overdue</span>';
                             }
                         }
                     },
@@ -473,6 +557,96 @@
                 ]
                 });
             } // End of DataTable initialization condition
+
+            // Initialize Implementation Tasks DataTable (same data, shown in Implementation tab)
+            var _$mocImplTasksTable = _modalManager.getModal().find('#MOCImplTasksTable');
+            var mocImplTasksDataTable = null;
+
+            if (isEditMode && _$mocImplTasksTable.length > 0) {
+                mocImplTasksDataTable = _$mocImplTasksTable.DataTable({
+                    paging: true,
+                    serverSide: true,
+                    processing: true,
+                    bFilter: false,
+                    listAction: {
+                        ajaxFunction: _todolistsService.getAllModule,
+                        inputFilter: function () {
+                            return {
+                                filter: '',
+                                titleFilter: '',
+                                descriptionFilter: '',
+                                maxMasterRecordIdFilter: $('#ManagementOfChange_Id').val(),
+                                maxModuleIdFilter: 13
+                            };
+                        }
+                    },
+                    columnDefs: [
+                        {
+                            targets: 5,
+                            data: null,
+                            orderable: false,
+                            autoWidth: false,
+                            defaultContent: '',
+                            rowAction: {
+                                cssClass: '',
+                                text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
+                                items: [
+                                    {
+                                        text: app.localize('Edit'),
+                                        visible: function () { return _permissions.edit; },
+                                        action: function (data) {
+                                            _createOrEditMOCTaskModal.open({ id: data.record.todolist.id, MasterRecordId: data.record.todolist.masterRecordId, ModuleId: 13 });
+                                        }
+                                    },
+                                    {
+                                        text: app.localize('Delete'),
+                                        visible: function () { return _permissions.delete; },
+                                        action: function (data) { deleteMOCTask(data.record.todolist.id); }
+                                    }
+                                ]
+                            }
+                        },
+                        { targets: 0, data: "todolist.title", name: "title" },
+                        {
+                            targets: 1, data: "assignees", name: "assignees",
+                            render: function (assignees) {
+                                var html = "<div class='dropdown fs-sm d-flex align-items-center'>";
+                                if (assignees && assignees.length > 0) {
+                                    for (var i = 0; i < Math.min(assignees.length, 3); i++) {
+                                        html += '<a href="#" class="btn-m-s" title="' + assignees[i].fullName + '"><img src="/Profile/GetProfilePictureByUser?userId=' + assignees[i].id + '" class="profile-image-sm rounded-circle"></a>';
+                                    }
+                                    if (assignees.length > 3) { html += '<span class="badge badge-secondary">+' + (assignees.length - 3) + '</span>'; }
+                                }
+                                return html + '</div>';
+                            }
+                        },
+                        {
+                            targets: 2, data: "todolist.dueDate", name: "dueDate",
+                            render: function (dueDate) { return dueDate ? moment(dueDate).format('L') : ""; }
+                        },
+                        {
+                            targets: 3, data: "todolist.status", name: "Status",
+                            render: function (Status) {
+                                if (Status == 1) return '<span><i style="color: #6c757d" class="fas fa-circle mr-1"></i> New</span>';
+                                if (Status == 2) return '<span><i style="color: #007bff" class="fas fa-spinner mr-1"></i> In Progress</span>';
+                                if (Status == 3) return '<span><i style="color: #ffc107" class="fas fa-pause-circle mr-1"></i> On Hold</span>';
+                                if (Status == 4) return '<span><i style="color: #28a745" class="fas fa-check-circle mr-1"></i> Completed</span>';
+                                return '<span><i style="color: #dc3545" class="fas fa-exclamation-circle mr-1"></i> Overdue</span>';
+                            }
+                        },
+                        {
+                            targets: 4, data: "todolist.priority", name: "Priority",
+                            render: function (Priority) {
+                                if (Priority == 1) return '<span><i style="color: rgb(216, 216, 216)" class="fas fa-flag mr-1"></i> Low</span>';
+                                if (Priority == 2) return '<span><i style="color: rgb(111, 221, 255)" class="fas fa-flag mr-1"></i> Medium</span>';
+                                if (Priority == 3) return '<span><i style="color: rgb(255, 204, 0)" class="fas fa-flag mr-1"></i> High</span>';
+                                if (Priority == 4) return '<span><i style="color: rgb(245, 0, 0)" class="fas fa-flag mr-1"></i> Urgent</span>';
+                                return "";
+                            }
+                        }
+                    ]
+                });
+            }
 
             function deleteMOCTask(id) {
                 abp.message.confirm(
@@ -561,6 +735,28 @@
                 $fileItem.remove();
             });
 
+            // Check for existing uploaded files in edit mode
+            var existingMocId = $("#ManagementOfChangeInformationsForm input[name='id']").val();
+            if (existingMocId && existingMocId !== '' && existingMocId !== '0') {
+                $.ajax({
+                    url: abp.appPath + 'App/ManagementOfChanges/GetDocuments',
+                    type: 'GET',
+                    data: { id: existingMocId },
+                    success: function (response) {
+                        var files = response.result || [];
+                        if (files.length > 0) {
+                            $('#existing-files-count').text(files.length);
+                            $('#existing-files-info').css('display', 'flex').show();
+                        }
+                    }
+                });
+            }
+
+            // Navigate to Document Vault tab when clicking the link
+            $('#go-to-document-vault').on('click', function () {
+                $('#documents-tab').tab('show');
+            });
+
             //$("#communicatedTo").select2({
             //    placeholder: "select users",
             //  //  dropdownParent: $('#' + modalId),
@@ -599,7 +795,7 @@
                 // Show specific fields based on Type of Change
                 if (selectedText) {
                     // Determine Department and Process visibility
-                    if (selectedText.includes('org structure')) {
+                    if (selectedText.includes('org') && selectedText.includes('structure')) {
                         // Org Structure → hide both Department and Processes
                         if (isNewRecord) {
                             $("#ManagementOfChange_OrganizationUnitId").val('').trigger('change');
@@ -856,7 +1052,7 @@
                                 </button>
                             </div>
                             <div class="row">
-                                <div class="col-md-6">
+                                <div class="col-md-4">
                                     <div class="form-group">
                                         <label>${app.localize('Category')}</label>
                                         <select class="form-control impact-category" disabled>
@@ -864,7 +1060,7 @@
                                         </select>
                                     </div>
                                 </div>
-                                <div class="col-md-6">
+                                <div class="col-md-4">
                                     <div class="form-group">
                                         <label>${app.localize('SubCategory')}</label>
                                         <select class="form-control impact-subcategory" disabled>
@@ -872,33 +1068,43 @@
                                         </select>
                                     </div>
                                 </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-md-6">
+                                <div class="col-md-4">
                                     <div class="form-group">
                                         <label>${app.localize('ImpactLevel')}</label>
-                                        <select class="form-control impact-level impact-level-badge impact-level-0" data-index="${itemIndex}">
-                                            <option value="0">&#9679; ${app.localize('NoImpact')}</option>
-                                            <option value="1">&#9679; ${app.localize('Low')}</option>
-                                            <option value="2">&#9679; ${app.localize('Medium')}</option>
-                                            <option value="3">&#9679; ${app.localize('High')}</option>
+                                        <select class="form-control impact-level" data-index="${itemIndex}">
+                                            <option value="0">${app.localize('NoImpact')}</option>
+                                            <option value="1">${app.localize('Low')}</option>
+                                            <option value="2">${app.localize('Medium')}</option>
+                                            <option value="3">${app.localize('High')}</option>
                                         </select>
                                     </div>
                                 </div>
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label>${app.localize('Comments')}</label>
-                                        <input type="text" class="form-control impact-comments" data-index="${itemIndex}" placeholder="${app.localize('EnterComments')}">
-                                    </div>
+                            </div>
+                            <div class="mt-1">
+                                <a class="text-muted" data-toggle="collapse" href="#impactComment${itemIndex}" role="button" aria-expanded="false">
+                                    <i class="fa fa-comment-dots mr-1"></i> ${app.localize('AddComments')}
+                                </a>
+                                <div class="collapse mt-2" id="impactComment${itemIndex}">
+                                    <input type="text" class="form-control impact-comments" data-index="${itemIndex}" placeholder="${app.localize('EnterComments')}">
                                 </div>
                             </div>
                         </div>
                     `;
 
                     $('#impact-items-container').append(newItem);
+
+                    // Initialize Select2 with badge template on the new impact level dropdown
+                    $('#impact-items-container .impact-item-card:last .impact-level').select2({
+                        dropdownParent: _modalManager.getModal(),
+                        width: '100%',
+                        minimumResultsForSearch: -1,
+                        templateResult: formatImpactLevelState,
+                        templateSelection: formatImpactLevelState
+                    });
                 });
 
-                // Reset subcategory dropdown
+                // Reset category and subcategory dropdowns
+                $('#ManagementOfChange_MOCCategoryId').val(null).trigger('change');
                 $('#ManagementOfChange_MOCSubCategoryId').val(null).trigger('change');
 
                 // Update the hidden JSON field
@@ -914,9 +1120,6 @@
                     updateImpactItemsJson();
                     updateImpactChart();
                 }
-                // Update color badge class
-                $(this).removeClass('impact-level-0 impact-level-1 impact-level-2 impact-level-3')
-                       .addClass('impact-level-' + $(this).val());
             });
 
             // Update impactItems array when comments change
@@ -952,6 +1155,7 @@
                         return;
                     }
 
+                    var legacyIdx = $('.impact-item').length;
                     const newItem = `
                         <div class="impact-item" data-category="${category}" data-subcategory="${subcatVal}">
                             <div class="impact-item-header">
@@ -959,31 +1163,33 @@
                                 <button class="btn btn-sm btn-outline-danger remove-impact">Remove</button>
                             </div>
                             <div class="row">
-                                <div class="col-md-6">
+                                <div class="col-md-4">
                                     <label class="form-label">Category</label>
                                     <select class="form-control impact-category" name="impactItems[].categoryId" disabled>
                                         <option value="${category}">${categoryText}</option>
                                     </select>
                                 </div>
-                                <div class="col-md-6">
+                                <div class="col-md-4">
                                     <label class="form-label">Sub-category</label>
                                     <select class="form-control impact-subcategory" name="impactItems[].subCategoryId" disabled>
                                         <option value="${subcatVal}">${subcategoryText}</option>
                                     </select>
                                 </div>
-                            </div>
-                            <div class="row mt-2">
-                                <div class="col-md-6">
+                                <div class="col-md-4">
                                     <label class="form-label">Impact Level</label>
-                                    <select class="form-control impact-level impact-level-badge impact-level-0" name="impactItems[].impactLevel">
-                                        <option value="none">&#9679; No Impact</option>
-                                        <option value="low">&#9679; Low Impact</option>
-                                        <option value="medium">&#9679; Medium Impact</option>
-                                        <option value="high">&#9679; High Impact</option>
+                                    <select class="form-control impact-level" name="impactItems[].impactLevel">
+                                        <option value="0">No Impact</option>
+                                        <option value="1">Low</option>
+                                        <option value="2">Medium</option>
+                                        <option value="3">High</option>
                                     </select>
                                 </div>
-                                <div class="col-md-6">
-                                    <label class="form-label">Comments</label>
+                            </div>
+                            <div class="mt-1">
+                                <a class="text-muted" data-toggle="collapse" href="#legacyImpactComment${legacyIdx}" role="button" aria-expanded="false">
+                                    <i class="fa fa-comment-dots mr-1"></i> ${app.localize('AddComments')}
+                                </a>
+                                <div class="collapse mt-2" id="legacyImpactComment${legacyIdx}">
                                     <input type="text" class="form-control impact-comment" name="impactItems[].comments" placeholder="Enter comments">
                                 </div>
                             </div>
@@ -991,6 +1197,15 @@
                     `;
 
                     $('#impact-items-container').append(newItem);
+
+                    // Initialize Select2 with badge template on the new impact level dropdown
+                    $('#impact-items-container .impact-item:last .impact-level').select2({
+                        dropdownParent: _modalManager.getModal(),
+                        width: '100%',
+                        minimumResultsForSearch: -1,
+                        templateResult: formatImpactLevelState,
+                        templateSelection: formatImpactLevelState
+                    });
                 });
 
                 $('#mocCategoryId').val('');
@@ -998,7 +1213,7 @@
 
                 updateImpactChart();
             });
-          
+
             // Remove impact item (supports both old .impact-item and new .impact-item-card)
             $(document).on('click', '.remove-impact, .btn-remove-impact', function() {
                 var $card = $(this).closest('.impact-item, .impact-item-card');
@@ -1017,20 +1232,9 @@
                 updateImpactChart();
             });
 
-            // Update impact level selection (for legacy items with dropdowns)
-            $(document).on('change', '.impact-level', function() {
-                updateImpactChart();
-                // Update color badge class
-                var val = $(this).val();
-                var levelClass = val === 'low' || val === '1' ? 'impact-level-1'
-                    : val === 'medium' || val === '2' ? 'impact-level-2'
-                    : val === 'high' || val === '3' ? 'impact-level-3'
-                    : 'impact-level-0';
-                $(this).removeClass('impact-level-0 impact-level-1 impact-level-2 impact-level-3')
-                       .addClass(levelClass);
-            });
+            // Note: impact-level change handler is defined above (single handler for all impact level dropdowns)
 
-            // Impact chart and training items handled by ApexCharts and JSON-based functions below
+            // Impact chart and training items handled by Highcharts and JSON-based functions below
             
             // Handle remove buttons using event delegation
             $(document).on('click', '.remove-cost', function(e) {
@@ -1718,9 +1922,9 @@
                 _$managementOfChangeInformationForm.find('input[name=organizationUnitId]').val(''); 
         });
 
-        // Impact Assessment - uses ApexCharts functions defined below
+        // Impact Assessment - uses Highcharts functions defined below
 
-        // Cost management - uses ApexCharts functions defined below
+        // Cost management - uses Highcharts functions defined below
         // Note: Do NOT add a separate .save-button click handler here.
         // The ModalManager calls this.save() which triggers form submit.
         // Having both causes double-save.
@@ -2286,7 +2490,7 @@
                 var showPersonnel = false;
 
                 // Apply rules based on TypeOfChange
-                if (selectedText.includes('org structure')) {
+                if (selectedText.includes('org') && selectedText.includes('structure')) {
                     // Org Structure → hide both Department and Processes
                 } else if (selectedText.includes('personnel')) {
                     // Personnel → show Department, hide Processes, show Personnel dropdown
@@ -2408,8 +2612,12 @@
             $('input[name="IsFormalTraining"]').on('change', function() {
                 if ($(this).val() == '1') {
                     $('#training-items-container').slideDown();
+                    $('#training-chart-container').slideDown(400, function() {
+                        if (trainingChart) trainingChart.reflow();
+                    });
                 } else {
                     $('#training-items-container').slideUp();
+                    $('#training-chart-container').slideUp();
                 }
             });
         }
@@ -2488,7 +2696,7 @@
                             </button>
                         </div>
                         <div class="row">
-                            <div class="col-md-6">
+                            <div class="col-md-4">
                                 <div class="form-group">
                                     <label>${app.localize('Category')}</label>
                                     <select class="form-control impact-category" disabled>
@@ -2496,7 +2704,7 @@
                                     </select>
                                 </div>
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-md-4">
                                 <div class="form-group">
                                     <label>${app.localize('SubCategory')}</label>
                                     <select class="form-control impact-subcategory" disabled>
@@ -2504,30 +2712,41 @@
                                     </select>
                                 </div>
                             </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-6">
+                            <div class="col-md-4">
                                 <div class="form-group">
                                     <label>${app.localize('ImpactLevel')}</label>
-                                    <select class="form-control impact-level impact-level-badge impact-level-${impactLevel}" data-index="${index}">
-                                        <option value="0" ${impactLevel == '0' ? 'selected' : ''}>&#9679; ${app.localize('NoImpact')}</option>
-                                        <option value="1" ${impactLevel == '1' ? 'selected' : ''}>&#9679; ${app.localize('Low')}</option>
-                                        <option value="2" ${impactLevel == '2' ? 'selected' : ''}>&#9679; ${app.localize('Medium')}</option>
-                                        <option value="3" ${impactLevel == '3' ? 'selected' : ''}>&#9679; ${app.localize('High')}</option>
+                                    <select class="form-control impact-level" data-index="${index}">
+                                        <option value="0" ${impactLevel == '0' ? 'selected' : ''}>${app.localize('NoImpact')}</option>
+                                        <option value="1" ${impactLevel == '1' ? 'selected' : ''}>${app.localize('Low')}</option>
+                                        <option value="2" ${impactLevel == '2' ? 'selected' : ''}>${app.localize('Medium')}</option>
+                                        <option value="3" ${impactLevel == '3' ? 'selected' : ''}>${app.localize('High')}</option>
                                     </select>
                                 </div>
                             </div>
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label>${app.localize('Comments')}</label>
-                                    <input type="text" class="form-control impact-comments" data-index="${index}" value="${comments}" placeholder="${app.localize('EnterComments')}">
-                                </div>
+                        </div>
+                        <div class="mt-1">
+                            <a class="text-muted" data-toggle="collapse" href="#rebuildImpactComment${index}" role="button" aria-expanded="${comments ? 'true' : 'false'}">
+                                <i class="fa fa-comment-dots mr-1"></i> ${app.localize('AddComments')}
+                            </a>
+                            <div class="collapse ${comments ? 'show' : ''} mt-2" id="rebuildImpactComment${index}">
+                                <input type="text" class="form-control impact-comments" data-index="${index}" value="${comments}" placeholder="${app.localize('EnterComments')}">
                             </div>
                         </div>
                     </div>
                 `;
 
                 $('#impact-items-container').append(newItem);
+            });
+
+            // Initialize Select2 with badge template on all impact level dropdowns
+            $('#impact-items-container .impact-level').each(function() {
+                $(this).select2({
+                    dropdownParent: _modalManager.getModal(),
+                    width: '100%',
+                    minimumResultsForSearch: -1,
+                    templateResult: formatImpactLevelState,
+                    templateSelection: formatImpactLevelState
+                });
             });
         }
 
@@ -2567,6 +2786,12 @@
 
         function renderCostItem(item, index) {
             var html = '<div class="cost-item" data-index="' + index + '">';
+            html += '<div class="d-flex justify-content-between align-items-center mb-2">';
+            html += '<span class="font-weight-bold text-muted">#' + (index + 1) + '</span>';
+            html += '<button type="button" class="btn btn-outline-danger btn-sm btn-remove-cost" data-index="' + index + '" title="' + (app.localize('Remove') || 'Remove') + '">';
+            html += '<i class="fa fa-trash"></i>';
+            html += '</button>';
+            html += '</div>';
             html += '<div class="row">';
             html += '<div class="col-md-5">';
             html += '<label class="form-label">' + (app.localize('ItemDescription') || 'Item Description') + '</label>';
@@ -2581,9 +2806,6 @@
             html += '<input type="text" class="form-control cost-comments" placeholder="' + (app.localize('AnyComments') || 'Any comments') + '" value="' + (item.comments || '') + '" />';
             html += '</div>';
             html += '</div>';
-            html += '<button type="button" class="btn btn-outline-danger btn-sm btn-remove-cost mt-2" data-index="' + index + '">';
-            html += '<i class="fa fa-trash"></i> ' + (app.localize('RemoveItem') || 'Remove Item');
-            html += '</button>';
             html += '</div>';
 
             $('#cost-items-container').append(html);
@@ -2665,6 +2887,12 @@
 
         function renderTrainingItem(item, index) {
             var html = '<div class="training-item" data-index="' + index + '">';
+            html += '<div class="d-flex justify-content-between align-items-center mb-2">';
+            html += '<span class="font-weight-bold text-muted">#' + (index + 1) + '</span>';
+            html += '<button type="button" class="btn btn-outline-danger btn-sm btn-remove-training" data-index="' + index + '" title="' + (app.localize('Remove') || 'Remove') + '">';
+            html += '<i class="fa fa-trash"></i>';
+            html += '</button>';
+            html += '</div>';
             html += '<div class="row">';
             html += '<div class="col-md-5">';
             html += '<label class="form-label">' + (app.localize('TrainingDescription') || 'Training Description') + '</label>';
@@ -2696,9 +2924,6 @@
             html += '<input type="text" class="form-control training-notes" placeholder="' + (app.localize('AnyAdditionalNotes') || 'Any additional notes') + '" value="' + (item.notes || '') + '" />';
             html += '</div>';
             html += '</div>';
-            html += '<button type="button" class="btn btn-outline-danger btn-sm btn-remove-training mt-2" data-index="' + index + '">';
-            html += '<i class="fa fa-trash"></i> ' + (app.localize('RemoveTraining') || 'Remove Training');
-            html += '</button>';
             html += '</div>';
 
             $('#training-items-container').append(html);
@@ -2748,241 +2973,223 @@
 
         function updateTrainingItemsJson() {
             $('#ManagementOfChange_TrainingItemsJson').val(JSON.stringify(trainingItems));
+            updateTrainingChart();
         }
 
-        // ============= CHARTS INITIALIZATION (ApexCharts) =============
-        var impactChart = null;
+        // ============= CHARTS INITIALIZATION (Highcharts) =============
+        var impactBarChart = null;
+        var impactPieChart = null;
+        var trainingChart = null;
         var costChart = null;
         var costPieChart = null;
 
         function initializeCharts() {
-            // Initialize Impact Chart (Bar)
-            var impactChartEl = document.getElementById('impactChart');
-            if (impactChartEl) {
-                var impactOptions = {
-                    series: [{
-                        name: app.localize('ImpactAreas') || 'Impact Areas',
-                        data: []
-                    }],
-                    chart: {
-                        type: 'bar',
-                        height: 250,
-                        toolbar: {
-                            show: false
-                        }
-                    },
-                    plotOptions: {
-                        bar: {
-                            borderRadius: 4,
-                            horizontal: false,
-                            columnWidth: '55%',
-                        }
-                    },
-                    dataLabels: {
-                        enabled: false
-                    },
-                    colors: ['#341F97', '#5D3FD3', '#9C88FF', '#C8B6FF'],
+            // Initialize Impact Bar Chart (Highcharts)
+            if (document.getElementById('impactBarChart') && typeof Highcharts !== 'undefined') {
+                impactBarChart = Highcharts.chart('impactBarChart', {
+                    chart: { type: 'column', height: 280 },
                     title: {
                         text: app.localize('ImpactByCategory') || 'Impact by Category',
-                        align: 'center',
-                        style: {
-                            fontSize: '14px',
-                            fontWeight: 600,
-                            color: '#341F97'
-                        }
+                        style: { fontSize: '14px', fontWeight: '600', color: '#341F97' }
                     },
-                    xaxis: {
-                        categories: [],
-                        labels: {
-                            style: {
-                                fontSize: '11px'
-                            }
-                        }
-                    },
-                    yaxis: {
+                    xAxis: { categories: [], crosshair: true },
+                    yAxis: {
                         min: 0,
-                        forceNiceScale: true,
-                        labels: {
-                            formatter: function(val) {
-                                return Math.floor(val);
-                            }
-                        }
-                    },
-                    fill: {
-                        opacity: 0.8
+                        title: { text: app.localize('Count') || 'Count' },
+                        allowDecimals: false
                     },
                     tooltip: {
-                        y: {
-                            formatter: function(val) {
-                                return val + ' items';
-                            }
-                        }
-                    }
-                };
-
-                impactChart = new ApexCharts(impactChartEl, impactOptions);
-                impactChart.render();
-            }
-
-            // Initialize Cost Bar Chart
-            var costChartEl = document.getElementById('costChart');
-            if (costChartEl) {
-                var costOptions = {
-                    series: [
-                        {
-                            name: app.localize('Estimated') || 'Estimated',
-                            data: []
-                        },
-                        {
-                            name: app.localize('Actual') || 'Actual',
-                            data: []
-                        }
-                    ],
-                    chart: {
-                        type: 'bar',
-                        height: 250,
-                        toolbar: {
-                            show: false
-                        }
+                        pointFormat: '<b>{point.y}</b> items'
                     },
                     plotOptions: {
-                        bar: {
+                        column: {
                             borderRadius: 4,
-                            horizontal: false,
-                            columnWidth: '55%',
+                            colorByPoint: true
                         }
                     },
-                    dataLabels: {
-                        enabled: false
-                    },
-                    colors: ['#341F97', '#198754'],
-                    title: {
-                        text: app.localize('CostComparison') || 'Cost Comparison',
-                        align: 'center',
-                        style: {
-                            fontSize: '14px',
-                            fontWeight: 600,
-                            color: '#341F97'
-                        }
-                    },
-                    xaxis: {
-                        categories: [],
-                        labels: {
-                            style: {
-                                fontSize: '11px'
-                            }
-                        }
-                    },
-                    yaxis: {
-                        min: 0,
-                        labels: {
-                            formatter: function(val) {
-                                return '$' + val.toLocaleString();
-                            }
-                        }
-                    },
-                    fill: {
-                        opacity: 0.8
-                    },
-                    tooltip: {
-                        y: {
-                            formatter: function(val) {
-                                return '$' + val.toLocaleString();
-                            }
-                        }
-                    },
-                    legend: {
-                        position: 'top'
-                    }
-                };
-
-                costChart = new ApexCharts(costChartEl, costOptions);
-                costChart.render();
+                    colors: ['#341F97', '#5D3FD3', '#9C88FF', '#C8B6FF', '#7C3AED', '#6366F1'],
+                    legend: { enabled: false },
+                    credits: { enabled: false },
+                    series: [{ name: app.localize('ImpactAreas') || 'Impact Areas', data: [] }]
+                });
             }
 
-            // Initialize Cost Pie Chart (Donut)
-            var costPieChartEl = document.getElementById('costPieChart');
-            if (costPieChartEl) {
-                var costPieOptions = {
-                    series: [0, 0],
-                    chart: {
-                        type: 'donut',
-                        height: 250
-                    },
-                    labels: [app.localize('Estimated') || 'Estimated', app.localize('Actual') || 'Actual'],
-                    colors: ['#341F97', '#198754'],
+            // Initialize Impact Pie Chart (Highcharts)
+            if (document.getElementById('impactPieChart') && typeof Highcharts !== 'undefined') {
+                impactPieChart = Highcharts.chart('impactPieChart', {
+                    chart: { type: 'pie', height: 280 },
                     title: {
-                        text: app.localize('CostDistribution') || 'Cost Distribution',
-                        align: 'center',
-                        style: {
-                            fontSize: '14px',
-                            fontWeight: 600,
-                            color: '#341F97'
-                        }
+                        text: app.localize('ImpactLevelDistribution') || 'Impact Level Distribution',
+                        style: { fontSize: '14px', fontWeight: '600', color: '#341F97' }
+                    },
+                    tooltip: {
+                        pointFormat: '<b>{point.y}</b> ({point.percentage:.1f}%)'
                     },
                     plotOptions: {
                         pie: {
-                            donut: {
-                                size: '65%',
-                                labels: {
-                                    show: true,
-                                    total: {
-                                        show: true,
-                                        label: app.localize('Total') || 'Total',
-                                        formatter: function(w) {
-                                            return '$' + w.globals.seriesTotals.reduce((a, b) => a + b, 0).toLocaleString();
-                                        }
-                                    }
-                                }
-                            }
+                            allowPointSelect: true,
+                            cursor: 'pointer',
+                            dataLabels: {
+                                enabled: true,
+                                format: '{point.name}: {point.y}'
+                            },
+                            showInLegend: true
                         }
                     },
-                    dataLabels: {
-                        enabled: true,
-                        formatter: function(val) {
-                            return val.toFixed(1) + '%';
-                        }
-                    },
-                    legend: {
-                        position: 'bottom'
-                    },
-                    tooltip: {
-                        y: {
-                            formatter: function(val) {
-                                return '$' + val.toLocaleString();
-                            }
-                        }
-                    }
-                };
+                    colors: ['#6c757d', '#28a745', '#ffc107', '#dc3545'],
+                    credits: { enabled: false },
+                    series: [{ name: app.localize('ImpactLevel') || 'Impact Level', data: [] }]
+                });
+            }
 
-                costPieChart = new ApexCharts(costPieChartEl, costPieOptions);
-                costPieChart.render();
+            // Initialize Training Chart (dual-axis: bar + line)
+            if (document.getElementById('trainingChart') && typeof Highcharts !== 'undefined') {
+                trainingChart = Highcharts.chart('trainingChart', {
+                    chart: { height: 300 },
+                    title: {
+                        text: app.localize('TrainingOverview') || 'Training Overview',
+                        style: { fontSize: '14px', fontWeight: '600', color: '#341F97' }
+                    },
+                    xAxis: { categories: [], crosshair: true },
+                    yAxis: [
+                        {
+                            title: { text: app.localize('Trainees') || 'Trainees', style: { color: '#5470C6' } },
+                            labels: { style: { color: '#5470C6' } },
+                            allowDecimals: false,
+                            min: 0
+                        },
+                        {
+                            title: { text: app.localize('DurationHours') || 'Duration (hours)', style: { color: '#EE6666' } },
+                            labels: { style: { color: '#EE6666' } },
+                            opposite: true,
+                            min: 0
+                        }
+                    ],
+                    tooltip: { shared: true },
+                    legend: { enabled: true },
+                    credits: { enabled: false },
+                    series: [
+                        {
+                            name: app.localize('NumberOfTrainees') || 'Number of trainees',
+                            type: 'column',
+                            yAxis: 0,
+                            data: [],
+                            color: '#5470C6'
+                        },
+                        {
+                            name: app.localize('DurationHours') || 'Duration (hours)',
+                            type: 'spline',
+                            yAxis: 1,
+                            data: [],
+                            color: '#EE6666',
+                            marker: { radius: 5 }
+                        }
+                    ]
+                });
+            }
+
+            // Initialize Cost Bar Chart (Highcharts)
+            var costChartEl = document.getElementById('costChart');
+            if (costChartEl) {
+                costChart = Highcharts.chart('costChart', {
+                    chart: { type: 'column', options3d: { enabled: true, alpha: 15, beta: 15, depth: 50 }, height: 250 },
+                    title: { text: app.localize('CostComparison') || 'Cost Comparison', style: { fontSize: '14px', fontWeight: '600', color: '#341F97' } },
+                    credits: { enabled: false },
+                    xAxis: { categories: [], crosshair: true, labels: { style: { fontSize: '11px' } } },
+                    yAxis: { min: 0, title: { text: '' }, labels: { formatter: function() { return '$' + Highcharts.numberFormat(this.value, 0, '.', ','); } } },
+                    plotOptions: { column: { depth: 25 } },
+                    colors: ['#341F97', '#198754'],
+                    legend: { layout: 'horizontal', align: 'center', verticalAlign: 'top' },
+                    tooltip: { pointFormatter: function() { return '<span style="color:' + this.color + '">\u25CF</span> ' + this.series.name + ': <b>$' + Highcharts.numberFormat(this.y, 0, '.', ',') + '</b><br/>'; } },
+                    series: [
+                        { name: app.localize('Estimated') || 'Estimated', data: [] },
+                        { name: app.localize('Actual') || 'Actual', data: [] }
+                    ]
+                });
+            }
+
+            // Initialize Cost Pie Chart (Highcharts 3D Donut)
+            var costPieChartEl = document.getElementById('costPieChart');
+            if (costPieChartEl) {
+                costPieChart = Highcharts.chart('costPieChart', {
+                    chart: { type: 'pie', options3d: { enabled: true, alpha: 45, beta: 0 }, height: 250 },
+                    title: { text: app.localize('CostDistribution') || 'Cost Distribution', style: { fontSize: '14px', fontWeight: '600', color: '#341F97' } },
+                    credits: { enabled: false },
+                    plotOptions: { pie: { innerSize: '50%', depth: 45, allowPointSelect: true, cursor: 'pointer', dataLabels: { enabled: true, format: '{point.name}: {point.percentage:.1f}%' }, showInLegend: true } },
+                    legend: { layout: 'horizontal', align: 'center', verticalAlign: 'bottom' },
+                    tooltip: { pointFormatter: function() { return '<span style="color:' + this.color + '">\u25CF</span> ' + this.series.name + ': <b>$' + Highcharts.numberFormat(this.y, 0, '.', ',') + '</b><br/>'; } },
+                    series: [{ name: 'Cost', data: [
+                        { name: app.localize('Estimated') || 'Estimated', y: 0, color: '#341F97' },
+                        { name: app.localize('Actual') || 'Actual', y: 0, color: '#198754' }
+                    ] }]
+                });
             }
         }
 
         function updateImpactChart() {
-            if (!impactChart) return;
+            // Update Bar Chart - Impact by Category
+            if (impactBarChart) {
+                var categoryCount = {};
+                impactItems.forEach(function(item) {
+                    if (item.categoryName) {
+                        categoryCount[item.categoryName] = (categoryCount[item.categoryName] || 0) + 1;
+                    }
+                });
 
-            // Group impact items by category
-            var categoryCount = {};
-            impactItems.forEach(function(item) {
-                if (item.categoryName) {
-                    categoryCount[item.categoryName] = (categoryCount[item.categoryName] || 0) + 1;
+                var categories = Object.keys(categoryCount);
+                var data = Object.values(categoryCount);
+
+                impactBarChart.xAxis[0].setCategories(categories, false);
+                impactBarChart.series[0].setData(data, true);
+            }
+
+            // Update Pie Chart - Impact Level Distribution
+            if (impactPieChart) {
+                var levelLabels = {
+                    '0': app.localize('NoImpact') || 'No Impact',
+                    '1': app.localize('Low') || 'Low',
+                    '2': app.localize('Medium') || 'Medium',
+                    '3': app.localize('High') || 'High'
+                };
+                var levelCount = { '0': 0, '1': 0, '2': 0, '3': 0 };
+
+                impactItems.forEach(function(item) {
+                    var level = String(item.impactLevel || '0');
+                    if (levelCount.hasOwnProperty(level)) {
+                        levelCount[level]++;
+                    }
+                });
+
+                var pieData = [];
+                for (var key in levelCount) {
+                    if (levelCount[key] > 0) {
+                        pieData.push({ name: levelLabels[key], y: levelCount[key] });
+                    }
                 }
+
+                impactPieChart.series[0].setData(pieData.length > 0 ? pieData : [], true);
+            }
+        }
+
+        function updateTrainingChart() {
+            if (!trainingChart) return;
+
+            var categories = [];
+            var traineesData = [];
+            var durationData = [];
+
+            trainingItems.forEach(function(item) {
+                categories.push(item.description || '—');
+                traineesData.push(parseFloat(item.numberOfTrainees) || 0);
+                // Parse duration: extract numeric value (e.g. "2 hours" -> 2, "3" -> 3)
+                var dur = String(item.duration || '0');
+                var durNum = parseFloat(dur.replace(/[^0-9.]/g, '')) || 0;
+                durationData.push(durNum);
             });
 
-            var categories = Object.keys(categoryCount);
-            var data = Object.values(categoryCount);
-
-            impactChart.updateOptions({
-                xaxis: {
-                    categories: categories
-                }
-            });
-            impactChart.updateSeries([{
-                name: app.localize('ImpactAreas') || 'Impact Areas',
-                data: data
-            }]);
+            trainingChart.xAxis[0].setCategories(categories, false);
+            trainingChart.series[0].setData(traineesData, false);
+            trainingChart.series[1].setData(durationData, true);
         }
 
         function updateCostCharts() {
@@ -3002,26 +3209,17 @@
 
             // Update bar chart
             if (costChart) {
-                costChart.updateOptions({
-                    xaxis: {
-                        categories: categories
-                    }
-                });
-                costChart.updateSeries([
-                    {
-                        name: app.localize('Estimated') || 'Estimated',
-                        data: estimatedData
-                    },
-                    {
-                        name: app.localize('Actual') || 'Actual',
-                        data: actualData
-                    }
-                ]);
+                costChart.xAxis[0].setCategories(categories, false);
+                costChart.series[0].setData(estimatedData, false);
+                costChart.series[1].setData(actualData, true);
             }
 
             // Update pie chart
             if (costPieChart) {
-                costPieChart.updateSeries([totalEstimated, totalActual]);
+                costPieChart.series[0].setData([
+                    { name: app.localize('Estimated') || 'Estimated', y: totalEstimated, color: '#341F97' },
+                    { name: app.localize('Actual') || 'Actual', y: totalActual, color: '#198754' }
+                ], true);
             }
         }
 
@@ -3032,7 +3230,35 @@
             modalClass: 'SendMOCForApprovalModal'
         });
 
+        function refreshMOCData(mocId) {
+            abp.services.app.managementOfChanges.getManagementOfChangeForEdit({ id: parseInt(mocId) }).done(function(result) {
+                var pfId = result.managementOfChange.projectFileId;
+                var flowType = result.managementOfChange.flowType || 3;
+                var isApproved = result.managementOfChange.isApproved;
+
+                if (pfId && pfId > 0) {
+                    $('#ManagementOfChange_ProjectFileId').val(pfId);
+                    // Load workflow ViewComponent (approve/reject form)
+                    $('#workflow-container').load(abp.appPath + 'App/ManagementOfChanges/GetWorkflowPartial?projectFileId=' + pfId);
+                    // Load stage-based workflow visualizer
+                    loadMOCWorkflowVisualizer(pfId, flowType);
+                }
+
+                // Show Implementation and MOC Tasks tabs if MOC is approved
+                if (isApproved === 1) {
+                    $('#implementation-tab-item').show();
+                    $('#tasks-tab-item').show();
+                }
+            });
+        }
+
         function initializeSendForApproval() {
+            // Hide Send for Approval button if workflow already exists
+            var existingPfId = $('#ManagementOfChange_ProjectFileId').val();
+            if (existingPfId && parseInt(existingPfId) > 0) {
+                $('#btnSendForApproval').hide();
+            }
+
             $('#btnSendForApproval').on('click', function() {
                 var mocId = $('#ManagementOfChange_Id').val();
 
@@ -3046,20 +3272,25 @@
 
             // Refresh workflow section when approval is sent
             abp.event.on('app.moc.approvalSent', function() {
+                // Hide Send for Approval button immediately
+                $('#btnSendForApproval').hide();
+
                 var mocId = $('#ManagementOfChange_Id').val();
                 if (mocId) {
-                    // Get updated ProjectFileId from server
-                    abp.services.app.managementOfChanges.getManagementOfChangeForEdit({ id: parseInt(mocId) }).done(function(result) {
-                        var pfId = result.managementOfChange.projectFileId;
-                        var flowType = result.managementOfChange.flowType || 3;
-                        if (pfId && pfId > 0) {
-                            $('#ManagementOfChange_ProjectFileId').val(pfId);
-                            // Load workflow ViewComponent (approve/reject form)
-                            $('#workflow-container').load(abp.appPath + 'App/ManagementOfChanges/GetWorkflowPartial?projectFileId=' + pfId);
-                            // Load stage-based workflow visualizer
-                            loadMOCWorkflowVisualizer(pfId, flowType);
-                        }
-                    });
+                    // Small delay to ensure backend UnitOfWork has committed
+                    setTimeout(function() {
+                        refreshMOCData(mocId);
+                    }, 500);
+                }
+            });
+
+            // Listen for approval processed (from Approval Report modal)
+            abp.event.on('app.mocApprovalProcessed', function() {
+                var mocId = $('#ManagementOfChange_Id').val();
+                if (mocId) {
+                    setTimeout(function() {
+                        refreshMOCData(mocId);
+                    }, 500);
                 }
             });
         }
@@ -3229,16 +3460,28 @@
             initializeCostItems();
             initializeTrainingItems();
 
-            // Initialize charts
+            // Initialize charts and populate with existing data
             initializeCharts();
+            updateImpactChart();
+            updateTrainingChart();
+            updateCostCharts();
 
-            // Redraw charts when accordion panels are opened (ApexCharts needs visible container)
+            // Redraw charts when accordion panels are opened (Highcharts needs visible container to reflow)
             $('#impactCollapse').on('shown.bs.collapse', function() {
-                if (impactChart) {
-                    impactChart.render();
+                if (impactBarChart) {
+                    impactBarChart.reflow();
+                }
+                if (impactPieChart) {
+                    impactPieChart.reflow();
+                }
+            });
+            $('#trainingCollapse').on('shown.bs.collapse', function() {
+                if (trainingChart) {
+                    trainingChart.reflow();
                 }
             });
             $('#costCollapse').on('shown.bs.collapse', function() {
+                updateCostCharts();
                 if (costChart) {
                     costChart.render();
                 }
@@ -3250,11 +3493,13 @@
             // Initialize Send for Approval
             initializeSendForApproval();
 
-            // Load Workflow Visualizer if ProjectFileId exists
+            // Load Workflow Visualizer and ViewComponent if ProjectFileId exists
             var pfId = $('#ManagementOfChange_ProjectFileId').val();
             if (pfId && parseInt(pfId) > 0) {
                 var flowType = parseInt($('#ManagementOfChange_FlowType').val() || '3');
                 loadMOCWorkflowVisualizer(pfId, flowType);
+                // Load workflow ViewComponent (approve/reject form with comments)
+                $('#workflow-container').load(abp.appPath + 'App/ManagementOfChanges/GetWorkflowPartial?projectFileId=' + pfId);
             }
 
             // Initialize MOC category cascading

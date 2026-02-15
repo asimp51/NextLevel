@@ -1057,21 +1057,41 @@
                                         $(this).find("label*[for*='customRadio2']").attr('for', "customRadio2" + (el + repeaterItems));
                                         $(this).find("input*[id*='customRadio3']").attr('id', "customRadio3" + (el + repeaterItems));
                                         $(this).find("label*[for*='customRadio3']").attr('for', "customRadio3" + (el + repeaterItems));
-                                        ////}
-                                        //debugger;
-                                        //if ($(this).find("a").length != 0) {
-                                        //    var id = $(this).find("a")[0].id;
-                                        //    $(this).find("a[id='" + id + "'").attr('id', "");
-                                        //    $(this).find("div[class='input-group-append'").attr('id', "");
 
-                                        //    $(this).find("div")[6].innerHTML = "";
-
-                                        //}
                                         $(this).find(".input-group-append").attr("id", "");
                                         $('[data-toggle="tooltip"]').tooltip()
 
-                                        //$(this).find(".canvas-preview")
+                                        // Clear ControlId for new row
+                                        $(this).find('input[name="ControlId"]').val('');
+
+                                        // Clear description textarea
+                                        $(this).find('textarea[name="description"]').val('');
+
+                                        // Clear all effectiveness hidden fields for new row
+                                        $(this).find('.control-effectiveness-controlname').val('');
+                                        $(this).find('.control-effectiveness-category').val('');
+                                        $(this).find('.control-effectiveness-type').val('');
+                                        $(this).find('.control-effectiveness-frequency').val('');
+                                        $(this).find('.control-effectiveness-responsibility').val('');
+                                        $(this).find('.control-effectiveness-impact').val('');
+                                        $(this).find('.control-effectiveness-assessmentmode').val('');
+                                        $(this).find('.control-effectiveness-q1').val('0');
+                                        $(this).find('.control-effectiveness-q2').val('0');
+                                        $(this).find('.control-effectiveness-q3').val('0');
+                                        $(this).find('.control-effectiveness-q4').val('0');
+                                        $(this).find('.control-effectiveness-limit').val('0');
+
+                                        // Reset effectiveness badge to "Not Evaluated" and remove impact badge
+                                        var $badge = $(this).find('.effectivenessBadge');
+                                        $badge.attr('data-control-id', '0');
+                                        $badge.html('<span class="badge badge-secondary" style="font-size: 0.85rem; padding: 0.4rem 0.6rem;">Not Evaluated</span>');
+
                                         $(this).slideDown();
+
+                                        // Update ExistingControl display after adding new row
+                                        if (typeof window.updateExistingControl === 'function') {
+                                            window.updateExistingControl();
+                                        }
 
                                         var ctlrscore = 0;
                                         var Totalctlrscore = 0;
@@ -1276,6 +1296,12 @@
 
                                         $(this).find("span[id='incrementH'").text(repeaterItems);
 
+                                        // Clear ControlId for new row
+                                        $(this).find('input[name="ControlId"]').val('');
+
+                                        // Clear description textarea
+                                        $(this).find('textarea[name="description"]').val('');
+
                                         // Clear all effectiveness hidden fields for new row
                                         $(this).find('.control-effectiveness-controlname').val('');
                                         $(this).find('.control-effectiveness-category').val('');
@@ -1290,12 +1316,10 @@
                                         $(this).find('.control-effectiveness-q4').val('0');
                                         $(this).find('.control-effectiveness-limit').val('0');
 
-                                        // Reset badge to "Not Evaluated"
-                                        $(this).find('.effectivenessBadge').removeClass('badge-success badge-warning badge-orange badge-danger')
-                                                                           .addClass('badge-secondary')
-                                                                           .find('span').removeClass('badge-success badge-warning badge-orange badge-danger')
-                                                                                        .addClass('badge-secondary')
-                                                                                        .text('Not Evaluated');
+                                        // Reset effectiveness badge to "Not Evaluated" and remove impact badge
+                                        var $badge = $(this).find('.effectivenessBadge');
+                                        $badge.attr('data-control-id', '0');
+                                        $badge.html('<span class="badge badge-secondary" style="font-size: 0.85rem; padding: 0.4rem 0.6rem;">Not Evaluated</span>');
 
                                         $(this).find(".input-group-append").attr("id", "");
                                         $('[data-toggle="tooltip"]').tooltip()
@@ -1548,7 +1572,6 @@
 
                                 show: function () {
                                     $(this).find("div[id='ion'").hide();
-                                    debugger;
                                     var repeaterItems = $('span[id="incrementH"]').length;
                                     var el = $(this).prev().find(".S").children().children("input").attr("id");
                                     el = Math.random();//parseInt(el);
@@ -1557,6 +1580,16 @@
                                     $(this).find(".custom-checkbox").find("input[class='custom-control-input'").attr('id', "checkmeout" + el);
                                     $(this).find(".custom-checkbox").find("label[class='custom-control-label'").attr('for', "checkmeout" + el);
                                     $(this).find(".custom-checkbox").find("input[class='custom-control-input'").prop('disabled', false);
+                                    $(this).find(".custom-checkbox").find("input[class='custom-control-input'").prop('checked', false);
+
+                                    // Clear MitigationId for new row
+                                    $(this).find('input[name="MitigationId"]').val('');
+
+                                    // Clear description textarea
+                                    $(this).find('textarea[name="description"]').val('');
+
+                                    // Reset control dropdown to default
+                                    $(this).find('select[name="controlId"]').val('');
 
                                     // Clear all effectiveness hidden fields for new row
                                     $(this).find('.control-effectiveness-controlname').val('');
@@ -1564,6 +1597,7 @@
                                     $(this).find('.control-effectiveness-type').val('');
                                     $(this).find('.control-effectiveness-frequency').val('');
                                     $(this).find('.control-effectiveness-responsibility').val('');
+                                    $(this).find('.control-effectiveness-impact').val('');
                                     $(this).find('.control-effectiveness-assessmentmode').val('');
                                     $(this).find('.control-effectiveness-q1').val('0');
                                     $(this).find('.control-effectiveness-q2').val('0');
@@ -1571,12 +1605,10 @@
                                     $(this).find('.control-effectiveness-q4').val('0');
                                     $(this).find('.control-effectiveness-limit').val('0');
 
-                                    // Reset badge to "Not Evaluated"
-                                    $(this).find('.effectivenessBadge').removeClass('badge-success badge-warning badge-orange badge-danger')
-                                                                       .addClass('badge-secondary')
-                                                                       .find('span').removeClass('badge-success badge-warning badge-orange badge-danger')
-                                                                                    .addClass('badge-secondary')
-                                                                                    .text('Not Evaluated');
+                                    // Reset effectiveness badge to "Not Evaluated" and remove impact badge
+                                    var $badge = $(this).find('.effectivenessBadge');
+                                    $badge.attr('data-control-id', '0');
+                                    $badge.html('<span class="badge badge-secondary" style="font-size: 0.85rem; padding: 0.4rem 0.6rem;">Not Evaluated</span>');
 
                                     $(this).find(".input-group-append").attr("id", "");
                                     $('[data-toggle="tooltip"]').tooltip()
@@ -1590,7 +1622,6 @@
                                 },
 
                                 hide: function (deleteElement) {
-                                    debugger
                                     var params = @Model.RiskHazard.Id;
                                     var id = $(this).find(".input-group-append").children()[0].id;
                                     if (id != "") {
@@ -1765,7 +1796,6 @@
 
                                 show: function () {
                                     $(this).find("div[id='ion'").hide();
-                                    debugger;
                                     var repeaterItems = $('span[id="incrementH"]').length;
                                     var el = $(this).prev().find(".S").children().children("input").attr("id");
                                     el = Math.random();//parseInt(el);
@@ -1774,6 +1804,16 @@
                                     $(this).find(".custom-checkbox").find("input[class='custom-control-input'").attr('id', "checkmeout" + el);
                                     $(this).find(".custom-checkbox").find("label[class='custom-control-label'").attr('for', "checkmeout" + el);
                                     $(this).find(".custom-checkbox").find("input[class='custom-control-input'").prop('disabled', false);
+                                    $(this).find(".custom-checkbox").find("input[class='custom-control-input'").prop('checked', false);
+
+                                    // Clear MitigationId for new row
+                                    $(this).find('input[name="MitigationId"]').val('');
+
+                                    // Clear description textarea
+                                    $(this).find('textarea[name="description"]').val('');
+
+                                    // Reset control dropdown to default
+                                    $(this).find('select[name="controlId"]').val('');
 
                                     // Clear all effectiveness hidden fields for new row
                                     $(this).find('.control-effectiveness-controlname').val('');
@@ -1781,6 +1821,7 @@
                                     $(this).find('.control-effectiveness-type').val('');
                                     $(this).find('.control-effectiveness-frequency').val('');
                                     $(this).find('.control-effectiveness-responsibility').val('');
+                                    $(this).find('.control-effectiveness-impact').val('');
                                     $(this).find('.control-effectiveness-assessmentmode').val('');
                                     $(this).find('.control-effectiveness-q1').val('0');
                                     $(this).find('.control-effectiveness-q2').val('0');
@@ -1788,12 +1829,10 @@
                                     $(this).find('.control-effectiveness-q4').val('0');
                                     $(this).find('.control-effectiveness-limit').val('0');
 
-                                    // Reset badge to "Not Evaluated"
-                                    $(this).find('.effectivenessBadge').removeClass('badge-success badge-warning badge-orange badge-danger')
-                                                                       .addClass('badge-secondary')
-                                                                       .find('span').removeClass('badge-success badge-warning badge-orange badge-danger')
-                                                                                    .addClass('badge-secondary')
-                                                                                    .text('Not Evaluated');
+                                    // Reset effectiveness badge to "Not Evaluated" and remove impact badge
+                                    var $badge = $(this).find('.effectivenessBadge');
+                                    $badge.attr('data-control-id', '0');
+                                    $badge.html('<span class="badge badge-secondary" style="font-size: 0.85rem; padding: 0.4rem 0.6rem;">Not Evaluated</span>');
 
                                     $(this).find(".input-group-append").attr("id", "");
                                     $('[data-toggle="tooltip"]').tooltip()
@@ -1807,7 +1846,6 @@
                                 },
 
                                 hide: function (deleteElement) {
-                                    debugger
                                     var params = @Model.RiskHazard.Id;
                                     var id = $(this).find(".input-group-append").children()[0].id;
                                     if (id != "") {
@@ -4549,67 +4587,30 @@ else
                                 // Set gauge value based on progress percentage
                                 const gaugeValue = Math.min(Math.max(progressPercentage, 0), 100);
 
-                                const options = {
-                                    series: [gaugeValue],
-                                    chart: {
-                                        type: 'radialBar',
-                                        height: 200,
+                                var gaugeLabelText = direction === 2 ? (kpiData.achievementLabel || 'Progress') : 'Target Achievement';
+                                var gaugeValueText = direction === 2 ? (kpiData.formattedAchievement || '0.00') : gaugeValue.toFixed(1) + '%';
+
+                                gaugeChart = Highcharts.chart('gaugeChart', {
+                                    chart: { type: 'solidgauge', height: 200 },
+                                    title: null,
+                                    credits: { enabled: false },
+                                    pane: {
+                                        center: ['50%', '70%'], size: '120%', startAngle: -90, endAngle: 90,
+                                        background: { backgroundColor: '#f0f0f0', innerRadius: '70%', outerRadius: '100%', shape: 'arc', borderWidth: 0 }
                                     },
+                                    tooltip: { enabled: false },
+                                    yAxis: { min: 0, max: 100, lineWidth: 0, tickWidth: 0, minorTickInterval: null, labels: { enabled: false }, stops: [[1, gaugeColor]] },
                                     plotOptions: {
-                                        radialBar: {
-                                            hollow: {
-                                                size: '70%',
-                                            },
-                                            track: {
-                                                background: '#f0f0f0',
-                                                strokeWidth: '100%',
-                                                margin: 0,
-                                            },
+                                        solidgauge: {
+                                            innerRadius: '70%', rounded: true,
                                             dataLabels: {
-                                                name: {
-                                                    show: true,
-                                                    fontSize: '12px',
-                                                    offsetY: -10,
-                                                    color: '#333',
-                                                    formatter: function() {
-                                                        // Show different label based on direction
-                                                        if (direction === 2) {
-                                                            return kpiData.achievementLabel || 'Progress';
-                                                        } else {
-                                                            return 'Target Achievement';
-                                                        }
-                                                    }
-                                                },
-                                                value: {
-                                                    show: true,
-                                                    fontSize: '24px',
-                                                    offsetY: 5,
-                                                    color: '#333',
-                                                    formatter: function(val) {
-                                                        if (direction === 2) {
-                                                            // For Down direction, show variance
-                                                            return kpiData.formattedAchievement || '0.00';
-                                                        } else {
-                                                            // For Up direction, show percentage
-                                                            return val.toFixed(1) + '%';
-                                                        }
-                                                    }
-                                                }
+                                                y: -25, borderWidth: 0, useHTML: true,
+                                                format: '<div style="text-align:center"><span style="font-size:24px;color:#333">' + gaugeValueText + '</span><br/><span style="font-size:12px;color:#333">' + gaugeLabelText + '</span></div>'
                                             }
                                         }
                                     },
-                                    fill: {
-                                        type: 'solid',
-                                        colors: [gaugeColor]
-                                    },
-                                    stroke: {
-                                        lineCap: 'round'
-                                    },
-                                    labels: ['Progress'],
-                                };
-
-                                gaugeChart = new ApexCharts(document.querySelector("#gaugeChart"), options);
-                                gaugeChart.render();
+                                    series: [{ name: 'Progress', data: [gaugeValue], color: gaugeColor }]
+                                });
 
                             } catch (error) {
                                 console.error('Error initializing gauge chart:', error);
@@ -4646,65 +4647,26 @@ else
                                 // Use trend color based on whether it's positive or negative for the direction
                                 const trendColor = kpiData.isPositiveTrend ? '#00E396' : '#FF4560';
 
-                                const options = {
-                                    series: [{
-                                        name: 'Trend',
-                                        data: sparklineData.map(item => item.value)
-                                    }],
-                                    chart: {
-                                        type: 'area',
-                                        height: 120,
-                                        width: '100%',
-                                        sparkline: {
-                                            enabled: true
-                                        }
-                                    },
-                                    stroke: {
-                                        curve: 'smooth',
-                                        width: 2,
-                                        colors: [trendColor]
-                                    },
-                                    fill: {
-                                        colors: [trendColor],
-                                        opacity: 0.3,
-                                        type: 'gradient',
-                                        gradient: {
-                                            shadeIntensity: 1,
-                                            opacityFrom: 0.7,
-                                            opacityTo: 0.1,
-                                        }
-                                    },
-                                    markers: {
-                                        size: 0
-                                    },
-                                    grid: {
-                                        show: false
-                                    },
-                                    xaxis: {
-                                        labels: {
-                                            show: false
-                                        }
-                                    },
-                                    yaxis: {
-                                        labels: {
-                                            show: false
-                                        }
-                                    },
-                                    tooltip: {
-                                        enabled: true,
-                                        x: {
-                                            show: false
-                                        },
-                                        y: {
-                                            formatter: function(value) {
-                                                return value.toFixed(2);
+                                sparklineChart = Highcharts.chart('sparklineChart', {
+                                    chart: { type: 'areaspline', height: 120, margin: [2, 0, 2, 0], style: { overflow: 'visible' } },
+                                    title: { text: null }, credits: { enabled: false },
+                                    xAxis: { visible: false }, yAxis: { visible: false },
+                                    legend: { enabled: false },
+                                    tooltip: { headerFormat: '', pointFormat: '<b>{point.y:.2f}</b>' },
+                                    plotOptions: {
+                                        areaspline: {
+                                            marker: { enabled: false }, lineWidth: 2, color: trendColor,
+                                            fillColor: {
+                                                linearGradient: { x1: 0, y1: 0, x2: 0, y2: 1 },
+                                                stops: [
+                                                    [0, Highcharts.color(trendColor).setOpacity(0.7).get('rgba')],
+                                                    [1, Highcharts.color(trendColor).setOpacity(0.1).get('rgba')]
+                                                ]
                                             }
                                         }
-                                    }
-                                };
-
-                                sparklineChart = new ApexCharts(document.querySelector("#sparklineChart"), options);
-                                sparklineChart.render();
+                                    },
+                                    series: [{ name: 'Trend', data: sparklineData.map(function(item) { return item.value; }) }]
+                                });
 
                             } catch (error) {
                                 console.error('Error initializing sparkline chart:', error);
@@ -4746,237 +4708,60 @@ else
                                     });
                                 }
 
-                                const options = {
-                                    series: series,
-                                    chart: {
-                                        type: 'line',
-                                        height: 300,
-                                        toolbar: {
-                                            show: true,
-                                            tools: {
-                                                download: true,
-                                                selection: true,
-                                                zoom: true,
-                                                zoomin: true,
-                                                zoomout: true,
-                                                pan: true,
-                                                reset: true
-                                            }
-                                        }
-                                    },
-                                    stroke: {
-                                        curve: 'smooth',
-                                        width: [3, 2]
-                                    },
-                                    colors: ['#008FFB', '#FF4560'],
-                                    markers: {
-                                        size: [4, 0]
-                                    },
-                                    xaxis: {
-                                        type: 'datetime',
-                                        labels: {
-                                            formatter: function(value) {
-                                                return new Date(value).toLocaleDateString('en-US', {
-                                                    month: 'short',
-                                                    year: '2-digit'
-                                                });
-                                            }
-                                        }
-                                    },
-                                    yaxis: {
-                                        labels: {
-                                            formatter: function(val) {
-                                                return Math.round(val);
-                                            }
-                                        },
-                                        min: function(min) {
-                                            const baseMin = Math.min(min, targetValue || min);
-                                            return direction === 2 ? 0 : baseMin * 0.95;
-                                        },
-                                        max: function(max) {
-                                            const baseMax = Math.max(max, targetValue || max);
-                                            return direction === 2 ? Math.max(baseMax * 1.1, targetValue * 1.1) : baseMax * 1.05;
-                                        }
-                                    },
-                                    tooltip: {
-                                        x: {
-                                            format: 'dd MMM yyyy'
-                                        }
-                                    },
-                                    grid: {
-                                        borderColor: '#f1f1f1'
-                                    }
-                                };
-
-                                // Add RAG background colors with 4 thresholds
+                                // Build plotBands for RAG zones
+                                var plotBands = [];
                                 if (rag01 && rag02 && rag03 && rag04 && targetValue) {
-                                    const annotations = { yaxis: [] };
-
-                                    if (direction === 2) { // Down direction
-                                        // For Down direction: lower values are better
-                                        annotations.yaxis.push(
-                                            {
-                                                y: 0,
-                                                y2: rag01,
-                                                borderColor: '#000',
-                                                fillColor: '#00E396',
-                                                opacity: 0.1,
-                                                label: {
-                                                    borderColor: '#00E396',
-                                                    style: {
-                                                        color: '#fff',
-                                                        background: '#00E396'
-                                                    },
-                                                    text: 'Excellent'
-                                                }
-                                            },
-                                            {
-                                                y: rag01,
-                                                y2: rag02,
-                                                borderColor: '#000',
-                                                fillColor: '#FEB019',
-                                                opacity: 0.1,
-                                                label: {
-                                                    borderColor: '#FEB019',
-                                                    style: {
-                                                        color: '#fff',
-                                                        background: '#FEB019'
-                                                    },
-                                                    text: 'Good'
-                                                }
-                                            },
-                                            {
-                                                y: rag02,
-                                                y2: rag03,
-                                                borderColor: '#000',
-                                                fillColor: '#FFB01A',
-                                                opacity: 0.1,
-                                                label: {
-                                                    borderColor: '#FFB01A',
-                                                    style: {
-                                                        color: '#fff',
-                                                        background: '#FFB01A'
-                                                    },
-                                                    text: 'Fair'
-                                                }
-                                            },
-                                            {
-                                                y: rag03,
-                                                y2: rag04,
-                                                borderColor: '#000',
-                                                fillColor: '#FF7043',
-                                                opacity: 0.1,
-                                                label: {
-                                                    borderColor: '#FF7043',
-                                                    style: {
-                                                        color: '#fff',
-                                                        background: '#FF7043'
-                                                    },
-                                                    text: 'Poor'
-                                                }
-                                            },
-                                            {
-                                                y: rag04,
-                                                y2: options.yaxis.max,
-                                                borderColor: '#000',
-                                                fillColor: '#FF4560',
-                                                opacity: 0.1,
-                                                label: {
-                                                    borderColor: '#FF4560',
-                                                    style: {
-                                                        color: '#fff',
-                                                        background: '#FF4560'
-                                                    },
-                                                    text: 'Critical'
-                                                }
-                                            }
-                                        );
-                                    } else { // Up direction
-                                        // For Up direction: higher values are better
-                                        annotations.yaxis.push(
-                                            {
-                                                y: 0,
-                                                y2: rag01,
-                                                borderColor: '#000',
-                                                fillColor: '#FF4560',
-                                                opacity: 0.1,
-                                                label: {
-                                                    borderColor: '#FF4560',
-                                                    style: {
-                                                        color: '#fff',
-                                                        background: '#FF4560'
-                                                    },
-                                                    text: 'Critical'
-                                                }
-                                            },
-                                            {
-                                                y: rag01,
-                                                y2: rag02,
-                                                borderColor: '#000',
-                                                fillColor: '#FF7043',
-                                                opacity: 0.1,
-                                                label: {
-                                                    borderColor: '#FF7043',
-                                                    style: {
-                                                        color: '#fff',
-                                                        background: '#FF7043'
-                                                    },
-                                                    text: 'Poor'
-                                                }
-                                            },
-                                            {
-                                                y: rag02,
-                                                y2: rag03,
-                                                borderColor: '#000',
-                                                fillColor: '#FFB01A',
-                                                opacity: 0.1,
-                                                label: {
-                                                    borderColor: '#FFB01A',
-                                                    style: {
-                                                        color: '#fff',
-                                                        background: '#FFB01A'
-                                                    },
-                                                    text: 'Fair'
-                                                }
-                                            },
-                                            {
-                                                y: rag03,
-                                                y2: rag04,
-                                                borderColor: '#000',
-                                                fillColor: '#FEB019',
-                                                opacity: 0.1,
-                                                label: {
-                                                    borderColor: '#FEB019',
-                                                    style: {
-                                                        color: '#fff',
-                                                        background: '#FEB019'
-                                                    },
-                                                    text: 'Good'
-                                                }
-                                            },
-                                            {
-                                                y: rag04,
-                                                y2: options.yaxis.max,
-                                                borderColor: '#000',
-                                                fillColor: '#00E396',
-                                                opacity: 0.1,
-                                                label: {
-                                                    borderColor: '#00E396',
-                                                    style: {
-                                                        color: '#fff',
-                                                        background: '#00E396'
-                                                    },
-                                                    text: 'Excellent'
-                                                }
-                                            }
-                                        );
+                                    if (direction === 2) {
+                                        plotBands = [
+                                            { from: 0, to: rag01, color: 'rgba(0,227,150,0.1)', label: { text: 'Excellent', style: { color: '#00E396' } } },
+                                            { from: rag01, to: rag02, color: 'rgba(254,176,25,0.1)', label: { text: 'Good', style: { color: '#FEB019' } } },
+                                            { from: rag02, to: rag03, color: 'rgba(255,176,26,0.1)', label: { text: 'Fair', style: { color: '#FFB01A' } } },
+                                            { from: rag03, to: rag04, color: 'rgba(255,112,67,0.1)', label: { text: 'Poor', style: { color: '#FF7043' } } },
+                                            { from: rag04, to: 1e9, color: 'rgba(255,69,96,0.1)', label: { text: 'Critical', style: { color: '#FF4560' } } }
+                                        ];
+                                    } else {
+                                        plotBands = [
+                                            { from: 0, to: rag01, color: 'rgba(255,69,96,0.1)', label: { text: 'Critical', style: { color: '#FF4560' } } },
+                                            { from: rag01, to: rag02, color: 'rgba(255,112,67,0.1)', label: { text: 'Poor', style: { color: '#FF7043' } } },
+                                            { from: rag02, to: rag03, color: 'rgba(255,176,26,0.1)', label: { text: 'Fair', style: { color: '#FFB01A' } } },
+                                            { from: rag03, to: rag04, color: 'rgba(254,176,25,0.1)', label: { text: 'Good', style: { color: '#FEB019' } } },
+                                            { from: rag04, to: 1e9, color: 'rgba(0,227,150,0.1)', label: { text: 'Excellent', style: { color: '#00E396' } } }
+                                        ];
                                     }
-
-                                    options.annotations = annotations;
                                 }
 
-                                lineChart = new ApexCharts(document.querySelector("#lineChart"), options);
-                                lineChart.render();
+                                // Compute yAxis min/max
+                                var allValues = chartData.map(function(entry) { return entry.dataValue; });
+                                var dataMin = Math.min.apply(null, allValues);
+                                var dataMax = Math.max.apply(null, allValues);
+                                var yMin = direction === 2 ? 0 : Math.min(dataMin, targetValue || dataMin) * 0.95;
+                                var yMax = direction === 2 ? Math.max(dataMax * 1.1, (targetValue || dataMax) * 1.1) : Math.max(dataMax, targetValue || dataMax) * 1.05;
+
+                                // Build Highcharts series
+                                var hcSeries = [{
+                                    name: 'Actual Value', type: 'spline', color: '#008FFB', lineWidth: 3,
+                                    marker: { radius: 4 },
+                                    data: chartData.map(function(entry) { return [new Date(entry.entryDate).getTime(), entry.dataValue]; })
+                                }];
+                                if (targetValue) {
+                                    hcSeries.push({
+                                        name: 'Target', type: 'spline', color: '#FF4560', lineWidth: 2, dashStyle: 'Dash',
+                                        marker: { enabled: false },
+                                        data: chartData.map(function(entry) { return [new Date(entry.entryDate).getTime(), targetValue]; })
+                                    });
+                                }
+
+                                lineChart = Highcharts.chart('lineChart', {
+                                    chart: { height: 300 },
+                                    title: { text: null }, credits: { enabled: false },
+                                    xAxis: { type: 'datetime', labels: { formatter: function() { return Highcharts.dateFormat('%b \'%y', this.value); } } },
+                                    yAxis: { title: { text: null }, min: yMin, max: yMax, gridLineColor: '#f1f1f1', plotBands: plotBands,
+                                        labels: { formatter: function() { return Math.round(this.value); } }
+                                    },
+                                    tooltip: { xDateFormat: '%d %b %Y', shared: true },
+                                    legend: { enabled: true },
+                                    series: hcSeries
+                                });
 
                             } catch (error) {
                                 console.error('Error initializing line chart:', error);

@@ -24,61 +24,16 @@
 
 
 <script>
-      var options18 = {
-          series:@Html.Raw(ByCARSourceChart),
-          chart: {
-          type: 'bar',
-          height: 350,
-                toolbar: {
-                    show: true
-                },
-                zoom: {
-                    enabled: true
-                }
-        },
+    var sourceSeries18 = @Html.Raw(ByCARSourceChart);
+    var sourceCategories18 = @Html.Raw(ByCARSourceChartField);
+    Highcharts.chart('chart18', {
+        chart: { type: 'column', options3d: { enabled: true, alpha: 15, beta: 15, depth: 50 } },
+        title: { text: '' },
+        xAxis: { categories: sourceCategories18, crosshair: true },
+        yAxis: { min: 0, title: { text: 'Count' } },
         plotOptions: {
-          bar: {
-            horizontal: false,
-            columnWidth: '55%',
-            endingShape: 'rounded'
-          },
+            column: { depth: 25, dataLabels: { enabled: true } }
         },
-        dataLabels: {
-          enabled: true
-        },
-        stroke: {
-          show: true,
-          width: 2,
-          colors: ['transparent']
-        },
-        xaxis: {
-          categories:@Html.Raw(ByCARSourceChartField) ,
-        },
-        yaxis: {
-          title: {
-            text: 'Count'
-          }
-        },
-        fill: {
-          opacity: 1
-        },
-
-        tooltip: {
-          y: {
-            //formatter: function (val) {
-            //  return "$ " + val + " thousands"
-            //}
-          }
-        }
-        };
-
-        var chart18 = new ApexCharts(document.querySelector("#chart18"), options18);
-        chart18.render();
-                                
-    function drawChart2() {
-       
-
-
-
-        }
+        series: sourceSeries18
+    });
 </script>

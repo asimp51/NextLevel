@@ -61,77 +61,45 @@
 </div>
 
 <script type="text/javascript">
-  
-   var options22 = {
-          series: @Html.Raw(ByObjectiveDepartmentCount),
-          chart: {
-          width: 480,
-          type: 'pie',
-        },
-         title: {
-          text: "Department Count"
-        },
-        labels: @Html.Raw(ByObjectiveDepartmentCountField),
-        responsive: [{
-          breakpoint: 480,
-          options: {
-            chart: {
-              width: 200
-            },
-            legend: {
-              position: 'bottom'
+    // Chart 22 - Department Count (3D Pie)
+    var objDeptData = @Html.Raw(ByObjectiveDepartmentCount);
+    var objDeptLabels = @Html.Raw(ByObjectiveDepartmentCountField);
+    var chart22Data = [];
+    for (var i = 0; i < objDeptData.length; i++) {
+        chart22Data.push({ name: objDeptLabels[i], y: objDeptData[i] });
+    }
+    Highcharts.chart('chart22', {
+        chart: { type: 'pie', options3d: { enabled: true, alpha: 45, beta: 0 } },
+        title: { text: 'Department Count' },
+        plotOptions: {
+            pie: { depth: 45, allowPointSelect: true, cursor: 'pointer',
+                dataLabels: { enabled: true, format: '{point.name}: {point.y}' },
+                showInLegend: true
             }
-          }
-        }]
-        };
-
-        var chart22 = new ApexCharts(document.querySelector("#chart22"), options22);
-        chart22.render();
-
-
-
-         var options23 = {
-          series: @Html.Raw(ByObjectiveLevelCount),
-          chart: {
-          width: 540,
-          type: 'donut',
         },
-         title: {
-          text: "Objective Level Count"
-        },
-        labels: @Html.Raw(ByObjectiveLevelCountField),
-        responsive: [{
-          breakpoint: 480,
-          options: {
-            chart: {
-              width: 200
-            },
-            legend: {
-              position: 'bottom'
+        legend: { layout: 'horizontal', align: 'center', verticalAlign: 'bottom' },
+        series: [{ name: 'Count', data: chart22Data }]
+    });
+
+    // Chart 23 - Objective Level Count (3D Pie with innerSize for donut)
+    var objLevelData = @Html.Raw(ByObjectiveLevelCount);
+    var objLevelLabels = @Html.Raw(ByObjectiveLevelCountField);
+    var chart23Data = [];
+    for (var i = 0; i < objLevelData.length; i++) {
+        chart23Data.push({ name: objLevelLabels[i], y: objLevelData[i] });
+    }
+    Highcharts.chart('chart23', {
+        chart: { type: 'pie', options3d: { enabled: true, alpha: 45, beta: 0 } },
+        title: { text: 'Objective Level Count' },
+        plotOptions: {
+            pie: { innerSize: '50%', depth: 45, allowPointSelect: true, cursor: 'pointer',
+                dataLabels: { enabled: true, format: '{point.name}: {point.y}' },
+                showInLegend: true
             }
-          }
-        }]
-        };
-
-        var chart23 = new ApexCharts(document.querySelector("#chart23"), options23);
-        chart23.render();
-
-        //$(window).resize(function () {
-        //    drawChart5();
-
-        //    drawChart6();
-        // //   drawChart2();
-        //});
-        //$('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
-
-        //    drawChart();
-
-        //    drawChart1();
-        //    drawChart4();
-        //    drawChart5();
-        //  //  drawChart2();
-
-        //});
+        },
+        legend: { layout: 'horizontal', align: 'center', verticalAlign: 'bottom' },
+        series: [{ name: 'Count', data: chart23Data }]
+    });
 </script>
 @section Scripts
 {

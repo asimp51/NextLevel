@@ -66,111 +66,38 @@
 </div>
 
 <script type="text/javascript">
- 
-             var options5 = {
-          series:@Html.Raw(MRMDepartmentData),
-          chart: {
-          type: 'bar',
-          height: 350,
-                toolbar: {
-                    show: true
-                },
-                zoom: {
-                    enabled: true
-                }
-        },
+    // Chart 5 - MRM By Department (3D Column)
+    var mrmDeptSeries5 = @Html.Raw(MRMDepartmentData);
+    var mrmDeptCategories5 = @Html.Raw(MRMDepartmentField);
+    Highcharts.chart('chart5', {
+        chart: { type: 'column', options3d: { enabled: true, alpha: 15, beta: 15, depth: 50 } },
+        title: { text: '' },
+        xAxis: { categories: mrmDeptCategories5, crosshair: true },
+        yAxis: { min: 0, title: { text: 'Count' } },
         plotOptions: {
-          bar: {
-            horizontal: false,
-            columnWidth: '55%',
-            endingShape: 'rounded'
-          },
+            column: { depth: 25, dataLabels: { enabled: true } }
         },
-        dataLabels: {
-          enabled: true
-        },
-        stroke: {
-          show: true,
-          width: 2,
-          colors: ['transparent']
-        },
-        xaxis: {
-          categories:@Html.Raw(MRMDepartmentField) ,
-        },
-        yaxis: {
-          title: {
-            text: 'Count'
-          }
-        },
-        fill: {
-          opacity: 1
-        },
+        series: mrmDeptSeries5
+    });
 
-        tooltip: {
-          y: {
-            //formatter: function (val) {
-            //  return "$ " + val + " thousands"
-            //}
-          }
-        }
-        };
-
-        var chart5 = new ApexCharts(document.querySelector("#chart5"), options5);
-        chart5.render();
-
-
-
-        var options6 = {
-          series: @Html.Raw(ByMeetingTypeCount),
-          chart: {
-          width: 380,
-          type: 'pie',
-        },
-         title: {
-          text: "Meeting Type Count"
-        },
-        labels: @Html.Raw(ByMeetingTypeCountField),
-        legend: {
-            show: !0,
-            position: "bottom",
-            horizontalAlign: "center",
-            verticalAlign: "middle",
-            floating: !1,
-            fontSize: "14px",
-            offsetX: 0,
-            offsetY: 6
-        },
-        responsive: [{
-            breakpoint: 600,
-            options: {
-                chart: {
-                    height: 240
-                },
-                legend: {
-                    show: !1
-                }
+    // Chart 6 - Meeting Type Count (3D Pie)
+    var meetingSeriesData6 = @Html.Raw(ByMeetingTypeCount);
+    var meetingLabels6 = @Html.Raw(ByMeetingTypeCountField);
+    var chart6Data = [];
+    for (var i = 0; i < meetingSeriesData6.length; i++) {
+        chart6Data.push({ name: meetingLabels6[i], y: meetingSeriesData6[i] });
+    }
+    Highcharts.chart('chart6', {
+        chart: { type: 'pie', options3d: { enabled: true, alpha: 45, beta: 0 } },
+        title: { text: 'Meeting Type Count' },
+        plotOptions: {
+            pie: { depth: 45, allowPointSelect: true, cursor: 'pointer',
+                dataLabels: { enabled: true, format: '{point.name}: {point.y}' },
+                showInLegend: true
             }
-        }]
-        };
-
-        var chart6 = new ApexCharts(document.querySelector("#chart6"), options6);
-        chart6.render();
-
-//        $(window).resize(function () {
-//            drawChart5();
-
-//            drawChart6();
-//         //   drawChart2();
-//        });
-//        //$('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
-
-//        //    drawChart();
-
-//        //    drawChart1();
-//        //    drawChart4();
-//        //    drawChart5();
-//        //  //  drawChart2();
-
-//        //});
+        },
+        legend: { layout: 'horizontal', align: 'center', verticalAlign: 'bottom' },
+        series: [{ name: 'Count', data: chart6Data }]
+    });
 </script>
 

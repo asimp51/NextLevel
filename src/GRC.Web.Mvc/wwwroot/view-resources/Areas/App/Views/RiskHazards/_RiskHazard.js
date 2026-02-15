@@ -1242,78 +1242,35 @@
             },
 
             /**
-             * Update or create ApexChart donut chart
+             * Update or create Highcharts solidgauge chart
              */
             updateChart: function(score) {
                 var self = this;
                 const ratingInfo = self.mapScoreToRating(score);
+                var percentage = Math.round((score / 4) * 100);
 
                 // Destroy existing chart if it exists
                 if (self.chart) {
                     self.chart.destroy();
                 }
 
-                // Create new ApexChart
-                var options = {
-                    series: [score, 4 - score],
-                    chart: {
-                        type: 'donut',
-                        height: 250
-                    },
-                    colors: [ratingInfo.color, '#e9ecef'],
-                    plotOptions: {
-                        pie: {
-                            donut: {
-                                size: '75%',
-                                labels: {
-                                    show: true,
-                                    name: {
-                                        show: false
-                                    },
-                                    value: {
-                                        show: true,
-                                        fontSize: '30px',
-                                        fontFamily: 'Arial, sans-serif',
-                                        fontWeight: 'bold',
-                                        color: '#000',
-                                        formatter: function (val) {
-                                            return val + "/4";
-                                        }
-                                    },
-                                    total: {
-                                        show: true,
-                                        showAlways: true,
-                                        label: ratingInfo.rating,
-                                        fontSize: '16px',
-                                        fontFamily: 'Arial, sans-serif',
-                                        fontWeight: 'bold',
-                                        color: ratingInfo.color,
-                                        formatter: function (w) {
-                                            return ratingInfo.rating;
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    dataLabels: {
-                        enabled: false
-                    },
-                    legend: {
-                        show: false
-                    },
-                    tooltip: {
-                        enabled: false
-                    },
-                    stroke: {
-                        width: 0
-                    }
-                };
-
                 var chartElement = document.querySelector("#effectivenessChart");
                 if (chartElement) {
-                    self.chart = new ApexCharts(chartElement, options);
-                    self.chart.render();
+                    self.chart = Highcharts.chart('effectivenessChart', {
+                        chart: { type: 'solidgauge', height: 250 },
+                        title: null, credits: { enabled: false },
+                        pane: { center: ['50%', '70%'], size: '120%', startAngle: -90, endAngle: 90,
+                            background: { backgroundColor: '#e9ecef', innerRadius: '70%', outerRadius: '100%', shape: 'arc', borderWidth: 0 }
+                        },
+                        tooltip: { enabled: false },
+                        yAxis: { min: 0, max: 100, lineWidth: 0, tickWidth: 0, minorTickInterval: null, labels: { enabled: false }, stops: [[1, ratingInfo.color]] },
+                        plotOptions: { solidgauge: { innerRadius: '70%', rounded: true,
+                            dataLabels: { y: -25, borderWidth: 0, useHTML: true,
+                                format: '<div style="text-align:center"><span style="font-size:30px;font-weight:bold;color:#000">' + score + '/4</span><br/><span style="font-size:16px;font-weight:bold;color:' + ratingInfo.color + '">' + ratingInfo.rating + '</span></div>'
+                            }
+                        } },
+                        series: [{ name: 'Effectiveness', data: [percentage], color: ratingInfo.color }]
+                    });
                 }
             },
 

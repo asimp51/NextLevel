@@ -84,6 +84,7 @@ var ChartTest = (function () {
             $('.btn-chart-type').removeClass('active');
             $(this).addClass('active');
             currentChartType = $(this).data('chart-type');
+            update3DVisibility();
             if (currentKPIId) {
                 loadChart();
             }
@@ -126,12 +127,28 @@ var ChartTest = (function () {
         });
 
         // Toggle switches
-        $('#ChartTestShowTarget, #ChartTestShowAverage, #ChartTestShowCumulative, #ChartTestShowDataLabels')
+        $('#ChartTestShowTarget, #ChartTestShowAverage, #ChartTestShowCumulative, #ChartTestShowDataLabels, #ChartTestDarkMode, #ChartTestEnable3D')
             .off('change').on('change', function () {
                 if (currentKPIId) {
                     loadChart();
                 }
             });
+
+        // Initial 3D visibility
+        update3DVisibility();
+    }
+
+    /**
+     * Show/hide 3D toggle based on chart type capability
+     */
+    function update3DVisibility() {
+        var _3dTypes = ['column', 'bar'];
+        if (_3dTypes.indexOf(currentChartType) >= 0) {
+            $('#ChartTest3DSection').show();
+        } else {
+            $('#ChartTest3DSection').hide();
+            $('#ChartTestEnable3D').prop('checked', false);
+        }
     }
 
     // ========================================
@@ -219,6 +236,38 @@ var ChartTest = (function () {
             }
         };
 
+        // Dark mode theme
+        if ($('#ChartTestDarkMode').is(':checked')) {
+            customOptions.chart = $.extend(true, {}, customOptions.chart || {}, {
+                backgroundColor: '#2b2b2b',
+                style: { color: '#e0e0e0' }
+            });
+            customOptions.title = { style: { color: '#e0e0e0' } };
+            customOptions.subtitle = { style: { color: '#aaa' } };
+            customOptions.xAxis = {
+                labels: { style: { color: '#ccc' } },
+                gridLineColor: '#444', lineColor: '#555', tickColor: '#555'
+            };
+            customOptions.yAxis = {
+                labels: { style: { color: '#ccc' } },
+                gridLineColor: '#444',
+                title: { style: { color: '#ccc' } }
+            };
+            customOptions.legend = { itemStyle: { color: '#ccc' }, itemHoverStyle: { color: '#fff' } };
+            customOptions.tooltip = { backgroundColor: '#333', style: { color: '#e0e0e0' }, borderColor: '#555' };
+        }
+
+        // 3D effect - only for column and bar
+        var _3dTypes = ['column', 'bar'];
+        if ($('#ChartTestEnable3D').is(':checked') && _3dTypes.indexOf(currentChartType) >= 0) {
+            customOptions.chart = $.extend(true, {}, customOptions.chart || {}, {
+                options3d: { enabled: true, alpha: 15, beta: 15, depth: 50, viewDistance: 25 }
+            });
+            customOptions.plotOptions = $.extend(true, {}, customOptions.plotOptions || {}, {
+                column: { depth: 25 }
+            });
+        }
+
         try {
             switch (currentChartType) {
                 case 'line':
@@ -232,7 +281,7 @@ var ChartTest = (function () {
                     break;
                 case 'bar':
                     // Bar is a column chart with inverted axes
-                    customOptions.chart = { inverted: true };
+                    customOptions.chart = $.extend(true, {}, customOptions.chart || {}, { inverted: true });
                     currentChart = KPIChartService.createColumnChart(containerId, data, customOptions);
                     break;
                 case 'gauge':

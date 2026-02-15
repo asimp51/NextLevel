@@ -170,8 +170,11 @@
 
                             </div>
 
-                            <div class="col-12" id="DecisionResult" @(Model.ProjectFile.ProjectFileWorkflows.Where(c => c.UserId == AbpSession.UserId).FirstOrDefault().Status == null ? "style=display:none" : "")>
-                                @if (Model.ProjectFile.ProjectFileWorkflows.Where(c => c.UserId == AbpSession.UserId).FirstOrDefault().Status != null)
+                            @{
+                                var currentUserWf = Model.ProjectFile.ProjectFileWorkflows?.Where(c => c.UserId == AbpSession.UserId).FirstOrDefault();
+                            }
+                            <div class="col-12" id="DecisionResult" @(currentUserWf?.Status == null ? "style=display:none" : "")>
+                                @if (currentUserWf?.Status != null)
                                 {
                                     @await Component.InvokeAsync("DecisionResult", new { id = Model.ProjectFile.Id })
                                 }
@@ -201,8 +204,8 @@
        
     </div>
 </div>
-@if(Model.ProjectFile.ProjectFileWorkflows.Where(c => c.UserId == AbpSession.UserId).FirstOrDefault().Status == null && Model.ProjectFile.ResolutionStatus!=2)
-        { 
+@if(currentUserWf != null && currentUserWf.Status == null && Model.ProjectFile.ResolutionStatus!=2)
+        {
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithApproveAndReject.cshtml")
 }
 

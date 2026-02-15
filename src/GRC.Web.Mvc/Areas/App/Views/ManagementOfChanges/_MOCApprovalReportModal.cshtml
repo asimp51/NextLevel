@@ -93,11 +93,32 @@
         font-style: italic;
     }
     .moc-report-modal .impact-item {
-        padding: 8px 12px;
+        padding: 12px 14px;
         background: #f8f9fa;
         border-radius: 6px;
-        margin-bottom: 8px;
+        margin-bottom: 10px;
         border-left: 3px solid #5D3FD3;
+    }
+    .moc-report-modal .impact-item .impact-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 20px;
+        margin-bottom: 0;
+    }
+    .moc-report-modal .impact-item .impact-field {
+        flex: 1;
+        min-width: 140px;
+    }
+    .moc-report-modal .impact-item .impact-field-label {
+        font-size: 10px;
+        font-weight: 600;
+        color: #888;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    .moc-report-modal .impact-item .impact-field-value {
+        font-size: 13px;
+        color: #333;
     }
     .moc-report-modal .cost-item {
         padding: 8px 12px;
@@ -341,15 +362,44 @@
             {
                 foreach (var item in Model.ImpactItems)
                 {
+                    var impactLevelText = item.ImpactLevel switch
+                    {
+                        "0" => L("NoImpact"),
+                        "1" => L("Low"),
+                        "2" => L("Medium"),
+                        "3" => L("High"),
+                        _ => item.ImpactLevel ?? "-"
+                    };
+                    var impactBadgeClass = item.ImpactLevel switch
+                    {
+                        "0" => "badge-secondary",
+                        "1" => "badge-success",
+                        "2" => "badge-warning",
+                        "3" => "badge-danger",
+                        _ => "badge-info"
+                    };
                     <div class="impact-item">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <span><strong>@(item.CategoryName ?? item.CategoryId ?? "-")</strong> &raquo; @(item.SubCategoryName ?? item.SubCategoryId ?? "-")</span>
-                            <span class="badge badge-info">@(item.ImpactLevel ?? "-")</span>
+                        <div class="impact-row">
+                            <div class="impact-field">
+                                <div class="impact-field-label">@L("Category")</div>
+                                <div class="impact-field-value">@(item.CategoryName ?? item.CategoryId ?? "-")</div>
+                            </div>
+                            <div class="impact-field">
+                                <div class="impact-field-label">@L("SubCategory")</div>
+                                <div class="impact-field-value">@(item.SubCategoryName ?? item.SubCategoryId ?? "-")</div>
+                            </div>
+                            <div class="impact-field">
+                                <div class="impact-field-label">@L("ImpactLevel")</div>
+                                <div class="impact-field-value"><span class="badge @impactBadgeClass">@impactLevelText</span></div>
+                            </div>
+                            @if (!string.IsNullOrEmpty(item.Comments))
+                            {
+                                <div class="impact-field" style="flex-basis: 100%;">
+                                    <div class="impact-field-label">@L("Comments")</div>
+                                    <div class="impact-field-value">@item.Comments</div>
+                                </div>
+                            }
                         </div>
-                        @if (!string.IsNullOrEmpty(item.Comments))
-                        {
-                            <div class="text-muted mt-1" style="font-size: 12px;">@item.Comments</div>
-                        }
                     </div>
                 }
             }
@@ -438,15 +488,29 @@
                     @foreach (var item in Model.TrainingItems)
                     {
                         <div class="training-item">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <strong>@(item.Description ?? "-")</strong>
-                                <span class="badge badge-secondary">@(item.Type ?? "-")</span>
-                            </div>
-                            <div class="text-muted" style="font-size: 12px;">
-                                @L("Duration"): @(item.Duration ?? "-") | @L("Trainees"): @item.NumberOfTrainees
+                            <div class="impact-row">
+                                <div class="impact-field">
+                                    <div class="impact-field-label">@L("Description")</div>
+                                    <div class="impact-field-value">@(item.Description ?? "-")</div>
+                                </div>
+                                <div class="impact-field">
+                                    <div class="impact-field-label">@L("Type")</div>
+                                    <div class="impact-field-value"><span class="badge badge-secondary">@(item.Type ?? "-")</span></div>
+                                </div>
+                                <div class="impact-field">
+                                    <div class="impact-field-label">@L("Duration")</div>
+                                    <div class="impact-field-value">@(item.Duration ?? "-")</div>
+                                </div>
+                                <div class="impact-field">
+                                    <div class="impact-field-label">@L("Trainees")</div>
+                                    <div class="impact-field-value">@item.NumberOfTrainees</div>
+                                </div>
                                 @if (!string.IsNullOrEmpty(item.Notes))
                                 {
-                                    <span>| @item.Notes</span>
+                                    <div class="impact-field" style="flex-basis: 100%;">
+                                        <div class="impact-field-label">@L("Notes")</div>
+                                        <div class="impact-field-value">@item.Notes</div>
+                                    </div>
                                 }
                             </div>
                         </div>
@@ -487,10 +551,10 @@
                             @{ decimal totalCost = 0; }
                             @foreach (var item in Model.CostItems)
                             {
-                                totalCost += item.Amount;
+                                totalCost += item.EstimatedCost;
                                 <tr>
                                     <td>@(item.Description ?? "-")</td>
-                                    <td class="text-right">@item.Amount.ToString("N2")</td>
+                                    <td class="text-right">@item.EstimatedCost.ToString("N2")</td>
                                     <td>@(item.Comments ?? "-")</td>
                                 </tr>
                             }
@@ -533,9 +597,9 @@
                             <div class="file-name">@file.FileName</div>
                             <div class="file-size">@(file.FileSize > 1048576 ? $"{(file.FileSize / 1048576):N1} MB" : $"{(file.FileSize / 1024):N0} KB")</div>
                         </div>
-                        <a href="@Url.Action("ViewFile", "ManagementOfChanges", new { url = file.URL, ext = file.FileExtension })" target="_blank" class="btn btn-sm btn-outline-primary" title="@L("View")">
+                        <button type="button" class="btn btn-sm btn-outline-primary btn-view-moc-file" data-url="@file.URL" data-ext="@file.FileExtension" title="@L("View")">
                             <i class="fa fa-eye"></i>
-                        </a>
+                        </button>
                     </div>
                 }
             }
@@ -589,7 +653,13 @@
         }
         else
         {
-            <span class="text-muted"><i class="fa fa-clock"></i> @L("WaitingForPreviousApprovers")</span>
+            <span class="text-muted">
+                <i class="fa fa-clock"></i> @L("WaitingForPreviousApprovers")
+                @if (!string.IsNullOrEmpty(Model.WaitingForUserName))
+                {
+                    <br /><small>@L("CurrentApprover"): <strong>@Model.WaitingForUserName</strong></small>
+                }
+            </span>
         }
     </div>
 </div>

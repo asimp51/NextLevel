@@ -219,171 +219,45 @@ else
     </div>
 
     <script type="text/javascript">
-      
-           var options = {
-          series:@Html.Raw(AuditData),
-          chart: {
-          type: 'bar',
-          height: 350,
-                toolbar: {
-                    show: true
-                },
-                zoom: {
-                    enabled: true
-                }
-        },
-        plotOptions: {
-          bar: {
-            horizontal: false,
-            columnWidth: '55%',
-            endingShape: 'rounded'
-          },
-        },
-        dataLabels: {
-          enabled: true
-        },
-        stroke: {
-          show: true,
-          width: 2,
-          colors: ['transparent']
-        },
-        xaxis: {
-          categories:@Html.Raw(CategoryData) ,
-        },
-        yaxis: {
-          title: {
-            text: 'Count'
-          }
-        },
-        fill: {
-          opacity: 1
-        },
+        // Chart - Audit by Type (3D Column)
+        Highcharts.chart('chart', {
+            chart: { type: 'column', options3d: { enabled: true, alpha: 15, beta: 15, depth: 50 } },
+            title: { text: '' },
+            xAxis: { categories: @Html.Raw(CategoryData), crosshair: true },
+            yAxis: { min: 0, title: { text: 'Count' } },
+            plotOptions: { column: { depth: 25, dataLabels: { enabled: true } } },
+            series: @Html.Raw(AuditData)
+        });
 
-        tooltip: {
-          y: {
-            //formatter: function (val) {
-            //  return "$ " + val + " thousands"
-            //}
-          }
-        }
-        };
+        // Chart1 - By Classification (3D Column)
+        Highcharts.chart('chart1', {
+            chart: { type: 'column', options3d: { enabled: true, alpha: 15, beta: 15, depth: 50 } },
+            title: { text: '' },
+            xAxis: { categories: @Html.Raw(ClassificationCategory), crosshair: true },
+            yAxis: { min: 0, title: { text: 'Count' } },
+            plotOptions: { column: { depth: 25, dataLabels: { enabled: true } } },
+            series: @Html.Raw(ClassificationData)
+        });
 
-        var chart = new ApexCharts(document.querySelector("#chart"), options);
-        chart.render();
-        
-
-        var options1 = {
-          series:@Html.Raw(ClassificationData),
-          chart: {
-          type: 'bar',
-          height: 350,
-                toolbar: {
-                    show: true
-                },
-                zoom: {
-                    enabled: true
-                }
-        },
-        plotOptions: {
-          bar: {
-            horizontal: false,
-            columnWidth: '55%',
-            endingShape: 'rounded'
-
-          },
-        },
-        dataLabels: {
-          enabled: true
-        },
-        stroke: {
-          show: true,
-          width: 2,
-          colors: ['transparent']
-        },
-        xaxis: {
-          categories:@Html.Raw(ClassificationCategory) ,
-        },
-        yaxis: {
-          title: {
-            text: 'Count'
-          }
-        },
-        fill: {
-          opacity: 1
-        },
-
-        tooltip: {
-          y: {
-            //formatter: function (val) {
-            //  return "$ " + val + " thousands"
-            //}
-          }
-        }
-        };
-
-        var chart1 = new ApexCharts(document.querySelector("#chart1"), options1);
-        chart1.render();
-
-
-
-         var options2 = {
-          series:@Html.Raw(DepartmentData),
-          chart: {
-          type: 'line',
-          height: 350,
-                toolbar: {
-                    show: false
-                },
-                zoom: {
-                    enabled: true
-                }
-        },
-        markers: {
-          size: 1
-        },
-        dataLabels: {
-          enabled: true
-        },
-        stroke: {
-         curve: 'smooth'
-        },
-        xaxis: {
-          categories:@Html.Raw(DepartmentField) ,
-        },
-        yaxis: {
-          title: {
-            text: 'Count'
-          }
-        },
-        fill: {
-          opacity: 1
-        },
-
-        tooltip: {
-          y: {
-            //formatter: function (val) {
-            //  return "$ " + val + " thousands"
-            //}
-          }
-        }
-        };
-
-        var chart2 = new ApexCharts(document.querySelector("#chart2"), options2);
-        chart2.render();
+        // Chart2 - By Department (Spline)
+        Highcharts.chart('chart2', {
+            chart: { type: 'spline' },
+            title: { text: '' },
+            xAxis: { categories: @Html.Raw(DepartmentField) },
+            yAxis: { min: 0, title: { text: 'Count' } },
+            plotOptions: { spline: { dataLabels: { enabled: true }, marker: { enabled: true, radius: 3 } } },
+            series: @Html.Raw(DepartmentData)
+        });
 
         $(window).resize(function () {
             drawChart();
-
             drawChart1();
             drawChart2();
         });
         $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
-
-                drawChart();
-
-                drawChart1();
-                drawChart2();
-
+            drawChart();
+            drawChart1();
+            drawChart2();
         });
     </script>
 }

@@ -64,7 +64,7 @@ namespace GRC.Web.Areas.App.Views.Objectives.Components.ObjectiveStats
 
 			return await Task.FromResult((IViewComponentResult)View());
         }
-        public static object[] ApexDataYTD(dynamic chartdata, string Key)
+        public static object[] ChartDataYTD(dynamic chartdata, string Key)
         {
 
             object[] array = new object[chartdata.Count];

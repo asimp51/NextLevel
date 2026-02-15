@@ -196,75 +196,35 @@
             var Activity =$("#PId").val();
             var Risk =$("#Htitle").text();
 
-            debugger
+    // Inherent EL Pie Chart (3D)
     var chartData = @Html.Raw(JsonConvert.SerializeObject(elvList.Select(e => new { name = e.Title, y = e.InherentEL })));
-    var options = { 
-        chart: { 
-            type: 'pie' 
-        }, 
-        series: chartData.map(data => data.y), 
-        labels: chartData.map(data => data.name), 
-        responsive: [{
-            breakpoint: 480, 
-            options: { 
-                chart: {
-                    width: 300 
-                }, 
-                legend: { 
-                    position: 'bottom' 
-                } 
-            } 
-        }]
-    }; 
-    var chart = new ApexCharts(document.querySelector("#pieChart"), options); 
-    chart.render();
+    Highcharts.chart('pieChart', {
+        chart: { type: 'pie', options3d: { enabled: true, alpha: 45, beta: 0 } },
+        title: { text: '' },
+        plotOptions: { pie: { depth: 45, allowPointSelect: true, cursor: 'pointer', dataLabels: { enabled: true, format: '{point.name}: {point.y}' }, showInLegend: true } },
+        legend: { layout: 'horizontal', align: 'center', verticalAlign: 'bottom' },
+        series: [{ name: 'Inherent EL', data: chartData }]
+    });
 
+    // Current EL Pie Chart (3D)
+    var chartData1 = @Html.Raw(JsonConvert.SerializeObject(elvList.Select(e => new { name = e.Title, y = e.CurrentEL })));
+    Highcharts.chart('pieChart1', {
+        chart: { type: 'pie', options3d: { enabled: true, alpha: 45, beta: 0 } },
+        title: { text: '' },
+        plotOptions: { pie: { depth: 45, allowPointSelect: true, cursor: 'pointer', dataLabels: { enabled: true, format: '{point.name}: {point.y}' }, showInLegend: true } },
+        legend: { layout: 'horizontal', align: 'center', verticalAlign: 'bottom' },
+        series: [{ name: 'Current EL', data: chartData1 }]
+    });
 
-
-     var chartData1 = @Html.Raw(JsonConvert.SerializeObject(elvList.Select(e => new { name = e.Title, y = e.CurrentEL })));
-    var options1 = {
-        chart: {
-            type: 'pie'
-        },
-        series: chartData.map(data => data.y),
-        labels: chartData.map(data => data.name),
-        responsive: [{
-            breakpoint: 480,
-            options: {
-                chart: {
-                    width: 300
-                },
-                legend: {
-                    position: 'bottom'
-                }
-            }
-        }]
-    };
-    var chart1 = new ApexCharts(document.querySelector("#pieChart1"), options1); 
-    chart1.render();
-
-
+    // Residual EL Pie Chart (3D)
     var chartData2 = @Html.Raw(JsonConvert.SerializeObject(elvList.Select(e => new { name = e.Title, y = e.ResidualEL })));
-    var options2 = {
-        chart: {
-            type: 'pie'
-        },
-        series: chartData.map(data => data.y),
-        labels: chartData.map(data => data.name),
-        responsive: [{
-            breakpoint: 480,
-            options: {
-                chart: {
-                    width: 300
-                },
-                legend: {
-                    position: 'bottom'
-                }
-            }
-        }]
-    };
-    var chart2 = new ApexCharts(document.querySelector("#pieChart2"), options2);
-    chart2.render();
+    Highcharts.chart('pieChart2', {
+        chart: { type: 'pie', options3d: { enabled: true, alpha: 45, beta: 0 } },
+        title: { text: '' },
+        plotOptions: { pie: { depth: 45, allowPointSelect: true, cursor: 'pointer', dataLabels: { enabled: true, format: '{point.name}: {point.y}' }, showInLegend: true } },
+        legend: { layout: 'horizontal', align: 'center', verticalAlign: 'bottom' },
+        series: [{ name: 'Residual EL', data: chartData2 }]
+    });
 
     // $(window).resize(function () {
     //     drawChart();

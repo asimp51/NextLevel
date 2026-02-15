@@ -93,7 +93,7 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.TodoStats
                             {
                                 var serie = new Serie();
                                 serie.Name = ser.Key;
-                                serie.Data = ApexDataYTD(TodoUserStatus, ser.Key);
+                                serie.Data = ChartDataYTD(TodoUserStatus, ser.Key);
                                 // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
 
                                 series.Add(serie);
@@ -141,7 +141,7 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.TodoStats
                             {
                                 var serie = new Serie();
                                 serie.Name = ser.Key;
-                                serie.Data = ApexDataYTD(TodoUserStatus, ser.Key);
+                                serie.Data = ChartDataYTD(TodoUserStatus, ser.Key);
                                 // var  dat= AuditData.Where(c=> c.Key== ser.Key).Select(c=>c.Value).ToArray();
 
                                 series.Add(serie);
@@ -161,7 +161,7 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.TodoStats
             return await Task.FromResult((IViewComponentResult)View());
         }
 
-        public static object[] ApexDataYTD(dynamic chartdata, string Key)
+        public static object[] ChartDataYTD(dynamic chartdata, string Key)
         {
 
             object[] array = new object[chartdata.Count];
