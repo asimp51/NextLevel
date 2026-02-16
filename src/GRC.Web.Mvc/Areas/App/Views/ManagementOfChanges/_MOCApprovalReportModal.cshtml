@@ -712,9 +712,12 @@
         }
         else if (Model.IsCurrentUserActiveApprover)
         {
-            @{
+           @*  @{
                 bool disableButtons = Model.IsLastApprover && string.IsNullOrEmpty(Model.ManagementOfChange.ImplementeeSignature);
-            }
+            } *@
+
+            bool disableButtons = Model.IsLastApprover && string.IsNullOrEmpty(Model.ManagementOfChange.ImplementeeSignature);
+
             <div>
                 <button type="button" class="btn btn-danger" id="btnRejectMOC" @(disableButtons ? "disabled" : "")>
                     <i class="fa fa-times-circle"></i> @L("Reject")

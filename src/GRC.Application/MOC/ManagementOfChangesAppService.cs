@@ -38,6 +38,7 @@ using GRC.FileStorage;
 using Microsoft.WindowsAzure.Storage.Blob;
 using System.IO;
 using Abp.EntityHistory;
+using Abp.Events.Bus.Entities;
 
 namespace GRC.MOC
 {

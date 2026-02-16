@@ -1,4 +1,5 @@
 using GRC.MOC.Dtos;
+using GRC.MRM.Dtos;
 using GRC.WorkManagement.Dtos;
 using System.Collections.Generic;
 

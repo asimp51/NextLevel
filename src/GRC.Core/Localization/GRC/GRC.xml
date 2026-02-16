@@ -6298,7 +6298,6 @@
 	  <text name="GenerateComprehensiveNC">Generate Comprehensive NC Statement</text>
 	  <text name="FreeTextField">Free Text field (The audit scope includes factors such as locations, functions, activities and processes to be audited, as well as the time period covered by the audit)</text>
 	  <text name="Excel">Excel</text>
-	  <text name="AddNotes">Add Notes</text>
 	  <text name="EditNotes">Edit Notes</text>
 	  <text name="AddAgendaItem">Add Agenda Item</text>
 	  <text name="ReviewYourSignature">Review your signature</text>

@@ -9927,7 +9927,7 @@
 		<text name="ResumeTimer">استئناف المؤقت</text>
 		<text name="StopTimer">إيقاف المؤقت</text>
 		<text name="ResetTimer">إعادة تعيين المؤقت</text>
-		<text name="AddNotes">إضافة ملاحظات</text>
+		
 		<text name="EditNotes">تعديل الملاحظات</text>
 		<text name="AddAgendaItem">إضافة بند إلى جدول الأعمال</text>
 		<text name="ReviewYourSignature">مراجعة توقيعك</text>
