@@ -6,7 +6,17 @@
       "Bash(dotnet clean:*)",
       "WebSearch",
       "WebFetch(domain:support.simplekpi.com)",
-      "WebFetch(domain:www.simplekpi.com)"
+      "WebFetch(domain:www.simplekpi.com)",
+      "WebFetch(domain:apexcharts.com)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:www.highcharts.com)",
+      "WebFetch(domain:www.theopenlane.io)",
+      "WebFetch(domain:trycomp.ai)",
+      "Bash(gh api:*)",
+      "WebFetch(domain:docs.theopenlane.io)",
+      "WebFetch(domain:roadmap.trycomp.ai)",
+      "WebFetch(domain:www.crunchbase.com)",
+      "WebFetch(domain:comp-ai.tenereteam.com)"
     ],
     "deny": [],
     "ask": []

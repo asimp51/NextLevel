@@ -20,12 +20,6 @@
     --moc-transition: all 0.3s ease;
 }
 
-/* Modal Fullscreen */
-.view-moc-modal .modal-dialog {
-    max-width: 95%;
-    margin: 1.75rem auto;
-}
-
 .view-moc-modal .modal-content {
     border-radius: 10px;
     border: none;

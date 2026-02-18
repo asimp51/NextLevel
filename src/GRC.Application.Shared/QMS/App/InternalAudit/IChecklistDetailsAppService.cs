@@ -19,6 +19,8 @@ namespace GRC.QMS.App.InternalAudit
         Task<GetChecklistDetailForViewDto> GetChecklistDetailForView(int id);
         Task<string> UploadDocument(IFormFile files, string documentFolder);
 
+        Task<string> UploadTemplateImage(string base64Data, int? checklistId, string imageType);
+
         Task<GetChecklistDetailForEditOutput> GetChecklistDetailForEdit(EntityDto input);
 
 		Task CreateOrEdit(CreateOrEditChecklistDetailDto input);

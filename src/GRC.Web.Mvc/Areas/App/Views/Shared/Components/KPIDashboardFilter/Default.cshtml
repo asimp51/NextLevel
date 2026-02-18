@@ -113,15 +113,15 @@
     .inline-settings-panel .color-picker-group label { font-size: 11px; margin-bottom: 0; margin-right: 6px; min-width: 50px; }
     .inline-settings-panel .color-picker-group input[type="color"] { width: 28px; height: 22px; padding: 1px; border: 1px solid #ced4da; border-radius: 3px; cursor: pointer; }
     .display-opts-label { font-size: 11px; font-weight: 600; color: #666; margin-bottom: 4px; display: block; }
-    .inline-settings-panel .card { border: 1px solid #e0e0e0; margin-bottom: 4px; }
+    .inline-settings-panel .card { border: 1px solid #e0e0e0; margin-bottom: 0; border-radius: 0; }
+    .inline-settings-panel .card + .card { border-top: none; }
+    .inline-settings-panel .card:first-child { border-radius: 4px 4px 0 0; }
+    .inline-settings-panel .card:last-child { border-radius: 0 0 4px 4px; }
     .inline-settings-panel .card-header { padding: 0; background: #f8f9fa; }
     .inline-settings-panel .card-body { padding: 8px 12px; }
-    /* Date filter collapsible card */
-    .date-filter-card { border: 1px solid #e0e0e0; border-radius: 4px; }
-    .date-filter-card .card-header { padding: 0; background: #f8f9fa; border-bottom: 1px solid #e0e0e0; }
-    .date-filter-card .card-title { font-size: 12px; font-weight: 600; color: #555; text-decoration: none; }
-    .date-filter-card .card-body { padding: 8px 12px; }
-    .date-filter-card .form-label { display: none; } /* hide "Select a Date range" label since card header says it */
+    /* Date filter card - label hidden since card header shows "Date Range" */
+    .date-filter-card .form-label { display: none; }
+    .inline-settings-panel .card-title { font-size: 12px; font-weight: 600; color: #555; text-decoration: none; }
 </style>
 @{
     Func<dynamic, object> DisplayOptionsToggles = @<text>
@@ -136,50 +136,72 @@
             </div>
             <div class="mt-2">
                 <span class="display-opts-label">Show</span>
-                <div class="custom-control custom-switch mb-1">
-                    <input type="checkbox" class="custom-control-input display-opt" id="opt-showTarget-@item" checked>
-                    <label class="custom-control-label small" for="opt-showTarget-@item">Target</label>
-                </div>
-                <div class="custom-control custom-switch mb-1">
-                    <input type="checkbox" class="custom-control-input display-opt" id="opt-showAverage-@item" checked>
-                    <label class="custom-control-label small" for="opt-showAverage-@item">Average</label>
-                </div>
-                <div class="custom-control custom-switch mb-1">
-                    <input type="checkbox" class="custom-control-input display-opt" id="opt-showValues-@item">
-                    <label class="custom-control-label small" for="opt-showValues-@item">Values on graph</label>
-                </div>
-                <div class="custom-control custom-switch mb-1">
-                    <input type="checkbox" class="custom-control-input display-opt" id="opt-showCumulative-@item">
-                    <label class="custom-control-label small" for="opt-showCumulative-@item">Cumulative</label>
-                </div>
-                <div class="custom-control custom-switch mb-1">
-                    <input type="checkbox" class="custom-control-input display-opt" id="opt-hideEmpty-@item">
-                    <label class="custom-control-label small" for="opt-hideEmpty-@item">Hide empty dates</label>
-                </div>
-                <div class="custom-control custom-switch mb-1">
-                    <input type="checkbox" class="custom-control-input display-opt" id="opt-invertGraph-@item">
-                    <label class="custom-control-label small" for="opt-invertGraph-@item">Invert graph</label>
-                </div>
-                <div class="custom-control custom-switch mb-1">
-                    <input type="checkbox" class="custom-control-input display-opt" id="opt-sameYAxis-@item">
-                    <label class="custom-control-label small" for="opt-sameYAxis-@item">Same Y axis</label>
-                </div>
-                <div class="custom-control custom-switch mb-1">
-                    <input type="checkbox" class="custom-control-input display-opt" id="opt-reduceYRange-@item">
-                    <label class="custom-control-label small" for="opt-reduceYRange-@item">Reduce Y range</label>
-                </div>
-                <div class="custom-control custom-switch mb-1">
-                    <input type="checkbox" class="custom-control-input display-opt" id="opt-showNotes-@item">
-                    <label class="custom-control-label small" for="opt-showNotes-@item">Show notes</label>
-                </div>
-                <div class="custom-control custom-switch mb-1">
-                    <input type="checkbox" class="custom-control-input display-opt" id="opt-darkMode-@item">
-                    <label class="custom-control-label small" for="opt-darkMode-@item">Dark mode</label>
-                </div>
-                <div class="enable-3d-section" style="display:none">
-                    <div class="custom-control custom-switch mb-1">
-                        <input type="checkbox" class="custom-control-input display-opt" id="opt-enable3D-@item">
-                        <label class="custom-control-label small" for="opt-enable3D-@item">3D Effect</label>
+                <div class="row no-gutters">
+                    <div class="col-3">
+                        <div class="custom-control custom-switch mb-1">
+                            <input type="checkbox" class="custom-control-input display-opt" id="opt-showTarget-@item" checked>
+                            <label class="custom-control-label small" for="opt-showTarget-@item">Target</label>
+                        </div>
+                    </div>
+                    <div class="col-3">
+                        <div class="custom-control custom-switch mb-1">
+                            <input type="checkbox" class="custom-control-input display-opt" id="opt-showAverage-@item" checked>
+                            <label class="custom-control-label small" for="opt-showAverage-@item">Average</label>
+                        </div>
+                    </div>
+                    <div class="col-3">
+                        <div class="custom-control custom-switch mb-1">
+                            <input type="checkbox" class="custom-control-input display-opt" id="opt-showValues-@item">
+                            <label class="custom-control-label small" for="opt-showValues-@item">Values on graph</label>
+                        </div>
+                    </div>
+                    <div class="col-3">
+                        <div class="custom-control custom-switch mb-1">
+                            <input type="checkbox" class="custom-control-input display-opt" id="opt-showCumulative-@item">
+                            <label class="custom-control-label small" for="opt-showCumulative-@item">Cumulative</label>
+                        </div>
+                    </div>
+                    <div class="col-3">
+                        <div class="custom-control custom-switch mb-1">
+                            <input type="checkbox" class="custom-control-input display-opt" id="opt-hideEmpty-@item">
+                            <label class="custom-control-label small" for="opt-hideEmpty-@item">Hide empty dates</label>
+                        </div>
+                    </div>
+                    <div class="col-3">
+                        <div class="custom-control custom-switch mb-1">
+                            <input type="checkbox" class="custom-control-input display-opt" id="opt-invertGraph-@item">
+                            <label class="custom-control-label small" for="opt-invertGraph-@item">Invert graph</label>
+                        </div>
+                    </div>
+                    <div class="col-3">
+                        <div class="custom-control custom-switch mb-1">
+                            <input type="checkbox" class="custom-control-input display-opt" id="opt-sameYAxis-@item">
+                            <label class="custom-control-label small" for="opt-sameYAxis-@item">Same Y axis</label>
+                        </div>
+                    </div>
+                    <div class="col-3">
+                        <div class="custom-control custom-switch mb-1">
+                            <input type="checkbox" class="custom-control-input display-opt" id="opt-reduceYRange-@item">
+                            <label class="custom-control-label small" for="opt-reduceYRange-@item">Reduce Y range</label>
+                        </div>
+                    </div>
+                    <div class="col-3">
+                        <div class="custom-control custom-switch mb-1">
+                            <input type="checkbox" class="custom-control-input display-opt" id="opt-showNotes-@item">
+                            <label class="custom-control-label small" for="opt-showNotes-@item">Show notes</label>
+                        </div>
+                    </div>
+                    <div class="col-3">
+                        <div class="custom-control custom-switch mb-1">
+                            <input type="checkbox" class="custom-control-input display-opt" id="opt-darkMode-@item">
+                            <label class="custom-control-label small" for="opt-darkMode-@item">Dark mode</label>
+                        </div>
+                    </div>
+                    <div class="col-3 enable-3d-section" style="display:none">
+                        <div class="custom-control custom-switch mb-1">
+                            <input type="checkbox" class="custom-control-input display-opt" id="opt-enable3D-@item">
+                            <label class="custom-control-label small" for="opt-enable3D-@item">3D Effect</label>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -993,23 +1015,25 @@
                 }
                 $chat.remove();
             }
-            // Wrap date range inputs in a collapsible card (using wrap to preserve flatpickr instances)
+            // Wrap date range inputs in a collapsible card and move into accordion as first card
             var $dateCol = $collapse.find('.Fdp').closest('.col-md-12');
-            if ($dateCol.length) {
+            var $accordion = $collapse.find('.inline-settings-panel');
+            if ($dateCol.length && $accordion.length) {
                 var $fg = $dateCol.find('.form-group').first();
                 if ($fg.length) {
                     $fg.wrap(
-                        '<div class="card date-filter-card mb-2">' +
+                        '<div class="card date-filter-card">' +
                             '<div id="dateFilter-@(Model.WidgetId)" class="collapse">' +
                                 '<div class="card-body p-3"></div>' +
                             '</div>' +
                         '</div>'
                     );
-                    $dateCol.find('.date-filter-card').prepend(
-                        '<div class="card-header p-0">' +
-                            '<a href="javascript:void(0);" class="card-title px-3 py-2 collapsed d-flex align-items-center" ' +
+                    var $card = $dateCol.find('.date-filter-card');
+                    $card.prepend(
+                        '<div class="card-header">' +
+                            '<a href="javascript:void(0);" class="card-title px-3 py-2 collapsed" ' +
                                 'data-toggle="collapse" data-target="#dateFilter-@(Model.WidgetId)" aria-expanded="false">' +
-                                '<i class="fal fa-calendar-alt mr-2"></i> Date Range' +
+                                '@L("DateRange")' +
                                 '<span class="ml-auto">' +
                                     '<span class="collapsed-reveal"><i class="fal fa-minus fs-xl"></i></span>' +
                                     '<span class="collapsed-hidden"><i class="fal fa-plus fs-xl"></i></span>' +
@@ -1017,6 +1041,10 @@
                             '</a>' +
                         '</div>'
                     );
+                    // Move date range card inside accordion as first card
+                    $accordion.prepend($card);
+                    // Remove empty col wrapper
+                    $dateCol.remove();
                 }
             }
             // Set initial panel visibility based on chart type

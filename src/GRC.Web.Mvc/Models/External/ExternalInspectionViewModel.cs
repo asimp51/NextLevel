@@ -34,6 +34,12 @@ namespace GRC.Web.Models.External
         public string Message { get; set; }
         public DateTime? DueDate { get; set; }
 
+        // Question-level external access
+        public bool IsQuestionLevel { get; set; }
+        public string QuestionId { get; set; }
+        public string QuestionText { get; set; }
+        public int? VendorId { get; set; }
+
         // Logo for tenant
         public int? TenantId { get; set; }
         public int? LogoId { get; set; }

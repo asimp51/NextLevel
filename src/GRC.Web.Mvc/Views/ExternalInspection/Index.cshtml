@@ -48,7 +48,14 @@
             <div class="col-md-8">
                 <h2><i class="fas fa-hand-sparkles mr-2"></i> Welcome, @Model.VendorName!</h2>
                 <p class="text-muted mb-2">
-                    You have been invited to respond to a Non-Conformity finding from
+                    @if (Model.IsQuestionLevel)
+                    {
+                        @:You have been invited to respond to an inspection question from
+                    }
+                    else
+                    {
+                        @:You have been invited to respond to a Non-Conformity finding from
+                    }
                     <strong>@Model.InspectionTitle</strong>
                 </p>
                 @if (!string.IsNullOrEmpty(Model.Message))
@@ -75,20 +82,39 @@
         </div>
     </div>
 
-    <!-- NC Info Card -->
-    <div class="nc-info-card">
-        <div class="nc-header">
-            <div>
-                <span class="nc-id"><i class="fas fa-hashtag mr-1"></i> NC ID: @Model.NcId</span>
-                <h4 class="mt-1 mb-0">Non-Conformity Details</h4>
+    @if (Model.IsQuestionLevel)
+    {
+        <!-- Question Info Card (question-level external access) -->
+        <div class="nc-info-card">
+            <div class="nc-header">
+                <div>
+                    <span class="nc-id"><i class="fas fa-question-circle mr-1"></i> Inspection Question</span>
+                    <h4 class="mt-1 mb-0">Question Details</h4>
+                </div>
             </div>
-            <span class="nc-status @Model.NcStatus?.ToLower()">@Model.NcStatus</span>
+            @if (!string.IsNullOrEmpty(Model.QuestionText))
+            {
+                <p class="text-muted mb-0">@Model.QuestionText</p>
+            }
         </div>
-        @if (!string.IsNullOrEmpty(Model.NcDescription))
-        {
-            <p class="text-muted mb-0">@Model.NcDescription</p>
-        }
-    </div>
+    }
+    else
+    {
+        <!-- NC Info Card (NC-level external access) -->
+        <div class="nc-info-card">
+            <div class="nc-header">
+                <div>
+                    <span class="nc-id"><i class="fas fa-hashtag mr-1"></i> NC ID: @Model.NcId</span>
+                    <h4 class="mt-1 mb-0">Non-Conformity Details</h4>
+                </div>
+                <span class="nc-status @Model.NcStatus?.ToLower()">@Model.NcStatus</span>
+            </div>
+            @if (!string.IsNullOrEmpty(Model.NcDescription))
+            {
+                <p class="text-muted mb-0">@Model.NcDescription</p>
+            }
+        </div>
+    }
 
     <!-- Content Tabs -->
     <div class="content-card">
@@ -98,12 +124,15 @@
                     <i class="fas fa-comments"></i> Communication
                 </a>
             </li>
-            <li class="nav-item">
-                <a class="nav-link" id="documents-tab" data-toggle="tab" href="#documents" role="tab">
-                    <i class="fas fa-folder-open"></i> Document Vault
-                </a>
-            </li>
-            @if (Model.RequiresRootCause)
+            @if (!Model.IsQuestionLevel)
+            {
+                <li class="nav-item">
+                    <a class="nav-link" id="documents-tab" data-toggle="tab" href="#documents" role="tab">
+                        <i class="fas fa-folder-open"></i> Document Vault
+                    </a>
+                </li>
+            }
+            @if (Model.RequiresRootCause && !Model.IsQuestionLevel)
             {
                 <li class="nav-item">
                     <a class="nav-link" id="rootcause-tab" data-toggle="tab" href="#rootcause" role="tab">
@@ -279,6 +308,9 @@
 <input type="hidden" id="accessToken" value="@Model.AccessToken" />
 <input type="hidden" id="inspectionId" value="@Model.InspectionId" />
 <input type="hidden" id="ncId" value="@Model.NcId" />
+<input type="hidden" id="isQuestionLevel" value="@Model.IsQuestionLevel.ToString().ToLower()" />
+<input type="hidden" id="questionId" value="@Model.QuestionId" />
+<input type="hidden" id="vendorId" value="@Model.VendorId" />
 
 @section Scripts {
     <script>

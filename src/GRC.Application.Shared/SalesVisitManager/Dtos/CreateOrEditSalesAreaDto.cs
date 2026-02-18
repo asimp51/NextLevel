@@ -14,5 +14,7 @@ namespace GRC.SalesVisitManager.Dtos
 
         public bool IsActive { get; set; }
 
+        public int? CountryId { get; set; }
+
     }
 }

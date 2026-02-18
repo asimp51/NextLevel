@@ -71,5 +71,8 @@ namespace GRC.MOC
         Task<List<TodolistDto>> GetMOCTasks(int mocId);
         Task<bool> HasOpenTasks(int mocId);
         Task ValidateMOCCanBeClosed(int mocId);
+
+        // Find existing MOC by document RecordId
+        Task<int?> GetMOCIdByDocumentRecordId(int recordId);
     }
 }

@@ -210,6 +210,57 @@ namespace GRC.QMS.App.InternalAudit
             return URL;
         }
 
+        /// <summary>
+        /// Upload a template image (logo or template image) to Azure Blob Storage.
+        /// Accepts base64 image data and returns the blob URL.
+        /// </summary>
+        public async Task<string> UploadTemplateImage(string base64Data, int? checklistId, string imageType)
+        {
+            if (string.IsNullOrEmpty(base64Data))
+                return string.Empty;
+
+            // Strip data URL prefix if present (e.g., "data:image/png;base64,")
+            var base64Content = base64Data;
+            var contentType = "image/png";
+            if (base64Data.Contains(","))
+            {
+                var parts = base64Data.Split(',');
+                base64Content = parts[1];
+                // Extract content type from "data:image/png;base64"
+                if (parts[0].Contains(":") && parts[0].Contains(";"))
+                {
+                    contentType = parts[0].Split(':')[1].Split(';')[0];
+                }
+            }
+
+            var fileBytes = Convert.FromBase64String(base64Content);
+
+            // Determine file extension from content type
+            var extension = ".png";
+            if (contentType.Contains("jpeg") || contentType.Contains("jpg")) extension = ".jpg";
+            else if (contentType.Contains("gif")) extension = ".gif";
+            else if (contentType.Contains("webp")) extension = ".webp";
+
+            // Build storage path
+            var folder = "checklist-templates";
+            var fileName = imageType ?? "template-image"; // "template-image" or "report-logo"
+            var blobPath = $"{folder}/{AbpSession.TenantId}/{checklistId ?? 0}/{fileName}{extension}";
+
+            // Upload to blob storage
+            var container = await _blobMethods.SetUpContainer();
+
+            var metaData = new Dictionary<string, string>
+            {
+                { "MediaType", contentType },
+                { "TenantId", AbpSession.TenantId.ToString() },
+                { "UserId", AbpSession.UserId.ToString() },
+                { "ImageType", imageType ?? "template-image" },
+                { "DocumentFolder", folder }
+            };
+
+            var blob = await _blobMethods.UploadFromByteArray(fileBytes, blobPath, contentType, metaData, "no-cache");
+            return blob.Uri.ToString();
+        }
 
         [AbpAuthorize(AppPermissions.Pages_ChecklistDetails_Edit)]
 		 public async Task<GetChecklistDetailForEditOutput> GetChecklistDetailForEdit(EntityDto input)

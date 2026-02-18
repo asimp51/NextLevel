@@ -23,11 +23,13 @@ namespace GRC.SalesVisitManager
     public class SalesTeamsAppService : GRCAppServiceBase, ISalesTeamsAppService
     {
         private readonly IRepository<SalesTeam> _salesTeamRepository;
+        private readonly IRepository<SalesTeamMember> _salesTeamMemberRepository;
         private readonly IRepository<User, long> _lookup_userRepository;
 
-        public SalesTeamsAppService(IRepository<SalesTeam> salesTeamRepository, IRepository<User, long> lookup_userRepository)
+        public SalesTeamsAppService(IRepository<SalesTeam> salesTeamRepository, IRepository<SalesTeamMember> salesTeamMemberRepository, IRepository<User, long> lookup_userRepository)
         {
             _salesTeamRepository = salesTeamRepository;
+            _salesTeamMemberRepository = salesTeamMemberRepository;
             _lookup_userRepository = lookup_userRepository;
 
         }
@@ -104,6 +106,12 @@ namespace GRC.SalesVisitManager
                 output.UserName = _lookupUser?.Name?.ToString();
             }
 
+            // Load member IDs
+            output.SalesTeam.MemberUserIds = await _salesTeamMemberRepository.GetAll()
+                .Where(m => m.SalesTeamId == input.Id)
+                .Select(m => m.UserId)
+                .ToListAsync();
+
             return output;
         }
 
@@ -129,8 +137,22 @@ namespace GRC.SalesVisitManager
                 salesTeam.TenantId = (int?)AbpSession.TenantId;
             }
 
-            await _salesTeamRepository.InsertAsync(salesTeam);
+            var teamId = await _salesTeamRepository.InsertAndGetIdAsync(salesTeam);
 
+            // Create team members if Team mode
+            if (input.IsTeam && input.MemberUserIds != null)
+            {
+                foreach (var userId in input.MemberUserIds)
+                {
+                    await _salesTeamMemberRepository.InsertAsync(new SalesTeamMember
+                    {
+                        SalesTeamId = teamId,
+                        UserId = userId,
+                        Role = "Member",
+                        TenantId = AbpSession.TenantId.HasValue ? (int?)AbpSession.TenantId.Value : null
+                    });
+                }
+            }
         }
 
         [AbpAuthorize(AppPermissions.Pages_SalesTeams_Edit)]
@@ -139,6 +161,34 @@ namespace GRC.SalesVisitManager
             var salesTeam = await _salesTeamRepository.FirstOrDefaultAsync((int)input.Id);
             ObjectMapper.Map(input, salesTeam);
 
+            // Update team members
+            if (input.MemberUserIds != null)
+            {
+                // Delete existing members
+                var existingMembers = await _salesTeamMemberRepository.GetAll()
+                    .Where(m => m.SalesTeamId == input.Id)
+                    .ToListAsync();
+
+                foreach (var member in existingMembers)
+                {
+                    await _salesTeamMemberRepository.DeleteAsync(member);
+                }
+
+                // Re-create members if Team mode
+                if (input.IsTeam)
+                {
+                    foreach (var userId in input.MemberUserIds)
+                    {
+                        await _salesTeamMemberRepository.InsertAsync(new SalesTeamMember
+                        {
+                            SalesTeamId = (int)input.Id,
+                            UserId = userId,
+                            Role = "Member",
+                            TenantId = AbpSession.TenantId.HasValue ? (int?)AbpSession.TenantId.Value : null
+                        });
+                    }
+                }
+            }
         }
 
         [AbpAuthorize(AppPermissions.Pages_SalesTeams_Delete)]

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using GRC.LookUps;
+using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Abp.Domain.Entities.Auditing;
@@ -19,6 +20,11 @@ namespace GRC.SalesVisitManager
         public virtual string Description { get; set; }
 
         public virtual bool IsActive { get; set; }
+
+        public virtual int? CountryId { get; set; }
+
+        [ForeignKey("CountryId")]
+        public Country CountryFk { get; set; }
 
     }
 }

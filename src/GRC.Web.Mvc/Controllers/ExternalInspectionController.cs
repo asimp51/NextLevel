@@ -54,11 +54,20 @@ namespace GRC.Web.Controllers
                     NcId = result.NcId,
                     VendorName = result.VendorName,
                     ExpiresAt = result.ExpiresAt,
-                    RequiresRootCause = result.RequiresRootCause
+                    RequiresRootCause = result.RequiresRootCause,
+                    IsQuestionLevel = result.IsQuestionLevel,
+                    QuestionId = result.QuestionId,
+                    QuestionText = result.QuestionText,
+                    VendorId = result.VendorId
                 };
 
-                // Map Non-Conformity details
-                if (result.NonConformity != null)
+                // Question-level external access
+                if (result.IsQuestionLevel)
+                {
+                    viewModel.Message = result.Message;
+                }
+                // NC-level external access (existing flow)
+                else if (result.NonConformity != null)
                 {
                     viewModel.NcDescription = result.NonConformity.Description;
                     viewModel.NcStatus = result.NonConformity.Status.ToString();
@@ -138,14 +147,31 @@ namespace GRC.Web.Controllers
                     return Json(new { success = false, message = result.ErrorMessage });
                 }
 
-                await _inspectionsAppService.AddCommunication(new AddCommunicationInput
+                if (result.IsQuestionLevel)
                 {
-                    InspectionId = result.InspectionId,
-                    NcId = result.NcId,
-                    Message = input.Message,
-                    IsExternal = true,
-                    ExternalUserName = result.VendorName
-                });
+                    // Question-level communication tagged with vendorId
+                    await _inspectionsAppService.AddCommunication(new AddCommunicationInput
+                    {
+                        InspectionId = result.InspectionId,
+                        QuestionId = result.QuestionId,
+                        Message = input.Message,
+                        IsExternal = true,
+                        ExternalUserName = result.VendorName,
+                        VendorId = result.VendorId
+                    });
+                }
+                else
+                {
+                    // NC-level communication (existing flow)
+                    await _inspectionsAppService.AddCommunication(new AddCommunicationInput
+                    {
+                        InspectionId = result.InspectionId,
+                        NcId = result.NcId,
+                        Message = input.Message,
+                        IsExternal = true,
+                        ExternalUserName = result.VendorName
+                    });
+                }
 
                 return Json(new { success = true, message = L("MessageSentSuccessfully") });
             }
@@ -244,8 +270,18 @@ namespace GRC.Web.Controllers
                     return Json(new { success = false, message = result.ErrorMessage });
                 }
 
-                var communications = await _inspectionsAppService.GetNcCommunications(result.InspectionId, result.NcId);
-                return Json(new { success = true, data = communications });
+                if (result.IsQuestionLevel)
+                {
+                    // Question-level: get only this vendor's communications
+                    var communications = await _inspectionsAppService.GetQuestionCommunicationsForVendor(
+                        result.InspectionId, result.QuestionId, result.VendorId ?? 0);
+                    return Json(new { success = true, data = communications });
+                }
+                else
+                {
+                    var communications = await _inspectionsAppService.GetNcCommunications(result.InspectionId, result.NcId);
+                    return Json(new { success = true, data = communications });
+                }
             }
             catch (Exception ex)
             {

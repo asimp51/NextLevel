@@ -189,35 +189,34 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskActivity
             else if(IsTree)
             {
                 var getRiskActivityForViewDto1 = await _risksAppService.RiskRegister(new int[] { (int)RiskId });
-                Parent pr = new Parent();
+                // Build flat array for Highcharts treegraph: [{id, parent, name, level}]
+                var nodes = new List<TreeNode>();
+                int nodeId = 0;
 
                 foreach (var itm in getRiskActivityForViewDto1.Risks)
                 {
-                    pr.name = itm.Title;
-                    pr.children = new List<Parent>();
+                    var riskNodeId = "r_" + (nodeId++);
+                    nodes.Add(new TreeNode { id = riskNodeId, parent = "", name = itm.Title ?? "", level = 0 });
+
                     foreach (var itm1 in itm.RiskActivities)
                     {
-                        Parent ac = new Parent();
-                        ac.name = itm1.Activity;
-                        pr.children.Add(ac);
-                        ac.children = new List<Parent>();
+                        var actNodeId = "a_" + (nodeId++);
+                        nodes.Add(new TreeNode { id = actNodeId, parent = riskNodeId, name = itm1.Activity ?? "", level = 1 });
+
                         foreach (var itm2 in itm1.RiskHazards)
                         {
-                            Parent rh = new Parent();
-                            rh.name = itm2.Description;
-                            ac.children.Add(rh);
-                            rh.children = new List<Parent>();
+                            var hazNodeId = "h_" + (nodeId++);
+                            nodes.Add(new TreeNode { id = hazNodeId, parent = actNodeId, name = itm2.Description ?? "", level = 2 });
+
                             foreach (var itm3 in itm2.RiskControls)
                             {
-                                Parent rc = new Parent();
-                                rc.name = itm3.Description;
-                                rh.children.Add(rc);
+                                var ctrlNodeId = "c_" + (nodeId++);
+                                nodes.Add(new TreeNode { id = ctrlNodeId, parent = hazNodeId, name = itm3.Description ?? "", level = 3 });
                             }
                         }
                     }
-
                 }
-                ViewBag.Json = JsonConvert.SerializeObject(pr, Formatting.Indented);
+                ViewBag.Json = JsonConvert.SerializeObject(nodes, Formatting.Indented);
             }
             
             else
@@ -238,10 +237,16 @@ namespace GRC.Web.Areas.App.Views.Shared.Components.RiskActivity
         }
         public class Parent
         {
-
             public string name { get; set; }
             public List<Parent> children { get; set; }
+        }
 
+        public class TreeNode
+        {
+            public string id { get; set; }
+            public string parent { get; set; }
+            public string name { get; set; }
+            public int level { get; set; }
         }
     }
 }

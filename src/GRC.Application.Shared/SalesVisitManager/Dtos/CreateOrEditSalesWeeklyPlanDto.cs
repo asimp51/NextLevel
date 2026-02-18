@@ -19,9 +19,15 @@ namespace GRC.SalesVisitManager.Dtos
 
         public int? Status { get; set; }
 
+        public string PlanName { get; set; }
+
         public string Notes { get; set; }
 
+        public string FilterContext { get; set; }
+
         public long? UserId { get; set; }
+
+        public int? SalesTeamId { get; set; }
 
     }
 }

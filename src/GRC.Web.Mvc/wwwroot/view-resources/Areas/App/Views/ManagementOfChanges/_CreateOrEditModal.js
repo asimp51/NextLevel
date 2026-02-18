@@ -1434,9 +1434,9 @@
             
             
             if(moduleId == "6") {
-                debugger
-                $("#typeOfChangeId").text("Document Change").trigger('change');
-                $("#typeOfChangeId").prop("disabled", true);
+                // When opened from DMS, make Type of Change and Document read-only
+                $("#ManagementOfChange_TypeOfChangeId").prop("disabled", true);
+                $("#ManagementOfChange_DocumentManagementId").prop("disabled", true);
             }
             // Initialize AuditReportScroll
             $('#AuditReportScroll').slimScroll({
@@ -1929,7 +1929,11 @@
             $("#ManagementOfChangeInformationsForm").submit(function (e) {
             e.preventDefault();
                 e.stopImmediatePropagation();
-                $("#typeOfChangeId").prop("disabled", false);
+                // Re-enable disabled fields so their values get serialized
+                $("#ManagementOfChange_TypeOfChangeId").prop("disabled", false);
+                $("#ManagementOfChange_DocumentManagementId").prop("disabled", false);
+                $("#ManagementOfChange_ImplementationStatus").prop("disabled", false);
+                $("#ManagementOfChange_ActualImplementationStartDate").prop("disabled", false);
 
             if (!_$managementOfChangeInformationForm.valid()) {
                 return;
@@ -1954,6 +1958,16 @@
                 managementOfChange.CostItemsJson = $('#ManagementOfChange_CostItemsJson').val() || '[]';
                 managementOfChange.TrainingItemsJson = $('#ManagementOfChange_TrainingItemsJson').val() || '[]';
                 managementOfChange.ImpactItemsJson = $('#ManagementOfChange_ImpactItemsJson').val() || '[]';
+
+                // If Type of Change is "Document Change", set RecordId and ModuleId
+                var selectedTypeText = $('#ManagementOfChange_TypeOfChangeId option:selected').text().toLowerCase();
+                if (selectedTypeText.includes('document')) {
+                    var docId = $('#ManagementOfChange_DocumentManagementId').val();
+                    if (docId) {
+                        managementOfChange.RecordId = parseInt(docId);
+                        managementOfChange.ModuleId = 6; // Document module
+                    }
+                }
 
                 _modalManager.setBusy(true);
 
@@ -2035,7 +2049,7 @@
             // Listen for MOC approval event to show post-approval tabs
             abp.event.on('app.moc.approved', function () {
                 showPostApprovalTabs();
-                $('#ManagementOfChange_IsApproved').val('1');
+                $('#ManagementOfChange_IsApproved').val('2');
             });
 
             return false;
@@ -3224,8 +3238,8 @@
                     loadMOCWorkflowVisualizer(pfId, flowType);
                 }
 
-                // Show Implementation and MOC Tasks tabs if MOC is approved
-                if (isApproved === 1) {
+                // Show Implementation and MOC Tasks tabs if MOC is approved (2=Approved, 4=Implemented)
+                if (isApproved >= 2) {
                     $('#implementation-tab-item').show();
                     $('#tasks-tab-item').show();
                 }

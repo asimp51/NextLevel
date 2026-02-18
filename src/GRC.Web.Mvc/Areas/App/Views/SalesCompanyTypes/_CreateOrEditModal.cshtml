@@ -462,14 +462,11 @@
                 
 				
 								<div class="form-group">
-									<label for="SalesCompanyType_Name">@L("Name")</label>
+									<label for="SalesCompanyType_Name">@L("BusinessSector")</label>
 									<input class="form-control" id="SalesCompanyType_Name" value="@Model.SalesCompanyType.Name" type="text" name="name"  required    />
 								</div>
 					
-								<div class="form-group">
-									<label for="SalesCompanyType_Description">@L("Description")</label>
-									<input class="form-control" id="SalesCompanyType_Description" value="@Model.SalesCompanyType.Description" type="text" name="description"     />
-								</div>
+								<input type="hidden" id="SalesCompanyType_Description" value="@Model.SalesCompanyType.Description" name="description" />
 					
 								<div class="m-checkbox-list">
 									<label for="SalesCompanyType_IsActive" class="kt-checkbox">

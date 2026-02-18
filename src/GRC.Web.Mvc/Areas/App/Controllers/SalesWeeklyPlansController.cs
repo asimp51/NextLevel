@@ -24,11 +24,16 @@ namespace GRC.Web.Areas.App.Controllers
 
         }
 
-        public ActionResult Index()
+        public async Task<ActionResult> Index()
         {
             var model = new SalesWeeklyPlansViewModel
             {
-                FilterText = ""
+                FilterText = "",
+                SalesPersonsList = await _salesWeeklyPlansAppService.GetSalesPersonsDropdown(),
+                SalesTeamsList = await _salesWeeklyPlansAppService.GetSalesTeamsDropdown(),
+                AllSalesTeamsList = await _salesWeeklyPlansAppService.GetAllSalesTeamsDropdown(),
+                SalesAreaList = await _salesWeeklyPlansAppService.GetAllSalesAreaForTableDropdown(),
+                BusinessSectorList = await _salesWeeklyPlansAppService.GetAllSalesCompanyTypeForTableDropdown()
             };
 
             return View(model);

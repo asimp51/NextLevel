@@ -1,189 +1,696 @@
-﻿@using GRC.Authorization
+@using GRC.Authorization
 @using GRC.Web.Areas.App.Models.SalesWeeklyPlans
 @using GRC.Web.Areas.App.Startup
 @model SalesWeeklyPlansViewModel
 @{
     ViewBag.CurrentPageName = AppPageNames.Common.SalesWeeklyPlans;
 }
+@section Styles
+{
+    <link rel="stylesheet" href="~/lib/leaflet/leaflet.css" />
+    <link rel="stylesheet" href="~/lib/leaflet/leaflet-routing-machine.css" />
+}
 @section Scripts
 {
+    <script src="~/lib/leaflet/leaflet.js"></script>
+    <script src="~/lib/leaflet/leaflet-routing-machine.min.js"></script>
+    <script src="~/lib/leaflet/Sortable.min.js"></script>
     <script abp-src="/view-resources/Areas/App/Views/SalesWeeklyPlans/Index.js" asp-append-version="true"></script>
 }
 <style>
-    .div-wrapper {
-        background: white;
-        overflow: hidden;
-        margin-bottom: 30px;
+    /* ── Page Layout ── */
+    .plan-page-container {
+        display: flex;
+        gap: 20px;
+        min-height: calc(100vh - 250px);
     }
 
-    .div-content {
-        padding: 10px 0px;
+    /* ── Filter Section ── */
+    .filter-section {
+        background: white;
+        padding: 20px;
+        margin-bottom: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .cascading-section {
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 1px solid #eee;
+    }
+
+    /* ── Plan Name & Selector ── */
+    .plan-header-section {
+        background: white;
+        padding: 15px 20px;
+        margin-bottom: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .saved-plan-item {
+        cursor: pointer;
+        padding: 8px 12px;
+        border-bottom: 1px solid #f0f0f0;
+        font-size: 12px;
+        transition: background 0.2s;
+    }
+    .saved-plan-item:hover { background: #f8f6ff; }
+    .saved-plan-item .plan-item-name { font-weight: 600; color: #341F97; }
+    .saved-plan-item .plan-item-meta { color: #6c757d; font-size: 11px; }
+
+    /* ── Company Sidebar ── */
+    .company-sidebar {
+        width: 280px;
+        min-width: 280px;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        display: flex;
+        flex-direction: column;
+        max-height: calc(100vh - 300px);
+    }
+    .sidebar-header {
+        padding: 15px;
+        border-bottom: 1px solid #e9ecef;
+        background: #f8f9fa;
+        border-radius: 8px 8px 0 0;
+    }
+    .sidebar-header h6 {
+        margin: 0 0 10px 0;
+        font-weight: 700;
+        color: #341F97;
+    }
+    .sidebar-search {
+        width: 100%;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        padding: 8px 12px;
+        font-size: 13px;
+    }
+    .sidebar-search:focus {
+        outline: none;
+        border-color: #341F97;
+        box-shadow: 0 0 0 2px rgba(52,31,151,0.15);
+    }
+    .company-list {
+        flex: 1;
+        overflow-y: auto;
+        padding: 10px;
+    }
+    .company-card {
+        background: #f8f6ff;
+        border: 1px solid #e4dcff;
+        border-left: 4px solid #341F97;
+        border-radius: 6px;
+        padding: 10px 12px;
+        margin-bottom: 8px;
+        cursor: grab;
+        transition: all 0.2s;
+        font-size: 12px;
+    }
+    .company-card:active { cursor: grabbing; }
+    .company-card:hover {
+        background: #ece7ff;
+        transform: translateX(3px);
+        box-shadow: 0 2px 8px rgba(52,31,151,0.15);
+    }
+    .company-card .company-name {
+        font-weight: 700;
+        color: #341F97;
+        font-size: 13px;
+        margin-bottom: 4px;
+    }
+    .company-card .company-detail {
+        color: #6c757d;
+        font-size: 11px;
+        margin-bottom: 2px;
+    }
+    .company-card .company-detail i {
+        width: 14px;
+        text-align: center;
+        margin-right: 4px;
+    }
+    .company-card .last-visit-badge {
+        display: inline-block;
+        font-size: 10px;
+        padding: 2px 6px;
+        border-radius: 10px;
+        margin-top: 4px;
+    }
+    .last-visit-badge.danger { background: #fce4e4; color: #dc3545; }
+    .last-visit-badge.warning { background: #fff3cd; color: #856404; }
+    .last-visit-badge.success { background: #d4edda; color: #155724; }
+    .sidebar-footer {
+        padding: 10px 15px;
+        border-top: 1px solid #e9ecef;
+        font-size: 12px;
+        color: #6c757d;
+        text-align: center;
+        background: #f8f9fa;
+        border-radius: 0 0 8px 8px;
+    }
+    .sidebar-empty {
+        text-align: center;
+        padding: 30px 15px;
+        color: #adb5bd;
+    }
+    .sidebar-empty i {
+        font-size: 36px;
+        margin-bottom: 10px;
+        display: block;
+    }
+
+    /* ── Calendar Grid ── */
+    .calendar-area {
+        flex: 1;
+        min-width: 0;
+    }
+    .weekly-grid-container {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        overflow: hidden;
+    }
+    .week-navigation {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 20px;
+        background: #341F97;
+        color: white;
+    }
+    .week-navigation .btn {
+        color: white;
+        border: 1px solid rgba(255,255,255,0.3);
+    }
+    .week-navigation .btn:hover {
+        background: rgba(255,255,255,0.15);
+        color: white;
+    }
+    .week-navigation h5 {
+        margin: 0;
+        font-weight: 600;
+        font-size: 15px;
+    }
+    .weekly-grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        min-height: 400px;
+    }
+    .day-column {
+        border-right: 1px solid #e9ecef;
+        min-height: 350px;
+        display: flex;
+        flex-direction: column;
+    }
+    .day-column:last-child { border-right: none; }
+    .day-header {
+        text-align: center;
+        padding: 10px 8px;
+        background: #f8f9fa;
+        border-bottom: 2px solid #e9ecef;
+        font-weight: 600;
+        font-size: 13px;
+    }
+    .day-header.today { background: #e8e0ff; }
+    .day-header .day-name { display: block; color: #341F97; }
+    .day-header .day-date { display: block; font-size: 11px; color: #6c757d; font-weight: normal; }
+    .day-header .day-count {
+        display: inline-block;
+        background: #341F97;
+        color: white;
+        font-size: 10px;
+        font-weight: 700;
+        padding: 1px 7px;
+        border-radius: 10px;
+        margin-top: 3px;
+        min-width: 20px;
+    }
+    .day-header .day-count.empty { background: #dee2e6; color: #6c757d; }
+    .day-body {
+        flex: 1;
+        padding: 6px;
+        min-height: 280px;
+        transition: background 0.2s;
+    }
+
+    /* ── Dropped Visit Cards ── */
+    .visit-card {
+        background: #f0ebff;
+        border-left: 3px solid #341F97;
+        border-radius: 4px;
+        padding: 8px 10px;
+        margin-bottom: 6px;
+        font-size: 12px;
+        cursor: pointer;
+        transition: all 0.2s;
+        position: relative;
+    }
+    .visit-card:hover { background: #e4dcff; }
+    .visit-card .visit-company {
+        font-weight: 600;
+        color: #341F97;
+        font-size: 12px;
+        padding-right: 18px;
+    }
+    .visit-card .visit-time { color: #6c757d; font-size: 11px; }
+    .visit-card .visit-notes { color: #888; font-size: 10px; font-style: italic; }
+    .visit-card .remove-visit {
+        position: absolute;
+        top: 4px;
+        right: 6px;
+        color: #dc3545;
+        cursor: pointer;
+        font-size: 14px;
+        opacity: 0.5;
+        transition: opacity 0.2s;
+    }
+    .visit-card .remove-visit:hover { opacity: 1; }
+    .visit-card.completed {
+        opacity: 0.6;
+        border-left-color: #28a745;
+        background: #e8f5e9;
+    }
+
+    /* Sortable drag ghost */
+    .sortable-ghost { opacity: 0.4; background: #d6ccff !important; }
+    .sortable-chosen { box-shadow: 0 4px 12px rgba(52,31,151,0.25); }
+
+    /* ── Time Popup ── */
+    .time-popup-overlay {
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(0,0,0,0.3);
+        z-index: 10000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .time-popup {
+        background: white;
+        border-radius: 10px;
+        padding: 20px;
+        min-width: 320px;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+    }
+    .time-popup h6 { font-weight: 700; color: #341F97; margin-bottom: 15px; }
+    .time-popup .form-group { margin-bottom: 12px; }
+    .time-popup label { font-size: 12px; font-weight: 600; color: #555; }
+    .time-popup .form-control { font-size: 13px; }
+    .time-popup .btn-group-popup { display: flex; gap: 8px; margin-top: 15px; }
+
+    .select2-container { width: 100% !important; }
+
+    /* ── Route Optimizer Panel ── */
+    .route-optimizer-panel {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        margin-top: 20px;
+        overflow: hidden;
+        display: none;
+    }
+    .route-optimizer-panel.active { display: block; }
+    .route-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 15px 20px;
+        background: linear-gradient(135deg, #341F97, #5D34D6);
+        color: white;
+    }
+    .route-header h5 { margin: 0; font-weight: 700; font-size: 15px; }
+    .route-header .btn { color: white; border: 1px solid rgba(255,255,255,0.3); font-size: 12px; }
+    .route-header .btn:hover { background: rgba(255,255,255,0.15); }
+    .route-body { display: flex; gap: 0; }
+    .route-map-section { flex: 1; min-height: 400px; position: relative; }
+    #routeMap { width: 100%; height: 100%; min-height: 400px; }
+    .route-details-section {
+        width: 320px;
+        min-width: 320px;
+        border-left: 1px solid #e9ecef;
+        display: flex;
+        flex-direction: column;
+    }
+    .route-inputs {
+        padding: 15px;
+        border-bottom: 1px solid #e9ecef;
+        background: #f8f9fa;
+    }
+    .route-inputs label { font-size: 11px; font-weight: 700; color: #555; text-transform: uppercase; margin-bottom: 4px; }
+    .route-inputs .form-control { font-size: 13px; padding: 6px 10px; }
+    .route-stops-list { flex: 1; overflow-y: auto; padding: 0; }
+    .route-stop-item {
+        display: flex;
+        align-items: center;
+        padding: 10px 15px;
+        border-bottom: 1px solid #f0f0f0;
+        font-size: 12px;
+    }
+    .route-stop-item:hover { background: #f8f6ff; }
+    .route-stop-number {
+        width: 24px; height: 24px; border-radius: 50%;
+        background: #341F97; color: white;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 11px; font-weight: 700; margin-right: 10px; flex-shrink: 0;
+    }
+    .route-stop-number.start { background: #28a745; }
+    .route-stop-number.end { background: #dc3545; }
+    .route-stop-info { flex: 1; }
+    .route-stop-info .stop-name { font-weight: 600; color: #333; }
+    .route-stop-info .stop-detail { font-size: 11px; color: #888; }
+    .route-stop-distance { text-align: right; font-size: 11px; color: #6c757d; }
+    .route-summary {
+        padding: 12px 15px;
+        background: #f0ebff;
+        border-top: 2px solid #341F97;
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+        font-weight: 600;
+    }
+    .route-summary .summary-item { color: #341F97; }
+    .route-actions {
+        padding: 12px 15px;
+        border-top: 1px solid #e9ecef;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+    .route-actions .btn { font-size: 12px; flex: 1; min-width: 0; }
+    .btn-whatsapp { background: #25D366; border-color: #25D366; color: white; }
+    .btn-whatsapp:hover { background: #1EBE57; color: white; }
+    .btn-email { background: #0078D4; border-color: #0078D4; color: white; }
+    .btn-email:hover { background: #006ABC; color: white; }
+    .btn-gmaps { background: #EA4335; border-color: #EA4335; color: white; }
+    .btn-gmaps:hover { background: #D33426; color: white; }
+    .route-loading {
+        display: flex; align-items: center; justify-content: center;
+        height: 100%; min-height: 400px; color: #6c757d;
+    }
+
+    @@media (max-width: 992px) {
+        .plan-page-container { flex-direction: column; }
+        .company-sidebar { width: 100%; min-width: unset; max-height: 300px; }
+        .weekly-grid { grid-template-columns: repeat(7, minmax(100px, 1fr)); overflow-x: auto; }
+        .route-body { flex-direction: column; }
+        .route-details-section { width: 100%; min-width: unset; border-left: none; border-top: 1px solid #e9ecef; }
+        .route-map-section { min-height: 300px; }
     }
 </style>
-<div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
 
+<div class="kt-content kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
 
-               @*  <div class="kt-subheader kt-grid__item">
-                  <div class="@(await GetContainerClass())">
-                    <div class="kt-subheader__main">
-                        <h3 class="kt-subheader__title">
-                            <span>@L("SalesWeeklyPlans")</span>
-                        </h3>
-                        <span class="kt-subheader__separator kt-subheader__separator--v"></span>
-                        <span class="kt-subheader__desc">
-                            @L("SalesWeeklyPlansHeaderInfo")
-                        </span>
-                    </div>
-                    <div class="kt-subheader__toolbar">
-                        <div class="kt-subheader__wrapper">
-                            @if (IsGranted(AppPermissions.Pages_SalesWeeklyPlans_Create))
-                            {
-                                <button id="CreateNewSalesWeeklyPlanButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewSalesWeeklyPlan")</button>                
-                            }
-                        </div>
-                    </div>
-                  </div>
-                </div> *@
-    <div class="div-wrapper">
-        <div class="d-flex flex-wrap">
-            <div class="div-left flex-grow-2 div-content" style="flex-basis: 400px;">
-
-                <h1 class="subheader-title">
-                    @L("SalesWeeklyPlans")
-                </h1>
-                <span class="kt-subheader__separator kt-subheader__separator--v"></span>
-                <p class="kt-subheader__desc">
-                    @L("SalesWeeklyPlansHeaderInfo")
-                </p>
+    <!-- Header -->
+    <div class="filter-section" style="padding: 15px 20px;">
+        <div class="d-flex flex-wrap justify-content-between align-items-center">
+            <div>
+                <h4 class="mb-0" style="color:#341F97; font-weight:700;">@L("SalesWeeklyPlans")</h4>
+                <small class="text-muted">@L("SalesWeeklyPlansHeaderInfo")</small>
             </div>
-            <div class="div-right flex-grow-1 div-content" style="flex-basis: 200px;">
+            <div>
                 @if (IsGranted(AppPermissions.Pages_SalesWeeklyPlans_Create))
                 {
-                    <button id="CreateNewSalesWeeklyPlanButton" class="btn btn-primary blue float-right"><i class="fa fa-plus"></i> @L("CreateNewSalesWeeklyPlan")</button>
+                    <button id="SaveWeeklyPlanButton" class="btn btn-primary">
+                        <i class="fa fa-save mr-1"></i> @L("SavePlan")
+                    </button>
                 }
             </div>
         </div>
     </div>
-            
-<div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">   
-    <div class="kt-portlet kt-portlet--mobile">
-        <div class="kt-portlet__body">
-            <div class="kt-form">
-                <div class="row align-items-center mb-4">
-                    <div class="col-xl-12">                        
-                        
-                <div class="form-group align-items-center">
-                    <div class="input-group">
-                        <input type="text" id="SalesWeeklyPlansTableFilter" class="form-control m-input" placeholder='@L("SearchWithThreeDot")' value="@Model.FilterText">
-                        <span class="input-group-btn">
-                            <button id="GetSalesWeeklyPlansButton" class="btn btn-primary" type="submit"><i class="flaticon-search-1"></i></button>
-                        </span>
-                    </div>
-                </div>
-            
-                        
-                    </div>
-                </div>
-			</div>
-                <div id="AdvacedAuditFiltersArea" style="display: none" class="row mb-4">
-                    <div class="col-md-12">
-						<div class="kt-separator kt-separator--border-dashed"></div>
-					</div>
 
-                            <div class="col-md-3">
-                                    <div class="form-group">
-										<label for="MinWeekStartDateFilterId">@L("WeekStartDateRange")</label>
-										<div class="input-group">
-											<input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")"  id="MinWeekStartDateFilterId">
-											<span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
-											<input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")"  id="MaxWeekStartDateFilterId">
-										</div>
-									</div>
-                            </div>
-                            <div class="col-md-3">
-                                    <div class="form-group">
-										<label for="MinWeekEndDateFilterId">@L("WeekEndDateRange")</label>
-										<div class="input-group">
-											<input class="form-control m-input date-picker" type="text" placeholder="@L("MinValue")"  id="MinWeekEndDateFilterId">
-											<span style="line-height: 40px;padding: 0 15px 0 15px;"> &mdash; </span>
-											<input class="form-control m-input date-picker" type="text" placeholder="@L("MaxValue")"  id="MaxWeekEndDateFilterId">
-										</div>
-									</div>
-                            </div>
-                            <div class="col-md-3">
-                                 <div class="form-group">
-									<label  for="MinDailyVisitTargetFilterId">@L("MinMax") @L("DailyVisitTarget")</label>
-									<div class="input-group">
-										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minDailyVisitTargetFilter" id="MinDailyVisitTargetFilterId"/>
-                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxDailyVisitTargetFilter"  id="MaxDailyVisitTargetFilterId"/>
-									</div>
-                                </div>
-                            </div>
-                            <div class="col-md-3">
-                                 <div class="form-group">
-									<label  for="MinNewVisitRatioFilterId">@L("MinMax") @L("NewVisitRatio")</label>
-									<div class="input-group">
-										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minNewVisitRatioFilter" id="MinNewVisitRatioFilterId"/>
-                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxNewVisitRatioFilter"  id="MaxNewVisitRatioFilterId"/>
-									</div>
-                                </div>
-                            </div>
-							<div class="col-md-3">
-								<label for="OptimizeRouteFilterId">@L("OptimizeRoute")</label>
-								<select class="form-select" name="OptimizeRouteFilter" id="OptimizeRouteFilterId">
-									<option value="-1">@L("All")</option>
-									<option value="0">@L("False")</option>
-									<option value="1">@L("True")</option>
-								</select>
-                            </div>
-                            <div class="col-md-3">
-                                 <div class="form-group">
-									<label  for="MinStatusFilterId">@L("MinMax") @L("Status")</label>
-									<div class="input-group">
-										<input type="number" class="form-control m-input" placeholder="@L("MinValue")" name="minStatusFilter" id="MinStatusFilterId"/>
-                                        <input type="number" class="form-control m-input" placeholder="@L("MaxValue")" name="maxStatusFilter"  id="MaxStatusFilterId"/>
-									</div>
-                                </div>
-                            </div>
-							<div class="col-md-3">
-								<div class="form-group">
-									<label for="NotesFilterId">@L("Notes")</label>
-									<input type="text" class="form-control" name="notesFilter" id="NotesFilterId">
-								</div>
-                            </div>
-
-
-							<div class="col-md-3">
-								<div class="form-group">
-									<label for="UserNameFilterId">(@L("User")) @L("Name")</label>
-									<input type="text" class="form-control" name="userNameFilter" id="UserNameFilterId">
-								</div>
-                            </div>
-
+    <!-- Plan Name & Saved Plans -->
+    <div class="plan-header-section">
+        <div class="row align-items-end">
+            <div class="col-md-4">
+                <div class="form-group mb-0">
+                    <label class="font-weight-bold" for="planName">@L("PlanName")</label>
+                    <input type="text" id="planName" class="form-control" placeholder="@L("EnterPlanName")" />
                 </div>
-                <div class="row my-4">
-                    <div class="col-xl-12">
-                        <span id="ShowAdvancedFiltersSpan" class="text-muted clickable-item"><i class="fa fa-angle-down"></i> @L("ShowAdvancedFilters")</span>
-                        <span id="HideAdvancedFiltersSpan" class="text-muted clickable-item" style="display: none"><i class="fa fa-angle-up"></i> @L("HideAdvancedFilters")</span>
-                    </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group mb-0">
+                    <label class="font-weight-bold" for="savedPlansDropdown">@L("LoadSavedPlan")</label>
+                    <select id="savedPlansDropdown" class="form-control">
+                        <option value="">@L("SelectSavedPlan")</option>
+                    </select>
                 </div>
-            <div class="row align-items-center">
-                <table id="SalesWeeklyPlansTable" class="display table table-striped table-bordered table-hover dt-responsive nowrap">
-                    <thead>
-                        <tr>
-                           
-                            
-                               
-								<th>@L("WeekStartDate")</th>
-								<th>@L("WeekEndDate")</th>
-								<th>@L("DailyVisitTarget")</th>
-								<th>@L("Status")</th>
-								<th>@L("Actions")</th>
-                        </tr>
-                    </thead>
-                </table>
+            </div>
+            <div class="col-md-4 d-flex align-items-end">
+                <button class="btn btn-outline-primary btn-sm" id="loadPlanBtn">
+                    <i class="fa fa-folder-open mr-1"></i> @L("LoadPlan")
+                </button>
+                <button class="btn btn-outline-secondary btn-sm ml-2" id="newPlanBtn">
+                    <i class="fa fa-plus mr-1"></i> @L("NewPlan")
+                </button>
             </div>
         </div>
     </div>
-  </div>
+
+    <!-- Filter Section -->
+    <div class="filter-section">
+        <div class="row">
+            <!-- Radio Buttons -->
+            <div class="col-md-12 mb-3">
+                <label class="form-label font-weight-bold">@L("PlanBy")</label>
+                <div class="plan-radio-group frame-wrap d-flex flex-wrap">
+                    <div class="custom-control custom-radio custom-control-inline">
+                        <input class="custom-control-input" type="radio" name="planByRadio" id="planBySalesPerson" value="person" checked />
+                        <label class="custom-control-label" for="planBySalesPerson">@L("PlanBySalesPerson")</label>
+                    </div>
+                    <div class="custom-control custom-radio custom-control-inline">
+                        <input class="custom-control-input" type="radio" name="planByRadio" id="planBySalesTeam" value="team" />
+                        <label class="custom-control-label" for="planBySalesTeam">@L("PlanBySalesTeam")</label>
+                    </div>
+                    <div class="custom-control custom-radio custom-control-inline">
+                        <input class="custom-control-input" type="radio" name="planByRadio" id="planByArea" value="area" />
+                        <label class="custom-control-label" for="planByArea">@L("PlanByArea")</label>
+                    </div>
+                    <div class="custom-control custom-radio custom-control-inline">
+                        <input class="custom-control-input" type="radio" name="planByRadio" id="planByBusinessSector" value="sector" />
+                        <label class="custom-control-label" for="planByBusinessSector">@L("PlanByBusinessSector")</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cascading Dropdowns (order changes per mode) -->
+        <div class="cascading-section">
+            <div class="row" id="filterDropdownsRow">
+                <!-- Column 1: Primary filter -->
+                <div class="col-md-3" id="filterCol1">
+                    <!-- JS fills: User / Team / Areas / Sectors depending on mode -->
+                </div>
+                <!-- Column 2: Secondary filter -->
+                <div class="col-md-3" id="filterCol2">
+                    <!-- JS fills: Areas / Sectors -->
+                </div>
+                <!-- Column 3: Tertiary (User/Team radio for Area/Sector modes) -->
+                <div class="col-md-3" id="filterCol3">
+                    <!-- JS fills: User or Team picker for area/sector modes -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content: Sidebar + Calendar -->
+    <div class="plan-page-container">
+
+        <!-- Company Cards Sidebar -->
+        <div class="company-sidebar">
+            <div class="sidebar-header">
+                <h6><i class="fa fa-building mr-2"></i>@L("Companies")</h6>
+                <input type="text" id="companySearch" class="sidebar-search" placeholder="@L("SearchCompanies")..." />
+            </div>
+            <div class="company-list" id="companyCardsList">
+                <div class="sidebar-empty" id="companiesEmpty">
+                    <i class="fa fa-filter"></i>
+                    @L("SelectFilterToLoadCompanies")
+                </div>
+            </div>
+            <div class="sidebar-footer">
+                <span id="companyCount">0</span> @L("CompaniesLoaded")
+            </div>
+        </div>
+
+        <!-- Weekly Calendar Grid -->
+        <div class="calendar-area">
+            <div class="weekly-grid-container">
+                <!-- Week Navigation -->
+                <div class="week-navigation">
+                    <button class="btn btn-sm" id="prevWeekBtn" title="@L("PreviousWeek")">
+                        <i class="fa fa-chevron-left"></i>
+                    </button>
+                    <h5 id="weekRangeLabel"></h5>
+                    <button class="btn btn-sm" id="nextWeekBtn" title="@L("NextWeek")">
+                        <i class="fa fa-chevron-right"></i>
+                    </button>
+                </div>
+                <!-- Mon-Sun Grid -->
+                <div class="weekly-grid" id="weeklyGrid">
+                    <!-- Rendered by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Route Optimizer Panel -->
+    <div class="route-optimizer-panel" id="routeOptimizerPanel">
+        <div class="route-header">
+            <h5><i class="fa fa-route mr-2"></i>@L("RouteOptimizer") — <span id="routeDayLabel"></span></h5>
+            <div>
+                <button class="btn btn-sm mr-2" id="reOptimizeBtn" title="@L("ReOptimizeRoute")">
+                    <i class="fa fa-sync-alt mr-1"></i> @L("ReOptimize")
+                </button>
+                <button class="btn btn-sm" id="closeRoutePanel">
+                    <i class="fa fa-times"></i>
+                </button>
+            </div>
+        </div>
+        <div class="route-body">
+            <div class="route-map-section">
+                <div id="routeMap"></div>
+                <div class="route-loading" id="routeLoading" style="display:none;">
+                    <div class="text-center">
+                        <i class="fa fa-spinner fa-spin fa-2x mb-2"></i>
+                        <div>@L("OptimizingRoute")...</div>
+                    </div>
+                </div>
+            </div>
+            <div class="route-details-section">
+                <div class="route-inputs">
+                    <div class="form-group mb-2">
+                        <label>@L("StartPoint")</label>
+                        <input type="text" class="form-control" id="routeStartPoint" placeholder="@L("EnterStartAddress")" value="Bahrain Bay, Manama" />
+                    </div>
+                    <div class="form-group mb-2">
+                        <label>@L("EndPoint")</label>
+                        <input type="text" class="form-control" id="routeEndPoint" placeholder="@L("EnterEndAddress")" value="" />
+                        <div class="form-check mt-1">
+                            <input class="form-check-input" type="checkbox" id="returnToStart" checked />
+                            <label class="form-check-label" for="returnToStart" style="font-size:11px;">@L("ReturnToStartPoint")</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="route-stops-list" id="routeStopsList">
+                    <div class="text-center text-muted p-4" style="font-size:13px;">
+                        @L("ClickOptimizeToSeeRoute")
+                    </div>
+                </div>
+                <div class="route-summary" id="routeSummary" style="display:none;">
+                    <span class="summary-item"><i class="fa fa-road mr-1"></i><span id="totalDistance">0</span> km</span>
+                    <span class="summary-item"><i class="fa fa-clock mr-1"></i><span id="totalDuration">0</span> min</span>
+                    <span class="summary-item"><i class="fa fa-building mr-1"></i><span id="totalStops">0</span> @L("Stops")</span>
+                </div>
+                <div class="route-actions" id="routeActions" style="display:none;">
+                    <button class="btn btn-sm btn-whatsapp" id="shareWhatsApp" title="@L("ShareViaWhatsApp")">
+                        <i class="fab fa-whatsapp mr-1"></i> WhatsApp
+                    </button>
+                    <button class="btn btn-sm btn-email" id="shareEmail" title="@L("ShareViaEmail")">
+                        <i class="fa fa-envelope mr-1"></i> Email
+                    </button>
+                    <button class="btn btn-sm btn-gmaps" id="openGoogleMaps" title="@L("OpenInGoogleMaps")">
+                        <i class="fa fa-map mr-1"></i> Google Maps
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden dropdown templates (JS moves these into filterCol1/2/3) -->
+    <div style="display:none;" id="filterTemplates">
+        <!-- User dropdown -->
+        <div id="tpl_filterSalesPerson">
+            <div class="form-group">
+                <label>@L("SalesPerson")</label>
+                <select id="filterSalesPerson" class="form-control">
+                    <option value="">@L("SelectSalesPerson")</option>
+                    @foreach (var person in Model.SalesPersonsList)
+                    {
+                        <option value="@person.Id">@person.DisplayName</option>
+                    }
+                </select>
+            </div>
+        </div>
+        <!-- Team dropdown -->
+        <div id="tpl_filterSalesTeam">
+            <div class="form-group">
+                <label>@L("SalesTeam")</label>
+                <select id="filterSalesTeam" class="form-control">
+                    <option value="">@L("SelectSalesTeam")</option>
+                    @foreach (var team in Model.SalesTeamsList)
+                    {
+                        <option value="@team.Id">@team.DisplayName</option>
+                    }
+                </select>
+            </div>
+        </div>
+        <!-- Areas multi-select -->
+        <div id="tpl_filterSalesAreas">
+            <div class="form-group">
+                <label>@L("SalesAreas")</label>
+                <select id="filterSalesAreas" class="form-control" multiple="multiple">
+                    @foreach (var area in Model.SalesAreaList)
+                    {
+                        <option value="@area.Id">@area.Name</option>
+                    }
+                </select>
+            </div>
+        </div>
+        <!-- Sectors multi-select -->
+        <div id="tpl_filterBusinessSectors">
+            <div class="form-group">
+                <label>@L("BusinessSectors")</label>
+                <select id="filterBusinessSectors" class="form-control" multiple="multiple">
+                    @foreach (var sector in Model.BusinessSectorList)
+                    {
+                        <option value="@sector.Id">@sector.Name</option>
+                    }
+                </select>
+            </div>
+        </div>
+        <!-- User/Team sub-radio (for Area/Sector modes) -->
+        <div id="tpl_userTeamPicker">
+            <div class="form-group">
+                <label>@L("AssignTo")</label>
+                <div class="frame-wrap d-flex mb-2">
+                    <div class="custom-control custom-radio custom-control-inline">
+                        <input class="custom-control-input" type="radio" name="subUserTeamRadio" id="subPickUser" value="user" checked />
+                        <label class="custom-control-label" for="subPickUser">@L("User")</label>
+                    </div>
+                    <div class="custom-control custom-radio custom-control-inline">
+                        <input class="custom-control-input" type="radio" name="subUserTeamRadio" id="subPickTeam" value="team" />
+                        <label class="custom-control-label" for="subPickTeam">@L("Team")</label>
+                    </div>
+                </div>
+                <div id="subUserDropdownWrap">
+                    <select id="subFilterUser" class="form-control">
+                        <option value="">@L("SelectSalesPerson")</option>
+                        @foreach (var person in Model.SalesPersonsList)
+                        {
+                            <option value="@person.Id">@person.DisplayName</option>
+                        }
+                    </select>
+                </div>
+                <div id="subTeamDropdownWrap" style="display:none;">
+                    <select id="subFilterTeam" class="form-control">
+                        <option value="">@L("SelectSalesTeam")</option>
+                        @foreach (var team in Model.SalesTeamsList)
+                        {
+                            <option value="@team.Id">@team.DisplayName</option>
+                        }
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden data for JS -->
+    <script type="text/javascript">
+        var salesPersonsData = @Html.Raw(Json.Serialize(Model.SalesPersonsList));
+        var salesTeamsData = @Html.Raw(Json.Serialize(Model.SalesTeamsList));
+        var allSalesTeamsData = @Html.Raw(Json.Serialize(Model.AllSalesTeamsList));
+        var salesAreasData = @Html.Raw(Json.Serialize(Model.SalesAreaList));
+        var businessSectorsData = @Html.Raw(Json.Serialize(Model.BusinessSectorList));
+    </script>
 </div>

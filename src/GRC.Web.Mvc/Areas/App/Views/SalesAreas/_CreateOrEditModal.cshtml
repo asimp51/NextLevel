@@ -483,15 +483,18 @@
 <div class="row g-3">
 
     <div class="col-md-12">
-        <label for="SalesArea_Name " class="form-label">@L("Name")</label>
+        <label for="SalesArea_Name" class="form-label">@L("Area")</label>
         <input class="form-control" id="SalesArea_Name" value="@Model.SalesArea.Name" type="text" name="name" required />
-
     </div>
     <div class="col-md-12 mt-3">
-        <label for="SalesArea_Description" class="form-label">@L("Description")</label>
-        <input class="form-control" id="SalesArea_Description" value="@Model.SalesArea.Description" type="text" name="description" required />
-
+        <label for="SalesArea_CountryId" class="form-label">@L("Country")</label>
+        @Html.DropDownList("countryId", new SelectList(Model.CountryList, "Id", "DisplayName",
+                (Model.IsEditMode ? Model.SalesArea.CountryId.ToString() : "")),
+                @L("SelectACountry"),
+                new { @class = "form-select", id = "SalesArea_CountryId" }
+                )
     </div>
+    <input type="hidden" id="SalesArea_Description" value="@Model.SalesArea.Description" name="description" />
     <div class="col-md-12 mt-3">
         <label for="SalesArea_IsActive" class="kt-checkbox">
             <input id="SalesArea_IsActive" type="checkbox" name="isActive" value="true" @Html.Raw(Model.SalesArea.IsActive ? "checked=\"checked\"" : "") />

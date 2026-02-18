@@ -18027,6 +18027,9 @@ namespace GRC.Migrations
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
+                    b.Property<int?>("CountryId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
 
@@ -18062,6 +18065,8 @@ namespace GRC.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CountryId");
 
                     b.HasIndex("TenantId");
 
@@ -18141,6 +18146,9 @@ namespace GRC.Migrations
 
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
+
+                    b.Property<string>("WebAddress")
+                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
@@ -18364,6 +18372,9 @@ namespace GRC.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsTeam")
+                        .HasColumnType("bit");
+
                     b.Property<DateTime?>("LastModificationTime")
                         .HasColumnType("datetime2");
 
@@ -18377,12 +18388,17 @@ namespace GRC.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("SalesAreaId")
+                        .HasColumnType("int");
+
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
                     b.HasIndex("ManagerId");
+
+                    b.HasIndex("SalesAreaId");
 
                     b.HasIndex("TenantId");
 
@@ -18576,6 +18592,9 @@ namespace GRC.Migrations
                     b.Property<DateTime?>("DeletionTime")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("FilterContext")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
@@ -18594,6 +18613,12 @@ namespace GRC.Migrations
                     b.Property<bool>("OptimizeRoute")
                         .HasColumnType("bit");
 
+                    b.Property<string>("PlanName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("SalesTeamId")
+                        .HasColumnType("int");
+
                     b.Property<int?>("Status")
                         .HasColumnType("int");
 
@@ -18610,6 +18635,8 @@ namespace GRC.Migrations
                         .HasColumnType("datetime2");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("SalesTeamId");
 
                     b.HasIndex("TenantId");
 
@@ -21919,6 +21946,13 @@ namespace GRC.Migrations
                         .HasForeignKey("RiskTypeId");
                 });
 
+            modelBuilder.Entity("GRC.SalesVisitManager.SalesArea", b =>
+                {
+                    b.HasOne("GRC.LookUps.Country", "CountryFk")
+                        .WithMany()
+                        .HasForeignKey("CountryId");
+                });
+
             modelBuilder.Entity("GRC.SalesVisitManager.SalesCompany", b =>
                 {
                     b.HasOne("GRC.SalesVisitManager.SalesArea", "SalesAreaFk")
@@ -21948,6 +21982,10 @@ namespace GRC.Migrations
                     b.HasOne("GRC.Authorization.Users.User", "ManagerFk")
                         .WithMany()
                         .HasForeignKey("ManagerId");
+
+                    b.HasOne("GRC.SalesVisitManager.SalesArea", "SalesAreaFk")
+                        .WithMany()
+                        .HasForeignKey("SalesAreaId");
                 });
 
             modelBuilder.Entity("GRC.SalesVisitManager.SalesTeamMember", b =>
@@ -21989,6 +22027,10 @@ namespace GRC.Migrations
 
             modelBuilder.Entity("GRC.SalesVisitManager.SalesWeeklyPlan", b =>
                 {
+                    b.HasOne("GRC.SalesVisitManager.SalesTeam", "SalesTeamFk")
+                        .WithMany()
+                        .HasForeignKey("SalesTeamId");
+
                     b.HasOne("GRC.Authorization.Users.User", "UserFk")
                         .WithMany()
                         .HasForeignKey("UserId");

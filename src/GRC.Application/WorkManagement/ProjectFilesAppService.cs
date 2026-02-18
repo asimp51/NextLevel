@@ -385,12 +385,13 @@ namespace GRC.WorkManagement
                     var _lookupProject = await _lookup_projectRepository.FirstOrDefaultAsync((int)projectFile.ProjectId);
                     output.ProjectName = _lookupProject?.Name?.ToString();
                 }
-                //if (output.ProjectFile.RecordId != null /*&& output.ProjectFile.ModuleId== (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC*/)
-                //{
-                //    var _moc = await _managementOfChangeRepository.FirstOrDefaultAsync(c=>c.RecordId==projectFile.RecordId);
-                //    if(_moc!=null)
-                //    output.MOC = ObjectMapper.Map<ManagementOfChangeDto>(_moc);
-                //}
+                // Check if this document has an associated MOC (Document Change type)
+                if (output.ProjectFile.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Document)
+                {
+                    var _moc = await _managementOfChangeRepository.FirstOrDefaultAsync(c => (c.RecordId == projectFile.Id && c.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Document) || c.DocumentManagementId == projectFile.Id);
+                    if (_moc != null)
+                        output.MOC = ObjectMapper.Map<ManagementOfChangeDto>(_moc);
+                }
 
                 if (output.ProjectFile.RecordId != null && output.ProjectFile.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.MOC)
                 {
@@ -1146,13 +1147,13 @@ namespace GRC.WorkManagement
             
         }
 
-        public async Task CurrentFile(CurrentProjectFileDto input)
+        public async Task UpdateCurrentFile(CurrentProjectFileDto input)
         {
-           
+
 
                 var projectFile = await _projectFileRepository.FirstOrDefaultAsync((int)input.Id);
                 ObjectMapper.Map(input, projectFile);
-            
+
         }
 
         public async Task<ProjectFileDto> LoadFileQuiz(int Id)
@@ -1702,6 +1703,25 @@ namespace GRC.WorkManagement
                     {
                         moc.IsApproved = 2; // Approved
                         await _managementOfChangeRepository.UpdateAsync(moc);
+                    }
+                }
+
+                // Auto-implement MOC when a Document Change document is approved in DMS
+                if (projectFile.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Document)
+                {
+                    var linkedMoc = await _managementOfChangeRepository.GetAll()
+                        .Where(m => ((m.RecordId == projectFile.Id && m.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Document)
+                                  || m.DocumentManagementId == projectFile.Id)
+                            && m.IsApproved == 2)
+                        .FirstOrDefaultAsync();
+                    if (linkedMoc != null)
+                    {
+                        linkedMoc.IsApproved = 4; // Implemented
+                        linkedMoc.ImplementationStatus = 3; // Completed
+                        linkedMoc.ImplementationClosingDate = DateTime.Now;
+                        linkedMoc.ImplementationNotes = (linkedMoc.ImplementationNotes ?? "")
+                            + $"\n[Auto] Document approved on {DateTime.Now:yyyy-MM-dd HH:mm}. MOC automatically marked as Implemented.";
+                        await _managementOfChangeRepository.UpdateAsync(linkedMoc);
                     }
                 }
 

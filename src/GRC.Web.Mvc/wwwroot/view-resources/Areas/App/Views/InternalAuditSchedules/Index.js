@@ -1731,7 +1731,7 @@
             if (data.activeQuestion) {
                 var conversationHtml = '';
                 conversationHtml += '<div class="conversation-header">';
-                conversationHtml += '  <h3>' + htmlEncode(data.activeQuestion.questionText) + '</h3>';
+                conversationHtml += '  <h6 style="margin-bottom: 4px;">' + htmlEncode(data.activeQuestion.questionText) + '</h6>';
                 conversationHtml += '  <div style="display: flex; gap: 15px; margin-top: 10px;">';
                 conversationHtml += '    <div class="status-badge ' + data.activeQuestion.statusBadge + '">' + data.activeQuestion.currentStatus + '</div>';
                 if (data.activeQuestion.assignedTo) {
@@ -1750,15 +1750,16 @@
                     var roleClass = msg.senderRole === 'Auditor' ? 'auditor-card' : 'auditee-card';
                     var cardClass = 'chat-message-card ' + roleClass + (isCurrentUser ? ' is-current-user' : '');
 
-                    // Get initials for avatar
+                    // Build profile picture URL from senderId
+                    var profilePicUrl = msg.senderId ? (abp.appPath + 'Profile/GetProfilePictureByUser?userId=' + msg.senderId) : '';
                     var initials = msg.senderName ? msg.senderName.split(' ').map(function(n) { return n[0]; }).join('').substring(0, 2).toUpperCase() : '?';
 
                     conversationHtml += '<div class="' + cardClass + '">';
 
-                    // Avatar with profile picture or initials
+                    // Avatar with profile picture (fallback to initials on error)
                     conversationHtml += '  <div class="chat-avatar">';
-                    if (msg.profilePicture) {
-                        conversationHtml += '    <img src="' + msg.profilePicture + '" alt="' + htmlEncode(msg.senderName) + '">';
+                    if (profilePicUrl) {
+                        conversationHtml += '    <img src="' + profilePicUrl + '" alt="' + htmlEncode(msg.senderName) + '" onerror="this.style.display=\'none\'; this.parentElement.textContent=\'' + initials + '\'">';
                     } else {
                         conversationHtml += initials;
                     }
@@ -2652,15 +2653,16 @@
             var roleClass = message.senderRole === 'Auditor' ? 'auditor-card' : 'auditee-card';
             var cardClass = 'chat-message-card signalr-new ' + roleClass + (isCurrentUser ? ' is-current-user' : '');
 
-            // Get initials for avatar
+            // Build profile picture URL from senderId
+            var profilePicUrl = message.senderId ? (abp.appPath + 'Profile/GetProfilePictureByUser?userId=' + message.senderId) : '';
             var initials = message.senderName ? message.senderName.split(' ').map(function(n) { return n[0]; }).join('').substring(0, 2).toUpperCase() : '?';
 
             var messageHtml = '<div class="' + cardClass + '">';
 
-            // Avatar with profile picture or initials
+            // Avatar with profile picture (fallback to initials on error)
             messageHtml += '  <div class="chat-avatar">';
-            if (message.profilePicture) {
-                messageHtml += '    <img src="' + message.profilePicture + '" alt="' + htmlEncode(message.senderName) + '">';
+            if (profilePicUrl) {
+                messageHtml += '    <img src="' + profilePicUrl + '" alt="' + htmlEncode(message.senderName) + '" onerror="this.style.display=\'none\'; this.parentElement.textContent=\'' + initials + '\'">';
             } else {
                 messageHtml += initials;
             }

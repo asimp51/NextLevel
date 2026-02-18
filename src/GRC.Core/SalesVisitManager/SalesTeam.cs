@@ -19,6 +19,13 @@ namespace GRC.SalesVisitManager
 
         public virtual bool IsActive { get; set; }
 
+        public virtual bool IsTeam { get; set; }
+
+        public virtual int? SalesAreaId { get; set; }
+
+        [ForeignKey("SalesAreaId")]
+        public SalesArea SalesAreaFk { get; set; }
+
         public virtual long? ManagerId { get; set; }
 
         [ForeignKey("ManagerId")]

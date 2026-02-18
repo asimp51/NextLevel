@@ -257,7 +257,7 @@
 
                                     if (checklistId) {
                                         // Checklist already attached - go to execution page
-                                        window.location.href = abp.appPath + 'App/Inspections/ExecuteChecklist?inspectionId=' + inspectionId;
+                                        window.location.href = abp.appPath + 'App/Inspections/ExecuteVisualChecklist?inspectionId=' + inspectionId;
                                     } else {
                                         // No checklist - open selection modal
                                         _selectChecklistModal.open({ inspectionId: inspectionId });

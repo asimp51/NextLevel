@@ -142,10 +142,28 @@ namespace GRC.Inpection.Dtos
         public bool IsRead { get; set; }
         public DateTime? ReadAt { get; set; }
 
+        // File attachments
+        public List<CommFileDto> Files { get; set; } = new List<CommFileDto>();
+
+        // Status (approve/reject)
+        public bool IsApproved { get; set; }
+        public bool IsRejected { get; set; }
+
         // Soft delete
         public bool IsDeleted { get; set; }
         public DateTime? DeletedAt { get; set; }
         public long? DeletedByUserId { get; set; }
+    }
+
+    /// <summary>
+    /// File attachment on a communication message
+    /// </summary>
+    public class CommFileDto
+    {
+        public string FileName { get; set; }
+        public string FilePath { get; set; }
+        public string FileExtension { get; set; }
+        public long FileSize { get; set; }
     }
 
     /// <summary>

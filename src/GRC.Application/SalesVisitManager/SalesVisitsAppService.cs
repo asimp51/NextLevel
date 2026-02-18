@@ -29,7 +29,8 @@ namespace GRC.SalesVisitManager
         private readonly IRepository<SalesArea> _salesAreaRepository;
         private readonly IRepository<SalesService> _salesServiceRepository;
         private readonly IRepository<SalesVisitService> _salesVisitServiceRepository;
-        public SalesVisitsAppService(IRepository<SalesVisit> salesVisitRepository, IRepository<User, long> lookup_userRepository, IRepository<SalesCompany, int> lookup_salesCompanyRepository, IRepository<SalesArea> salesAreaRepository, IRepository<SalesService> salesServiceRepository, IRepository<SalesVisitService> salesVisitServiceRepository)
+        private readonly IRepository<SalesWeeklyPlanItem> _salesWeeklyPlanItemRepository;
+        public SalesVisitsAppService(IRepository<SalesVisit> salesVisitRepository, IRepository<User, long> lookup_userRepository, IRepository<SalesCompany, int> lookup_salesCompanyRepository, IRepository<SalesArea> salesAreaRepository, IRepository<SalesService> salesServiceRepository, IRepository<SalesVisitService> salesVisitServiceRepository, IRepository<SalesWeeklyPlanItem> salesWeeklyPlanItemRepository)
         {
             _salesVisitRepository = salesVisitRepository;
             _lookup_userRepository = lookup_userRepository;
@@ -37,6 +38,7 @@ namespace GRC.SalesVisitManager
             _salesAreaRepository = salesAreaRepository;
             _salesServiceRepository = salesServiceRepository;
             _salesVisitServiceRepository = salesVisitServiceRepository;
+            _salesWeeklyPlanItemRepository = salesWeeklyPlanItemRepository;
         }
 
         public async Task<PagedResultDto<GetSalesVisitForViewDto>> GetAll(GetAllSalesVisitsInput input)
@@ -172,6 +174,25 @@ namespace GRC.SalesVisitManager
                         SalesServiceId = serviceId,
                         TenantId = AbpSession.TenantId
                     });
+                }
+            }
+
+            // Auto-link: find matching planned item (same company, same date, not yet completed)
+            if (salesVisit.SalesCompanyId.HasValue && salesVisit.VisitDate.HasValue)
+            {
+                var visitDate = salesVisit.VisitDate.Value.Date;
+                var matchingPlanItem = await _salesWeeklyPlanItemRepository.GetAll()
+                    .Where(i => i.SalesCompanyId == salesVisit.SalesCompanyId
+                             && i.PlannedDate.HasValue && i.PlannedDate.Value.Date == visitDate
+                             && !i.IsCompleted
+                             && i.SalesVisitId == null)
+                    .OrderBy(i => i.Id)
+                    .FirstOrDefaultAsync();
+
+                if (matchingPlanItem != null)
+                {
+                    matchingPlanItem.SalesVisitId = visitId;
+                    matchingPlanItem.IsCompleted = true;
                 }
             }
         }

@@ -38,7 +38,7 @@ namespace GRC.Inpection
 
         Task<GetInspectionForViewDto> GetInspectionWithChecklist(int inspectionId);
 
-        Task UpdateInspectionJsonData(int inspectionId, string jsonData);
+        Task UpdateInspectionJsonData(UpdateInspectionJsonDataInput input);
 
         #region Non-Conformity Management
 
@@ -51,6 +51,21 @@ namespace GRC.Inpection
         /// Sends NC to external vendor for communication
         /// </summary>
         Task SendToExternal(SendToExternalInput input);
+
+        /// <summary>
+        /// Sends question to external vendors with separate access token per vendor
+        /// </summary>
+        Task SendToExternalForQuestion(SendToExternalForQuestionInput input);
+
+        /// <summary>
+        /// Gets external accesses for a question (for vendor tabs on internal side)
+        /// </summary>
+        Task<List<QuestionExternalAccessDto>> GetQuestionExternalAccesses(int inspectionId, string questionId);
+
+        /// <summary>
+        /// Gets communications for a question filtered by vendor (for per-vendor thread)
+        /// </summary>
+        Task<List<CommunicationDto>> GetQuestionCommunicationsForVendor(int inspectionId, string questionId, int vendorId);
 
         /// <summary>
         /// Sends NC to internal user for response
@@ -95,6 +110,11 @@ namespace GRC.Inpection
         /// Gets communications for a specific NC
         /// </summary>
         Task<List<CommunicationDto>> GetNcCommunications(int inspectionId, string ncId);
+
+        /// <summary>
+        /// Gets communications stored on a question (visual checklist flow)
+        /// </summary>
+        Task<List<CommunicationDto>> GetQuestionCommunications(int inspectionId, string questionId);
 
         /// <summary>
         /// Deletes a communication message (soft delete - only sender can delete)
@@ -235,6 +255,16 @@ namespace GRC.Inpection
         /// Completes the inspection and updates status
         /// </summary>
         Task<CompleteInspectionOutput> CompleteInspection(CompleteInspectionInput input);
+
+        #endregion
+
+        #region Response Image Upload
+
+        /// <summary>
+        /// Uploads a response image (photo, media, annotation, signature) to Azure Blob storage.
+        /// Returns the blob URL to replace base64 data in the checklist JSON.
+        /// </summary>
+        Task<string> UploadResponseImage(string base64Data, int inspectionId, string questionId, string imageType);
 
         #endregion
 

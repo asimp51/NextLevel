@@ -38,6 +38,7 @@ using GRC.FileStorage;
 using Microsoft.WindowsAzure.Storage.Blob;
 using System.IO;
 using Abp.EntityHistory;
+using Abp.Events.Bus.Entities;
 
 namespace GRC.MOC
 {
@@ -1403,6 +1404,17 @@ namespace GRC.MOC
         }
 
         #endregion
+
+        public async Task<int?> GetMOCIdByDocumentRecordId(int recordId)
+        {
+            var moc = await _managementOfChangeRepository.GetAll()
+                .Where(m => (m.RecordId == recordId && m.ModuleId == (int?)GRC.Status.ModuleStatusNames.ChatModuleName.Document)
+                          || m.DocumentManagementId == recordId)
+                .Select(m => (int?)m.Id)
+                .FirstOrDefaultAsync();
+
+            return moc;
+        }
 
     }
 }

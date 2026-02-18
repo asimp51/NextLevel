@@ -468,16 +468,69 @@ namespace GRC.Inpection
         /// Updates the inspection's JsonData with answers from the checklist execution.
         /// </summary>
         [AbpAuthorize(AppPermissions.Pages_Inspections_Edit)]
-        public async Task UpdateInspectionJsonData(int inspectionId, string jsonData)
+        public async Task UpdateInspectionJsonData(UpdateInspectionJsonDataInput input)
         {
-            var inspection = await _inspectionRepository.FirstOrDefaultAsync(inspectionId);
+            var inspection = await _inspectionRepository.FirstOrDefaultAsync(input.InspectionId);
             if (inspection == null)
             {
                 throw new UserFriendlyException(L("InspectionNotFound"));
             }
 
-            inspection.JsonData = jsonData;
+            inspection.JsonData = input.JsonData;
             await _inspectionRepository.UpdateAsync(inspection);
+        }
+
+        /// <summary>
+        /// Uploads a response image (photo, media, annotation, signature) to Azure Blob storage.
+        /// Returns the blob URL to replace base64 data in the checklist JSON.
+        /// </summary>
+        public async Task<string> UploadResponseImage(string base64Data, int inspectionId, string questionId, string imageType)
+        {
+            if (string.IsNullOrEmpty(base64Data))
+                return string.Empty;
+
+            // Strip data URL prefix if present (e.g., "data:image/png;base64,")
+            var base64Content = base64Data;
+            var contentType = "image/png";
+            if (base64Data.Contains(","))
+            {
+                var parts = base64Data.Split(',');
+                base64Content = parts[1];
+                if (parts[0].Contains(":") && parts[0].Contains(";"))
+                {
+                    contentType = parts[0].Split(':')[1].Split(';')[0];
+                }
+            }
+
+            var fileBytes = Convert.FromBase64String(base64Content);
+
+            // Determine file extension from content type
+            var extension = ".png";
+            if (contentType.Contains("jpeg") || contentType.Contains("jpg")) extension = ".jpg";
+            else if (contentType.Contains("gif")) extension = ".gif";
+            else if (contentType.Contains("webp")) extension = ".webp";
+            else if (contentType.Contains("mp4")) extension = ".mp4";
+            else if (contentType.Contains("webm")) extension = ".webm";
+
+            // Build storage path: inspection-responses/{tenantId}/{inspectionId}/{questionId}/{imageType}-{timestamp}.ext
+            var timestamp = DateTime.UtcNow.Ticks;
+            var blobPath = $"inspection-responses/{AbpSession.TenantId}/{inspectionId}/{questionId}/{imageType}-{timestamp}{extension}";
+
+            var container = await _blobMethods.SetUpContainer();
+
+            var metaData = new Dictionary<string, string>
+            {
+                { "MediaType", contentType },
+                { "TenantId", AbpSession.TenantId.ToString() },
+                { "UserId", AbpSession.UserId.ToString() },
+                { "InspectionId", inspectionId.ToString() },
+                { "QuestionId", questionId ?? "" },
+                { "ImageType", imageType ?? "response" },
+                { "DocumentFolder", "inspection-responses" }
+            };
+
+            var blob = await _blobMethods.UploadFromByteArray(fileBytes, blobPath, contentType, metaData, "no-cache");
+            return blob.Uri.ToString();
         }
 
         #region Helper Methods
@@ -796,6 +849,264 @@ namespace GRC.Inpection
                 });
         }
 
+        /// <summary>
+        /// Sends question to external vendors. Creates a separate external access entry (with unique token)
+        /// per vendor on the question's JSON. Each vendor gets their own isolated communication thread.
+        /// </summary>
+        [AbpAuthorize(AppPermissions.Pages_Inspections_Edit)]
+        public async Task SendToExternalForQuestion(SendToExternalForQuestionInput input)
+        {
+            var inspection = await _inspectionRepository.FirstOrDefaultAsync(input.InspectionId);
+            if (inspection == null)
+                throw new UserFriendlyException(L("InspectionNotFound"));
+
+            if (input.Vendors == null || input.Vendors.Count == 0)
+                throw new UserFriendlyException(L("PleaseSelectAtLeastOneVendor"));
+
+            var data = Newtonsoft.Json.Linq.JObject.Parse(inspection.JsonData ?? "{}");
+
+            // Find the question in the JSON structure
+            var questionToken = FindQuestionToken(data, input.QuestionId);
+            if (questionToken == null)
+                throw new UserFriendlyException(L("QuestionNotFound"));
+
+            // Get or create externalAccesses array on the question
+            var externalAccesses = questionToken["externalAccesses"] as Newtonsoft.Json.Linq.JArray;
+            if (externalAccesses == null)
+            {
+                externalAccesses = new Newtonsoft.Json.Linq.JArray();
+                questionToken["externalAccesses"] = externalAccesses;
+            }
+
+            var expiresAt = DateTime.UtcNow.AddDays(input.ExpiryDays);
+            var sentBy = GetCurrentUserName();
+            var sentByUserId = AbpSession.UserId;
+
+            foreach (var vendor in input.Vendors)
+            {
+                // Check if vendor already has access for this question
+                var existingAccess = externalAccesses.FirstOrDefault(a =>
+                    a["vendorId"]?.ToObject<int>() == vendor.VendorId);
+                if (existingAccess != null)
+                {
+                    // Update existing access with new token
+                    existingAccess["accessToken"] = Guid.NewGuid().ToString();
+                    existingAccess["message"] = input.Message;
+                    existingAccess["dueDate"] = input.DueDate?.ToString("o");
+                    existingAccess["sentAt"] = DateTime.UtcNow.ToString("o");
+                    existingAccess["expiresAt"] = expiresAt.ToString("o");
+                    existingAccess["sentBy"] = sentBy;
+                    existingAccess["sentByUserId"] = sentByUserId;
+                }
+                else
+                {
+                    // Create new external access entry for this vendor
+                    var accessEntry = new Newtonsoft.Json.Linq.JObject
+                    {
+                        ["id"] = Guid.NewGuid().ToString(),
+                        ["vendorId"] = vendor.VendorId,
+                        ["vendorName"] = vendor.VendorName,
+                        ["vendorEmail"] = vendor.VendorEmail,
+                        ["accessToken"] = Guid.NewGuid().ToString(),
+                        ["message"] = input.Message,
+                        ["dueDate"] = input.DueDate?.ToString("o"),
+                        ["sentAt"] = DateTime.UtcNow.ToString("o"),
+                        ["expiresAt"] = expiresAt.ToString("o"),
+                        ["sentBy"] = sentBy,
+                        ["sentByUserId"] = sentByUserId
+                    };
+                    externalAccesses.Add(accessEntry);
+                }
+            }
+
+            inspection.JsonData = data.ToString();
+            await _inspectionRepository.UpdateAsync(inspection);
+
+            // Send email notification to each vendor
+            foreach (var vendor in input.Vendors)
+            {
+                var accessEntry = externalAccesses.FirstOrDefault(a =>
+                    a["vendorId"]?.ToObject<int>() == vendor.VendorId);
+                if (accessEntry != null)
+                {
+                    await _backgroundJobManager.EnqueueAsync<ExternalInspectionNotificationJob, ExternalInspectionNotificationJobArgs>(
+                        new ExternalInspectionNotificationJobArgs
+                        {
+                            TenantId = AbpSession.TenantId,
+                            InspectionId = input.InspectionId,
+                            InspectionTitle = inspection.Title,
+                            NcId = null, // Question-level, not NC
+                            NcDescription = questionToken["question"]?.ToString() ?? questionToken["text"]?.ToString(),
+                            VendorId = vendor.VendorId,
+                            VendorName = vendor.VendorName,
+                            VendorEmail = vendor.VendorEmail,
+                            AccessToken = accessEntry["accessToken"]?.ToString(),
+                            Message = input.Message,
+                            RequiresRootCause = false,
+                            SentAt = DateTime.UtcNow,
+                            ExpiresAt = expiresAt,
+                            SentByUserId = AbpSession.UserId,
+                            SentByName = sentBy
+                        });
+                }
+            }
+        }
+
+        /// <summary>
+        /// Gets external accesses for a question (for vendor tabs on internal side)
+        /// </summary>
+        [AbpAuthorize(AppPermissions.Pages_Inspections)]
+        public async Task<List<QuestionExternalAccessDto>> GetQuestionExternalAccesses(int inspectionId, string questionId)
+        {
+            var inspection = await _inspectionRepository.FirstOrDefaultAsync(inspectionId);
+            if (inspection == null)
+                throw new UserFriendlyException(L("InspectionNotFound"));
+
+            var data = Newtonsoft.Json.Linq.JObject.Parse(inspection.JsonData ?? "{}");
+            var result = new List<QuestionExternalAccessDto>();
+
+            var questionToken = FindQuestionToken(data, questionId);
+            if (questionToken == null) return result;
+
+            var externalAccesses = questionToken["externalAccesses"] as Newtonsoft.Json.Linq.JArray;
+            if (externalAccesses == null) return result;
+
+            foreach (var access in externalAccesses)
+            {
+                result.Add(new QuestionExternalAccessDto
+                {
+                    Id = access["id"]?.ToString(),
+                    VendorId = access["vendorId"]?.ToObject<int>() ?? 0,
+                    VendorName = access["vendorName"]?.ToString(),
+                    VendorEmail = access["vendorEmail"]?.ToString(),
+                    AccessToken = access["accessToken"]?.ToString(),
+                    Message = access["message"]?.ToString(),
+                    DueDate = access["dueDate"] != null ? DateTime.Parse(access["dueDate"].ToString()) : (DateTime?)null,
+                    SentAt = access["sentAt"] != null ? DateTime.Parse(access["sentAt"].ToString()) : (DateTime?)null,
+                    ExpiresAt = access["expiresAt"] != null ? DateTime.Parse(access["expiresAt"].ToString()) : (DateTime?)null,
+                    SentBy = access["sentBy"]?.ToString(),
+                    SentByUserId = access["sentByUserId"]?.ToObject<long?>()
+                });
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Gets communications for a question filtered by vendorId (for per-vendor thread).
+        /// vendorId = 0 returns internal-only communications (vendorId is null).
+        /// </summary>
+        [AbpAuthorize(AppPermissions.Pages_Inspections)]
+        public async Task<List<CommunicationDto>> GetQuestionCommunicationsForVendor(int inspectionId, string questionId, int vendorId)
+        {
+            var inspection = await _inspectionRepository.FirstOrDefaultAsync(inspectionId);
+            if (inspection == null)
+                throw new UserFriendlyException(L("InspectionNotFound"));
+
+            var data = Newtonsoft.Json.Linq.JObject.Parse(inspection.JsonData ?? "{}");
+            var comms = new List<CommunicationDto>();
+
+            try
+            {
+                var commArray = FindOrCreateQuestionCommunications(data, questionId);
+                foreach (var item in commArray)
+                {
+                    var itemVendorId = item["vendorId"]?.ToObject<int?>();
+
+                    // Filter: vendorId=0 means internal (null vendorId), otherwise match specific vendor
+                    if (vendorId == 0 && itemVendorId != null) continue;
+                    if (vendorId > 0 && itemVendorId != vendorId) continue;
+
+                    var comm = new CommunicationDto
+                    {
+                        Id = item["id"]?.ToString(),
+                        UserId = item["userId"]?.ToObject<long?>(),
+                        UserName = item["userName"]?.ToString(),
+                        IsExternal = item["isExternal"]?.ToObject<bool>() ?? false,
+                        Message = item["message"]?.ToString(),
+                        Timestamp = item["timestamp"] != null ? DateTime.Parse(item["timestamp"].ToString()) : DateTime.UtcNow,
+                        IsRead = true,
+                        IsApproved = item["isApproved"]?.ToObject<bool>() ?? false,
+                        IsRejected = item["isRejected"]?.ToObject<bool>() ?? false
+                    };
+
+                    // Parse file attachments
+                    var filesToken = item["files"] as Newtonsoft.Json.Linq.JArray;
+                    if (filesToken != null)
+                    {
+                        foreach (var f in filesToken)
+                        {
+                            comm.Files.Add(new CommFileDto
+                            {
+                                FileName = f["fileName"]?.ToString(),
+                                FilePath = f["filePath"]?.ToString(),
+                                FileExtension = f["fileExtension"]?.ToString(),
+                                FileSize = f["fileSize"]?.ToObject<long>() ?? 0
+                            });
+                        }
+                    }
+
+                    comms.Add(comm);
+                }
+            }
+            catch
+            {
+                // Question not found or no communications
+            }
+
+            return comms;
+        }
+
+        /// <summary>
+        /// Finds a question JToken in the JSON data by questionId.
+        /// Searches through titles/subtitles/items structure.
+        /// </summary>
+        private Newtonsoft.Json.Linq.JToken FindQuestionToken(Newtonsoft.Json.Linq.JObject data, string questionId)
+        {
+            var titles = data["titles"] as Newtonsoft.Json.Linq.JArray;
+            if (titles == null) return null;
+
+            foreach (var title in titles)
+            {
+                // Check subtitles structure
+                var subtitles = title["subtitles"] as Newtonsoft.Json.Linq.JArray;
+                if (subtitles != null)
+                {
+                    foreach (var subtitle in subtitles)
+                    {
+                        var questions = subtitle["questions"] as Newtonsoft.Json.Linq.JArray;
+                        if (questions != null)
+                        {
+                            foreach (var q in questions)
+                            {
+                                if (q["id"]?.ToString() == questionId) return q;
+                            }
+                        }
+                    }
+                }
+
+                // Check items structure
+                var items = title["items"] as Newtonsoft.Json.Linq.JArray;
+                if (items != null)
+                {
+                    foreach (var item in items)
+                    {
+                        var questions = item["questions"] as Newtonsoft.Json.Linq.JArray;
+                        if (questions != null)
+                        {
+                            foreach (var q in questions)
+                            {
+                                if (q["id"]?.ToString() == questionId) return q;
+                            }
+                        }
+                        if (item["id"]?.ToString() == questionId) return item;
+                    }
+                }
+            }
+
+            return null;
+        }
+
         [AbpAuthorize(AppPermissions.Pages_Inspections_Edit)]
         public async Task SendToInternal(SendToInternalInput input)
         {
@@ -1060,28 +1371,7 @@ namespace GRC.Inpection
                 throw new UserFriendlyException(L("InspectionNotFound"));
             }
 
-            var data = ParseJsonData(inspection.JsonData);
-            var (question, nc) = FindNonConformity(data, input.NcId);
-
-            if (nc == null)
-            {
-                throw new UserFriendlyException(L("NonConformityNotFound"));
-            }
-
-            bool isExternal = !string.IsNullOrEmpty(input.AccessToken);
-
-            // Validate external access if applicable
-            if (isExternal)
-            {
-                if (nc.ExternalAccess?.AccessToken != input.AccessToken)
-                {
-                    throw new UserFriendlyException(L("InvalidAccessToken"));
-                }
-                if (nc.ExternalAccess.ExpiresAt < DateTime.UtcNow)
-                {
-                    throw new UserFriendlyException(L("AccessTokenExpired"));
-                }
-            }
+            bool isExternal = input.IsExternal || !string.IsNullOrEmpty(input.AccessToken);
 
             var communication = new CommunicationDto
             {
@@ -1094,22 +1384,155 @@ namespace GRC.Inpection
                 Timestamp = DateTime.UtcNow,
                 AttachmentIds = input.AttachmentIds ?? new List<string>(),
                 ParentId = input.ParentId,
-                IsRead = !isExternal // Internal messages are auto-read
+                IsRead = !isExternal
             };
 
-            nc.Communications.Add(communication);
+            // NC-based communication (existing flow)
+            if (!string.IsNullOrEmpty(input.NcId))
+            {
+                var data = ParseJsonData(inspection.JsonData);
+                var (question, nc) = FindNonConformity(data, input.NcId);
 
-            AddAuditTrailEntry(data, AuditTrailActions.COMMUNICATION_ADDED, input.NcId, question.Id, null,
-                $"Message: {(input.Message.Length > 50 ? input.Message.Substring(0, 50) + "..." : input.Message)}",
-                isExternal: isExternal, externalUserName: input.ExternalUserName);
+                if (nc == null)
+                {
+                    throw new UserFriendlyException(L("NonConformityNotFound"));
+                }
 
-            inspection.JsonData = SerializeJsonData(data);
-            await _inspectionRepository.UpdateAsync(inspection);
+                // Validate external access if applicable
+                if (!string.IsNullOrEmpty(input.AccessToken))
+                {
+                    if (nc.ExternalAccess?.AccessToken != input.AccessToken)
+                    {
+                        throw new UserFriendlyException(L("InvalidAccessToken"));
+                    }
+                    if (nc.ExternalAccess.ExpiresAt < DateTime.UtcNow)
+                    {
+                        throw new UserFriendlyException(L("AccessTokenExpired"));
+                    }
+                }
 
-            // Broadcast to all connected clients via SignalR
-            await BroadcastNcCommunication(input.InspectionId, input.NcId, communication, "add");
+                nc.Communications.Add(communication);
+
+                AddAuditTrailEntry(data, AuditTrailActions.COMMUNICATION_ADDED, input.NcId, question?.Id, null,
+                    $"Message: {(input.Message.Length > 50 ? input.Message.Substring(0, 50) + "..." : input.Message)}",
+                    isExternal: isExternal, externalUserName: input.ExternalUserName);
+
+                inspection.JsonData = SerializeJsonData(data);
+                await _inspectionRepository.UpdateAsync(inspection);
+
+                await BroadcastNcCommunication(input.InspectionId, input.NcId, communication, "add");
+            }
+            // Question-level communication (visual checklist flow)
+            else if (!string.IsNullOrEmpty(input.QuestionId))
+            {
+                var data = Newtonsoft.Json.Linq.JObject.Parse(inspection.JsonData ?? "{}");
+                var commArray = FindOrCreateQuestionCommunications(data, input.QuestionId);
+
+                var commObj = new Newtonsoft.Json.Linq.JObject
+                {
+                    ["id"] = communication.Id,
+                    ["userId"] = (long?)communication.UserId,
+                    ["userName"] = communication.UserName,
+                    ["isExternal"] = isExternal,
+                    ["message"] = input.Message,
+                    ["timestamp"] = DateTime.UtcNow.ToString("o"),
+                    ["dueDate"] = input.DueDate?.ToString("o")
+                };
+
+                // Tag with vendorId for per-vendor thread filtering
+                if (input.VendorId.HasValue && input.VendorId.Value > 0)
+                    commObj["vendorId"] = input.VendorId.Value;
+
+                if (input.UserIds != null && input.UserIds.Count > 0)
+                    commObj["userIds"] = new Newtonsoft.Json.Linq.JArray(input.UserIds);
+                if (input.VendorIds != null && input.VendorIds.Count > 0)
+                    commObj["vendorIds"] = new Newtonsoft.Json.Linq.JArray(input.VendorIds);
+
+                // Add file references (already uploaded to blob by controller)
+                if (input.Files != null && input.Files.Count > 0)
+                {
+                    var filesArray = Newtonsoft.Json.Linq.JArray.FromObject(input.Files);
+                    commObj["files"] = filesArray;
+                }
+
+                commArray.Add(commObj);
+
+                inspection.JsonData = data.ToString();
+                await _inspectionRepository.UpdateAsync(inspection);
+            }
+            else
+            {
+                throw new UserFriendlyException(L("NcIdOrQuestionIdRequired"));
+            }
 
             return communication;
+        }
+
+        /// <summary>
+        /// Finds or creates a "communications" array on a question in the JSON data.
+        /// Searches through titles/subtitles/items structure.
+        /// </summary>
+        private Newtonsoft.Json.Linq.JArray FindOrCreateQuestionCommunications(Newtonsoft.Json.Linq.JObject data, string questionId)
+        {
+            var titles = data["titles"] as Newtonsoft.Json.Linq.JArray;
+            if (titles == null) return new Newtonsoft.Json.Linq.JArray();
+
+            foreach (var title in titles)
+            {
+                // Check subtitles structure
+                var subtitles = title["subtitles"] as Newtonsoft.Json.Linq.JArray;
+                if (subtitles != null)
+                {
+                    foreach (var subtitle in subtitles)
+                    {
+                        var questions = subtitle["questions"] as Newtonsoft.Json.Linq.JArray;
+                        if (questions != null)
+                        {
+                            foreach (var q in questions)
+                            {
+                                if (q["id"]?.ToString() == questionId)
+                                {
+                                    if (q["communications"] == null)
+                                        q["communications"] = new Newtonsoft.Json.Linq.JArray();
+                                    return q["communications"] as Newtonsoft.Json.Linq.JArray;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Check items structure (mixed sections/questions)
+                var items = title["items"] as Newtonsoft.Json.Linq.JArray;
+                if (items != null)
+                {
+                    foreach (var item in items)
+                    {
+                        // Section with questions
+                        var questions = item["questions"] as Newtonsoft.Json.Linq.JArray;
+                        if (questions != null)
+                        {
+                            foreach (var q in questions)
+                            {
+                                if (q["id"]?.ToString() == questionId)
+                                {
+                                    if (q["communications"] == null)
+                                        q["communications"] = new Newtonsoft.Json.Linq.JArray();
+                                    return q["communications"] as Newtonsoft.Json.Linq.JArray;
+                                }
+                            }
+                        }
+                        // Standalone question
+                        if (item["id"]?.ToString() == questionId)
+                        {
+                            if (item["communications"] == null)
+                                item["communications"] = new Newtonsoft.Json.Linq.JArray();
+                            return item["communications"] as Newtonsoft.Json.Linq.JArray;
+                        }
+                    }
+                }
+            }
+
+            throw new UserFriendlyException(L("QuestionNotFound"));
         }
 
         [AbpAuthorize(AppPermissions.Pages_Inspections)]
@@ -1160,6 +1583,66 @@ namespace GRC.Inpection
 
             // Filter out soft-deleted messages
             return nc?.Communications?.Where(c => !c.IsDeleted).ToList() ?? new List<CommunicationDto>();
+        }
+
+        /// <summary>
+        /// Gets communications stored directly on a question (visual checklist flow).
+        /// </summary>
+        [AbpAuthorize(AppPermissions.Pages_Inspections)]
+        public async Task<List<CommunicationDto>> GetQuestionCommunications(int inspectionId, string questionId)
+        {
+            var inspection = await _inspectionRepository.FirstOrDefaultAsync(inspectionId);
+            if (inspection == null)
+            {
+                throw new UserFriendlyException(L("InspectionNotFound"));
+            }
+
+            var data = Newtonsoft.Json.Linq.JObject.Parse(inspection.JsonData ?? "{}");
+            var comms = new List<CommunicationDto>();
+
+            try
+            {
+                var commArray = FindOrCreateQuestionCommunications(data, questionId);
+                foreach (var item in commArray)
+                {
+                    var comm = new CommunicationDto
+                    {
+                        Id = item["id"]?.ToString(),
+                        UserId = item["userId"]?.ToObject<long?>(),
+                        UserName = item["userName"]?.ToString(),
+                        IsExternal = item["isExternal"]?.ToObject<bool>() ?? false,
+                        Message = item["message"]?.ToString(),
+                        Timestamp = item["timestamp"] != null ? DateTime.Parse(item["timestamp"].ToString()) : DateTime.UtcNow,
+                        IsRead = true,
+                        IsApproved = item["isApproved"]?.ToObject<bool>() ?? false,
+                        IsRejected = item["isRejected"]?.ToObject<bool>() ?? false
+                    };
+
+                    // Parse file attachments
+                    var filesToken = item["files"] as Newtonsoft.Json.Linq.JArray;
+                    if (filesToken != null)
+                    {
+                        foreach (var f in filesToken)
+                        {
+                            comm.Files.Add(new CommFileDto
+                            {
+                                FileName = f["fileName"]?.ToString(),
+                                FilePath = f["filePath"]?.ToString(),
+                                FileExtension = f["fileExtension"]?.ToString(),
+                                FileSize = f["fileSize"]?.ToObject<long>() ?? 0
+                            });
+                        }
+                    }
+
+                    comms.Add(comm);
+                }
+            }
+            catch
+            {
+                // Question not found or no communications - return empty list
+            }
+
+            return comms;
         }
 
         public async Task DeleteCommunication(DeleteCommunicationInput input)
@@ -1844,6 +2327,7 @@ namespace GRC.Inpection
 
             foreach (var inspection in inspections)
             {
+                // 1. Search NC-level external access (existing flow)
                 var data = ParseJsonData(inspection.JsonData);
 
                 foreach (var title in data.Titles)
@@ -1868,11 +2352,38 @@ namespace GRC.Inpection
                                     NonConformity = nc,
                                     RequiresRootCause = nc.RootCause?.Status == RootCauseStatus.Pending,
                                     VendorName = nc.ExternalAccess.VendorName,
-                                    ExpiresAt = nc.ExternalAccess.ExpiresAt
+                                    ExpiresAt = nc.ExternalAccess.ExpiresAt,
+                                    IsQuestionLevel = false
                                 };
                             }
                         }
                     }
+                }
+
+                // 2. Search question-level external accesses (new multi-vendor flow)
+                var jsonData = Newtonsoft.Json.Linq.JObject.Parse(inspection.JsonData ?? "{}");
+                var questionResult = SearchQuestionExternalAccess(jsonData, accessToken);
+                if (questionResult != null)
+                {
+                    var expiresAtStr = questionResult.Item2["expiresAt"]?.ToString();
+                    var expiresAt = !string.IsNullOrEmpty(expiresAtStr) ? DateTime.Parse(expiresAtStr) : (DateTime?)null;
+                    var isExpired = expiresAt.HasValue && expiresAt.Value < DateTime.UtcNow;
+
+                    return new ExternalAccessOutput
+                    {
+                        IsValid = !isExpired,
+                        IsExpired = isExpired,
+                        ErrorMessage = isExpired ? L("AccessTokenExpired") : null,
+                        InspectionId = inspection.Id,
+                        InspectionTitle = inspection.Title,
+                        VendorName = questionResult.Item2["vendorName"]?.ToString(),
+                        VendorId = questionResult.Item2["vendorId"]?.ToObject<int?>(),
+                        ExpiresAt = expiresAt,
+                        IsQuestionLevel = true,
+                        QuestionId = questionResult.Item1["id"]?.ToString(),
+                        QuestionText = questionResult.Item1["question"]?.ToString() ?? questionResult.Item1["text"]?.ToString(),
+                        Message = questionResult.Item2["message"]?.ToString()
+                    };
                 }
             }
 
@@ -1881,6 +2392,80 @@ namespace GRC.Inpection
                 IsValid = false,
                 ErrorMessage = L("InvalidAccessToken")
             };
+        }
+
+        /// <summary>
+        /// Searches question-level externalAccesses arrays for a matching access token.
+        /// Returns (questionToken, accessEntry) tuple or null.
+        /// </summary>
+        private Tuple<Newtonsoft.Json.Linq.JToken, Newtonsoft.Json.Linq.JToken> SearchQuestionExternalAccess(
+            Newtonsoft.Json.Linq.JObject data, string accessToken)
+        {
+            var titles = data["titles"] as Newtonsoft.Json.Linq.JArray;
+            if (titles == null) return null;
+
+            foreach (var title in titles)
+            {
+                var subtitles = title["subtitles"] as Newtonsoft.Json.Linq.JArray;
+                if (subtitles != null)
+                {
+                    foreach (var subtitle in subtitles)
+                    {
+                        var questions = subtitle["questions"] as Newtonsoft.Json.Linq.JArray;
+                        if (questions != null)
+                        {
+                            foreach (var q in questions)
+                            {
+                                var accesses = q["externalAccesses"] as Newtonsoft.Json.Linq.JArray;
+                                if (accesses != null)
+                                {
+                                    foreach (var access in accesses)
+                                    {
+                                        if (access["accessToken"]?.ToString() == accessToken)
+                                            return Tuple.Create(q, access);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                var items = title["items"] as Newtonsoft.Json.Linq.JArray;
+                if (items != null)
+                {
+                    foreach (var item in items)
+                    {
+                        var questions = item["questions"] as Newtonsoft.Json.Linq.JArray;
+                        if (questions != null)
+                        {
+                            foreach (var q in questions)
+                            {
+                                var accesses = q["externalAccesses"] as Newtonsoft.Json.Linq.JArray;
+                                if (accesses != null)
+                                {
+                                    foreach (var access in accesses)
+                                    {
+                                        if (access["accessToken"]?.ToString() == accessToken)
+                                            return Tuple.Create(q, access);
+                                    }
+                                }
+                            }
+                        }
+                        // Standalone question
+                        var itemAccesses = item["externalAccesses"] as Newtonsoft.Json.Linq.JArray;
+                        if (itemAccesses != null)
+                        {
+                            foreach (var access in itemAccesses)
+                            {
+                                if (access["accessToken"]?.ToString() == accessToken)
+                                    return Tuple.Create(item, access);
+                            }
+                        }
+                    }
+                }
+            }
+
+            return null;
         }
 
         public async Task RecordExternalAccess(string accessToken, string ipAddress, string userAgent)

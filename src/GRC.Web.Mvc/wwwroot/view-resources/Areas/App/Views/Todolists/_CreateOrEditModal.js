@@ -1008,26 +1008,31 @@ _todolistsService.createList(data).done(function () {
                                     nodes: flatNodes.map(function(n) {
                                         return {
                                             id: n.id,
-                                            color: n.nodeColor,
+                                            color: '#ffffff',
                                             dataLabels: {
                                                 useHTML: true,
                                                 nodeFormatter: function() {
-                                                    var html = '<div style="text-align:left;padding:10px;font-family:Segoe UI,sans-serif;color:#374151;">';
-                                                    html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">';
-                                                    html += '<b style="font-size:14px;color:#111827;">' + n.title + '</b>';
-                                                    html += '<span style="background:' + n.statusColor + ';color:white;padding:3px 8px;border-radius:12px;font-size:11px;">' + n.status + '</span>';
+                                                    var progressBarColor = n.isCompleted ? '#10B981' : (n.progress > 50 ? '#F59E0B' : '#3B82F6');
+                                                    var html = '<div style="text-align:left;padding:12px 14px;font-family:Segoe UI,sans-serif;border-left:4px solid ' + n.statusColor + ';min-height:120px;">';
+                                                    // Header: Title + Status badge
+                                                    html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">';
+                                                    html += '<b style="font-size:13px;color:#1F2937;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + n.title + '</b>';
+                                                    html += '<span style="background:' + n.statusColor + ';color:#fff;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600;white-space:nowrap;">' + n.status + '</span>';
                                                     html += '</div>';
+                                                    // Description
                                                     if (n.description) {
-                                                        html += '<div style="font-size:12px;color:#6B7280;margin-bottom:8px;">' + n.description + '</div>';
+                                                        html += '<div style="font-size:11px;color:#6B7280;margin-bottom:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + n.description + '</div>';
                                                     }
+                                                    // Progress bar
                                                     html += '<div style="margin-bottom:8px;">';
-                                                    html += '<div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px;"><span>Progress</span><span>' + n.progress + '%</span></div>';
-                                                    html += '<div style="height:6px;background:#E5E7EB;border-radius:3px;overflow:hidden;">';
-                                                    html += '<div style="height:100%;width:' + n.progress + '%;background:' + n.statusColor + ';border-radius:3px;"></div>';
+                                                    html += '<div style="display:flex;justify-content:space-between;font-size:10px;color:#6B7280;margin-bottom:3px;"><span>Progress</span><span style="font-weight:600;">' + n.progress + '%</span></div>';
+                                                    html += '<div style="height:5px;background:#E5E7EB;border-radius:3px;overflow:hidden;">';
+                                                    html += '<div style="height:100%;width:' + n.progress + '%;background:' + progressBarColor + ';border-radius:3px;transition:width 0.3s;"></div>';
                                                     html += '</div></div>';
-                                                    html += '<div style="display:flex;justify-content:space-between;font-size:11px;color:#6B7280;">';
-                                                    html += '<span>Due: <b>' + n.dueDate + '</b></span>';
-                                                    html += '<span>Priority: <b style="color:' + n.priorityColor + '">' + n.priorityText + '</b></span>';
+                                                    // Footer: Due date + Priority
+                                                    html += '<div style="display:flex;justify-content:space-between;font-size:10px;color:#9CA3AF;">';
+                                                    html += '<span>Due: <span style="color:#4B5563;font-weight:500;">' + n.dueDate + '</span></span>';
+                                                    html += '<span>Priority: <span style="color:' + n.priorityColor + ';font-weight:600;">' + n.priorityText + '</span></span>';
                                                     html += '</div>';
                                                     html += '</div>';
                                                     return html;
@@ -1037,8 +1042,9 @@ _todolistsService.createList(data).done(function () {
                                     }),
                                     colorByPoint: false,
                                     nodeWidth: 280,
-                                    borderColor: '#ddd',
-                                    borderRadius: 10
+                                    borderColor: '#E5E7EB',
+                                    borderRadius: 8,
+                                    shadow: true
                                 }],
                                 tooltip: {
                                     outside: true,
@@ -1046,14 +1052,15 @@ _todolistsService.createList(data).done(function () {
                                     formatter: function() {
                                         var n = flatNodes.find(function(x) { return x.id === this.point.id; }.bind(this));
                                         if (!n) return this.point.name;
-                                        var html = '<div style="padding:8px;max-width:250px;">';
-                                        html += '<b style="color:#2c3e50;">' + n.title + '</b>';
-                                        if (n.description) html += '<div style="color:#7f8c8d;margin:5px 0;">' + n.description + '</div>';
-                                        html += '<div><b>Status:</b> <span style="color:' + n.statusColor + '">' + n.status + '</span></div>';
+                                        var html = '<div style="padding:10px 12px;max-width:280px;font-family:Segoe UI,sans-serif;">';
+                                        html += '<div style="font-size:13px;font-weight:600;color:#1F2937;margin-bottom:4px;">' + n.title + '</div>';
+                                        if (n.description) html += '<div style="color:#6B7280;font-size:11px;margin-bottom:8px;">' + n.description + '</div>';
+                                        html += '<div style="font-size:11px;color:#4B5563;line-height:1.8;">';
+                                        html += '<div><b>Status:</b> <span style="color:' + n.statusColor + ';font-weight:600;">' + n.status + '</span></div>';
                                         html += '<div><b>Progress:</b> ' + n.progress + '%</div>';
                                         html += '<div><b>Due:</b> ' + n.dueDate + '</div>';
-                                        html += '<div><b>Priority:</b> ' + n.priorityText + '</div>';
-                                        html += '</div>';
+                                        html += '<div><b>Priority:</b> <span style="color:' + n.priorityColor + ';">' + n.priorityText + '</span></div>';
+                                        html += '</div></div>';
                                         return html;
                                     }
                                 }

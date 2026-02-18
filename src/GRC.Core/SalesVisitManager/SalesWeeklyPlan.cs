@@ -26,12 +26,22 @@ namespace GRC.SalesVisitManager
 
         public virtual int? Status { get; set; }
 
+        public virtual string PlanName { get; set; }
+
         public virtual string Notes { get; set; }
+
+        /// <summary>JSON storing filter context: filterType, salesTeamId, areaIds, sectorIds</summary>
+        public virtual string FilterContext { get; set; }
 
         public virtual long? UserId { get; set; }
 
         [ForeignKey("UserId")]
         public User UserFk { get; set; }
+
+        public virtual int? SalesTeamId { get; set; }
+
+        [ForeignKey("SalesTeamId")]
+        public SalesTeam SalesTeamFk { get; set; }
 
     }
 }

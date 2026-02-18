@@ -41,11 +41,7 @@
                 allowClear: true,
                 width: 'resolve'
             });
-            modal.find('#SalesCompany_InterestLevel').select2({
-                placeholder: "Select interest level",
-                allowClear: true,
-                width: 'resolve'
-            });
+            // InterestLevel is now hidden
             _$salesCompanyInformationForm = _modalManager.getModal().find('form[name=SalesCompanyInformationsForm]');
             _$salesCompanyInformationForm.validate();
 
@@ -360,10 +356,11 @@
                 $scannerModal.find('#scan_Email').val(emailMatch[0]);
             }
 
-            // Phone pattern
-            var phoneMatch = text.match(/[\+]?[\d\s\-\(\)]{7,}/);
-            if (phoneMatch) {
-                $scannerModal.find('#scan_Phone').val(phoneMatch[0].trim());
+            // Phone pattern - extract ALL phone numbers, comma-separated
+            var phoneMatches = text.match(/[\+]?[\d\s\-\(\)]{7,}/g);
+            if (phoneMatches && phoneMatches.length > 0) {
+                var phones = phoneMatches.map(function (p) { return p.trim(); }).filter(function (p) { return p.length >= 7; });
+                $scannerModal.find('#scan_Phone').val(phones.join(', '));
             }
 
             // Address (look for common address patterns)

@@ -291,6 +291,10 @@ namespace GRC.Web.Areas.App.Controllers
             // Get vendors for external communication
             var vendors = await _inspectionsAppService.GetAllVendorsForDropdown();
 
+            // Get employee list with department hierarchy for DropDownTree
+            var employeeList = await _inspectionsAppService.UserListWithDepartment();
+            ViewBag.EmployeeList = employeeList;
+
             var viewModel = new ExecuteVisualChecklistViewModel
             {
                 InspectionId = inspectionWithChecklist.Inspection.Id,
@@ -303,8 +307,8 @@ namespace GRC.Web.Areas.App.Controllers
                 ChecklistId = inspectionWithChecklist.Inspection.ChecklistId,
                 ChecklistJsonData = inspectionWithChecklist.Inspection.JsonData ?? "{}",
                 CurrentUserId = AbpSession.UserId ?? 0,
-                CurrentUserName = "", // Will be loaded via AJAX
-                InternalUsers = new List<UserLookupDto>(), // Will be loaded via AJAX
+                CurrentUserName = "",
+                EmployeeList = employeeList,
                 Vendors = vendors
             };
 
@@ -626,6 +630,122 @@ namespace GRC.Web.Areas.App.Controllers
                 return Json(new { success = false, message = ex.Message });
             }
         }
+
+        #region Response Image Upload
+
+        [HttpPost]
+        public async Task<JsonResult> UploadResponseImage()
+        {
+            try
+            {
+                var inspectionId = int.Parse(Request.Form["inspectionId"]);
+                var questionId = Request.Form["questionId"].ToString();
+                var imageType = Request.Form["imageType"].ToString();
+                var file = Request.Form.Files.Count > 0 ? Request.Form.Files[0] : null;
+
+                if (file == null || file.Length == 0)
+                {
+                    return Json(new { success = false, message = "No file provided" });
+                }
+
+                using (var memoryStream = new System.IO.MemoryStream())
+                {
+                    await file.CopyToAsync(memoryStream);
+                    var buffer = memoryStream.ToArray();
+                    var base64 = Convert.ToBase64String(buffer);
+                    var dataUrl = $"data:{file.ContentType};base64,{base64}";
+
+                    var blobUrl = await _inspectionsAppService.UploadResponseImage(
+                        dataUrl, inspectionId, questionId, imageType);
+
+                    return Json(new { success = true, url = blobUrl });
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// Add communication with file attachments (uploaded via FormData).
+        /// Files are uploaded to Azure Blob, then stored as file references in the communication JSON.
+        /// </summary>
+        [HttpPost]
+        public async Task<JsonResult> AddCommunicationWithFiles()
+        {
+            try
+            {
+                var inspectionId = int.Parse(Request.Form["inspectionId"]);
+                var questionId = Request.Form["questionId"].ToString();
+                var message = Request.Form["message"].ToString();
+                var isExternal = bool.TryParse(Request.Form["isExternal"], out var ext) && ext;
+
+                // Collect userIds from form (userIds[0], userIds[1], ...)
+                var userIds = new System.Collections.Generic.List<long>();
+                foreach (var key in Request.Form.Keys)
+                {
+                    if (key.StartsWith("userIds["))
+                    {
+                        if (long.TryParse(Request.Form[key], out var uid))
+                            userIds.Add(uid);
+                    }
+                }
+
+                // Upload files to Azure Blob storage (handled here in controller, not in AppService)
+                var fileRefs = new System.Collections.Generic.List<GRC.Inpection.Dtos.CommFileDto>();
+                if (Request.Form.Files.Count > 0)
+                {
+                    foreach (var file in Request.Form.Files)
+                    {
+                        using (var memoryStream = new System.IO.MemoryStream())
+                        {
+                            await file.CopyToAsync(memoryStream);
+                            var buffer = memoryStream.ToArray();
+                            var base64 = Convert.ToBase64String(buffer);
+                            var dataUrl = $"data:{file.ContentType};base64,{base64}";
+
+                            var blobUrl = await _inspectionsAppService.UploadResponseImage(
+                                dataUrl, inspectionId, questionId, "comm-file");
+
+                            fileRefs.Add(new GRC.Inpection.Dtos.CommFileDto
+                            {
+                                FileName = file.FileName,
+                                FilePath = blobUrl,
+                                FileExtension = System.IO.Path.GetExtension(file.FileName),
+                                FileSize = file.Length
+                            });
+                        }
+                    }
+                }
+
+                // Parse optional vendorId for per-vendor thread
+                int? vendorId = null;
+                if (int.TryParse(Request.Form["vendorId"], out var vid) && vid > 0)
+                    vendorId = vid;
+
+                // Add communication with file references via regular AddCommunication
+                await _inspectionsAppService.AddCommunication(
+                    new GRC.Inpection.Dtos.AddCommunicationInput
+                    {
+                        InspectionId = inspectionId,
+                        QuestionId = questionId,
+                        Message = message,
+                        IsExternal = isExternal,
+                        UserIds = userIds,
+                        VendorId = vendorId,
+                        Files = fileRefs
+                    });
+
+                return Json(new { success = true });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+        #endregion
 
         #region Inspection Files (General)
 

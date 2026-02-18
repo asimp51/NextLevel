@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 using System.Threading.Tasks;
 using Abp.AspNetCore.Mvc.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -7,8 +8,11 @@ using GRC.Web.Controllers;
 using GRC.Authorization;
 using GRC.SalesVisitManager;
 using GRC.SalesVisitManager.Dtos;
+using GRC.LookUps;
 using Abp.Application.Services.Dto;
+using Abp.Domain.Repositories;
 using Abp.Extensions;
+using Microsoft.EntityFrameworkCore;
 
 namespace GRC.Web.Areas.App.Controllers
 {
@@ -17,10 +21,12 @@ namespace GRC.Web.Areas.App.Controllers
     public class SalesAreasController : GRCControllerBase
     {
         private readonly ISalesAreasAppService _salesAreasAppService;
+        private readonly IRepository<Country> _countryRepository;
 
-        public SalesAreasController(ISalesAreasAppService salesAreasAppService)
+        public SalesAreasController(ISalesAreasAppService salesAreasAppService, IRepository<Country> countryRepository)
         {
             _salesAreasAppService = salesAreasAppService;
+            _countryRepository = countryRepository;
 
         }
 
@@ -51,10 +57,14 @@ namespace GRC.Web.Areas.App.Controllers
                 };
             }
 
+            var countries = await _countryRepository.GetAll()
+                .Select(c => new SalesAreaCountryLookupTableDto { Id = c.Id, DisplayName = c.name })
+                .ToListAsync();
+
             var viewModel = new CreateOrEditSalesAreaModalViewModel()
             {
                 SalesArea = getSalesAreaForEditOutput.SalesArea,
-
+                CountryList = countries,
             };
 
             return PartialView("_CreateOrEditModal", viewModel);

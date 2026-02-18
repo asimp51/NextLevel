@@ -13,6 +13,16 @@ namespace GRC.Web.Areas.App.Models.SalesTeams
 
         public List<SalesTeamUserLookupTableDto> SalesTeamUserList { get; set; }
 
+        public List<SalesTeamAreaLookupDto> SalesAreaList { get; set; }
+
+        public string SelectedMemberIdsJson { get; set; }
+
         public bool IsEditMode => SalesTeam.Id.HasValue;
+    }
+
+    public class SalesTeamAreaLookupDto
+    {
+        public int Id { get; set; }
+        public string DisplayName { get; set; }
     }
 }

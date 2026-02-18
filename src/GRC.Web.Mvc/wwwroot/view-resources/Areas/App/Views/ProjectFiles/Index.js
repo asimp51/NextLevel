@@ -43,7 +43,7 @@
             modalClass: 'CreateOrEditManagementOfChangeModal'
         });
 
-        var _mocApprovalReportModal = new app.XLModalManager({
+        var _mocApprovalReportModal = new app.FullScreenModalManager({
             viewUrl: abp.appPath + 'App/ManagementOfChanges/MOCApprovalReportModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ManagementOfChanges/_MOCApprovalReportModal.js',
             modalClass: 'MOCApprovalReportModal'

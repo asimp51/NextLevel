@@ -21,5 +21,19 @@ namespace GRC.SalesVisitManager
         Task<List<SalesWeeklyPlanUserLookupTableDto>> GetAllUserForTableDropdown();
         Task<List<SalesAreaDto>> GetAllSalesAreaForTableDropdown();
         Task<List<SalesCompanyTypeDto>> GetAllSalesCompanyTypeForTableDropdown();
+
+        // Cascading filter methods
+        Task<List<SalesTeamLookupDto>> GetSalesPersonsDropdown();
+        Task<List<SalesTeamLookupDto>> GetSalesTeamsDropdown();
+        Task<List<SalesTeamLookupDto>> GetAllSalesTeamsDropdown();
+        Task<List<SalesWeeklyPlanUserLookupTableDto>> GetTeamMembers(int salesTeamId);
+        Task<List<SalesAreaDto>> GetAreasBySalesTeam(int salesTeamId);
+        Task<List<SalesTeamLookupDto>> GetSalesTeamsByAreas(List<int> areaIds);
+        Task<List<SalesAreaDto>> GetAreasBySectors(List<int> sectorIds);
+        Task<List<WeeklyPlanGridItemDto>> GetWeeklyPlanGrid(int planId);
+        Task<List<CompanyCardDto>> GetCompaniesByFilter(string filterType, int? salesTeamId, List<int> areaIds, List<int> sectorIds);
+        Task SaveWeeklyPlanItems(SaveWeeklyPlanItemsInput input);
+        Task<List<SavedPlanLookupDto>> GetSavedPlans();
+        Task<SavedPlanWithItemsDto> GetPlanByWeekStart(DateTime weekStartDate);
     }
 }

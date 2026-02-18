@@ -115,6 +115,17 @@
             <input type="hidden" id="ManagementOfChange_CreatorUserId" name="CreatorUserId" value="@Model.ManagementOfChange.CreatorUserId" />
             <input type="hidden" id="ManagementOfChange_IsEditMode" value="@Model.IsEditMode.ToString().ToLower()" />
 
+            @if (Model.ManagementOfChange.IsApproved == 4 && Model.ManagementOfChange.ModuleId == 6 && Model.ManagementOfChange.RecordId.HasValue)
+            {
+                <div class="alert alert-success d-flex align-items-center mx-0 mb-3" role="alert">
+                    <i class="fas fa-check-double fa-lg mr-3" style="color:#28a745;"></i>
+                    <div>
+                        <strong>@L("DocumentUpdateCompleted")</strong><br />
+                        <small class="text-muted">@L("MOCAutoImplementedMessage")</small>
+                    </div>
+                </div>
+            }
+
             <!-- Tabs Container -->
             <div class="moc-tabs">
                 <!-- Navigation Tabs -->
@@ -125,7 +136,7 @@
                         </a>
                     </li>
                     @{
-                        var isApproved = Model.ManagementOfChange.IsApproved == 1;
+                        var isApproved = Model.ManagementOfChange.IsApproved >= 2;
                         var showAfterSave = !Model.IsEditMode ? "display:none;" : "";
                         var showAfterApproval = (!Model.IsEditMode || !isApproved) ? "display:none;" : "";
                     }
@@ -639,6 +650,8 @@
                                 <div class="row">
                                     <div class="col-md-6">
                                         @{
+                                            var isDocumentChange = Model.ManagementOfChange.ModuleId == 6;
+                                            var isAutoImplemented = Model.ManagementOfChange.IsApproved == 4 && isDocumentChange;
                                             var implementationStatusList = new List<SelectListItem>
                                             {
                                                 new SelectListItem { Value = "1", Text = L("NotStarted") },
@@ -647,25 +660,39 @@
                                                 new SelectListItem { Value = "4", Text = L("OnHold") },
                                                 new SelectListItem { Value = "5", Text = L("Cancelled") }
                                             };
+                                            if (isDocumentChange && !isAutoImplemented)
+                                            {
+                                                // For Document Change MOCs, remove "Completed" - it's auto-set when document is approved
+                                                implementationStatusList.RemoveAll(x => x.Value == "3");
+                                            }
                                         }
                                         <div class="form-group">
                                             <label for="ManagementOfChange_ImplementationStatus">@L("ImplementationStatus")</label>
-                                            @Html.DropDownList("ImplementationStatus",
-                                                new SelectList(implementationStatusList, "Value", "Text", Model.ManagementOfChange.ImplementationStatus?.ToString()),
-                                                new { @class = "form-control moc-impl-status-input", id = "ManagementOfChange_ImplementationStatus" })
+                                            @if (isAutoImplemented)
+                                            {
+                                                @Html.DropDownList("ImplementationStatus",
+                                                    new SelectList(implementationStatusList, "Value", "Text", Model.ManagementOfChange.ImplementationStatus?.ToString()),
+                                                    new { @class = "form-control moc-impl-status-input", id = "ManagementOfChange_ImplementationStatus", disabled = "disabled" })
+                                            }
+                                            else
+                                            {
+                                                @Html.DropDownList("ImplementationStatus",
+                                                    new SelectList(implementationStatusList, "Value", "Text", Model.ManagementOfChange.ImplementationStatus?.ToString()),
+                                                    new { @class = "form-control moc-impl-status-input", id = "ManagementOfChange_ImplementationStatus" })
+                                            }
                                         </div>
                                     </div>
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label for="ManagementOfChange_ActualImplementationStartDate">@L("StartDate")</label>
-                                            <input type="date" class="form-control" id="ManagementOfChange_ActualImplementationStartDate" name="ActualImplementationStartDate" value="@Model.ManagementOfChange.ActualImplementationStartDate?.ToString("yyyy-MM-dd")" />
+                                            <input type="date" class="form-control" id="ManagementOfChange_ActualImplementationStartDate" name="ActualImplementationStartDate" value="@Model.ManagementOfChange.ActualImplementationStartDate?.ToString("yyyy-MM-dd")" @(isAutoImplemented ? "disabled=\"disabled\"" : "") />
                                         </div>
                                     </div>
                                 </div>
 
                                 <div class="form-group">
                                     <label for="ManagementOfChange_ImplementationNotes">@L("ImplementationNotes")</label>
-                                    <textarea class="form-control" id="ManagementOfChange_ImplementationNotes" name="ImplementationNotes" rows="3">@Model.ManagementOfChange.ImplementationNotes</textarea>
+                                    <textarea class="form-control" id="ManagementOfChange_ImplementationNotes" name="ImplementationNotes" rows="3" @(isAutoImplemented ? "readonly" : "")>@Model.ManagementOfChange.ImplementationNotes</textarea>
                                 </div>
 
                                 <!-- Add Implementation Task Button + Tasks Table -->

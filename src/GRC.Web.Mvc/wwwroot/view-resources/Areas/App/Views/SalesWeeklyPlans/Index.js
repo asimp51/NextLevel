@@ -1,14 +1,7 @@
 (function () {
     $(function () {
 
-        var _$salesWeeklyPlansTable = $('#SalesWeeklyPlansTable');
         var _salesWeeklyPlansService = abp.services.app.salesWeeklyPlans;
-        var _entityTypeFullName = 'GRC.SalesVisitManager.SalesWeeklyPlan';
-
-        flatpickr('.date-picker', {
-            dateFormat: 'Y-m-d',
-            locale: abp.localization.currentLanguage.name === 'ar' ? 'ar' : 'default'
-        });
 
         var _permissions = {
             create: abp.auth.hasPermission('Pages.SalesWeeklyPlans.Create'),
@@ -16,196 +9,1127 @@
             'delete': abp.auth.hasPermission('Pages.SalesWeeklyPlans.Delete')
         };
 
-        var _createOrEditModal = new app.ModalManager({
-            viewUrl: abp.appPath + 'App/SalesWeeklyPlans/CreateOrEditModal',
-            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/SalesWeeklyPlans/_CreateOrEditModal.js',
-            modalClass: 'CreateOrEditSalesWeeklyPlanModal'
+        // ── State ──
+        var allDayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        var currentWeekStart = getMonday(new Date());
+        var companySortable = null;
+        var daySortables = [];
+        var _isCascading = false;
+
+        // ══════════════════════════════════════════
+        // FILTER LAYOUT ENGINE
+        // ══════════════════════════════════════════
+
+        // Move template elements into filter columns based on mode
+        function arrangeFilters(mode) {
+            var $col1 = $('#filterCol1');
+            var $col2 = $('#filterCol2');
+            var $col3 = $('#filterCol3');
+
+            // Return all templates back to hidden container
+            $('#filterTemplates').append($('#tpl_filterSalesPerson'));
+            $('#filterTemplates').append($('#tpl_filterSalesTeam'));
+            $('#filterTemplates').append($('#tpl_filterSalesAreas'));
+            $('#filterTemplates').append($('#tpl_filterBusinessSectors'));
+            $('#filterTemplates').append($('#tpl_userTeamPicker'));
+
+            // Destroy select2 before moving DOM
+            destroySelect2s();
+
+            $col1.empty();
+            $col2.empty();
+            $col3.empty();
+
+            switch (mode) {
+                case 'person':
+                    // [User] → [Areas multi] → [Sectors multi]
+                    $col1.append($('#tpl_filterSalesPerson'));
+                    $col2.append($('#tpl_filterSalesAreas'));
+                    $col3.append($('#tpl_filterBusinessSectors'));
+                    break;
+                case 'team':
+                    // [Team] → [Areas multi] → [Sectors multi]
+                    $col1.append($('#tpl_filterSalesTeam'));
+                    $col2.append($('#tpl_filterSalesAreas'));
+                    $col3.append($('#tpl_filterBusinessSectors'));
+                    break;
+                case 'area':
+                    // [Areas multi] → [Sectors multi] → [User/Team picker]
+                    $col1.append($('#tpl_filterSalesAreas'));
+                    $col2.append($('#tpl_filterBusinessSectors'));
+                    $col3.append($('#tpl_userTeamPicker'));
+                    break;
+                case 'sector':
+                    // [Sectors multi] → [Areas multi] → [User/Team picker]
+                    $col1.append($('#tpl_filterBusinessSectors'));
+                    $col2.append($('#tpl_filterSalesAreas'));
+                    $col3.append($('#tpl_userTeamPicker'));
+                    break;
+            }
+
+            // Re-init select2
+            initSelect2s();
+        }
+
+        function destroySelect2s() {
+            try { $('#filterSalesPerson').select2('destroy'); } catch (e) { }
+            try { $('#filterSalesTeam').select2('destroy'); } catch (e) { }
+            try { $('#filterSalesAreas').select2('destroy'); } catch (e) { }
+            try { $('#filterBusinessSectors').select2('destroy'); } catch (e) { }
+            try { $('#subFilterUser').select2('destroy'); } catch (e) { }
+            try { $('#subFilterTeam').select2('destroy'); } catch (e) { }
+        }
+
+        function initSelect2s() {
+            if ($('#filterSalesPerson').closest('#filterCol1, #filterCol2, #filterCol3').length) {
+                $('#filterSalesPerson').select2({ placeholder: app.localize('SelectSalesPerson'), allowClear: true });
+            }
+            if ($('#filterSalesTeam').closest('#filterCol1, #filterCol2, #filterCol3').length) {
+                $('#filterSalesTeam').select2({ placeholder: app.localize('SelectSalesTeam'), allowClear: true });
+            }
+            if ($('#filterSalesAreas').closest('#filterCol1, #filterCol2, #filterCol3').length) {
+                $('#filterSalesAreas').select2({ placeholder: app.localize('SelectSalesAreas') });
+            }
+            if ($('#filterBusinessSectors').closest('#filterCol1, #filterCol2, #filterCol3').length) {
+                $('#filterBusinessSectors').select2({ placeholder: app.localize('SelectBusinessSectors') });
+            }
+            if ($('#subFilterUser').closest('#filterCol1, #filterCol2, #filterCol3').length) {
+                $('#subFilterUser').select2({ placeholder: app.localize('SelectSalesPerson'), allowClear: true });
+            }
+            if ($('#subFilterTeam').closest('#filterCol1, #filterCol2, #filterCol3').length) {
+                $('#subFilterTeam').select2({ placeholder: app.localize('SelectSalesTeam'), allowClear: true });
+            }
+        }
+
+        // ══════════════════════════════════════════
+        // RADIO BUTTON TOGGLE
+        // ══════════════════════════════════════════
+        $('input[name="planByRadio"]').on('change', function () {
+            var mode = $(this).val();
+
+            // Reset all values
+            _isCascading = true;
+            try {
+                $('#filterSalesPerson').val('').trigger('change');
+                $('#filterSalesTeam').val('').trigger('change');
+                $('#filterSalesAreas').val(null).trigger('change');
+                $('#filterBusinessSectors').val(null).trigger('change');
+                $('#subFilterUser').val('').trigger('change');
+                $('#subFilterTeam').val('').trigger('change');
+            } catch (e) { }
+            _isCascading = false;
+
+            arrangeFilters(mode);
+            clearCompanyCards();
         });
 
-
-
-        var _entityTypeHistoryModal = app.modals.EntityTypeHistoryModal.create();
-        function entityHistoryIsEnabled() {
-            return abp.auth.hasPermission('Pages.Administration.AuditLogs') &&
-                abp.custom.EntityHistory &&
-                abp.custom.EntityHistory.IsEnabled &&
-                _.filter(abp.custom.EntityHistory.EnabledEntities, entityType => entityType === _entityTypeFullName).length === 1;
-        }
-
-        var getDateFilter = function (element) {
-            var val = element.val();
-            if (!val) {
-                return null;
+        // Sub-radio: User vs Team picker in Area/Sector modes
+        $(document).on('change', 'input[name="subUserTeamRadio"]', function () {
+            var pick = $(this).val();
+            if (pick === 'user') {
+                $('#subUserDropdownWrap').show();
+                $('#subTeamDropdownWrap').hide();
+            } else {
+                $('#subUserDropdownWrap').hide();
+                $('#subTeamDropdownWrap').show();
             }
-            return val + "T00:00:00Z";
-        }
-
-        var getMaxDateFilter = function (element) {
-            var val = element.val();
-            if (!val) {
-                return null;
-            }
-            return val + "T23:59:59Z";
-        }
-
-        var dataTable = _$salesWeeklyPlansTable.DataTable({
-            paging: true,
-            serverSide: true,
-            processing: true,
-            listAction: {
-                ajaxFunction: _salesWeeklyPlansService.getAll,
-                inputFilter: function () {
-                    return {
-                        filter: $('#SalesWeeklyPlansTableFilter').val(),
-                        minWeekStartDateFilter: getDateFilter($('#MinWeekStartDateFilterId')),
-                        maxWeekStartDateFilter: getMaxDateFilter($('#MaxWeekStartDateFilterId')),
-                        minWeekEndDateFilter: getDateFilter($('#MinWeekEndDateFilterId')),
-                        maxWeekEndDateFilter: getMaxDateFilter($('#MaxWeekEndDateFilterId')),
-                        minDailyVisitTargetFilter: $('#MinDailyVisitTargetFilterId').val(),
-                        maxDailyVisitTargetFilter: $('#MaxDailyVisitTargetFilterId').val(),
-                        minNewVisitRatioFilter: $('#MinNewVisitRatioFilterId').val(),
-                        maxNewVisitRatioFilter: $('#MaxNewVisitRatioFilterId').val(),
-                        optimizeRouteFilter: $('#OptimizeRouteFilterId').val(),
-                        minStatusFilter: $('#MinStatusFilterId').val(),
-                        maxStatusFilter: $('#MaxStatusFilterId').val(),
-                        notesFilter: $('#NotesFilterId').val(),
-                        userNameFilter: $('#UserNameFilterId').val()
-                    };
-                }
-            },
-            columnDefs: [
-                {
-                    targets: 0,
-                    data: "salesWeeklyPlan.weekStartDate",
-                    name: "weekStartDate",
-                    render: function (weekStartDate) {
-                        if (weekStartDate) {
-                            return moment(weekStartDate).format('YYYY-MM-DD');
-                        }
-                        return "";
-                    }
-                },
-                {
-                    targets: 1,
-                    data: "salesWeeklyPlan.weekEndDate",
-                    name: "weekEndDate",
-                    render: function (weekEndDate) {
-                        if (weekEndDate) {
-                            return moment(weekEndDate).format('YYYY-MM-DD');
-                        }
-                        return "";
-                    }
-                },
-                {
-                    targets: 2,
-                    data: "salesWeeklyPlan.dailyVisitTarget",
-                    name: "dailyVisitTarget"
-                },
-                {
-                    targets: 3,
-                    data: "salesWeeklyPlan.status",
-                    name: "status"
-                },
-                {
-                    targets: 4,
-                    data: null,
-                    orderable: false,
-                    autoWidth: false,
-                    defaultContent: '',
-                    rowAction: {
-                        cssClass: '',
-                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
-                        items: [
-                            {
-                                text: app.localize('Edit'),
-                                visible: function () {
-                                    return _permissions.edit;
-                                },
-                                action: function (data) {
-                                    _createOrEditModal.open({ id: data.record.salesWeeklyPlan.id });
-                                }
-                            },
-                            {
-                                text: app.localize('History'),
-                                visible: function () {
-                                    return entityHistoryIsEnabled();
-                                },
-                                action: function (data) {
-                                    _entityTypeHistoryModal.open({
-                                        entityTypeFullName: _entityTypeFullName,
-                                        entityId: data.record.salesWeeklyPlan.id
-                                    });
-                                }
-                            },
-                            {
-                                text: app.localize('Delete'),
-                                visible: function () {
-                                    return _permissions.delete;
-                                },
-                                action: function (data) {
-                                    deleteSalesWeeklyPlan(data.record.salesWeeklyPlan);
-                                }
-                            }]
-                    }
-                }
-            ]
         });
 
-        function getSalesWeeklyPlans() {
-            dataTable.ajax.reload();
+        // ══════════════════════════════════════════
+        // CASCADING FILTER HANDLERS
+        // ══════════════════════════════════════════
+
+        // Person selected → pre-select areas
+        $(document).on('change', '#filterSalesPerson', function () {
+            if (_isCascading) return;
+            var personId = $(this).val();
+            if (!personId) {
+                _isCascading = true;
+                $('#filterSalesAreas').val(null).trigger('change');
+                _isCascading = false;
+                clearCompanyCards();
+                return;
+            }
+            _salesWeeklyPlansService.getAreasBySalesTeam(parseInt(personId)).done(function (areas) {
+                var areaIds = areas.map(function (a) { return a.id.toString(); });
+                _isCascading = true;
+                $('#filterSalesAreas').val(areaIds).trigger('change');
+                _isCascading = false;
+                loadCompanyCards();
+            });
+        });
+
+        // Team selected → pre-select areas
+        $(document).on('change', '#filterSalesTeam', function () {
+            if (_isCascading) return;
+            var teamId = $(this).val();
+            if (!teamId) {
+                _isCascading = true;
+                $('#filterSalesAreas').val(null).trigger('change');
+                _isCascading = false;
+                clearCompanyCards();
+                return;
+            }
+            _salesWeeklyPlansService.getAreasBySalesTeam(parseInt(teamId)).done(function (areas) {
+                var areaIds = areas.map(function (a) { return a.id.toString(); });
+                _isCascading = true;
+                $('#filterSalesAreas').val(areaIds).trigger('change');
+                _isCascading = false;
+                loadCompanyCards();
+            });
+        });
+
+        // Areas changed → reload companies
+        $(document).on('change', '#filterSalesAreas', function () {
+            if (_isCascading) return;
+            loadCompanyCards();
+        });
+
+        // Sectors changed → reload companies
+        $(document).on('change', '#filterBusinessSectors', function () {
+            if (_isCascading) return;
+            loadCompanyCards();
+        });
+
+        // ══════════════════════════════════════════
+        // COMPANY CARDS LOADING
+        // ══════════════════════════════════════════
+        function loadCompanyCards() {
+            var mode = $('input[name="planByRadio"]:checked').val();
+            var salesTeamId = null;
+            var areaIds = [];
+            var sectorIds = [];
+
+            // Get user/team ID based on mode
+            if (mode === 'person') {
+                salesTeamId = $('#filterSalesPerson').val() ? parseInt($('#filterSalesPerson').val()) : null;
+            } else if (mode === 'team') {
+                salesTeamId = $('#filterSalesTeam').val() ? parseInt($('#filterSalesTeam').val()) : null;
+            }
+
+            // Areas
+            var selectedAreas = $('#filterSalesAreas').val();
+            if (selectedAreas && selectedAreas.length > 0) {
+                areaIds = selectedAreas.map(function (id) { return parseInt(id); });
+            }
+
+            // Sectors
+            var selectedSectors = $('#filterBusinessSectors').val();
+            if (selectedSectors && selectedSectors.length > 0) {
+                sectorIds = selectedSectors.map(function (id) { return parseInt(id); });
+            }
+
+            // Determine filter type for API
+            var filterType = mode;
+            if ((mode === 'area' || mode === 'sector') && areaIds.length > 0) {
+                filterType = 'area';
+            }
+
+            _salesWeeklyPlansService.getCompaniesByFilter(
+                filterType, salesTeamId, areaIds, sectorIds
+            ).done(function (companies) {
+                renderCompanyCards(companies);
+            });
         }
 
-        function deleteSalesWeeklyPlan(salesWeeklyPlan) {
-            abp.message.confirm(
-                '',
-                app.localize('AreYouSure'),
-                function (isConfirmed) {
-                    if (isConfirmed) {
-                        _salesWeeklyPlansService.delete({
-                            id: salesWeeklyPlan.id
-                        }).done(function () {
-                            getSalesWeeklyPlans(true);
-                            abp.notify.success(app.localize('SuccessfullyDeleted'));
-                        });
-                    }
-                }
+        function renderCompanyCards(companies) {
+            var $list = $('#companyCardsList');
+            $list.empty();
+
+            if (!companies || companies.length === 0) {
+                $list.append(
+                    '<div class="sidebar-empty" id="companiesEmpty">' +
+                    '<i class="fa fa-building"></i>' +
+                    app.localize('NoCompaniesFound') +
+                    '</div>'
+                );
+                $('#companyCount').text('0');
+                initCompanySortable();
+                return;
+            }
+
+            var droppedCompanyIds = getDroppedCompanyIds();
+
+            $.each(companies, function (i, company) {
+                var isInGrid = droppedCompanyIds.indexOf(company.id) !== -1;
+                var lastVisitHtml = getLastVisitBadge(company.lastVisitDate);
+
+                var $card = $(
+                    '<div class="company-card" ' +
+                    'data-company-id="' + company.id + '" ' +
+                    'data-company-name="' + escapeHtml(company.name) + '" ' +
+                    'data-sector="' + escapeHtml(company.sectorName || '') + '" ' +
+                    'data-area="' + escapeHtml(company.areaName || '') + '" ' +
+                    'data-phone="' + escapeHtml(company.phone || '') + '" ' +
+                    'data-contact="' + escapeHtml(company.contactPerson || '') + '" ' +
+                    (isInGrid ? 'style="opacity:0.4; pointer-events:none;"' : '') +
+                    '>' +
+                    '<div class="company-name">' + escapeHtml(company.name) + '</div>' +
+                    (company.sectorName ? '<div class="company-detail"><i class="fa fa-industry"></i>' + escapeHtml(company.sectorName) + '</div>' : '') +
+                    (company.areaName ? '<div class="company-detail"><i class="fa fa-map-marker-alt"></i>' + escapeHtml(company.areaName) + '</div>' : '') +
+                    (company.phone ? '<div class="company-detail"><i class="fa fa-phone"></i>' + escapeHtml(company.phone) + '</div>' : '') +
+                    (company.contactPerson ? '<div class="company-detail"><i class="fa fa-user"></i>' + escapeHtml(company.contactPerson) + '</div>' : '') +
+                    lastVisitHtml +
+                    '</div>'
+                );
+                $list.append($card);
+            });
+
+            $('#companyCount').text(companies.length);
+            initCompanySortable();
+        }
+
+        function clearCompanyCards() {
+            $('#companyCardsList').html(
+                '<div class="sidebar-empty" id="companiesEmpty">' +
+                '<i class="fa fa-filter"></i>' +
+                app.localize('SelectFilterToLoadCompanies') +
+                '</div>'
             );
+            $('#companyCount').text('0');
         }
 
-        $('#ShowAdvancedFiltersSpan').click(function () {
-            $('#ShowAdvancedFiltersSpan').hide();
-            $('#HideAdvancedFiltersSpan').show();
-            $('#AdvacedAuditFiltersArea').slideDown();
+        function getLastVisitBadge(lastVisitDate) {
+            if (!lastVisitDate) {
+                return '<span class="last-visit-badge danger">' + app.localize('NeverVisited') + '</span>';
+            }
+            var days = Math.floor((new Date() - new Date(lastVisitDate)) / (1000 * 60 * 60 * 24));
+            if (days > 30) {
+                return '<span class="last-visit-badge danger">' + days + ' ' + app.localize('DaysAgo') + '</span>';
+            } else if (days > 14) {
+                return '<span class="last-visit-badge warning">' + days + ' ' + app.localize('DaysAgo') + '</span>';
+            } else {
+                return '<span class="last-visit-badge success">' + days + ' ' + app.localize('DaysAgo') + '</span>';
+            }
+        }
+
+        function getDroppedCompanyIds() {
+            var ids = [];
+            $('#weeklyGrid .visit-card').each(function () {
+                ids.push(parseInt($(this).data('company-id')));
+            });
+            return ids;
+        }
+
+        // ══════════════════════════════════════════
+        // SEARCH FILTER (client-side)
+        // ══════════════════════════════════════════
+        $('#companySearch').on('input', function () {
+            var query = $(this).val().toLowerCase();
+            $('#companyCardsList .company-card').each(function () {
+                var name = $(this).data('company-name').toLowerCase();
+                var sector = ($(this).data('sector') || '').toLowerCase();
+                var area = ($(this).data('area') || '').toLowerCase();
+                var match = name.indexOf(query) !== -1 || sector.indexOf(query) !== -1 || area.indexOf(query) !== -1;
+                $(this).toggle(match);
+            });
         });
 
-        $('#HideAdvancedFiltersSpan').click(function () {
-            $('#HideAdvancedFiltersSpan').hide();
-            $('#ShowAdvancedFiltersSpan').show();
-            $('#AdvacedAuditFiltersArea').slideUp();
+        // ══════════════════════════════════════════
+        // WEEK NAVIGATION
+        // ══════════════════════════════════════════
+        function getMonday(d) {
+            d = new Date(d);
+            var day = d.getDay();
+            var diff = d.getDate() - day + (day === 0 ? -6 : 1);
+            return new Date(d.setDate(diff));
+        }
+
+        function getWeekDayNames() {
+            var names = [];
+            for (var i = 0; i < 7; i++) {
+                var d = new Date(currentWeekStart);
+                d.setDate(d.getDate() + i);
+                names.push(allDayNames[d.getDay()]);
+            }
+            return names;
+        }
+
+        function updateWeekLabel() {
+            var end = new Date(currentWeekStart);
+            end.setDate(end.getDate() + 6);
+            var startStr = moment(currentWeekStart).format('MMM DD, YYYY');
+            var endStr = moment(end).format('MMM DD, YYYY');
+            $('#weekRangeLabel').text(startStr + '  —  ' + endStr);
+        }
+
+        function loadPlanForWeek(weekStartDate) {
+            var dateStr = moment(weekStartDate).format('YYYY-MM-DDTHH:mm:ss') + 'Z';
+            _salesWeeklyPlansService.getPlanByWeekStart(dateStr).done(function (result) {
+                if (result) {
+                    // Plan found - update week start from plan's date
+                    if (result.weekStartDate) {
+                        currentWeekStart = new Date(result.weekStartDate);
+                        updateWeekLabel();
+                    }
+                    $('#planName').val(result.planName || '');
+
+                    // Restore filter context
+                    if (result.filterContext) {
+                        try {
+                            var ctx = JSON.parse(result.filterContext);
+                            restoreFilterContext(ctx);
+                        } catch (e) { }
+                    }
+
+                    renderWeeklyGrid(result.items || []);
+                } else {
+                    // No plan for this week - clear and show empty
+                    $('#planName').val('');
+                    renderWeeklyGrid([]);
+                }
+            }).fail(function () {
+                renderWeeklyGrid([]);
+            });
+        }
+
+        $('#prevWeekBtn').on('click', function () {
+            currentWeekStart.setDate(currentWeekStart.getDate() - 7);
+            updateWeekLabel();
+            loadPlanForWeek(currentWeekStart);
         });
 
-        $('#CreateNewSalesWeeklyPlanButton').click(function () {
-            _createOrEditModal.open();
+        $('#nextWeekBtn').on('click', function () {
+            currentWeekStart.setDate(currentWeekStart.getDate() + 7);
+            updateWeekLabel();
+            loadPlanForWeek(currentWeekStart);
         });
 
+        // ══════════════════════════════════════════
+        // WEEKLY GRID RENDERING
+        // ══════════════════════════════════════════
+        function renderWeeklyGrid(items) {
+            var $grid = $('#weeklyGrid');
+            $grid.empty();
+            daySortables = [];
 
+            var dayItems = {};
+            for (var i = 0; i < 7; i++) {
+                dayItems[i] = [];
+            }
 
-        abp.event.on('app.createOrEditSalesWeeklyPlanModalSaved', function () {
-            getSalesWeeklyPlans();
+            if (items && items.length > 0) {
+                var weekStartMs = new Date(currentWeekStart.getFullYear(), currentWeekStart.getMonth(), currentWeekStart.getDate()).getTime();
+                $.each(items, function (idx, item) {
+                    if (item.plannedDate) {
+                        var itemDate = new Date(item.plannedDate);
+                        var itemMs = new Date(itemDate.getFullYear(), itemDate.getMonth(), itemDate.getDate()).getTime();
+                        var dayIndex = Math.round((itemMs - weekStartMs) / (1000 * 60 * 60 * 24));
+                        if (dayIndex >= 0 && dayIndex < 7) {
+                            dayItems[dayIndex].push(item);
+                        }
+                    }
+                });
+            }
+
+            var weekDayNames = getWeekDayNames();
+            for (var d = 0; d < 7; d++) {
+                var colDate = new Date(currentWeekStart);
+                colDate.setDate(colDate.getDate() + d);
+
+                var dateStr = moment(colDate).format('DD MMM');
+                var fullDateStr = moment(colDate).format('YYYY-MM-DD');
+                var isToday = moment(colDate).isSame(moment(), 'day');
+                var count = dayItems[d].length;
+
+                var $col = $('<div class="day-column"></div>');
+
+                $col.append(
+                    '<div class="day-header' + (isToday ? ' today' : '') + '">' +
+                    '<span class="day-name">' + weekDayNames[d] + '</span>' +
+                    '<span class="day-date">' + dateStr + '</span>' +
+                    '<span class="day-count' + (count === 0 ? ' empty' : '') + '" id="dayCount_' + d + '">' + count + '</span>' +
+                    '<br/><a href="javascript:;" class="optimize-day-btn" data-day-index="' + d + '" style="font-size:10px; color:#341F97;" title="' + app.localize('OptimizeRoute') + '">' +
+                    '<i class="fa fa-route"></i></a>' +
+                    '</div>'
+                );
+
+                var $body = $('<div class="day-body" id="dayBody_' + d + '" data-day-index="' + d + '" data-date="' + fullDateStr + '"></div>');
+
+                $.each(dayItems[d], function (idx, item) {
+                    $body.append(createVisitCard(item));
+                });
+
+                $col.append($body);
+                $grid.append($col);
+            }
+
+            initDaySortables();
+            updateAllDayCounts();
+        }
+
+        function createVisitCard(item) {
+            var timeStr = item.plannedTime ? moment(item.plannedTime).format('HH:mm') : '';
+            var completedClass = item.isCompleted ? ' completed' : '';
+
+            return '<div class="visit-card' + completedClass + '" ' +
+                'data-company-id="' + (item.salesCompanyId || item.id) + '" ' +
+                'data-company-name="' + escapeHtml(item.companyName || '') + '" ' +
+                'data-time="' + timeStr + '" ' +
+                'data-notes="' + escapeHtml(item.notes || '') + '" ' +
+                'data-item-id="' + (item.id || 0) + '">' +
+                '<div class="visit-company">' + escapeHtml(item.companyName || 'N/A') + '</div>' +
+                (timeStr ? '<div class="visit-time"><i class="fa fa-clock"></i> ' + timeStr + '</div>' : '') +
+                (item.notes ? '<div class="visit-notes">' + escapeHtml(item.notes) + '</div>' : '') +
+                (_permissions.create ? '<span class="remove-visit" title="Remove"><i class="fa fa-times"></i></span>' : '') +
+                '</div>';
+        }
+
+        function createVisitCardFromDrop(companyId, companyName, time, notes) {
+            return '<div class="visit-card" ' +
+                'data-company-id="' + companyId + '" ' +
+                'data-company-name="' + escapeHtml(companyName) + '" ' +
+                'data-time="' + (time || '') + '" ' +
+                'data-notes="' + escapeHtml(notes || '') + '">' +
+                '<div class="visit-company">' + escapeHtml(companyName) + '</div>' +
+                (time ? '<div class="visit-time"><i class="fa fa-clock"></i> ' + time + '</div>' : '') +
+                (notes ? '<div class="visit-notes">' + escapeHtml(notes) + '</div>' : '') +
+                '<span class="remove-visit" title="Remove"><i class="fa fa-times"></i></span>' +
+                '</div>';
+        }
+
+        // ══════════════════════════════════════════
+        // DAY COUNT UPDATES
+        // ══════════════════════════════════════════
+        function updateAllDayCounts() {
+            for (var d = 0; d < 7; d++) {
+                updateDayCount(d);
+            }
+        }
+
+        function updateDayCount(dayIndex) {
+            var count = $('#dayBody_' + dayIndex + ' .visit-card').length;
+            var $badge = $('#dayCount_' + dayIndex);
+            $badge.text(count);
+            if (count === 0) { $badge.addClass('empty'); } else { $badge.removeClass('empty'); }
+        }
+
+        // ══════════════════════════════════════════
+        // SORTABLEJS INITIALIZATION
+        // ══════════════════════════════════════════
+        function initCompanySortable() {
+            var el = document.getElementById('companyCardsList');
+            if (!el) return;
+            if (companySortable) { companySortable.destroy(); }
+
+            companySortable = new Sortable(el, {
+                group: { name: 'companies', pull: 'clone', put: false },
+                sort: false,
+                animation: 150,
+                ghostClass: 'sortable-ghost',
+                chosenClass: 'sortable-chosen',
+                filter: '.sidebar-empty',
+                onClone: function (evt) {
+                    $(evt.clone).css({ opacity: 0.4 });
+                }
+            });
+        }
+
+        function initDaySortables() {
+            daySortables.forEach(function (s) { s.destroy(); });
+            daySortables = [];
+
+            for (var d = 0; d < 7; d++) {
+                var dayEl = document.getElementById('dayBody_' + d);
+                if (!dayEl) continue;
+
+                var sortable = new Sortable(dayEl, {
+                    group: { name: 'companies', pull: true, put: true },
+                    animation: 150,
+                    ghostClass: 'sortable-ghost',
+                    chosenClass: 'sortable-chosen',
+                    onAdd: function (evt) {
+                        handleCardDrop(evt);
+                    },
+                    onEnd: function () {
+                        updateAllDayCounts();
+                    }
+                });
+                daySortables.push(sortable);
+            }
+        }
+
+        // ══════════════════════════════════════════
+        // DROP HANDLER - NO POPUP, just place the card
+        // ══════════════════════════════════════════
+        function handleCardDrop(evt) {
+            var $dropped = $(evt.item);
+            var companyId = $dropped.data('company-id');
+            var companyName = $dropped.data('company-name');
+
+            // Replace the cloned sidebar card with a visit card (no time/notes yet)
+            var $visitCard = $(createVisitCardFromDrop(companyId, companyName, '', ''));
+            $dropped.replaceWith($visitCard);
+            updateAllDayCounts();
+            dimSidebarCard(companyId);
+        }
+
+        // ══════════════════════════════════════════
+        // CLICK ON VISIT CARD → OPEN TIME/NOTES POPUP
+        // ══════════════════════════════════════════
+        $(document).on('click', '.visit-card', function (e) {
+            // Don't trigger on remove button click
+            if ($(e.target).closest('.remove-visit').length) return;
+
+            var $card = $(this);
+            var companyId = $card.data('company-id');
+            var companyName = $card.data('company-name');
+            var currentTime = $card.data('time') || '';
+            var currentNotes = $card.data('notes') || '';
+            var dayDate = $card.closest('.day-body').data('date');
+
+            showTimePopup(companyName, dayDate, currentTime, currentNotes, function (time, notes) {
+                // Update the card data and display
+                $card.data('time', time);
+                $card.data('notes', notes);
+
+                // Re-render card content
+                $card.find('.visit-time').remove();
+                $card.find('.visit-notes').remove();
+                if (time) {
+                    $card.find('.visit-company').after('<div class="visit-time"><i class="fa fa-clock"></i> ' + time + '</div>');
+                }
+                if (notes) {
+                    var $afterEl = $card.find('.visit-time').length ? $card.find('.visit-time') : $card.find('.visit-company');
+                    $afterEl.after('<div class="visit-notes">' + escapeHtml(notes) + '</div>');
+                }
+            });
         });
 
-        $('#GetSalesWeeklyPlansButton').click(function (e) {
-            e.preventDefault();
-            getSalesWeeklyPlans();
+        function dimSidebarCard(companyId) {
+            $('#companyCardsList .company-card[data-company-id="' + companyId + '"]')
+                .css({ opacity: 0.4, pointerEvents: 'none' });
+        }
+
+        function undimSidebarCard(companyId) {
+            $('#companyCardsList .company-card[data-company-id="' + companyId + '"]')
+                .css({ opacity: 1, pointerEvents: 'auto' });
+        }
+
+        // ══════════════════════════════════════════
+        // TIME / NOTES POPUP
+        // ══════════════════════════════════════════
+        function showTimePopup(companyName, dayDate, existingTime, existingNotes, onConfirm) {
+            var dayLabel = moment(dayDate).format('ddd, DD MMM YYYY');
+
+            var $overlay = $(
+                '<div class="time-popup-overlay">' +
+                '<div class="time-popup">' +
+                '<h6><i class="fa fa-clock mr-2"></i>' + app.localize('SetVisitDetails') + '</h6>' +
+                '<div class="form-group">' +
+                '<label>' + app.localize('Company') + '</label>' +
+                '<input type="text" class="form-control" value="' + escapeHtml(companyName) + '" disabled />' +
+                '</div>' +
+                '<div class="form-group">' +
+                '<label>' + app.localize('Day') + '</label>' +
+                '<input type="text" class="form-control" value="' + dayLabel + '" disabled />' +
+                '</div>' +
+                '<div class="form-group">' +
+                '<label>' + app.localize('Time') + '</label>' +
+                '<input type="time" class="form-control" id="popupTime" value="' + (existingTime || '09:00') + '" />' +
+                '</div>' +
+                '<div class="form-group">' +
+                '<label>' + app.localize('Notes') + '</label>' +
+                '<input type="text" class="form-control" id="popupNotes" placeholder="' + app.localize('OptionalNotes') + '" value="' + escapeHtml(existingNotes) + '" />' +
+                '</div>' +
+                '<div class="btn-group-popup">' +
+                '<button class="btn btn-secondary btn-sm flex-fill" id="popupCancel">' + app.localize('Cancel') + '</button>' +
+                '<button class="btn btn-primary btn-sm flex-fill" id="popupConfirm"><i class="fa fa-check mr-1"></i>' + app.localize('Save') + '</button>' +
+                '</div>' +
+                '</div>' +
+                '</div>'
+            );
+
+            $('body').append($overlay);
+            $overlay.find('#popupTime').focus();
+
+            $overlay.find('#popupConfirm').on('click', function () {
+                var time = $overlay.find('#popupTime').val();
+                var notes = $overlay.find('#popupNotes').val();
+                $overlay.remove();
+                onConfirm(time, notes);
+            });
+
+            $overlay.find('#popupCancel').on('click', function () {
+                $overlay.remove();
+            });
+
+            $overlay.find('input').on('keydown', function (e) {
+                if (e.key === 'Enter') { $overlay.find('#popupConfirm').click(); }
+            });
+        }
+
+        // ══════════════════════════════════════════
+        // REMOVE VISIT CARD
+        // ══════════════════════════════════════════
+        $(document).on('click', '.remove-visit', function (e) {
+            e.stopPropagation();
+            var $card = $(this).closest('.visit-card');
+            var companyId = $card.data('company-id');
+            var dayIndex = $card.closest('.day-body').data('day-index');
+
+            $card.fadeOut(200, function () {
+                $card.remove();
+                updateDayCount(dayIndex);
+                undimSidebarCard(companyId);
+            });
         });
 
-        $(document).keypress(function (e) {
-            if (e.which === 13) {
-                getSalesWeeklyPlans();
+        // ══════════════════════════════════════════
+        // SAVED PLANS - LOAD & SELECT
+        // ══════════════════════════════════════════
+        function loadSavedPlansList() {
+            _salesWeeklyPlansService.getSavedPlans().done(function (plans) {
+                var $dd = $('#savedPlansDropdown');
+                $dd.find('option:not(:first)').remove();
+
+                $.each(plans, function (i, p) {
+                    var label = (p.planName || app.localize('Unnamed')) +
+                        ' (' + (p.weekStartDate ? moment(p.weekStartDate).format('MMM DD') : '') +
+                        ' - ' + p.itemCount + ' ' + app.localize('Visits') + ')';
+                    $dd.append('<option value="' + p.id + '" data-filter="' + escapeHtml(p.filterContext || '') + '" data-week-start="' + (p.weekStartDate || '') + '">' + label + '</option>');
+                });
+            });
+        }
+
+        // Load plan button
+        $('#loadPlanBtn').on('click', function () {
+            var planId = $('#savedPlansDropdown').val();
+            if (!planId) {
+                abp.message.warn(app.localize('PleaseSelectAPlan'));
+                return;
+            }
+
+            // Get the plan's filter context and week start
+            var $selected = $('#savedPlansDropdown option:selected');
+            var filterContextStr = $selected.data('filter');
+            var weekStartStr = $selected.data('week-start');
+
+            // Set plan name
+            $('#planName').val($selected.text().split(' (')[0]);
+
+            // Set week start from plan's WeekStartDate (any day, not forced to Monday)
+            if (weekStartStr) {
+                currentWeekStart = new Date(weekStartStr);
+                updateWeekLabel();
+            }
+
+            // Restore filter context
+            if (filterContextStr) {
+                try {
+                    var ctx = JSON.parse(filterContextStr);
+                    restoreFilterContext(ctx);
+                } catch (e) { }
+            }
+
+            // Load the grid items
+            _salesWeeklyPlansService.getWeeklyPlanGrid(parseInt(planId)).done(function (items) {
+                renderWeeklyGrid(items);
+            });
+        });
+
+        // New plan button
+        $('#newPlanBtn').on('click', function () {
+            $('#planName').val('');
+            $('#savedPlansDropdown').val('');
+            renderWeeklyGrid([]);
+            clearCompanyCards();
+        });
+
+        function restoreFilterContext(ctx) {
+            if (!ctx) return;
+            _isCascading = true;
+
+            // Set radio
+            if (ctx.filterType) {
+                $('input[name="planByRadio"][value="' + ctx.filterType + '"]').prop('checked', true);
+                arrangeFilters(ctx.filterType);
+            }
+
+            // Set area IDs
+            if (ctx.areaIds && ctx.areaIds.length > 0) {
+                var areaStrIds = ctx.areaIds.map(function (id) { return id.toString(); });
+                $('#filterSalesAreas').val(areaStrIds).trigger('change');
+            }
+
+            // Set sector IDs
+            if (ctx.sectorIds && ctx.sectorIds.length > 0) {
+                var sectorStrIds = ctx.sectorIds.map(function (id) { return id.toString(); });
+                $('#filterBusinessSectors').val(sectorStrIds).trigger('change');
+            }
+
+            // Set user/team
+            if (ctx.salesTeamId) {
+                if (ctx.filterType === 'person') {
+                    $('#filterSalesPerson').val(ctx.salesTeamId).trigger('change');
+                } else if (ctx.filterType === 'team') {
+                    $('#filterSalesTeam').val(ctx.salesTeamId).trigger('change');
+                } else {
+                    // Area/Sector mode - set sub picker
+                    if (ctx.isTeam) {
+                        $('input[name="subUserTeamRadio"][value="team"]').prop('checked', true).trigger('change');
+                        $('#subFilterTeam').val(ctx.salesTeamId).trigger('change');
+                    } else {
+                        $('input[name="subUserTeamRadio"][value="user"]').prop('checked', true).trigger('change');
+                        $('#subFilterUser').val(ctx.salesTeamId).trigger('change');
+                    }
+                }
+            }
+
+            _isCascading = false;
+        }
+
+        // ══════════════════════════════════════════
+        // SAVE WEEKLY PLAN
+        // ══════════════════════════════════════════
+        $('#SaveWeeklyPlanButton').off('click').on('click', function () {
+            var planName = $('#planName').val();
+            if (!planName || !planName.trim()) {
+                abp.message.warn(app.localize('PleaseEnterPlanName'));
+                return;
+            }
+
+            // Collect all visit cards
+            var items = [];
+            for (var d = 0; d < 7; d++) {
+                var dayDate = $('#dayBody_' + d).data('date');
+                $('#dayBody_' + d + ' .visit-card').each(function () {
+                    var $card = $(this);
+                    items.push({
+                        salesCompanyId: parseInt($card.data('company-id')),
+                        plannedDate: dayDate + 'T00:00:00Z',
+                        plannedTime: $card.data('time') || '',
+                        notes: $card.data('notes') || ''
+                    });
+                });
+            }
+
+            if (items.length === 0) {
+                abp.message.warn(app.localize('PleaseAddVisitsToCalendar'));
+                return;
+            }
+
+            // Build filter context JSON
+            var mode = $('input[name="planByRadio"]:checked').val();
+            var filterContext = {
+                filterType: mode,
+                salesTeamId: null,
+                isTeam: false,
+                areaIds: [],
+                sectorIds: []
+            };
+
+            // Capture selected areas
+            var selAreas = $('#filterSalesAreas').val();
+            if (selAreas && selAreas.length > 0) {
+                filterContext.areaIds = selAreas.map(function (id) { return parseInt(id); });
+            }
+
+            // Capture selected sectors
+            var selSectors = $('#filterBusinessSectors').val();
+            if (selSectors && selSectors.length > 0) {
+                filterContext.sectorIds = selSectors.map(function (id) { return parseInt(id); });
+            }
+
+            // Capture user/team
+            if (mode === 'person') {
+                filterContext.salesTeamId = $('#filterSalesPerson').val() ? parseInt($('#filterSalesPerson').val()) : null;
+            } else if (mode === 'team') {
+                filterContext.salesTeamId = $('#filterSalesTeam').val() ? parseInt($('#filterSalesTeam').val()) : null;
+                filterContext.isTeam = true;
+            } else {
+                // Area/Sector mode - check sub picker
+                var subPick = $('input[name="subUserTeamRadio"]:checked').val();
+                if (subPick === 'team') {
+                    filterContext.salesTeamId = $('#subFilterTeam').val() ? parseInt($('#subFilterTeam').val()) : null;
+                    filterContext.isTeam = true;
+                } else {
+                    filterContext.salesTeamId = $('#subFilterUser').val() ? parseInt($('#subFilterUser').val()) : null;
+                }
+            }
+
+            abp.ui.setBusy();
+            _salesWeeklyPlansService.saveWeeklyPlanItems({
+                weekStartDate: moment(currentWeekStart).format('YYYY-MM-DDTHH:mm:ss') + 'Z',
+                planName: planName.trim(),
+                filterContext: JSON.stringify(filterContext),
+                notes: '',
+                items: items
+            }).done(function () {
+                abp.notify.success(app.localize('SavedSuccessfully'));
+                loadSavedPlansList();
+            }).always(function () {
+                abp.ui.clearBusy();
+            });
+        });
+
+        // ══════════════════════════════════════════
+        // UTILITIES
+        // ══════════════════════════════════════════
+        function escapeHtml(text) {
+            if (!text) return '';
+            return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+        }
+
+        // ══════════════════════════════════════════
+        // ROUTE OPTIMIZER (OSRM + Leaflet)
+        // ══════════════════════════════════════════
+        var routeMap = null;
+        var routingControl = null;
+        var _optimizedWaypoints = [];
+        var _currentRouteDay = null;
+
+        if (typeof L !== 'undefined') {
+            L.Icon.Default.imagePath = abp.appPath + 'lib/leaflet/images/';
+        }
+
+        $(document).on('click', '.optimize-day-btn', function () {
+            var dayIndex = parseInt($(this).data('day-index'));
+            openRouteOptimizer(dayIndex);
+        });
+
+        $('#closeRoutePanel').on('click', function () {
+            $('#routeOptimizerPanel').removeClass('active');
+            if (routingControl && routeMap) {
+                routeMap.removeControl(routingControl);
+                routingControl = null;
             }
         });
 
+        $('#reOptimizeBtn').on('click', function () {
+            if (_currentRouteDay !== null) { optimizeRoute(_currentRouteDay); }
+        });
 
+        function openRouteOptimizer(dayIndex) {
+            _currentRouteDay = dayIndex;
+            var colDate = new Date(currentWeekStart);
+            colDate.setDate(colDate.getDate() + dayIndex);
+            var weekDayNames = getWeekDayNames();
+            $('#routeDayLabel').text(weekDayNames[dayIndex] + ', ' + moment(colDate).format('DD MMM YYYY'));
+            $('#routeOptimizerPanel').addClass('active');
+            setTimeout(function () { initRouteMap(); optimizeRoute(dayIndex); }, 200);
+        }
 
+        function initRouteMap() {
+            if (routeMap) { routeMap.invalidateSize(); return; }
+            routeMap = L.map('routeMap').setView([26.0667, 50.5577], 12);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap contributors', maxZoom: 18
+            }).addTo(routeMap);
+        }
+
+        function optimizeRoute(dayIndex) {
+            var stops = [];
+            $('#dayBody_' + dayIndex + ' .visit-card').each(function () {
+                var $card = $(this);
+                stops.push({
+                    companyId: parseInt($card.data('company-id')),
+                    name: $card.data('company-name'),
+                    time: $card.data('time') || ''
+                });
+            });
+
+            if (stops.length === 0) { abp.message.warn(app.localize('NoVisitsForThisDay')); return; }
+
+            $('#routeLoading').show();
+            $('#routeStopsList').html('');
+            $('#routeSummary').hide();
+            $('#routeActions').hide();
+
+            var companyIds = stops.map(function (s) { return s.companyId; });
+            getCompanyCoordinates(companyIds, function (coordMap) {
+                var waypoints = [];
+                var validStops = [];
+                var startAddress = $('#routeStartPoint').val() || 'Bahrain Bay, Manama';
+                var returnToStart = $('#returnToStart').is(':checked');
+
+                geocodeAddress(startAddress, function (startLatLng) {
+                    if (!startLatLng) { startLatLng = [26.0667, 50.5577]; }
+                    waypoints.push({ lat: startLatLng[0], lng: startLatLng[1], name: app.localize('StartPoint'), isStart: true });
+
+                    $.each(stops, function (i, stop) {
+                        var coord = coordMap[stop.companyId];
+                        if (coord && coord.lat && coord.lng) {
+                            waypoints.push({ lat: coord.lat, lng: coord.lng, name: stop.name, time: stop.time, companyId: stop.companyId });
+                            validStops.push(stop);
+                        }
+                    });
+
+                    if (validStops.length === 0) {
+                        $('#routeLoading').hide();
+                        $('#routeStopsList').html('<div class="text-center text-muted p-4" style="font-size:12px;">' + app.localize('NoCompaniesWithCoordinates') + '</div>');
+                        return;
+                    }
+
+                    if (returnToStart) {
+                        waypoints.push({ lat: startLatLng[0], lng: startLatLng[1], name: app.localize('EndPoint'), isEnd: true });
+                    } else {
+                        var endAddress = $('#routeEndPoint').val();
+                        if (endAddress) {
+                            geocodeAddress(endAddress, function (endLatLng) {
+                                if (endLatLng) { waypoints.push({ lat: endLatLng[0], lng: endLatLng[1], name: app.localize('EndPoint'), isEnd: true }); }
+                                callOsrmTrip(waypoints);
+                            });
+                            return;
+                        }
+                    }
+                    callOsrmTrip(waypoints);
+                });
+            });
+        }
+
+        function getCompanyCoordinates(companyIds, callback) {
+            var coordMap = {};
+            $.ajax({
+                url: abp.appPath + 'api/services/app/salesWeeklyPlans/GetCompaniesByFilter',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ filterType: 'area', salesTeamId: null, areaIds: [], sectorIds: [] })
+            }).done(function (response) {
+                var companies = response.result || response;
+                if (companies) {
+                    $.each(companies, function (i, c) { coordMap[c.id] = { lat: c.latitude, lng: c.longitude }; });
+                }
+                callback(coordMap);
+            }).fail(function () { callback(coordMap); });
+        }
+
+        function geocodeAddress(address, callback) {
+            $.ajax({
+                url: 'https://nominatim.openstreetmap.org/search',
+                data: { q: address, format: 'json', limit: 1, countrycodes: 'bh' },
+                dataType: 'json'
+            }).done(function (results) {
+                if (results && results.length > 0) { callback([parseFloat(results[0].lat), parseFloat(results[0].lon)]); }
+                else { callback(null); }
+            }).fail(function () { callback(null); });
+        }
+
+        function callOsrmTrip(waypoints) {
+            if (waypoints.length < 3) { drawDirectRoute(waypoints); return; }
+            var coords = waypoints.map(function (w) { return w.lng + ',' + w.lat; }).join(';');
+            var osrmUrl = 'https://router.project-osrm.org/trip/v1/driving/' + coords +
+                '?source=first&destination=last&roundtrip=false&overview=full&geometries=geojson&steps=true';
+
+            $.ajax({ url: osrmUrl, dataType: 'json', timeout: 15000 }).done(function (data) {
+                if (data.code === 'Ok' && data.trips && data.trips.length > 0) {
+                    var trip = data.trips[0];
+                    var optimizedOrder = data.waypoints.map(function (wp) { return wp.waypoint_index; });
+                    var orderedWaypoints = optimizedOrder.map(function (idx) { return waypoints[idx]; });
+                    _optimizedWaypoints = orderedWaypoints;
+                    displayRoute(orderedWaypoints, trip);
+                } else { drawDirectRoute(waypoints); }
+            }).fail(function () { drawDirectRoute(waypoints); });
+        }
+
+        function drawDirectRoute(waypoints) { _optimizedWaypoints = waypoints; displayRouteWithLRM(waypoints); }
+
+        function displayRoute(waypoints, tripData) {
+            if (routingControl) { routeMap.removeControl(routingControl); routingControl = null; }
+            routeMap.eachLayer(function (layer) { if (!(layer instanceof L.TileLayer)) { routeMap.removeLayer(layer); } });
+            if (tripData.geometry && tripData.geometry.coordinates) {
+                var latlngs = tripData.geometry.coordinates.map(function (c) { return [c[1], c[0]]; });
+                L.polyline(latlngs, { color: '#341F97', weight: 5, opacity: 0.8 }).addTo(routeMap);
+                routeMap.fitBounds(L.latLngBounds(latlngs), { padding: [30, 30] });
+            }
+            $.each(waypoints, function (i, wp) {
+                var icon = createNumberedIcon(i, wp.isStart, wp.isEnd);
+                L.marker([wp.lat, wp.lng], { icon: icon }).bindPopup('<b>' + (i + 1) + '. ' + escapeHtml(wp.name) + '</b>').addTo(routeMap);
+            });
+            renderRouteStops(waypoints, tripData);
+            $('#routeLoading').hide();
+        }
+
+        function displayRouteWithLRM(waypoints) {
+            if (routingControl) { routeMap.removeControl(routingControl); }
+            routeMap.eachLayer(function (layer) { if (!(layer instanceof L.TileLayer)) { routeMap.removeLayer(layer); } });
+            var lrmWaypoints = waypoints.map(function (w) { return L.latLng(w.lat, w.lng); });
+            routingControl = L.Routing.control({
+                waypoints: lrmWaypoints,
+                router: L.Routing.osrmv1({ serviceUrl: 'https://router.project-osrm.org/route/v1' }),
+                lineOptions: { styles: [{ color: '#341F97', weight: 5, opacity: 0.8 }] },
+                show: false, addWaypoints: false, fitSelectedRoutes: true,
+                createMarker: function (i, wp) {
+                    var point = waypoints[i];
+                    var icon = createNumberedIcon(i, point ? point.isStart : false, point ? point.isEnd : false);
+                    return L.marker(wp.latLng, { icon: icon }).bindPopup('<b>' + (i + 1) + '. ' + escapeHtml(point ? point.name : '') + '</b>');
+                }
+            }).addTo(routeMap);
+            routingControl.on('routesfound', function (e) { renderRouteStopsFromLRM(waypoints, e.routes[0]); $('#routeLoading').hide(); });
+            routingControl.on('routingerror', function () { $('#routeLoading').hide(); $('#routeStopsList').html('<div class="text-center text-danger p-3" style="font-size:12px;">' + app.localize('RouteCalculationFailed') + '</div>'); });
+        }
+
+        function createNumberedIcon(index, isStart, isEnd) {
+            var color = isStart ? '#28a745' : (isEnd ? '#dc3545' : '#341F97');
+            var label = isStart ? 'S' : (isEnd ? 'E' : (index).toString());
+            return L.divIcon({
+                className: 'custom-route-marker',
+                html: '<div style="background:' + color + '; color:white; width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:12px; border:2px solid white; box-shadow:0 2px 6px rgba(0,0,0,0.3);">' + label + '</div>',
+                iconSize: [28, 28], iconAnchor: [14, 14], popupAnchor: [0, -14]
+            });
+        }
+
+        function renderRouteStops(waypoints, tripData) {
+            var $list = $('#routeStopsList'); $list.empty();
+            var totalDistance = 0, totalDuration = 0, legs = tripData.legs || [];
+            $.each(waypoints, function (i, wp) {
+                var distText = '', durText = '';
+                if (i > 0 && legs[i - 1]) {
+                    var legDist = (legs[i - 1].distance / 1000).toFixed(1); var legDur = Math.round(legs[i - 1].duration / 60);
+                    totalDistance += legs[i - 1].distance; totalDuration += legs[i - 1].duration;
+                    distText = legDist + ' km'; durText = legDur + ' min';
+                }
+                var numClass = wp.isStart ? 'start' : (wp.isEnd ? 'end' : '');
+                $list.append('<div class="route-stop-item"><div class="route-stop-number ' + numClass + '">' + (wp.isStart ? 'S' : (wp.isEnd ? 'E' : i)) + '</div><div class="route-stop-info"><div class="stop-name">' + escapeHtml(wp.name) + '</div>' + (wp.time ? '<div class="stop-detail"><i class="fa fa-clock"></i> ' + wp.time + '</div>' : '') + '</div>' + (distText ? '<div class="route-stop-distance">' + distText + '<br/>' + durText + '</div>' : '') + '</div>');
+            });
+            $('#totalDistance').text((totalDistance / 1000).toFixed(1)); $('#totalDuration').text(Math.round(totalDuration / 60));
+            $('#totalStops').text(waypoints.length - 2); $('#routeSummary').show(); $('#routeActions').show();
+        }
+
+        function renderRouteStopsFromLRM(waypoints, route) {
+            var $list = $('#routeStopsList'); $list.empty();
+            $.each(waypoints, function (i, wp) {
+                var numClass = wp.isStart ? 'start' : (wp.isEnd ? 'end' : '');
+                $list.append('<div class="route-stop-item"><div class="route-stop-number ' + numClass + '">' + (wp.isStart ? 'S' : (wp.isEnd ? 'E' : i)) + '</div><div class="route-stop-info"><div class="stop-name">' + escapeHtml(wp.name) + '</div>' + (wp.time ? '<div class="stop-detail"><i class="fa fa-clock"></i> ' + wp.time + '</div>' : '') + '</div></div>');
+            });
+            $('#totalDistance').text((route.summary.totalDistance / 1000).toFixed(1)); $('#totalDuration').text(Math.round(route.summary.totalTime / 60));
+            $('#totalStops').text(waypoints.length - 2); $('#routeSummary').show(); $('#routeActions').show();
+        }
+
+        // Share functions
+        function buildGoogleMapsUrl() {
+            if (_optimizedWaypoints.length < 2) return '';
+            var start = _optimizedWaypoints[0]; var end = _optimizedWaypoints[_optimizedWaypoints.length - 1];
+            var stops = _optimizedWaypoints.slice(1, -1);
+            var url = 'https://www.google.com/maps/dir/?api=1&origin=' + start.lat + ',' + start.lng + '&destination=' + end.lat + ',' + end.lng + '&travelmode=driving';
+            if (stops.length > 0) { url += '&waypoints=' + stops.map(function (s) { return s.lat + ',' + s.lng; }).join('|'); }
+            return url;
+        }
+
+        function buildShareText() {
+            var dayLabel = $('#routeDayLabel').text();
+            var text = '\ud83d\udccd *Sales Visit Route - ' + dayLabel + '*\n\n';
+            $.each(_optimizedWaypoints, function (i, wp) {
+                if (wp.isStart) { text += '\ud83d\udfe2 Start: ' + wp.name + '\n'; }
+                else if (wp.isEnd) { text += '\ud83d\udd34 End: ' + wp.name + '\n'; }
+                else { text += '\ud83d\udccc ' + i + '. ' + wp.name + (wp.time ? ' (' + wp.time + ')' : '') + '\n'; }
+            });
+            text += '\n\ud83d\udccf Total: ' + $('#totalDistance').text() + ' km | \u23f1 ' + $('#totalDuration').text() + ' min';
+            text += '\n\n\ud83d\uddfa\ufe0f Open in Google Maps:\n' + buildGoogleMapsUrl();
+            return text;
+        }
+
+        $('#shareWhatsApp').on('click', function () { window.open('https://wa.me/?text=' + encodeURIComponent(buildShareText()), '_blank'); });
+        $('#shareEmail').on('click', function () { window.location.href = 'mailto:?subject=' + encodeURIComponent('Sales Visit Route - ' + $('#routeDayLabel').text()) + '&body=' + encodeURIComponent(buildShareText()); });
+        $('#openGoogleMaps').on('click', function () { var url = buildGoogleMapsUrl(); if (url) { window.open(url, '_blank'); } });
+
+        // ══════════════════════════════════════════
+        // INITIAL LOAD
+        // ══════════════════════════════════════════
+        arrangeFilters('person');
+        updateWeekLabel();
+        loadPlanForWeek(currentWeekStart);
+        loadSavedPlansList();
     });
 })();

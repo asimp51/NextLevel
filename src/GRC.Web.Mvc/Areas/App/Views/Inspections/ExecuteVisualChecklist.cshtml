@@ -15,8 +15,10 @@
 
 <!-- Hidden fields for JavaScript -->
 <input type="hidden" id="InspectionId" value="@Model.InspectionId" />
-<input type="hidden" id="ChecklistJsonData" value="@Html.Raw(Model.ChecklistJsonData.Replace("\"", "&quot;"))" />
 <input type="hidden" id="CurrentUserId" value="@Model.CurrentUserId" />
+
+<!-- JSON data via script tag to avoid HTML encoding issues -->
+<script type="application/json" id="ChecklistJsonData">@Html.Raw(Model.ChecklistJsonData)</script>
 
 <div class="content d-flex flex-column flex-column-fluid">
     <div class="d-flex flex-column-fluid">
@@ -116,7 +118,7 @@
 
 <!-- Send to Internal Modal -->
 <div class="modal fade" id="sendToInternalModal" tabindex="-1" role="dialog">
-    <div class="modal-dialog" role="document">
+    <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title"><i class="fas fa-user-tie mr-2"></i>@L("SendToInternal")</h5>
@@ -127,9 +129,16 @@
             <div class="modal-body">
                 <div class="form-group">
                     <label>@L("SelectUsers")</label>
-                    <div class="user-select-list" id="internalUserList">
-                        <!-- Users will be loaded here -->
-                    </div>
+                    <ejs-dropdowntree showCheckBox="true" id="internalUserTree" width="100%" popupHeight="350px"
+                                      AllowFiltering="true" cssClass="ddt-template"
+                                      placeholder="@L("SelectUsers")"
+                                      headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")">
+                        <e-dropdowntree-fields dataSource="@ViewBag.EmployeeList"
+                                               value="Id" parentValue="ParentId" text="Fullname"
+                                               hasChildren="HasTeam" expanded="Expanded"
+                                               selectable="selectable">
+                        </e-dropdowntree-fields>
+                    </ejs-dropdowntree>
                 </div>
                 <div class="form-group">
                     <label>@L("Message")</label>
@@ -150,14 +159,62 @@
     </div>
 </div>
 
-<!-- Vendors Data for JavaScript -->
+<!-- Send to External Modal -->
+<div class="modal fade" id="sendToExternalModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-building mr-2"></i>@L("SendToExternal")</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>@L("SelectVendors")</label>
+                    <select class="form-control" id="externalVendorSelect" multiple="multiple" style="width:100%;">
+                        @foreach (var vendor in Model.Vendors)
+                        {
+                            <option value="@vendor.Id"
+                                    data-name="@vendor.SupplierName"
+                                    data-email="@vendor.PrimaryEmail"
+                                    data-contact="@vendor.PrimaryContactPerson"
+                                    data-phone="@vendor.PrimaryPhone"
+                                    data-location="@vendor.Location"
+                                    data-services="@vendor.Services">
+                                @vendor.SupplierName
+                            </option>
+                        }
+                    </select>
+                </div>
+                <div id="vendorCardsContainer"></div>
+                <div class="form-group mt-3">
+                    <label>@L("Message")</label>
+                    <textarea class="form-control" id="externalMessage" rows="3" placeholder="@L("EnterMessageForVendors")"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>@L("DueDate")</label>
+                    <input type="date" class="form-control" id="externalDueDate" />
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">@L("Cancel")</button>
+                <button type="button" class="btn btn-primary" id="btnSendToExternal">
+                    <i class="fas fa-paper-plane mr-1"></i>@L("Send")
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Data for JavaScript -->
 <script type="text/javascript">
     window.inspectionVendors = @Html.Raw(Json.Serialize(Model.Vendors));
 </script>
 
 @section Scripts
 {
-    <script src="~/lib/moment.js/moment-with-locales.min.js"></script>
+    <script src="~/Plugins/moment/moment.min.js"></script>
     <!-- Leaflet JS for Location Maps -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <!-- Fabric.js for Annotation Drawing -->

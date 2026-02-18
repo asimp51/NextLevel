@@ -17,27 +17,13 @@
         <tbody>
             <tr>
                 <th colspan="3" class="kpi" style="vertical-align: top; padding-right: 0px;">
-                   @* <select class="form-control" id="WidgetSelect">
-                        @for (int i = 0; i < Model.Widgets.Count; i++)
-                        {
-                            var widget = Model.Widgets[i];
-                            <option value="@widget.Id">@L(widget.Name)</option>
-                        }
-                    </select>                                      <input type="text" id="imgCalender">
-                    *@
-                                @Html.ListBox("kpiCategory", (IEnumerable<SelectListItem>)ViewBag.KPIWithCategory, new { @class = "form-control" })
-
-                        @* <select id="example-templates-button" multiple="multiple" tabindex="-1">
-                            <option value="1">Option 1</option>
-                            <option value="2">Option 2</option>
-                            <option value="3">Option 3</option>
-                            <option value="4">Option 4</option>
-                            <option value="5">Option 5</option>
-                            <option value="6">Option 6</option>
-                        </select> *@
-                    
-                    <a id="imgCalender" href="#" class="calendar-button date-button screen" style=""><svg viewBox="0 0 24 24" class="init"><path d="M21,4h-2v2h-3V4H9v2H6V4H4L3,5v16l1,1h17l1-1V5L21,4z M20,20H5V8h15V20z" xmlns="http://www.w3.org/2000/svg"></path><rect x="7" y="2" width="1" height="3" xmlns="http://www.w3.org/2000/svg"></rect><rect x="17" y="2" width="1" height="3" xmlns="http://www.w3.org/2000/svg"></rect></svg></a>
-                    <input type="text" id="calendarDatePicker" style="position:absolute;visibility:hidden;width:0;height:0;opacity:0;" />
+                    <div style="display: flex; align-items: center; gap: 6px;">
+                        <div style="flex: 1;">
+                            @Html.ListBox("kpiCategory", (IEnumerable<SelectListItem>)ViewBag.KPIWithCategory, new { @class = "form-control" })
+                        </div>
+                        <a id="imgCalender" href="#" class="calendar-button date-button screen" style="flex-shrink: 0;"><svg viewBox="0 0 24 24" class="init"><path d="M21,4h-2v2h-3V4H9v2H6V4H4L3,5v16l1,1h17l1-1V5L21,4z M20,20H5V8h15V20z" xmlns="http://www.w3.org/2000/svg"></path><rect x="7" y="2" width="1" height="3" xmlns="http://www.w3.org/2000/svg"></rect><rect x="17" y="2" width="1" height="3" xmlns="http://www.w3.org/2000/svg"></rect></svg></a>
+                        <input type="text" id="calendarDatePicker" style="position:absolute;visibility:hidden;width:0;height:0;opacity:0;" />
+                    </div>
                     <div class="ui-single-selector" style="display: none; min-width: 0px; top: 18px; left: 0px;" data-selector="true"><ul class="ui-widget-content"><li class="ui-corner-all">All KPIs</li><li class="ui-corner-all">Default</li></ul></div>
                 </th>
                 <th class="left-arrow">
@@ -100,7 +86,7 @@
                 <td class="kpi">
                     @itm.KPIName
                     <!---->
-                </td>  
+                </td>
                  <td class="left-arrow">
                     <span class="actual" @(itm.TargetValue==null ? "style=display:none;" :"")>Actual</span>
                     <span class="target" @(itm.TargetValue==null ? "style=display:none;" :"")>Target</span>

@@ -1,7 +1,12 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Abp.AspNetCore.Mvc.Authorization;
+using Abp.Domain.Repositories;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Newtonsoft.Json;
 using GRC.Web.Areas.App.Models.SalesTeams;
 using GRC.Web.Controllers;
 using GRC.Authorization;
@@ -17,11 +22,17 @@ namespace GRC.Web.Areas.App.Controllers
     public class SalesTeamsController : GRCControllerBase
     {
         private readonly ISalesTeamsAppService _salesTeamsAppService;
+        private readonly IRepository<SalesArea> _salesAreaRepository;
+        private readonly IRepository<SalesTeamMember> _salesTeamMemberRepository;
 
-        public SalesTeamsController(ISalesTeamsAppService salesTeamsAppService)
+        public SalesTeamsController(
+            ISalesTeamsAppService salesTeamsAppService,
+            IRepository<SalesArea> salesAreaRepository,
+            IRepository<SalesTeamMember> salesTeamMemberRepository)
         {
             _salesTeamsAppService = salesTeamsAppService;
-
+            _salesAreaRepository = salesAreaRepository;
+            _salesTeamMemberRepository = salesTeamMemberRepository;
         }
 
         public ActionResult Index()
@@ -51,12 +62,27 @@ namespace GRC.Web.Areas.App.Controllers
                 };
             }
 
+            var salesAreas = await _salesAreaRepository.GetAll()
+                .Where(a => a.IsActive)
+                .Select(a => new SalesTeamAreaLookupDto { Id = a.Id, DisplayName = a.Name })
+                .ToListAsync();
+
+            var selectedMemberIds = new List<long>();
+            if (id.HasValue)
+            {
+                selectedMemberIds = await _salesTeamMemberRepository.GetAll()
+                    .Where(m => m.SalesTeamId == id.Value)
+                    .Select(m => m.UserId)
+                    .ToListAsync();
+            }
+
             var viewModel = new CreateOrEditSalesTeamModalViewModel()
             {
                 SalesTeam = getSalesTeamForEditOutput.SalesTeam,
                 UserName = getSalesTeamForEditOutput.UserName,
                 SalesTeamUserList = await _salesTeamsAppService.GetAllUserForTableDropdown(),
-
+                SalesAreaList = salesAreas,
+                SelectedMemberIdsJson = JsonConvert.SerializeObject(selectedMemberIds),
             };
 
             return PartialView("_CreateOrEditModal", viewModel);

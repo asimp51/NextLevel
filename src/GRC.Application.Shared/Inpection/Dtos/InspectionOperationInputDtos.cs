@@ -51,15 +51,55 @@ namespace GRC.Inpection.Dtos
     }
 
     /// <summary>
+    /// Input for updating inspection JSON data (sent in request body to avoid URL length limits)
+    /// </summary>
+    public class UpdateInspectionJsonDataInput
+    {
+        public int InspectionId { get; set; }
+        public string JsonData { get; set; }
+    }
+
+    /// <summary>
+    /// Input for sending question to external vendors (creates unique token per vendor)
+    /// </summary>
+    public class SendToExternalForQuestionInput
+    {
+        public int InspectionId { get; set; }
+        public string QuestionId { get; set; }
+        public List<VendorSelectionDto> Vendors { get; set; } = new List<VendorSelectionDto>();
+        public string Message { get; set; }
+        public DateTime? DueDate { get; set; }
+        public int ExpiryDays { get; set; } = 7;
+    }
+
+    /// <summary>
+    /// Vendor selection for external question access
+    /// </summary>
+    public class VendorSelectionDto
+    {
+        public int VendorId { get; set; }
+        public string VendorName { get; set; }
+        public string VendorEmail { get; set; }
+    }
+
+    /// <summary>
     /// Input for adding communication message
     /// </summary>
     public class AddCommunicationInput
     {
         public int InspectionId { get; set; }
         public string NcId { get; set; }
+        public string QuestionId { get; set; } // Question-level communication (when no NC)
         public string Message { get; set; }
         public string ParentId { get; set; } // For threaded replies
         public List<string> AttachmentIds { get; set; } = new List<string>();
+        public List<long> UserIds { get; set; } = new List<long>(); // Internal user IDs
+        public List<int> VendorIds { get; set; } = new List<int>(); // External vendor IDs
+        public int? VendorId { get; set; } // Single vendor context (for per-vendor thread)
+        public DateTime? DueDate { get; set; }
+
+        // File references (already uploaded to blob by controller, just metadata here)
+        public List<CommFileDto> Files { get; set; } = new List<CommFileDto>();
 
         // For external users (token-based access)
         public bool IsExternal { get; set; }
@@ -218,6 +258,13 @@ namespace GRC.Inpection.Dtos
 
         public string VendorName { get; set; }
         public DateTime? ExpiresAt { get; set; }
+
+        // Question-level external access fields
+        public bool IsQuestionLevel { get; set; }
+        public string QuestionId { get; set; }
+        public string QuestionText { get; set; }
+        public int? VendorId { get; set; }
+        public string Message { get; set; } // Message from inspector
     }
 
     /// <summary>
@@ -328,6 +375,24 @@ namespace GRC.Inpection.Dtos
         public int InspectionId { get; set; }
         public string NcId { get; set; } // Optional filter
         public List<AuditTrailEntryDto> Entries { get; set; } = new List<AuditTrailEntryDto>();
+    }
+
+    /// <summary>
+    /// DTO for a question-level external access entry (one per vendor per question)
+    /// </summary>
+    public class QuestionExternalAccessDto
+    {
+        public string Id { get; set; }
+        public int VendorId { get; set; }
+        public string VendorName { get; set; }
+        public string VendorEmail { get; set; }
+        public string AccessToken { get; set; }
+        public string Message { get; set; }
+        public DateTime? DueDate { get; set; }
+        public DateTime? SentAt { get; set; }
+        public DateTime? ExpiresAt { get; set; }
+        public string SentBy { get; set; }
+        public long? SentByUserId { get; set; }
     }
 
     #region Checklist Question Pagination DTOs

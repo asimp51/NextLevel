@@ -81,6 +81,17 @@ namespace GRC.Web.Areas.App.Controllers
         public async Task<PartialViewResult> CreateOrEditModal(int? id, int? RecordId, int? OuId)
         {
             GetManagementOfChangeForEditOutput getManagementOfChangeForEditOutput;
+
+            // If opening from DMS (RecordId provided, no id), check if MOC already exists for this document
+            if (!id.HasValue && RecordId.HasValue)
+            {
+                var existingMocId = await _managementOfChangesAppService.GetMOCIdByDocumentRecordId(RecordId.Value);
+                if (existingMocId.HasValue)
+                {
+                    id = existingMocId.Value;
+                }
+            }
+
             if (id.HasValue)
             {
                 getManagementOfChangeForEditOutput = await _managementOfChangesAppService.GetManagementOfChangeForEdit(new EntityDto { Id = (int)id });
@@ -394,12 +405,17 @@ namespace GRC.Web.Areas.App.Controllers
                 processNames = string.Join(", ", names);
             }
 
-            // Resolve document name
+            // Resolve document name (DocumentManagementId stores a ProjectFile.Id)
             string documentName = null;
+            int? documentFileId = null;
             if (moc.DocumentManagementId.HasValue)
             {
-                var doc = _documentManagementRepository.FirstOrDefault(moc.DocumentManagementId.Value);
-                documentName = doc?.DocumentName;
+                var doc = _projectFileRepository.FirstOrDefault(moc.DocumentManagementId.Value);
+                if (doc != null)
+                {
+                    documentName = !string.IsNullOrEmpty(doc.DocumentName) ? doc.DocumentName : doc.FileName;
+                    documentFileId = doc.Id;
+                }
             }
 
             // Resolve vendor name
@@ -515,6 +531,7 @@ namespace GRC.Web.Areas.App.Controllers
                 TrainingItems = trainingItems,
                 ProcessNames = processNames,
                 DocumentName = documentName,
+                DocumentFileId = documentFileId,
                 VendorName = vendorName,
                 SoftwareName = softwareName,
                 PersonnelUserName = personnelUserName,

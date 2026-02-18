@@ -543,6 +543,11 @@
 									</label>
 								</div> *@
 <div class="row g-3">
+    <div class="col-md-12 mt-3 text-center">
+        <button type="button" class="btn btn-primary btn-block" id="btnScanBusinessCard">
+            <i class="fas fa-camera mr-1"></i> @L("ScanBusinessCard")
+        </button>
+    </div>
     <div class="col-md-6 mt-3">
         <label for="SalesCompany_Name" class="form-label">@L("CompanyName")</label>
         <input type="text" class="form-control" id="SalesCompany_Name" value="@Model.SalesCompany.Name" name="name" required />
@@ -562,33 +567,6 @@
                 @L("SelectASalesCompanyType"),
                 new { @class = "form-select select2-multiple", required = "required" }
                 )
-
-    </div>
-    <div class="col-md-6 mt-3">
-        <label for="SalesCompany_InterestLevel" class="form-label">@L("InterestLevel")</label>
-        @*                         <input type="number" class="form-control" id="SalesCompany_InterestLevel" value="@Model.SalesCompany.InterestLevel?.ToString(CultureInfo.InvariantCulture)" name="interestLevel">
- *@           
- <select class="form-select" name="interestLevel" id="SalesCompany_InterestLevel" required>
-            <option value="">@L("SelectOutcome")</option>
-            @foreach (var option in new[] {
-                        new { Value = 1, Label = "No contact yet" },
-                        new { Value = 2, Label = "Low" },
-                        new { Value = 3, Label = "Some" },
-                        new { Value = 4, Label = "Medium" },
-                        new { Value = 5, Label = "High" },
-                        new { Value = 6, Label = "Very High" }
-                        })
-            {
-                if (Model.SalesCompany.InterestLevel == option.Value)
-                {
-                    <option value="@option.Value" selected="selected">@option.Label</option>
-                }
-                else
-                {
-                    <option value="@option.Value">@option.Label</option>
-                }
-            }
-        </select>
     </div>
     <div class="col-md-12 mt-3">
         <label for="SalesCompany_Address" class="form-label">@L("Address")</label>
@@ -597,22 +575,28 @@
     <div class="col-md-6 mt-3">
         <label for="SalesCompany_ContactPerson" class="form-label">@L("ContactPerson")</label>
         <input type="text" class="form-control" id="SalesCompany_ContactPerson" value="@Model.SalesCompany.ContactPerson" name="contactPerson">
-
     </div>
     <div class="col-md-6 mt-3">
         <label for="SalesCompany_Designation" class="form-label">@L("Designation")</label>
         <input type="text" class="form-control" id="SalesCompany_Designation" value="@Model.SalesCompany.Designation" name="designation">
-
     </div>
     <div class="col-md-6 mt-3">
         <label for="SalesCompany_Phone" class="form-label">@L("Phone")</label>
         <input type="tel" class="form-control" id="SalesCompany_Phone" value="@Model.SalesCompany.Phone" name="phone">
-
     </div>
     <div class="col-md-6 mt-3">
         <label for="SalesCompany_Email" class="form-label">@L("Email")</label>
         <input type="email" class="form-control" id="SalesCompany_Email" value="@Model.SalesCompany.Email" name="email">
     </div>
+    <div class="col-md-6 mt-3">
+        <label for="SalesCompany_WebAddress" class="form-label">@L("CompanyWebAddress")</label>
+        <input type="url" class="form-control" id="SalesCompany_WebAddress" value="@Model.SalesCompany.WebAddress" name="webAddress">
+    </div>
+
+    @* Hidden fields for InterestLevel, LastVisitDate, Notes - still submitted but not shown *@
+    <input type="hidden" id="SalesCompany_InterestLevel" name="interestLevel" value="@Model.SalesCompany.InterestLevel" />
+    <input type="hidden" id="SalesCompany_LastVisitDate" name="lastVisitDate" value="@Model.SalesCompany.LastVisitDate" />
+    <input type="hidden" id="SalesCompany_Notes" name="notes" value="@Model.SalesCompany.Notes" />
 
     <div class="col-md-12 mt-3">
         <label class="form-label">@L("Location")</label>
@@ -636,21 +620,6 @@
         <div id="companyMap" style="height:250px;width:100%;border-radius:8px;border:1px solid #dee2e6;"></div>
     </div>
 
-    <div class="col-md-6 mt-3">
-        <label for="SalesCompany_LastVisitDate" class="form-label">@L("LastVisitDate")</label>
-        <input type="text" class="form-control date-picker" id="SalesCompany_LastVisitDate" value="@Model.SalesCompany.LastVisitDate" name="lastVisitDate">
-    </div>
-    <div class="col-md-6 mt-3 d-flex align-items-end">
-        <button type="button" class="btn btn-info btn-block" id="btnScanBusinessCard">
-            <i class="fas fa-camera mr-1"></i> @L("ScanBusinessCard")
-        </button>
-    </div>
-
-    <div class="col-md-12 mt-3">
-        <label for="SalesCompany_Notes" class="form-label">@L("Notes")</label>
-        <textarea rows="4" type="text" class="form-control" id="SalesCompany_Notes" value="@Model.SalesCompany.Notes" name="notes">@Model.SalesCompany.Notes </textarea>
-    </div>
-
     <div class="col-12 mt-3">
         <div class="m-checkbox-list mt-3">
             <label for="SalesCompany_IsActive" class="kt-checkbox">
@@ -670,8 +639,8 @@
 
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalFooterWithSaveAndCancel.cshtml")
 
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="/lib/leaflet/leaflet.css" />
+<script src="/lib/leaflet/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
 

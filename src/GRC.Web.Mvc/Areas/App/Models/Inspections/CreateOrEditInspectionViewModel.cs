@@ -1,5 +1,6 @@
 using GRC.Inpection.Dtos;
 using GRC.Inspection.Dtos;
+using GRC.MRM.Dtos;
 using System;
 using System.Collections.Generic;
 
@@ -112,6 +113,11 @@ namespace GRC.Web.Areas.App.Models.Inspections
         /// List of internal users for assignment
         /// </summary>
         public List<UserLookupDto> InternalUsers { get; set; } = new List<UserLookupDto>();
+
+        /// <summary>
+        /// Employee list with department hierarchy for DropDownTree
+        /// </summary>
+        public IEnumerable<Employee> EmployeeList { get; set; } = new List<Employee>();
 
         /// <summary>
         /// List of vendors for external communication

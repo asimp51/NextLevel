@@ -270,9 +270,9 @@
     <text name="SalesAreaName">Sales area name</text>
     <text name="PickSalesArea">Pick sales area</text>
     <text name="SelectASalesArea">Select a sales area</text>
-    <text name="SalesCompanyTypeName">Sales company type name</text>
-    <text name="PickSalesCompanyType">Pick sales company type</text>
-    <text name="SelectASalesCompanyType">Select a sales company type</text>
+    <text name="SalesCompanyTypeName">Business sector name</text>
+    <text name="PickSalesCompanyType">Pick business sector</text>
+    <text name="SelectASalesCompanyType">Select a business sector</text>
     <text name="LastVisitDateRange">Last visit date range</text>
     <text name="SalesTeamMember">Sales team member</text>
     <text name="GRC.SalesVisitManager.SalesTeamMember">SalesTeamMember</text>
@@ -289,7 +289,7 @@
     <text name="GRC.SalesVisitManager.SalesService">SalesService</text>
     <text name="SalesServicesHeaderInfo">Sales services header info</text>
     <text name="GRC.SalesVisitManager.SalesCompanyType">SalesCompanyType</text>
-    <text name="SalesCompanyTypesHeaderInfo">Sales company types header info</text>
+    <text name="SalesCompanyTypesHeaderInfo">Manage business sectors</text>
     <text name="GRC.SalesVisitManager.SalesArea">SalesArea</text>
     <text name="NotIsActive">Not is active</text>
     <text name="SalesAreasHeaderInfo">Sales areas header info</text>
@@ -1011,7 +1011,6 @@
     <text name="NoNotesAvailable">No notes available</text>
     <text name="ReminderDeleteWarningMessage">Are you sure you want to delete this reminder?</text>
     <text name="SendTo">Send To</text>
-    <text name="Individual">Individual</text>
     <text name="ExternalEmail">External Email</text>
     <text name="EnterEmailForExternalRecipient">Enter email for external recipient</text>
     <text name="ReminderNotification">Reminder: {0}</text>
@@ -1038,6 +1037,9 @@
     <text name="MOCChanged">MOC Changed</text>
     <text name="AssignedToWorkflow">Assigned to Workflow</text>
     <text name="PendingActivation">Pending Activation</text>
+    <text name="DocumentUpdateCompleted">Document Update Completed</text>
+    <text name="MOCAutoImplementedMessage">The associated document has been updated and approved. This MOC has been automatically marked as Implemented.</text>
+    <text name="ViewDocumentInDMS">View Document in DMS</text>
     <text name="RecentActivity">Recent Activity</text>
     <text name="ProjectFileFileName">Project file file name</text>
     <text name="PickProjectFile">Pick project file</text>
@@ -1897,7 +1899,6 @@
     <text name="OtherSource">Other source</text>
     <text name="IsRisk">Is risk</text>
     <text name="RecordId">Record id</text>
-    <text name="Signature">Signature</text>
     <text name="IsImplemented">Is implemented</text>
 
     <text name="ImplementationDate">Implementation date</text>
@@ -2814,9 +2815,20 @@
     <text name="LocationPermissionDenied">Location permission denied. Please allow location access.</text>
     <text name="LocationUnavailable">Location information is unavailable</text>
     <text name="LocationTimeout">The request to get location timed out</text>
+    <text name="LocateMe">Locate Me</text>
+    <text name="PickOnMap">Pick on Map</text>
+    <text name="FullName">Full Name</text>
+    <text name="Signature">Signature</text>
+    <text name="PleaseEnterFullName">Please enter your full name</text>
+    <text name="PleaseProvideSignature">Please provide your signature</text>
+    <text name="SignatureSaved">Signature saved</text>
+    <text name="NoUsersAvailable">No users available</text>
+    <text name="NoVendorsAvailable">No vendors available</text>
+    <text name="PleaseSelectAtLeastOneVendor">Please select at least one vendor</text>
+    <text name="SelectVendors">Select Vendors</text>
+    <text name="EnterMessageForVendors">Enter a message for the selected vendors</text>
     <text name="SelectUsers">Select Users</text>
     <text name="EnterMessageForUsers">Enter a message for the selected users</text>
-    <text name="SendToInternalFeatureComingSoon">Send to Internal feature is being implemented</text>
     <text name="AttachMedia">Attach media</text>
     <text name="AddMedia">Add Media</text>
     <text name="CreateAction">Create action</text>
@@ -2992,6 +3004,7 @@
     <text name="PickIncidentCategory">Pick incident category</text>
     <text name="DueDateRange">Due date range</text>
     <text name="Inspection">Inspection</text>
+    <text name="InspectionList">Inspection List</text>
     <text name="GRC.Inspection.IncidentCategory">IncidentCategory</text>
     <text name="IncidentCategoriesHeaderInfo">Incident categories header info</text>
     <text name="CreateNewIncidentCategory">Create new incident category</text>
@@ -5401,7 +5414,6 @@
 	<text name="ConfigureSalesAreas">Configure sales areas and territories</text>
 	<text name="AllAreas">All Areas</text>
 	<text name="ManageAreas">Manage Areas</text>
-	<text name="Area">Area</text>
 	
 	<text name="SalesServices">Sales Services</text>
 	<text name="SalesService">Sales Service</text>
@@ -5414,14 +5426,14 @@
 	<text name="NoServicesSelected">No services selected</text>
 	<text name="NoServices">No services</text>
 	
-	<text name="SalesCompanyTypes">Sales Company Types</text>
-	<text name="SalesCompanyType">Sales Company Type</text>
-	<text name="CreateNewSalesCompanyType">Create New Sales Company Type</text>
-	<text name="EditSalesCompanyType">Edit Sales Company Type</text>
-	<text name="DeleteSalesCompanyType">Delete Sales Company Type</text>
-	<text name="ManageSalesCompanyTypes">Manage Sales Company Types</text>
-	<text name="TypeName">Type Name</text>
-	<text name="CompanyType">Company Type</text>
+	<text name="SalesCompanyTypes">Business Sectors</text>
+	<text name="SalesCompanyType">Business Sector</text>
+	<text name="CreateNewSalesCompanyType">Create New Business Sector</text>
+	<text name="EditSalesCompanyType">Edit Business Sector</text>
+	<text name="DeleteSalesCompanyType">Delete Business Sector</text>
+	<text name="ManageSalesCompanyTypes">Manage Business Sectors</text>
+	<text name="TypeName">Sector Name</text>
+	<text name="CompanyType">Business Sector</text>
 	<text name="AllTypes">All Types</text>
 	
 	<text name="SalesUser">Sales User</text>
@@ -5481,8 +5493,71 @@
 	<text name="Export">Export</text>
 	
 	<!-- Missing Sales Localizations -->
+	<text name="AddProductService">Add Product/Service</text>
+	<text name="BusinessSector">Business Sector</text>
+	<text name="Area">Area</text>
+	<text name="SelectACountry">Select a Country</text>
+	<text name="CompanyWebAddress">Company's Web Address</text>
+	<text name="Individual">Individual</text>
+	<text name="TeamsName">Team's Name</text>
+	<text name="SalesPersonsName">Sales Person's Name</text>
+	<text name="AddMembers">Add Members</text>
+	<text name="PlanBy">Plan By</text>
+	<text name="PlanBySalesPerson">Plan by Sales Person</text>
+	<text name="PlanBySalesTeam">Plan by Sales Team</text>
+	<text name="PlanByArea">Plan by Area</text>
+	<text name="PlanByBusinessSector">Plan by Business Sector</text>
+	<text name="SelectSalesPerson">Select Sales Person</text>
+	<text name="SelectSalesTeam">Select Sales Team</text>
+	<text name="SelectSalesAreas">Select Sales Areas</text>
+	<text name="SelectBusinessSectors">Select Business Sectors</text>
+	<text name="PlanResponsiblePersonTeam">Plan Responsible Person/Team</text>
+	<text name="SelectResponsible">Select Responsible</text>
+	<text name="PleaseSelectResponsible">Please select a responsible person or team</text>
+	<text name="SalesPersonsTeams">Sales Persons/Teams</text>
+	<text name="PreviousWeek">Previous Week</text>
+	<text name="NextWeek">Next Week</text>
+	<text name="SavePlan">Save Plan</text>
+	<text name="SearchCompanies">Search companies</text>
+	<text name="SelectFilterToLoadCompanies">Select a filter to load companies</text>
+	<text name="CompaniesLoaded">companies loaded</text>
+	<text name="NoCompaniesFound">No companies found</text>
+	<text name="NeverVisited">Never visited</text>
+	<text name="DaysAgo">days ago</text>
+	<text name="SetVisitDetails">Set Visit Details</text>
+	<text name="OptionalNotes">Optional notes</text>
+	<text name="Confirm">Confirm</text>
+	<text name="PleaseAddVisitsToCalendar">Please add visits to the calendar first</text>
+	<text name="RouteOptimizer">Route Optimizer</text>
+	<text name="ReOptimize">Re-Optimize</text>
+	<text name="ReOptimizeRoute">Re-optimize the route</text>
+	<text name="OptimizingRoute">Optimizing route</text>
+	<text name="StartPoint">Start Point</text>
+	<text name="EndPoint">End Point</text>
+	<text name="EnterStartAddress">Enter start address</text>
+	<text name="EnterEndAddress">Enter end address</text>
+	<text name="ReturnToStartPoint">Return to start point</text>
+	<text name="ClickOptimizeToSeeRoute">Click the route icon on a day to optimize</text>
+	<text name="Stops">stops</text>
+	<text name="ShareViaWhatsApp">Share via WhatsApp</text>
+	<text name="ShareViaEmail">Share via Email</text>
+	<text name="OpenInGoogleMaps">Open in Google Maps</text>
+	<text name="NoVisitsForThisDay">No visits planned for this day</text>
+	<text name="NoCompaniesWithCoordinates">Companies have no location data. Please set coordinates in company setup.</text>
+	<text name="RouteCalculationFailed">Route calculation failed. Please try again.</text>
 	<text name="ChartDataLoading">Loading chart data...</text>
 	<text name="ActualVisits">Actual Visits</text>
+	<text name="PlanName">Plan Name</text>
+	<text name="EnterPlanName">Enter plan name</text>
+	<text name="LoadSavedPlan">Load Saved Plan</text>
+	<text name="SelectSavedPlan">-- Select a saved plan --</text>
+	<text name="LoadPlan">Load Plan</text>
+	<text name="NewPlan">New Plan</text>
+	<text name="PleaseEnterPlanName">Please enter a plan name</text>
+	<text name="PleaseSelectAPlan">Please select a plan first</text>
+	<text name="Unnamed">Unnamed</text>
+	<text name="Visits">visits</text>
+	<text name="BusinessSectors">Business Sectors</text>
 	<text name="ANewCorrectiveAction{0}hasbeenassignedtoyouby{1}">A New Corrective Action {0} has been assigned to you by {1}</text>
 
 	<text name="TheCorrectiveAction{0}yousubmittedhasbeenrejectedbythe{1}">The Corrective Action {0} you submitted has been rejected by the {1}.</text>
@@ -6298,7 +6373,6 @@
 	  <text name="GenerateComprehensiveNC">Generate Comprehensive NC Statement</text>
 	  <text name="FreeTextField">Free Text field (The audit scope includes factors such as locations, functions, activities and processes to be audited, as well as the time period covered by the audit)</text>
 	  <text name="Excel">Excel</text>
-	  <text name="AddNotes">Add Notes</text>
 	  <text name="EditNotes">Edit Notes</text>
 	  <text name="AddAgendaItem">Add Agenda Item</text>
 	  <text name="ReviewYourSignature">Review your signature</text>
@@ -6407,7 +6481,8 @@
 	  <text name="PleaseSelectNonConformity">Please select a non-conformity</text>
 	  <text name="StartCommunicationFromAuditTab">Start communication from the Audit Communication tab to collaborate with auditees.</text>
 	  <text name="TypeYourReplyHere">Type your reply here...</text>
-	  <!--<text name="AttachFiles">Attach Files</text>-->
+	  <text name="AttachFiles">Attach Files</text>
+	  <text name="StartCommunicationHere">Start a communication by sending to internal users or external vendors</text>
 	  <text name="AcceptEvidence">Accept Evidence</text>
 	  <text name="RequestMoreInfo">Request More Info</text>
 	  <text name="RequestMore">Request More</text>
@@ -6431,6 +6506,8 @@
 	  <text name="PleaseSelectFile">Please select a file to upload</text>
 	  <text name="AnErrorOccurred">An error occurred. Please try again.</text>
 	  <text name="SendToExternal">Send to External Vendor</text>
+	  <text name="ExternalLinksSentSuccessfully">External links sent successfully to selected vendors</text>
+	  <text name="TypeYourReply">Type your reply...</text>
 	  <text name="SelectVendor">Select Vendor</text>
 	  <text name="VendorInformation">Vendor Information</text>
 	  <text name="VendorName">Vendor Name</text>
@@ -6651,6 +6728,7 @@
 	  <text name="CompanyLogo">Company Logo</text>
 	  <text name="UploadLogo">Upload Logo</text>
 	  <text name="LogoUploaded">Logo uploaded successfully</text>
+	  <text name="ImageUploaded">Image uploaded successfully</text>
 	  <text name="InvalidFileType">Please select a valid image file</text>
 	  <text name="PrimaryColor">Primary Color</text>
 	  <text name="SecondaryColor">Secondary Color</text>

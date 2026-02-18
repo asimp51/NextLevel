@@ -1,5 +1,4 @@
 ﻿using GRC.SalesVisitManager;
-using GRC.SalesVisitManager;
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -37,6 +36,8 @@ namespace GRC.SalesVisitManager
         public virtual DateTime? LastVisitDate { get; set; }
 
         public virtual string Notes { get; set; }
+
+        public virtual string WebAddress { get; set; }
 
         public virtual bool IsActive { get; set; }
 

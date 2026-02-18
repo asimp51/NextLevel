@@ -1895,9 +1895,30 @@
                     }
                     var reader = new FileReader();
                     reader.onload = function (e) {
+                        var base64Data = e.target.result;
+                        // Show preview immediately
                         $('#templateImagePlaceholder')
                             .addClass('has-image')
-                            .html('<img src="' + e.target.result + '" class="template-image" />');
+                            .html('<img src="' + base64Data + '" class="template-image" /><span class="uploading-indicator"><i class="fas fa-spinner fa-spin"></i></span>');
+
+                        // Upload to Azure Blob
+                        var checklistId = $('#ChecklistId').val() ? parseInt($('#ChecklistId').val()) : null;
+                        _checklistDetailsService.uploadTemplateImage(base64Data, checklistId, 'template-image')
+                            .done(function (blobUrl) {
+                                // Store blob URL in checklistData (not base64)
+                                checklistData.templateImage = blobUrl;
+                                $('#templateImagePlaceholder').find('.uploading-indicator').remove();
+                                // Update preview with blob URL
+                                $('#templateImagePlaceholder').html('<img src="' + blobUrl + '" class="template-image" />');
+                                markUnsavedChanges();
+                                abp.notify.success(app.localize('ImageUploaded') || 'Template image uploaded');
+                            })
+                            .fail(function () {
+                                // Fallback: keep base64 in memory
+                                checklistData.templateImage = base64Data;
+                                $('#templateImagePlaceholder').find('.uploading-indicator').remove();
+                                abp.notify.warn(app.localize('UploadFailed') || 'Blob upload failed, image stored locally');
+                            });
                     };
                     reader.readAsDataURL(file);
                 }
@@ -2752,12 +2773,29 @@
                     }
                     var reader = new FileReader();
                     reader.onload = function (e) {
-                        checklistData.reportSettings.branding.logoUrl = e.target.result;
+                        var base64Data = e.target.result;
+                        // Show preview immediately
                         $('#reportLogoPlaceholder')
                             .addClass('has-logo')
-                            .html('<img src="' + e.target.result + '" class="report-logo-preview" alt="Logo" />');
-                        markUnsavedChanges();
-                        abp.notify.success(app.localize('LogoUploaded') || 'Logo uploaded successfully');
+                            .html('<img src="' + base64Data + '" class="report-logo-preview" alt="Logo" /><span class="uploading-indicator"><i class="fas fa-spinner fa-spin"></i></span>');
+
+                        // Upload to Azure Blob
+                        var checklistId = $('#ChecklistId').val() ? parseInt($('#ChecklistId').val()) : null;
+                        _checklistDetailsService.uploadTemplateImage(base64Data, checklistId, 'report-logo')
+                            .done(function (blobUrl) {
+                                // Store blob URL (not base64)
+                                checklistData.reportSettings.branding.logoUrl = blobUrl;
+                                $('#reportLogoPlaceholder').find('.uploading-indicator').remove();
+                                $('#reportLogoPlaceholder').html('<img src="' + blobUrl + '" class="report-logo-preview" alt="Logo" />');
+                                markUnsavedChanges();
+                                abp.notify.success(app.localize('LogoUploaded') || 'Logo uploaded successfully');
+                            })
+                            .fail(function () {
+                                // Fallback: keep base64
+                                checklistData.reportSettings.branding.logoUrl = base64Data;
+                                $('#reportLogoPlaceholder').find('.uploading-indicator').remove();
+                                abp.notify.warn(app.localize('UploadFailed') || 'Blob upload failed, logo stored locally');
+                            });
                     };
                     reader.onerror = function () {
                         abp.notify.error(app.localize('UploadFailed') || 'Failed to upload logo');

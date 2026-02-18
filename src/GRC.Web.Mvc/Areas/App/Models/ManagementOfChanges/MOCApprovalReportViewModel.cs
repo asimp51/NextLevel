@@ -1,4 +1,5 @@
 using GRC.MOC.Dtos;
+using GRC.MRM.Dtos;
 using GRC.WorkManagement.Dtos;
 using System.Collections.Generic;
 
@@ -21,6 +22,7 @@ namespace GRC.Web.Areas.App.Models.ManagementOfChanges
         // Resolved display names for conditional fields
         public string ProcessNames { get; set; }
         public string DocumentName { get; set; }
+        public int? DocumentFileId { get; set; }
         public string VendorName { get; set; }
         public string SoftwareName { get; set; }
         public string PersonnelUserName { get; set; }

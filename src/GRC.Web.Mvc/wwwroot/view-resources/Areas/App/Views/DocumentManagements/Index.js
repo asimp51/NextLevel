@@ -218,7 +218,7 @@
             _createOrEditModal.open({ parentId: this.id, type: $(this).data("type") });
         });
 
-        var _createOrEditModalMOC = new app.ModalManager({
+        var _createOrEditModalMOC = new app.FullScreenModalManager({
             viewUrl: abp.appPath + 'App/ManagementOfChanges/CreateOrEditModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ManagementOfChanges/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditManagementOfChangeModal'

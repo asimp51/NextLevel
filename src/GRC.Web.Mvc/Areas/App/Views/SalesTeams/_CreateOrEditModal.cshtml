@@ -489,39 +489,57 @@
 										<span></span>
 									</label>
 								</div> *@
+					<input type="hidden" id="SelectedMemberIdsJson" value="@Model.SelectedMemberIdsJson" />
+					<input type="hidden" id="SalesTeam_Description" name="description" value="@Model.SalesTeam.Description" />
+
 					<div class="row g-3">
+                    <!-- Radio: Individual / Team -->
                     <div class="col-md-12 mt-3">
-                        <label for="userId" class="form-label">@L("SalesUser")*</label>
+                        <label class="form-label">@L("Type")</label>
+                        <div class="d-flex">
+                            <div class="form-check mr-4">
+                                <input class="form-check-input" type="radio" name="isTeam" id="radioIndividual" value="false" @Html.Raw(!Model.SalesTeam.IsTeam ? "checked" : "") />
+                                <label class="form-check-label" for="radioIndividual">@L("Individual")</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="isTeam" id="radioTeam" value="true" @Html.Raw(Model.SalesTeam.IsTeam ? "checked" : "") />
+                                <label class="form-check-label" for="radioTeam">@L("Team")</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Name field - only shown for Team mode -->
+                    <div class="col-md-12 mt-3" id="nameFieldSection" style="@(!Model.SalesTeam.IsTeam ? "display:none;" : "")">
+                        <label for="SalesTeam_Name" class="form-label" id="nameLabel">@L("TeamsName")</label>
+                        <input type="text" class="form-control" id="SalesTeam_Name" value="@Model.SalesTeam.Name" name="name" />
+                    </div>
+
+                    <!-- Sales Person dropdown - Individual mode -->
+                    <div class="col-md-12 mt-3" id="individualSection" style="@(Model.SalesTeam.IsTeam ? "display:none;" : "")">
+                        <label for="managerId" class="form-label">@L("SalesPersonsName")*</label>
                         @Html.DropDownList(
                         "managerId", new SelectList(Model.SalesTeamUserList, "Id", "DisplayName", (Model.IsEditMode ? Model.SalesTeam.ManagerId.ToString() : "")),
                         @L("SelectAUser"),
-                        new { @class = "form-select select2-multiple", required = "required" }
+                        new { @class = "form-select", id = "managerId" }
                         )
                     </div>
-                    <div class="col-md-12 mt-3">
-                        <label for="SalesTeam_Name" class="form-label">@L("Name")</label>
-                        <input type="text" class="form-control" id="SalesTeam_Name" value="@Model.SalesTeam.Name"  name="name" required />
-                    </div>
-                    <div class="col-md-12 mt-3">
-                        <label for="SalesTeam_Description" class="form-label">@L("Description")</label>
-                        <input type="text" class="form-control" id="SalesTeam_Description" value="@Model.SalesTeam.Description"  name="description" >
-                    </div>
-                    
 
-                    
-                    <div class="col-12 mt-2">
-                        <div class="m-checkbox-list mt-2">
-                            <label for="SalesTeam_IsActive" class="kt-checkbox">
-                                <input id="SalesTeam_IsActive" type="checkbox" name="isActive" value="true" @Html.Raw(Model.SalesTeam.IsActive ? "checked=\"checked\"" : "") />
-                                @L("IsActive")
-                                <span></span>
-                            </label>
-                        </div>
+                    <!-- Add Members - Team mode -->
+                    <div class="col-md-12 mt-3" id="teamMembersSection" style="@(!Model.SalesTeam.IsTeam ? "display:none;" : "")">
+                        <label for="memberUserIds" class="form-label">@L("AddMembers")*</label>
+                        @Html.ListBox("memberUserIds",
+                            new MultiSelectList(Model.SalesTeamUserList, "Id", "DisplayName", Model.SalesTeam.MemberUserIds ?? new System.Collections.Generic.List<long>()),
+                            new { @class = "form-select", id = "memberUserIds", multiple = "multiple" })
                     </div>
-                    <div class="col-12 d-flex mt-3">
-                        <button type="button" class="btn btn-primary mr-2" data-dismiss="modal"><i class="bi bi-magic me-1"></i>@L("Cancel")</button>
-                        <button type="button" id="SaveSalesTeamsButton" class="btn btn-outline-secondary"><i class="bi bi-save me-1"></i>Save </button>
-                   </div>
+
+                    <!-- Sales Area (multi-select) -->
+                    <div class="col-md-12 mt-3">
+                        <label for="salesAreaId" class="form-label">@L("SalesArea")</label>
+                        @Html.ListBox("salesAreaId",
+                            new MultiSelectList(Model.SalesAreaList, "Id", "DisplayName"),
+                            new { @class = "form-select", id = "salesAreaId", multiple = "multiple" })
+                    </div>
+
                 </div>
 </form>
 </div>

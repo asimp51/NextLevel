@@ -26,12 +26,29 @@ namespace GRC.SalesVisitManager
         private readonly IRepository<User, long> _lookup_userRepository;
         private readonly IRepository<SalesArea> _salesAreaRepository;
         private readonly IRepository<SalesCompanyType> _salesCompanyTypeRepository;
-        public SalesWeeklyPlansAppService(IRepository<SalesWeeklyPlan> salesWeeklyPlanRepository, IRepository<User, long> lookup_userRepository, IRepository<SalesArea> salesAreaRepository, IRepository<SalesCompanyType> salesCompanyTypeRepository)
+        private readonly IRepository<SalesTeam> _salesTeamRepository;
+        private readonly IRepository<SalesTeamMember> _salesTeamMemberRepository;
+        private readonly IRepository<SalesCompany> _salesCompanyRepository;
+        private readonly IRepository<SalesWeeklyPlanItem> _salesWeeklyPlanItemRepository;
+
+        public SalesWeeklyPlansAppService(
+            IRepository<SalesWeeklyPlan> salesWeeklyPlanRepository,
+            IRepository<User, long> lookup_userRepository,
+            IRepository<SalesArea> salesAreaRepository,
+            IRepository<SalesCompanyType> salesCompanyTypeRepository,
+            IRepository<SalesTeam> salesTeamRepository,
+            IRepository<SalesTeamMember> salesTeamMemberRepository,
+            IRepository<SalesCompany> salesCompanyRepository,
+            IRepository<SalesWeeklyPlanItem> salesWeeklyPlanItemRepository)
         {
             _salesWeeklyPlanRepository = salesWeeklyPlanRepository;
             _lookup_userRepository = lookup_userRepository;
             _salesAreaRepository = salesAreaRepository;
-           _salesCompanyTypeRepository = salesCompanyTypeRepository;
+            _salesCompanyTypeRepository = salesCompanyTypeRepository;
+            _salesTeamRepository = salesTeamRepository;
+            _salesTeamMemberRepository = salesTeamMemberRepository;
+            _salesCompanyRepository = salesCompanyRepository;
+            _salesWeeklyPlanItemRepository = salesWeeklyPlanItemRepository;
         }
 
         public async Task<PagedResultDto<GetSalesWeeklyPlanForViewDto>> GetAll(GetAllSalesWeeklyPlansInput input)
@@ -192,6 +209,383 @@ namespace GRC.SalesVisitManager
                    Id = salesArea.Id,
                    Name = salesArea.Name
                }).ToListAsync();
+        }
+
+        // ── Cascading filter methods for Weekly Plan page ──
+
+        /// <summary>
+        /// Get all individuals (IsTeam=false) for "Plan by Sales Person" radio
+        /// </summary>
+        public async Task<List<SalesTeamLookupDto>> GetSalesPersonsDropdown()
+        {
+            return await _salesTeamRepository.GetAll()
+                .Where(t => !t.IsTeam)
+                .Select(t => new SalesTeamLookupDto
+                {
+                    Id = t.Id,
+                    DisplayName = t.Name,
+                    SalesAreaId = t.SalesAreaId
+                }).ToListAsync();
+        }
+
+        /// <summary>
+        /// Get all teams (IsTeam=true) for "Plan by Sales Team" radio
+        /// </summary>
+        public async Task<List<SalesTeamLookupDto>> GetSalesTeamsDropdown()
+        {
+            return await _salesTeamRepository.GetAll()
+                .Where(t => t.IsTeam)
+                .Select(t => new SalesTeamLookupDto
+                {
+                    Id = t.Id,
+                    DisplayName = t.Name,
+                    SalesAreaId = t.SalesAreaId
+                }).ToListAsync();
+        }
+
+        /// <summary>
+        /// Get all individuals + teams for "Plan Responsible Person/Team" dropdown
+        /// </summary>
+        public async Task<List<SalesTeamLookupDto>> GetAllSalesTeamsDropdown()
+        {
+            return await _salesTeamRepository.GetAll()
+                .Select(t => new SalesTeamLookupDto
+                {
+                    Id = t.Id,
+                    DisplayName = t.Name,
+                    IsTeam = t.IsTeam,
+                    SalesAreaId = t.SalesAreaId
+                }).ToListAsync();
+        }
+
+        /// <summary>
+        /// Get team members when a team is selected
+        /// </summary>
+        public async Task<List<SalesWeeklyPlanUserLookupTableDto>> GetTeamMembers(int salesTeamId)
+        {
+            return await _salesTeamMemberRepository.GetAll()
+                .Include(m => m.UserFk)
+                .Where(m => m.SalesTeamId == salesTeamId)
+                .Select(m => new SalesWeeklyPlanUserLookupTableDto
+                {
+                    Id = m.UserId,
+                    DisplayName = m.UserFk != null ? m.UserFk.Name + " " + m.UserFk.Surname : ""
+                }).ToListAsync();
+        }
+
+        /// <summary>
+        /// Filter (a)/(b): Get areas by person or team - supports multi-area via Description field
+        /// </summary>
+        public async Task<List<SalesAreaDto>> GetAreasBySalesTeam(int salesTeamId)
+        {
+            var team = await _salesTeamRepository.FirstOrDefaultAsync(salesTeamId);
+            if (team == null)
+                return new List<SalesAreaDto>();
+
+            // Parse multi-area IDs from Description (comma-separated)
+            var areaIds = new List<int>();
+            if (!string.IsNullOrWhiteSpace(team.Description))
+            {
+                foreach (var part in team.Description.Split(','))
+                {
+                    if (int.TryParse(part.Trim(), out int areaId))
+                        areaIds.Add(areaId);
+                }
+            }
+
+            // Fallback to single SalesAreaId if Description is empty
+            if (areaIds.Count == 0 && team.SalesAreaId.HasValue)
+                areaIds.Add(team.SalesAreaId.Value);
+
+            if (areaIds.Count == 0)
+                return new List<SalesAreaDto>();
+
+            return await _salesAreaRepository.GetAll()
+                .Where(a => areaIds.Contains(a.Id))
+                .Select(a => new SalesAreaDto { Id = a.Id, Name = a.Name })
+                .ToListAsync();
+        }
+
+        /// <summary>
+        /// Filter (c): Get users/persons assigned to selected areas (supports multi-area via Description)
+        /// </summary>
+        public async Task<List<SalesTeamLookupDto>> GetSalesTeamsByAreas(List<int> areaIds)
+        {
+            var allTeams = await _salesTeamRepository.GetAll().ToListAsync();
+            var result = new List<SalesTeamLookupDto>();
+
+            foreach (var t in allTeams)
+            {
+                var teamAreaIds = new List<int>();
+
+                // Parse multi-area from Description
+                if (!string.IsNullOrWhiteSpace(t.Description))
+                {
+                    foreach (var part in t.Description.Split(','))
+                    {
+                        if (int.TryParse(part.Trim(), out int areaId))
+                            teamAreaIds.Add(areaId);
+                    }
+                }
+
+                // Fallback to single SalesAreaId
+                if (teamAreaIds.Count == 0 && t.SalesAreaId.HasValue)
+                    teamAreaIds.Add(t.SalesAreaId.Value);
+
+                // Check if any of the team's areas match the filter
+                if (teamAreaIds.Any(id => areaIds.Contains(id)))
+                {
+                    result.Add(new SalesTeamLookupDto
+                    {
+                        Id = t.Id,
+                        DisplayName = t.Name,
+                        IsTeam = t.IsTeam,
+                        SalesAreaId = t.SalesAreaId
+                    });
+                }
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Filter (d): Get areas linked to companies in selected business sectors
+        /// </summary>
+        public async Task<List<SalesAreaDto>> GetAreasBySectors(List<int> sectorIds)
+        {
+            var areaIds = await _salesCompanyRepository.GetAll()
+                .Where(c => c.SalesCompanyTypeId.HasValue && sectorIds.Contains(c.SalesCompanyTypeId.Value)
+                         && c.SalesAreaId.HasValue)
+                .Select(c => c.SalesAreaId.Value)
+                .Distinct()
+                .ToListAsync();
+
+            return await _salesAreaRepository.GetAll()
+                .Where(a => areaIds.Contains(a.Id))
+                .Select(a => new SalesAreaDto { Id = a.Id, Name = a.Name })
+                .ToListAsync();
+        }
+
+        /// <summary>
+        /// Get weekly plan items for a specific week for the Mon-Sun grid
+        /// </summary>
+        public async Task<List<WeeklyPlanGridItemDto>> GetWeeklyPlanGrid(int planId)
+        {
+            var query = _salesWeeklyPlanItemRepository.GetAll()
+                .Include(i => i.SalesCompanyFk)
+                .Where(i => i.SalesWeeklyPlanId == planId);
+
+            return await query.Select(i => new WeeklyPlanGridItemDto
+            {
+                Id = i.Id,
+                PlannedDate = i.PlannedDate,
+                PlannedTime = i.PlannedTime,
+                VisitType = i.VisitType,
+                IsCompleted = i.IsCompleted,
+                Notes = i.Notes,
+                CompanyName = i.SalesCompanyFk != null ? i.SalesCompanyFk.Name : "",
+                SalesCompanyId = i.SalesCompanyId,
+                SalesWeeklyPlanId = i.SalesWeeklyPlanId
+            }).OrderBy(i => i.PlannedDate).ThenBy(i => i.PlannedTime).ToListAsync();
+        }
+
+        /// <summary>
+        /// Get company cards for sidebar based on filter type.
+        /// Person/Team: uses Description (comma-separated area IDs) to find companies in those areas.
+        /// Area: direct area filter.
+        /// Sector: direct sector filter.
+        /// </summary>
+        public async Task<List<CompanyCardDto>> GetCompaniesByFilter(string filterType, int? salesTeamId, List<int> areaIds, List<int> sectorIds)
+        {
+            var companyAreaIds = new List<int>();
+
+            if (filterType == "person" || filterType == "team")
+            {
+                if (!salesTeamId.HasValue)
+                    return new List<CompanyCardDto>();
+
+                var team = await _salesTeamRepository.FirstOrDefaultAsync(salesTeamId.Value);
+                if (team == null)
+                    return new List<CompanyCardDto>();
+
+                // Parse multi-area from Description
+                if (!string.IsNullOrWhiteSpace(team.Description))
+                {
+                    foreach (var part in team.Description.Split(','))
+                    {
+                        if (int.TryParse(part.Trim(), out int areaId))
+                            companyAreaIds.Add(areaId);
+                    }
+                }
+
+                // Fallback to single SalesAreaId
+                if (companyAreaIds.Count == 0 && team.SalesAreaId.HasValue)
+                    companyAreaIds.Add(team.SalesAreaId.Value);
+            }
+            else if (filterType == "area")
+            {
+                companyAreaIds = areaIds ?? new List<int>();
+            }
+            else if (filterType == "sector")
+            {
+                // For sector, get companies directly by SalesCompanyTypeId
+                if (sectorIds == null || sectorIds.Count == 0)
+                    return new List<CompanyCardDto>();
+
+                return await _salesCompanyRepository.GetAll()
+                    .Include(c => c.SalesAreaFk)
+                    .Include(c => c.SalesCompanyTypeFk)
+                    .Where(c => c.IsActive && c.SalesCompanyTypeId.HasValue && sectorIds.Contains(c.SalesCompanyTypeId.Value))
+                    .Select(c => new CompanyCardDto
+                    {
+                        Id = c.Id,
+                        Name = c.Name,
+                        SectorName = c.SalesCompanyTypeFk != null ? c.SalesCompanyTypeFk.Name : "",
+                        AreaName = c.SalesAreaFk != null ? c.SalesAreaFk.Name : "",
+                        Phone = c.Phone,
+                        ContactPerson = c.ContactPerson,
+                        Designation = c.Designation,
+                        SalesAreaId = c.SalesAreaId,
+                        SalesCompanyTypeId = c.SalesCompanyTypeId,
+                        Latitude = c.Latitude,
+                        Longitude = c.Longitude,
+                        LastVisitDate = c.LastVisitDate
+                    }).OrderBy(c => c.Name).ToListAsync();
+            }
+
+            if (companyAreaIds.Count == 0)
+                return new List<CompanyCardDto>();
+
+            return await _salesCompanyRepository.GetAll()
+                .Include(c => c.SalesAreaFk)
+                .Include(c => c.SalesCompanyTypeFk)
+                .Where(c => c.IsActive && c.SalesAreaId.HasValue && companyAreaIds.Contains(c.SalesAreaId.Value))
+                .Select(c => new CompanyCardDto
+                {
+                    Id = c.Id,
+                    Name = c.Name,
+                    SectorName = c.SalesCompanyTypeFk != null ? c.SalesCompanyTypeFk.Name : "",
+                    AreaName = c.SalesAreaFk != null ? c.SalesAreaFk.Name : "",
+                    Phone = c.Phone,
+                    ContactPerson = c.ContactPerson,
+                    Designation = c.Designation,
+                    SalesAreaId = c.SalesAreaId,
+                    SalesCompanyTypeId = c.SalesCompanyTypeId,
+                    LastVisitDate = c.LastVisitDate
+                }).OrderBy(c => c.Name).ToListAsync();
+        }
+
+        /// <summary>
+        /// Save all weekly plan items (batch save from drag-drop grid).
+        /// Creates or finds the weekly plan, then replaces all items for that week/team.
+        /// </summary>
+        [AbpAuthorize(AppPermissions.Pages_SalesWeeklyPlans_Create)]
+        public async Task SaveWeeklyPlanItems(SaveWeeklyPlanItemsInput input)
+        {
+            var weekEndDate = input.WeekStartDate.AddDays(6);
+
+            // Always create a new plan (keep old plans in the list)
+            var plan = new SalesWeeklyPlan
+            {
+                WeekStartDate = input.WeekStartDate,
+                WeekEndDate = weekEndDate,
+                PlanName = input.PlanName,
+                FilterContext = input.FilterContext,
+                UserId = AbpSession.UserId,
+                Status = 1, // Active
+                Notes = input.Notes,
+                TenantId = AbpSession.TenantId
+            };
+            await _salesWeeklyPlanRepository.InsertAndGetIdAsync(plan);
+            await CurrentUnitOfWork.SaveChangesAsync();
+
+            // Insert items from drag-drop
+            if (input.Items != null)
+            {
+                foreach (var item in input.Items)
+                {
+                    DateTime? plannedTime = null;
+                    if (!string.IsNullOrWhiteSpace(item.PlannedTime))
+                    {
+                        if (TimeSpan.TryParse(item.PlannedTime, out TimeSpan ts))
+                        {
+                            plannedTime = item.PlannedDate.Date.Add(ts);
+                        }
+                    }
+
+                    var planItem = new SalesWeeklyPlanItem
+                    {
+                        SalesWeeklyPlanId = plan.Id,
+                        SalesCompanyId = item.SalesCompanyId,
+                        PlannedDate = item.PlannedDate,
+                        PlannedTime = plannedTime,
+                        Notes = item.Notes,
+                        IsCompleted = false,
+                        TenantId = AbpSession.TenantId
+                    };
+                    await _salesWeeklyPlanItemRepository.InsertAsync(planItem);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Get saved plans list. Used by the plan selector dropdown.
+        /// </summary>
+        public async Task<List<SavedPlanLookupDto>> GetSavedPlans()
+        {
+            return await _salesWeeklyPlanRepository.GetAll()
+                .OrderByDescending(p => p.CreationTime)
+                .Select(p => new SavedPlanLookupDto
+                {
+                    Id = p.Id,
+                    PlanName = p.PlanName,
+                    WeekStartDate = p.WeekStartDate,
+                    WeekEndDate = p.WeekEndDate,
+                    FilterContext = p.FilterContext,
+                    ItemCount = _salesWeeklyPlanItemRepository.GetAll().Count(i => i.SalesWeeklyPlanId == p.Id),
+                    CreationTime = p.CreationTime
+                }).ToListAsync();
+        }
+
+        public async Task<SavedPlanWithItemsDto> GetPlanByWeekStart(DateTime weekStartDate)
+        {
+            var startDate = weekStartDate.Date;
+            var endDate = startDate.AddDays(6);
+
+            // Find the most recent plan whose WeekStartDate falls on the same day
+            var plan = await _salesWeeklyPlanRepository.GetAll()
+                .Where(p => p.WeekStartDate.HasValue && p.WeekStartDate.Value.Date == startDate)
+                .OrderByDescending(p => p.CreationTime)
+                .FirstOrDefaultAsync();
+
+            if (plan == null)
+                return null;
+
+            var items = await _salesWeeklyPlanItemRepository.GetAll()
+                .Include(i => i.SalesCompanyFk)
+                .Where(i => i.SalesWeeklyPlanId == plan.Id)
+                .Select(i => new WeeklyPlanGridItemDto
+                {
+                    Id = i.Id,
+                    PlannedDate = i.PlannedDate,
+                    PlannedTime = i.PlannedTime,
+                    VisitType = i.VisitType,
+                    IsCompleted = i.IsCompleted,
+                    Notes = i.Notes,
+                    CompanyName = i.SalesCompanyFk != null ? i.SalesCompanyFk.Name : "",
+                    SalesCompanyId = i.SalesCompanyId,
+                    SalesWeeklyPlanId = i.SalesWeeklyPlanId
+                }).OrderBy(i => i.PlannedDate).ThenBy(i => i.PlannedTime).ToListAsync();
+
+            return new SavedPlanWithItemsDto
+            {
+                Id = plan.Id,
+                PlanName = plan.PlanName,
+                WeekStartDate = plan.WeekStartDate,
+                WeekEndDate = plan.WeekEndDate,
+                FilterContext = plan.FilterContext,
+                Items = items
+            };
         }
     }
 }

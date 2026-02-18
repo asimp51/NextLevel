@@ -14,15 +14,16 @@
             _modalManager = modalManager;
 
 			var modal = _modalManager.getModal();
-            modal.find('.date-picker').datetimepicker({
-                locale: abp.localization.currentLanguage.name,
-                format: 'L'
+            modal.find('.date-picker').each(function () {
+                flatpickr(this, {
+                    dateFormat: 'Y-m-d',
+                    locale: abp.localization.currentLanguage.name === 'ar' ? 'ar' : 'default'
+                });
             });
 
             _$salesServiceInformationForm = _modalManager.getModal().find('form[name=SalesServiceInformationsForm]');
             _$salesServiceInformationForm.validate();
             $('#SaveSalesServicesButton').click(function () {
-                debugger
                 _this.save();
 
             });

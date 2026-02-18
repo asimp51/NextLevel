@@ -170,41 +170,41 @@
             });
 
             // Workflow Type Selection Handler
-            $('input[name="flowType"]').on('change', function() {
+            modal.find('input[name="flowType"]').on('change', function() {
                 var flowType = parseInt($(this).val());
 
                 if (flowType === 3) {
                     // Custom workflow selected
-                    $('#customWorkflowSection').show();
-                    $('#kt_repeater_1').hide();
+                    modal.find('#customWorkflowSection').show();
+                    modal.find('#kt_repeater_1').hide();
                 } else {
                     // Parallel or Serial selected
-                    $('#customWorkflowSection').hide();
-                    $('#kt_repeater_1').show();
+                    modal.find('#customWorkflowSection').hide();
+                    modal.find('#kt_repeater_1').show();
                 }
             });
 
             // Initialize based on existing FlowType
-            var currentFlowType = parseInt($('input[name="flowType"]:checked').val()) || 1;
+            var currentFlowType = parseInt(modal.find('input[name="flowType"]:checked').val()) || 1;
             if (currentFlowType === 3) {
-                $('#customWorkflowSection').show();
-                $('#kt_repeater_1').hide();
+                modal.find('#customWorkflowSection').show();
+                modal.find('#kt_repeater_1').hide();
             }
 
             // Custom Workflow Builder Button
-            $('#btnOpenWorkflowBuilder').off('click').on('click', function() {
+            modal.find('#btnOpenWorkflowBuilder').off('click').on('click', function() {
                 _customWorkflowBuilderModal.open({}, function(result) {
                     // Result contains the workflow definition
                     customWorkflowDefinition = result;
 
                     // Display detailed workflow preview
                     var summary = generateWorkflowPreview(result);
-                    $('#workflowSummary').html(summary);
+                    modal.find('#workflowSummary').html(summary);
                 });
             });
 
             // Load and display custom workflow in edit mode
-            var projectFileId = $('#ProjectFile_Id').val();
+            var projectFileId = modal.find('#ProjectFile_Id').val();
             if (projectFileId) {
                 // Edit mode - check if workflow exists
                 _projectFilesService.getWorkflowDefinition(parseInt(projectFileId)).done(function(workflowDef) {
@@ -214,14 +214,14 @@
 
                         // Display the workflow preview
                         var summary = generateWorkflowPreview(workflowDef);
-                        $('#workflowSummary').html(summary);
+                        modal.find('#workflowSummary').html(summary);
 
                         // Check if can edit
                         _projectFilesService.canEditWorkflow(parseInt(projectFileId)).done(function(canEdit) {
                             if (!canEdit) {
                                 // Workflow has started - make read-only
-                                $('#btnOpenWorkflowBuilder').prop('disabled', true);
-                                $('#btnOpenWorkflowBuilder').after(
+                                modal.find('#btnOpenWorkflowBuilder').prop('disabled', true);
+                                modal.find('#btnOpenWorkflowBuilder').after(
                                     '<div class="alert alert-warning mt-2">' +
                                     '<i class="fa fa-lock"></i> ' +
                                     app.localize('WorkflowCannotBeEditedAfterStart') +
@@ -792,7 +792,8 @@
             }
 
             var projectFile = _$projectFileInformationForm.serializeFormToObject();
-            var isResubmit = $('#isResubmit').val() === 'true';
+            var _modal = _modalManager.getModal();
+            var isResubmit = _modal.find('#isResubmit').val() === 'true';
 
             // Check if this is a resubmit and validate file upload
             if (isResubmit) {
@@ -831,7 +832,7 @@
             }
 
             projectFile.Approvers = Approvers;
-            projectFile.FlowType = parseInt($('input[name="flowType"]:checked').val());
+            projectFile.FlowType = parseInt(_modal.find('input[name="flowType"]:checked').val());
 
             // Add custom workflow definition if FlowType=3
             if (projectFile.FlowType === 3) {

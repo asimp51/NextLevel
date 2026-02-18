@@ -30,6 +30,8 @@ namespace GRC.SalesVisitManager.Dtos
 
         public string Notes { get; set; }
 
+        public string WebAddress { get; set; }
+
         public bool IsActive { get; set; }
 
         public int? SalesAreaId { get; set; }

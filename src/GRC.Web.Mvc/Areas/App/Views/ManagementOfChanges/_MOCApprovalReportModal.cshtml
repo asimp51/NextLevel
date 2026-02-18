@@ -254,7 +254,15 @@
                     <div class="col-md-6">
                         <div class="report-field">
                             <div class="report-field-label">@L("Documents")</div>
-                            <div class="report-field-value">@Model.DocumentName</div>
+                            <div class="report-field-value">
+                                @Model.DocumentName
+                                @if (Model.DocumentFileId.HasValue)
+                                {
+                                    <a href="@Url.Action("DownloadFile", "ProjectFiles", new { id = Model.DocumentFileId.Value })" target="_blank" class="ml-2" title="@L("ViewDocument")">
+                                        <i class="fa fa-external-link-alt"></i>
+                                    </a>
+                                }
+                            </div>
                         </div>
                     </div>
                 }
@@ -712,9 +720,7 @@
         }
         else if (Model.IsCurrentUserActiveApprover)
         {
-            @{
-                bool disableButtons = Model.IsLastApprover && string.IsNullOrEmpty(Model.ManagementOfChange.ImplementeeSignature);
-            }
+            var disableButtons = Model.IsLastApprover && string.IsNullOrEmpty(Model.ManagementOfChange.ImplementeeSignature);
             <div>
                 <button type="button" class="btn btn-danger" id="btnRejectMOC" @(disableButtons ? "disabled" : "")>
                     <i class="fa fa-times-circle"></i> @L("Reject")
@@ -737,7 +743,9 @@
     </div>
 </div>
 
-<script src="~/lib/Highcharts-12.4.0/code/highcharts.js"></script>
+<ejs-scripts></ejs-scripts>
+
+@* Highcharts is already loaded globally via _SmartLayout *@
 <script>
     var mocApprovalChartData = {
         impactItems: @Html.Raw(Json.Serialize(Model.ImpactItems ?? new List<GRC.MOC.Dtos.ImpactItemDto>())),

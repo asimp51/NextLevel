@@ -73,6 +73,7 @@
  <script type="text/javascript">
 
                  var _kpIsService = abp.services.app.kPIs;
+                 var _calendarPicker = null;
 
              function getDate(n, t, d) {
             var r = d
@@ -141,47 +142,50 @@
 
                         $("#tab_direction-" +obj.mdl.frequency).html(result);
 
-                            // Initialize flatpickr on hidden input for calendar navigation
-                            var calendarPicker = flatpickr('#calendarDatePicker', {
-                                dateFormat: 'Y-m-d',
-                                onChange: function(selectedDates, dateStr) {
-                                    if (!dateStr) return;
-                                    var t = moment(dateStr, 'YYYY-MM-DD');
-                                    var n, r;
-                                    if ($("#freId").val() == 1) {
-                                        n = t.format("YYYY-MM-DD");
-                                        $("#dentryDate").val(moment(n).subtract(1, 'days'));
-                                        r = getDatesArray(n, 0, $("#fre").val());
-                                    }
-                                    else if ($("#freId").val() == 2) {
-                                        n = t.format("YYYY-MM-DD");
-                                        $("#wentryDate").val(moment(n).subtract(1, 'weeks'));
-                                        r = getDatesArray(n, 0, $("#fre").val());
-                                    }
-                                    else if ($("#freId").val() == 3) {
-                                        n = t.format("YYYY-MM-DD");
-                                        $("#mentryDate").val(moment(n).subtract(1, 'months'));
-                                        r = getDatesArray(n, 0, $("#fre").val());
-                                    }
-                                    else if ($("#freId").val() == 4) {
-                                        n = t.format("YYYY-MM-DD");
-                                        $("#qentryDate").val(moment(n).subtract(1, 'quarters'));
-                                        r = getDatesArray(n, 0, $("#fre").val());
-                                    }
-                                    else if ($("#freId").val() == 5) {
-                                        n = t.format("YYYY-MM-DD");
-                                        $("#yentryDate").val(moment(n).subtract(1, 'years'));
-                                        r = getDatesArray(n, 0, $("#fre").val());
-                                    }
-                                    getEntries(n, r, $("#freId").val(), $("#fre").val());
-                                }
-                            });
+                            // Destroy previous flatpickr instance if exists
+                            if (_calendarPicker) {
+                                try { _calendarPicker.destroy(); } catch(ex) {}
+                                _calendarPicker = null;
+                            }
 
-                            // Wire calendar icon click to open flatpickr
-                            $(document).off('click', '#imgCalender').on('click', '#imgCalender', function(e) {
-                                e.preventDefault();
-                                calendarPicker.open();
-                            });
+                            // Initialize flatpickr on hidden input for calendar navigation
+                            var pickerEl = document.getElementById('calendarDatePicker');
+                            if (pickerEl) {
+                                _calendarPicker = flatpickr(pickerEl, {
+                                    dateFormat: 'Y-m-d',
+                                    onChange: function(selectedDates, dateStr) {
+                                        if (!dateStr) return;
+                                        var t = moment(dateStr, 'YYYY-MM-DD');
+                                        var n, r;
+                                        if ($("#freId").val() == 1) {
+                                            n = t.format("YYYY-MM-DD");
+                                            $("#dentryDate").val(moment(n).subtract(1, 'days'));
+                                            r = getDatesArray(n, 0, $("#fre").val());
+                                        }
+                                        else if ($("#freId").val() == 2) {
+                                            n = t.format("YYYY-MM-DD");
+                                            $("#wentryDate").val(moment(n).subtract(1, 'weeks'));
+                                            r = getDatesArray(n, 0, $("#fre").val());
+                                        }
+                                        else if ($("#freId").val() == 3) {
+                                            n = t.format("YYYY-MM-DD");
+                                            $("#mentryDate").val(moment(n).subtract(1, 'months'));
+                                            r = getDatesArray(n, 0, $("#fre").val());
+                                        }
+                                        else if ($("#freId").val() == 4) {
+                                            n = t.format("YYYY-MM-DD");
+                                            $("#qentryDate").val(moment(n).subtract(1, 'quarters'));
+                                            r = getDatesArray(n, 0, $("#fre").val());
+                                        }
+                                        else if ($("#freId").val() == 5) {
+                                            n = t.format("YYYY-MM-DD");
+                                            $("#yentryDate").val(moment(n).subtract(1, 'years'));
+                                            r = getDatesArray(n, 0, $("#fre").val());
+                                        }
+                                        getEntries(n, r, $("#freId").val(), $("#fre").val());
+                                    }
+                                });
+                            }
                 },
                 error: function (err) {
                     debugger;
@@ -296,6 +300,14 @@
 
 
                 getEntries(n,r,val,ref_this);
+
+        // Delegated click handler for calendar icon - works across tab switches
+        $(document).on('click', '#imgCalender', function(e) {
+            e.preventDefault();
+            if (_calendarPicker) {
+                _calendarPicker.open();
+            }
+        });
 
               $('#FreqUl > li > a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
              var target ;
