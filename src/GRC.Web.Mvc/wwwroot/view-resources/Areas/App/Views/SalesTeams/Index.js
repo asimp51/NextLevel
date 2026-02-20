@@ -64,16 +64,35 @@
                 },
                 {
                     targets: 1,
-                    data: "salesTeam.description",
+                    data: "areaNames",
                     name: "description"
                 },
                 {
                     targets: 2,
-                    data: "userName",
-                    name: "managerFk.name"
+                    data: "salesTeam.isTeam",
+                    name: "isTeam",
+                    orderable: false,
+                    render: function (isTeam) {
+                        if (isTeam) {
+                            return '<span class="badge1 badge-info"><i class="fa fa-users mr-1"></i>' + app.localize('Team') + '</span>';
+                        } else {
+                            return '<span class="badge1 badge-primary"><i class="fa fa-user mr-1"></i>' + app.localize('Individual') + '</span>';
+                        }
+                    }
                 },
                 {
                     targets: 3,
+                    data: "salesTeam.creationTime",
+                    name: "creationTime",
+                    render: function (creationTime) {
+                        if (creationTime) {
+                            return moment.utc(creationTime).local().format('L');
+                        }
+                        return "";
+                    }
+                },
+                {
+                    targets: 4,
                     data: null,
                     orderable: false,
                     autoWidth: false,

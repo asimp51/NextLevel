@@ -395,8 +395,13 @@ namespace GRC.SalesVisitManager
         /// Area: direct area filter.
         /// Sector: direct sector filter.
         /// </summary>
-        public async Task<List<CompanyCardDto>> GetCompaniesByFilter(string filterType, int? salesTeamId, List<int> areaIds, List<int> sectorIds)
+        public async Task<List<CompanyCardDto>> GetCompaniesByFilter(GetCompaniesByFilterInput input)
         {
+            var filterType = input.FilterType;
+            var salesTeamId = input.SalesTeamId;
+            var areaIds = input.AreaIds ?? new List<int>();
+            var sectorIds = input.SectorIds ?? new List<int>();
+
             var companyAreaIds = new List<int>();
 
             if (filterType == "person" || filterType == "team")
@@ -586,6 +591,13 @@ namespace GRC.SalesVisitManager
                 FilterContext = plan.FilterContext,
                 Items = items
             };
+        }
+
+        public async Task MarkItemCompleted(EntityDto input)
+        {
+            var item = await _salesWeeklyPlanItemRepository.GetAsync(input.Id);
+            item.IsCompleted = true;
+            await _salesWeeklyPlanItemRepository.UpdateAsync(item);
         }
     }
 }

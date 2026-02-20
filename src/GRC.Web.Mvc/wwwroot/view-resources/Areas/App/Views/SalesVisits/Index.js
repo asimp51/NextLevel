@@ -10,8 +10,8 @@
         var _$companyFilter = $('#CompanyFilter');
         var _$outcomeFilter = $('#OutcomeFilter');
         var _$visitTypeFilter = $('#VisitTypeFilter');
-        var _$minVisitDateFilter = $('#MinVisitDateFilter');
-        var _$maxVisitDateFilter = $('#MaxVisitDateFilter');
+        var _$minVisitDateFilter = $('#MinVisitDateFilterId');
+        var _$maxVisitDateFilter = $('#MaxVisitDateFilterId');
 
         var _permissions = {
             create: abp.auth.hasPermission('Pages.SalesVisitManager.SalesVisits.Create'),
@@ -117,10 +117,16 @@
                     name: "visitType",
                     render: function (visitType) {
                         if (visitType) {
-                            //return '<span class="badge badge-info">' + visitType + '</span>';
+                            var visitTypeMap = {
+                                1: app.localize('NewVisit'),
+                                2: app.localize('FollowUp'),
+                                3: app.localize('Presentation'),
+                                4: app.localize('Closing')
+                            };
+                            var label = visitTypeMap[visitType] || visitType;
                             return '<span class="badge badge-info" ' +
                                 'style="display:inline-block;padding:0.35em 0.65em;font-size:75%;font-weight:700;line-height:1;color:#fff;text-align:center;white-space:nowrap;vertical-align:baseline;border-radius:0.25rem;">'
-                                + visitType + '</span>';
+                                + label + '</span>';
                         }
                         return '';
                     }
@@ -193,13 +199,13 @@
                         cssClass: '',
                         text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
                         items: [
-                            //{
-                            //    text: app.localize('View'),
-                            //    iconStyle: 'fas fa-eye pr-2',
-                            //    action: function (data) {
-                            //        _viewModal.open({ id: data.record.salesVisit.id });
-                            //    }
-                            //},
+                            {
+                                text: app.localize('View'),
+                                iconStyle: 'fas fa-eye mr-2',
+                                action: function (data) {
+                                    _createOrEditModal.open({ id: data.record.salesVisit.id });
+                                }
+                            },
 
                             {
                                 text: app.localize('Edit'),

@@ -461,7 +461,7 @@
                 <div class="col-lg-4 mt-3">
                     <div class="form-group">
                         <label for="SalesVisit_VisitDate">@L("VisitDate")</label>
-                        <input class="form-control m-input date-picker" id="SalesVisit_VisitDate" type="text" name="visitDate" value="@Model.SalesVisit.VisitDate" />
+                        <input class="form-control m-input date-picker" id="SalesVisit_VisitDate" type="text" name="visitDate" value="@(Model.SalesVisit.VisitDate.HasValue ? Model.SalesVisit.VisitDate.Value.ToString("yyyy-MM-dd") : "")" />
                     </div>
                 </div>
                 <div class="col-lg-2 mt-3">

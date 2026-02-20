@@ -9260,6 +9260,11 @@
 			  <text name="PleaseSelectAPlan">يرجى اختيار خطة أولاً</text>
 			  <text name="Unnamed">بدون اسم</text>
 			  <text name="Visits">زيارات</text>
+			  <text name="WeeklyPlanning">التخطيط الأسبوعي</text>
+			  <text name="DailyExecution">التنفيذ اليومي</text>
+			  <text name="LogVisit">تسجيل الزيارة</text>
+			  <text name="NoVisitsPlanned">لا توجد زيارات مخططة لهذا اليوم</text>
+			  <text name="AddUnplannedVisit">إضافة زيارة غير مخططة</text>
 			  <text name="BusinessSectors">القطاعات التجارية</text>
 	          <text name="Objectivetitled">
 		         الهدف بعنوان <b>"{0}"</b> الذي كلفك به "{1}" متأخر الآن بمقدار "{2}" يوم. يرجى ملاحظة أن هذا كان هدف "{3}" بتاريخ استحقاق "{4}". لم يتم إكماله خلال المدة المحددة — يرجى مراجعته وإكماله في أقرب وقت ممكن. يرجى الإبلاغ عن أي مشكلة أو استفسار إلى مُكلِّف الهدف.

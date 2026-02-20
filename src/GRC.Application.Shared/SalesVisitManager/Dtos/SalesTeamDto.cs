@@ -11,7 +11,11 @@ namespace GRC.SalesVisitManager.Dtos
 
         public bool IsActive { get; set; }
 
+        public bool IsTeam { get; set; }
+
         public long? ManagerId { get; set; }
+
+        public DateTime? CreationTime { get; set; }
 
     }
 }

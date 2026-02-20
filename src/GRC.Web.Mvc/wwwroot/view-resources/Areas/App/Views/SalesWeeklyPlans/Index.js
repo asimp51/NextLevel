@@ -16,6 +16,31 @@
         var daySortables = [];
         var _isCascading = false;
 
+        // ── SalesVisit Modal (for logging visits from calendar) ──
+        var _createOrEditVisitModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/SalesVisits/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/SalesVisits/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditSalesVisitModal'
+        });
+        var _pendingPlanItemId = null;
+        var _pendingVisitCard = null;
+        var _selectedExecutionDay = null;
+
+        // ── WeekStartDate Flatpickr ──
+        var weekStartPicker = flatpickr('#weekStartDatePicker', {
+            dateFormat: 'Y-m-d',
+            defaultDate: currentWeekStart,
+            locale: abp.localization.currentLanguage.name === 'ar' ? 'ar' : 'default',
+            onChange: function (selectedDates) {
+                if (selectedDates.length > 0) {
+                    currentWeekStart = getMonday(selectedDates[0]);
+                    weekStartPicker.setDate(currentWeekStart, false);
+                    updateWeekLabel();
+                    loadPlanForWeek(currentWeekStart);
+                }
+            }
+        });
+
         // ══════════════════════════════════════════
         // FILTER LAYOUT ENGINE
         // ══════════════════════════════════════════
@@ -207,6 +232,12 @@
                 salesTeamId = $('#filterSalesTeam').val() ? parseInt($('#filterSalesTeam').val()) : null;
             }
 
+            // In person/team mode, must have a person/team selected
+            if ((mode === 'person' || mode === 'team') && !salesTeamId) {
+                clearCompanyCards();
+                return;
+            }
+
             // Areas
             var selectedAreas = $('#filterSalesAreas').val();
             if (selectedAreas && selectedAreas.length > 0) {
@@ -219,15 +250,25 @@
                 sectorIds = selectedSectors.map(function (id) { return parseInt(id); });
             }
 
+            // In area/sector mode, must have at least areas or sectors selected
+            if ((mode === 'area' || mode === 'sector') && areaIds.length === 0 && sectorIds.length === 0) {
+                clearCompanyCards();
+                return;
+            }
+
             // Determine filter type for API
             var filterType = mode;
             if ((mode === 'area' || mode === 'sector') && areaIds.length > 0) {
                 filterType = 'area';
             }
 
-            _salesWeeklyPlansService.getCompaniesByFilter(
-                filterType, salesTeamId, areaIds, sectorIds
-            ).done(function (companies) {
+            // Build input - use undefined for empty values so ABP omits them from GET query
+            var input = { filterType: filterType };
+            if (salesTeamId) { input.salesTeamId = salesTeamId; }
+            if (areaIds.length > 0) { input.areaIds = areaIds; }
+            if (sectorIds.length > 0) { input.sectorIds = sectorIds; }
+
+            _salesWeeklyPlansService.getCompaniesByFilter(input).done(function (companies) {
                 renderCompanyCards(companies);
             });
         }
@@ -361,6 +402,7 @@
                     if (result.weekStartDate) {
                         currentWeekStart = new Date(result.weekStartDate);
                         updateWeekLabel();
+                        weekStartPicker.setDate(currentWeekStart, false);
                     }
                     $('#planName').val(result.planName || '');
 
@@ -386,12 +428,14 @@
         $('#prevWeekBtn').on('click', function () {
             currentWeekStart.setDate(currentWeekStart.getDate() - 7);
             updateWeekLabel();
+            weekStartPicker.setDate(currentWeekStart, false);
             loadPlanForWeek(currentWeekStart);
         });
 
         $('#nextWeekBtn').on('click', function () {
             currentWeekStart.setDate(currentWeekStart.getDate() + 7);
             updateWeekLabel();
+            weekStartPicker.setDate(currentWeekStart, false);
             loadPlanForWeek(currentWeekStart);
         });
 
@@ -565,7 +609,7 @@
         }
 
         // ══════════════════════════════════════════
-        // CLICK ON VISIT CARD → OPEN TIME/NOTES POPUP
+        // CLICK ON VISIT CARD → OPEN VISIT LOG MODAL
         // ══════════════════════════════════════════
         $(document).on('click', '.visit-card', function (e) {
             // Don't trigger on remove button click
@@ -573,27 +617,26 @@
 
             var $card = $(this);
             var companyId = $card.data('company-id');
-            var companyName = $card.data('company-name');
-            var currentTime = $card.data('time') || '';
-            var currentNotes = $card.data('notes') || '';
             var dayDate = $card.closest('.day-body').data('date');
+            var itemId = $card.data('item-id');
 
-            showTimePopup(companyName, dayDate, currentTime, currentNotes, function (time, notes) {
-                // Update the card data and display
-                $card.data('time', time);
-                $card.data('notes', notes);
+            _pendingPlanItemId = itemId;
+            _pendingVisitCard = $card;
+            _createOrEditVisitModal.open({ salesCompanyId: companyId, visitDate: dayDate });
+        });
 
-                // Re-render card content
-                $card.find('.visit-time').remove();
-                $card.find('.visit-notes').remove();
-                if (time) {
-                    $card.find('.visit-company').after('<div class="visit-time"><i class="fa fa-clock"></i> ' + time + '</div>');
-                }
-                if (notes) {
-                    var $afterEl = $card.find('.visit-time').length ? $card.find('.visit-time') : $card.find('.visit-company');
-                    $afterEl.after('<div class="visit-notes">' + escapeHtml(notes) + '</div>');
-                }
-            });
+        // After saving a visit, mark the plan item as completed
+        abp.event.on('app.createOrEditSalesVisitModalSaved', function () {
+            if (_pendingPlanItemId && _pendingPlanItemId > 0) {
+                _salesWeeklyPlansService.markItemCompleted({ id: _pendingPlanItemId }).done(function () {
+                    if (_pendingVisitCard) {
+                        _pendingVisitCard.addClass('completed');
+                    }
+                    updateExecutionChecklist();
+                });
+            }
+            _pendingPlanItemId = null;
+            _pendingVisitCard = null;
         });
 
         function dimSidebarCard(companyId) {
@@ -712,6 +755,7 @@
             if (weekStartStr) {
                 currentWeekStart = new Date(weekStartStr);
                 updateWeekLabel();
+                weekStartPicker.setDate(currentWeekStart, false);
             }
 
             // Restore filter context
@@ -732,7 +776,26 @@
         $('#newPlanBtn').on('click', function () {
             $('#planName').val('');
             $('#savedPlansDropdown').val('');
+            currentWeekStart = getMonday(new Date());
+            updateWeekLabel();
+            weekStartPicker.setDate(currentWeekStart, false);
             renderWeeklyGrid([]);
+
+            // Reset all filters
+            _isCascading = true;
+            try {
+                $('#filterSalesPerson').val('').trigger('change');
+                $('#filterSalesTeam').val('').trigger('change');
+                $('#filterSalesAreas').val(null).trigger('change');
+                $('#filterBusinessSectors').val(null).trigger('change');
+                $('#subFilterUser').val('').trigger('change');
+                $('#subFilterTeam').val('').trigger('change');
+            } catch (e) { }
+            _isCascading = false;
+
+            // Reset radio to default (person)
+            $('input[name="planByRadio"][value="person"]').prop('checked', true);
+            arrangeFilters('person');
             clearCompanyCards();
         });
 
@@ -1123,6 +1186,131 @@
         $('#shareWhatsApp').on('click', function () { window.open('https://wa.me/?text=' + encodeURIComponent(buildShareText()), '_blank'); });
         $('#shareEmail').on('click', function () { window.location.href = 'mailto:?subject=' + encodeURIComponent('Sales Visit Route - ' + $('#routeDayLabel').text()) + '&body=' + encodeURIComponent(buildShareText()); });
         $('#openGoogleMaps').on('click', function () { var url = buildGoogleMapsUrl(); if (url) { window.open(url, '_blank'); } });
+
+        // ══════════════════════════════════════════
+        // DAILY EXECUTION TAB
+        // ══════════════════════════════════════════
+
+        // When switching to execution tab, render checklist
+        $('#weeklyPlanTabs a[href="#executionTab"]').on('shown.bs.tab', function () {
+            renderExecutionDayButtons();
+            var today = moment().format('YYYY-MM-DD');
+            selectExecutionDay(today);
+        });
+
+        function renderExecutionDayButtons() {
+            var $btns = $('#executionDayButtons');
+            $btns.empty();
+            for (var d = 0; d < 7; d++) {
+                var date = moment(currentWeekStart).add(d, 'days');
+                var dateStr = date.format('YYYY-MM-DD');
+                var isToday = date.isSame(moment(), 'day');
+                var visitCount = $('#dayBody_' + d + ' .visit-card').length;
+                var cls = 'execution-day-btn' + (isToday ? ' active' : '') + (visitCount > 0 ? ' has-visits' : '');
+                $btns.append(
+                    '<button class="' + cls + '" data-date="' + dateStr + '" data-day-index="' + d + '">' +
+                    date.format('ddd') + '<br><small>' + date.format('DD') + '</small>' +
+                    '</button>'
+                );
+            }
+        }
+
+        $(document).on('click', '.execution-day-btn', function () {
+            $('.execution-day-btn').removeClass('active');
+            $(this).addClass('active');
+            selectExecutionDay($(this).data('date'));
+        });
+
+        function selectExecutionDay(dateStr) {
+            _selectedExecutionDay = dateStr;
+            $('#executionDayLabel').text(moment(dateStr).format('dddd, DD MMM YYYY'));
+            renderExecutionChecklist(dateStr);
+        }
+
+        function renderExecutionChecklist(dateStr) {
+            var $list = $('#executionChecklist');
+            $list.empty();
+
+            // Find the day column matching this date
+            var $dayBody = $('.day-body[data-date="' + dateStr + '"]');
+            var $cards = $dayBody.find('.visit-card');
+
+            if ($cards.length === 0) {
+                $list.html(
+                    '<div class="execution-empty">' +
+                    '<i class="fa fa-calendar-day"></i>' +
+                    app.localize('NoVisitsPlanned') +
+                    '</div>'
+                );
+                updateExecutionProgress(0, 0);
+                return;
+            }
+
+            var completed = 0;
+            $cards.each(function () {
+                var $card = $(this);
+                var isCompleted = $card.hasClass('completed');
+                if (isCompleted) completed++;
+                var companyName = $card.data('company-name');
+                var companyId = $card.data('company-id');
+                var time = $card.data('time') || '';
+                var notes = $card.data('notes') || '';
+                var itemId = $card.data('item-id') || 0;
+
+                $list.append(
+                    '<div class="execution-item' + (isCompleted ? ' completed' : '') + '" data-item-id="' + itemId + '" data-company-id="' + companyId + '">' +
+                    '<div class="exec-status ' + (isCompleted ? 'done' : 'pending') + '">' +
+                    '<i class="fa ' + (isCompleted ? 'fa-check' : 'fa-clock') + '"></i></div>' +
+                    '<div class="exec-info">' +
+                    '<div class="exec-company">' + escapeHtml(companyName) + '</div>' +
+                    '<div class="exec-detail">' +
+                    (time ? '<i class="fa fa-clock mr-1"></i>' + time + '&nbsp;&nbsp;' : '') +
+                    (notes ? '<i class="fa fa-sticky-note mr-1"></i>' + escapeHtml(notes) : '') +
+                    '</div></div>' +
+                    '<div class="exec-actions">' +
+                    (isCompleted
+                        ? '<span class="badge badge-success"><i class="fa fa-check mr-1"></i>' + app.localize('Completed') + '</span>'
+                        : '<button class="btn btn-sm btn-primary log-visit-btn" data-company-id="' + companyId + '" data-date="' + dateStr + '" data-item-id="' + itemId + '">' +
+                          '<i class="fa fa-pen mr-1"></i>' + app.localize('LogVisit') + '</button>') +
+                    '</div></div>'
+                );
+            });
+
+            updateExecutionProgress(completed, $cards.length);
+        }
+
+        function updateExecutionProgress(completed, total) {
+            var pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+            $('#executionProgress').css('width', pct + '%');
+            $('#executionProgressText').text(completed + '/' + total + ' ' + app.localize('Completed'));
+        }
+
+        function updateExecutionChecklist() {
+            if (_selectedExecutionDay) {
+                renderExecutionChecklist(_selectedExecutionDay);
+            }
+        }
+
+        // Add Unplanned Visit button → open SalesVisits modal with only date pre-filled
+        $('#addUnplannedVisitBtn').on('click', function () {
+            var visitDate = _selectedExecutionDay || moment().format('YYYY-MM-DD');
+            _pendingPlanItemId = null;
+            _pendingVisitCard = null;
+            _createOrEditVisitModal.open({ visitDate: visitDate });
+        });
+
+        // Log Visit button click in execution tab → open SalesVisits modal
+        $(document).on('click', '.log-visit-btn', function (e) {
+            e.stopPropagation();
+            var companyId = $(this).data('company-id');
+            var visitDate = $(this).data('date');
+            var itemId = $(this).data('item-id');
+            _pendingPlanItemId = itemId;
+            _pendingVisitCard = $('.visit-card[data-company-id="' + companyId + '"]').filter(function () {
+                return $(this).closest('.day-body').data('date') === visitDate;
+            }).first();
+            _createOrEditVisitModal.open({ salesCompanyId: companyId, visitDate: visitDate });
+        });
 
         // ══════════════════════════════════════════
         // INITIAL LOAD

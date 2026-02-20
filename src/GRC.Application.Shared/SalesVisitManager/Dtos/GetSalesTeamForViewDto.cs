@@ -6,5 +6,9 @@
 
         public string UserName { get; set; }
 
+        public long? ManagerUserId { get; set; }
+
+        public string AreaNames { get; set; }
+
     }
 }

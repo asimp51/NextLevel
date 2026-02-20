@@ -13,12 +13,7 @@
 
             var modal = _modalManager.getModal();
 
-            // Initialize select2 for dropdowns
-            modal.find('#managerId').select2({
-                placeholder: app.localize('SelectAUser'),
-                allowClear: true,
-                width: 'resolve'
-            });
+            // Initialize select2 for dropdowns (managerId is now a Syncfusion DropDownTree, handled in cshtml)
             modal.find('#memberUserIds').select2({
                 placeholder: app.localize('AddMembers'),
                 allowClear: true,
@@ -96,10 +91,17 @@
             // Set isTeam from radio
             salesTeam.isTeam = modal.find('#radioTeam').is(':checked');
 
-            // For Individual mode, auto-set name from selected user's display text
-            if (!salesTeam.isTeam) {
-                var selectedUserText = modal.find('#managerId option:selected').text();
-                salesTeam.name = selectedUserText ? selectedUserText.trim() : '';
+            // Get managerId from DropDownTree
+            var dropDownTreeInstance = ej.base.getComponent(document.getElementById('managerId'), 'dropdowntree');
+            if (dropDownTreeInstance && dropDownTreeInstance.value && dropDownTreeInstance.value.length > 0) {
+                var selectedItem = managerData.find(function(item) { return item.id == dropDownTreeInstance.value[0]; });
+                if (selectedItem && selectedItem.userId) {
+                    salesTeam.managerId = selectedItem.userId;
+                }
+                // For Individual mode, auto-set name from selected user's display text
+                if (!salesTeam.isTeam && selectedItem) {
+                    salesTeam.name = selectedItem.fullname || '';
+                }
             }
 
             // Collect member IDs from multi-select

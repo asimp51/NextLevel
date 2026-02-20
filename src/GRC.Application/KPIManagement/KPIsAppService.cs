@@ -123,11 +123,7 @@ namespace GRC.KPIManagement
 
                 // Base query with all your original Includes and WhereIf conditions
                 var filteredKPIs = _kpiRepository.GetAll()
-                    .AsNoTracking()  // Added for performance
-                    .Include(e => e.OrganizationUnitFk)
-                    .Include(e => e.AssignedToFk)
-                    .Include(c => c.KPICategoryFk)
-                    .Include(e => e.KPIEntries)
+                    .AsNoTracking()
                     .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.KPIName.Contains(input.Filter) || e.Description.Contains(input.Filter))
                     .WhereIf(!string.IsNullOrWhiteSpace(input.KPINameFilter), e => e.KPIName == input.KPINameFilter)
                     .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
@@ -177,7 +173,7 @@ namespace GRC.KPIManagement
                                o.CreationTime,
                                o.CreatorUserId,
                                o.AssignedTo,
-                               CreatorName = s3.FullName
+                               CreatorName = s3 == null || s3.FullName == null ? "" : s3.FullName.ToString()
                            };
 
                 var totalCount = await filteredKPIs.CountAsync();
@@ -257,10 +253,6 @@ namespace GRC.KPIManagement
                     .ToList();
                 var filteredKPIs = _kpiRepository.GetAll()
                     .AsNoTracking()
-                           .Include(e => e.OrganizationUnitFk)
-                           .Include(e => e.AssignedToFk)
-                           .Include(c => c.KPICategoryFk)
-                           .Include(e => e.KPIEntries)
                            .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.KPIName.Contains(input.Filter) || e.Description.Contains(input.Filter))
                            .WhereIf(!string.IsNullOrWhiteSpace(input.KPINameFilter), e => e.KPIName == input.KPINameFilter)
                            .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)
@@ -275,7 +267,7 @@ namespace GRC.KPIManagement
                            .WhereIf(input.MinTargetValueFilter != null, e => e.TargetValue >= input.MinTargetValueFilter)
                            .WhereIf(input.MaxTargetValueFilter != null, e => e.TargetValue <= input.MaxTargetValueFilter)
                            .WhereIf(!string.IsNullOrWhiteSpace(input.OrganizationUnitDisplayNameFilter), e => e.OrganizationUnitFk != null && e.OrganizationUnitFk.DisplayName == input.OrganizationUnitDisplayNameFilter)
-                            .Where(c => organizationUnitIds.Contains((long)c.OrganizationUnitId));
+                            .Where(c => c.OrganizationUnitId.HasValue && organizationUnitIds.Contains(c.OrganizationUnitId.Value));
 
 
                 var pagedAndFilteredKPIs = filteredKPIs
@@ -309,7 +301,7 @@ namespace GRC.KPIManagement
                                    o.CreationTime,
                                    o.CreatorUserId,
                                    o.AssignedTo,
-                                   CreatorName = s3.FullName
+                                   CreatorName = s3 == null || s3.FullName == null ? "" : s3.FullName.ToString()
                                };
 
                     var totalCount = await filteredKPIs.CountAsync();

@@ -40,7 +40,7 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
         [AbpMvcAuthorize(AppPermissions.Pages_SalesVisits_Create, AppPermissions.Pages_SalesVisits_Edit)]
-        public async Task<PartialViewResult> CreateOrEditModal(int? id)
+        public async Task<PartialViewResult> CreateOrEditModal(int? id, int? salesCompanyId = null, string visitDate = null)
         {
             GetSalesVisitForEditOutput getSalesVisitForEditOutput;
 
@@ -55,6 +55,16 @@ namespace GRC.Web.Areas.App.Controllers
                     SalesVisit = new CreateOrEditSalesVisitDto()
                 };
                 getSalesVisitForEditOutput.SalesVisit.VisitDate = DateTime.Now;
+
+                // Pre-fill from weekly plan context
+                if (salesCompanyId.HasValue)
+                {
+                    getSalesVisitForEditOutput.SalesVisit.SalesCompanyId = salesCompanyId;
+                }
+                if (!string.IsNullOrEmpty(visitDate) && DateTime.TryParse(visitDate, out var parsedDate))
+                {
+                    getSalesVisitForEditOutput.SalesVisit.VisitDate = parsedDate;
+                }
             }
 
             var viewModel = new CreateOrEditSalesVisitModalViewModel()

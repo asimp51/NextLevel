@@ -5557,6 +5557,11 @@
 	<text name="PleaseSelectAPlan">Please select a plan first</text>
 	<text name="Unnamed">Unnamed</text>
 	<text name="Visits">visits</text>
+	<text name="WeeklyPlanning">Weekly Planning</text>
+	<text name="DailyExecution">Daily Execution</text>
+	<text name="LogVisit">Log Visit</text>
+	<text name="NoVisitsPlanned">No visits planned for this day</text>
+	<text name="AddUnplannedVisit">Add Unplanned Visit</text>
 	<text name="BusinessSectors">Business Sectors</text>
 	<text name="ANewCorrectiveAction{0}hasbeenassignedtoyouby{1}">A New Corrective Action {0} has been assigned to you by {1}</text>
 

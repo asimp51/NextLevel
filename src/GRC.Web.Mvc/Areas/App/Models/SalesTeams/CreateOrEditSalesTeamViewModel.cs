@@ -1,4 +1,5 @@
-﻿using GRC.SalesVisitManager.Dtos;
+using GRC.SalesVisitManager.Dtos;
+using GRC.MRM.Dtos;
 using System.Collections.Generic;
 
 using Abp.Extensions;
@@ -16,6 +17,8 @@ namespace GRC.Web.Areas.App.Models.SalesTeams
         public List<SalesTeamAreaLookupDto> SalesAreaList { get; set; }
 
         public string SelectedMemberIdsJson { get; set; }
+
+        public IEnumerable<Employee> Manager { get; set; }
 
         public bool IsEditMode => SalesTeam.Id.HasValue;
     }

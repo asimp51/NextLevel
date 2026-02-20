@@ -25,12 +25,14 @@ namespace GRC.SalesVisitManager
         private readonly IRepository<SalesTeam> _salesTeamRepository;
         private readonly IRepository<SalesTeamMember> _salesTeamMemberRepository;
         private readonly IRepository<User, long> _lookup_userRepository;
+        private readonly IRepository<SalesArea> _salesAreaRepository;
 
-        public SalesTeamsAppService(IRepository<SalesTeam> salesTeamRepository, IRepository<SalesTeamMember> salesTeamMemberRepository, IRepository<User, long> lookup_userRepository)
+        public SalesTeamsAppService(IRepository<SalesTeam> salesTeamRepository, IRepository<SalesTeamMember> salesTeamMemberRepository, IRepository<User, long> lookup_userRepository, IRepository<SalesArea> salesAreaRepository)
         {
             _salesTeamRepository = salesTeamRepository;
             _salesTeamMemberRepository = salesTeamMemberRepository;
             _lookup_userRepository = lookup_userRepository;
+            _salesAreaRepository = salesAreaRepository;
 
         }
 
@@ -59,17 +61,46 @@ namespace GRC.SalesVisitManager
                                  o.Name,
                                  o.Description,
                                  o.IsActive,
+                                 o.IsTeam,
                                  Id = o.Id,
-                                 UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString()
+                                 o.ManagerId,
+                                 o.CreationTime,
+                                 UserName = s1 == null ? "" : ((s1.Name ?? "") + " " + (s1.Surname ?? "")).Trim()
                              };
 
             var totalCount = await filteredSalesTeams.CountAsync();
 
             var dbList = await salesTeams.ToListAsync();
+
+            // Collect all area IDs from Description fields to resolve names in one query
+            var allAreaIds = dbList
+                .Where(o => !string.IsNullOrWhiteSpace(o.Description))
+                .SelectMany(o => o.Description.Split(',', StringSplitOptions.RemoveEmptyEntries)
+                    .Select(s => { int.TryParse(s.Trim(), out var id); return id; })
+                    .Where(id => id > 0))
+                .Distinct()
+                .ToList();
+
+            var areaNameMap = allAreaIds.Any()
+                ? await _salesAreaRepository.GetAll()
+                    .Where(a => allAreaIds.Contains(a.Id))
+                    .ToDictionaryAsync(a => a.Id, a => a.Name)
+                : new Dictionary<int, string>();
+
             var results = new List<GetSalesTeamForViewDto>();
 
             foreach (var o in dbList)
             {
+                // Resolve comma-separated area IDs to area names
+                var areaNames = "";
+                if (!string.IsNullOrWhiteSpace(o.Description))
+                {
+                    var ids = o.Description.Split(',', StringSplitOptions.RemoveEmptyEntries)
+                        .Select(s => { int.TryParse(s.Trim(), out var id); return id; })
+                        .Where(id => id > 0);
+                    areaNames = string.Join(", ", ids.Select(id => areaNameMap.ContainsKey(id) ? areaNameMap[id] : ""));
+                }
+
                 var res = new GetSalesTeamForViewDto()
                 {
                     SalesTeam = new SalesTeamDto
@@ -78,9 +109,13 @@ namespace GRC.SalesVisitManager
                         Name = o.Name,
                         Description = o.Description,
                         IsActive = o.IsActive,
+                        IsTeam = o.IsTeam,
                         Id = o.Id,
+                        CreationTime = o.CreationTime,
                     },
-                    UserName = o.UserName
+                    UserName = o.UserName,
+                    ManagerUserId = o.ManagerId,
+                    AreaNames = areaNames
                 };
 
                 results.Add(res);

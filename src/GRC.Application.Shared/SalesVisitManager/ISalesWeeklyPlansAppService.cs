@@ -31,9 +31,10 @@ namespace GRC.SalesVisitManager
         Task<List<SalesTeamLookupDto>> GetSalesTeamsByAreas(List<int> areaIds);
         Task<List<SalesAreaDto>> GetAreasBySectors(List<int> sectorIds);
         Task<List<WeeklyPlanGridItemDto>> GetWeeklyPlanGrid(int planId);
-        Task<List<CompanyCardDto>> GetCompaniesByFilter(string filterType, int? salesTeamId, List<int> areaIds, List<int> sectorIds);
+        Task<List<CompanyCardDto>> GetCompaniesByFilter(GetCompaniesByFilterInput input);
         Task SaveWeeklyPlanItems(SaveWeeklyPlanItemsInput input);
         Task<List<SavedPlanLookupDto>> GetSavedPlans();
         Task<SavedPlanWithItemsDto> GetPlanByWeekStart(DateTime weekStartDate);
+        Task MarkItemCompleted(EntityDto input);
     }
 }

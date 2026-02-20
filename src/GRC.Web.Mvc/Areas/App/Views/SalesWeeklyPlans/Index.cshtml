@@ -389,6 +389,27 @@
         height: 100%; min-height: 400px; color: #6c757d;
     }
 
+    /* ── Daily Execution ── */
+    .execution-header { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 15px; }
+    .execution-day-btn { border: 1px solid #dee2e6; background: white; padding: 8px 16px; border-radius: 6px; font-size: 12px; cursor: pointer; transition: all 0.2s; margin-left: 4px; }
+    .execution-day-btn:hover { background: #f8f6ff; border-color: #341F97; }
+    .execution-day-btn.active { background: #341F97; color: white; border-color: #341F97; }
+    .execution-day-btn.has-visits::after { content: ''; width: 6px; height: 6px; background: #341F97; border-radius: 50%; display: block; margin: 4px auto 0; }
+    .execution-day-btn.active.has-visits::after { background: white; }
+    .execution-checklist { background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); overflow: hidden; }
+    .execution-item { display: flex; align-items: center; padding: 15px 20px; border-bottom: 1px solid #f0f0f0; transition: background 0.2s; }
+    .execution-item:hover { background: #f8f9fa; }
+    .execution-item.completed { background: #f0fff4; }
+    .execution-item .exec-status { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 15px; flex-shrink: 0; }
+    .execution-item .exec-status.pending { background: #fff3cd; color: #856404; }
+    .execution-item .exec-status.done { background: #d4edda; color: #155724; }
+    .execution-item .exec-info { flex: 1; }
+    .execution-item .exec-company { font-weight: 700; color: #333; font-size: 14px; }
+    .execution-item .exec-detail { font-size: 12px; color: #6c757d; }
+    .execution-item .exec-actions { flex-shrink: 0; }
+    .execution-empty { text-align: center; padding: 40px 20px; color: #adb5bd; }
+    .execution-empty i { font-size: 48px; display: block; margin-bottom: 10px; }
+
     @@media (max-width: 992px) {
         .plan-page-container { flex-direction: column; }
         .company-sidebar { width: 100%; min-width: unset; max-height: 300px; }
@@ -422,13 +443,19 @@
     <!-- Plan Name & Saved Plans -->
     <div class="plan-header-section">
         <div class="row align-items-end">
-            <div class="col-md-4">
+            <div class="col-md-3">
                 <div class="form-group mb-0">
                     <label class="font-weight-bold" for="planName">@L("PlanName")</label>
                     <input type="text" id="planName" class="form-control" placeholder="@L("EnterPlanName")" />
                 </div>
             </div>
-            <div class="col-md-4">
+            <div class="col-md-2">
+                <div class="form-group mb-0">
+                    <label class="font-weight-bold" for="weekStartDatePicker">@L("WeekStartDate")</label>
+                    <input type="text" id="weekStartDatePicker" class="form-control" placeholder="@L("SelectDate")" readonly />
+                </div>
+            </div>
+            <div class="col-md-3">
                 <div class="form-group mb-0">
                     <label class="font-weight-bold" for="savedPlansDropdown">@L("LoadSavedPlan")</label>
                     <select id="savedPlansDropdown" class="form-control">
@@ -492,6 +519,24 @@
             </div>
         </div>
     </div>
+
+    <!-- Tab Navigation -->
+    <ul class="nav nav-tabs mb-0" id="weeklyPlanTabs" style="background:white; padding:10px 20px 0; border-radius:8px 8px 0 0; box-shadow:0 2px 8px rgba(0,0,0,0.08);">
+        <li class="nav-item">
+            <a class="nav-link active" data-toggle="tab" href="#planningTab">
+                <i class="fa fa-calendar-alt mr-1"></i> @L("WeeklyPlanning")
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" data-toggle="tab" href="#executionTab">
+                <i class="fa fa-clipboard-check mr-1"></i> @L("DailyExecution")
+            </a>
+        </li>
+    </ul>
+
+    <div class="tab-content">
+        <!-- Tab 1: Weekly Planning -->
+        <div class="tab-pane fade show active" id="planningTab">
 
     <!-- Main Content: Sidebar + Calendar -->
     <div class="plan-page-container">
@@ -596,6 +641,46 @@
             </div>
         </div>
     </div>
+
+        </div><!-- /planningTab -->
+
+        <!-- Tab 2: Daily Execution -->
+        <div class="tab-pane fade" id="executionTab">
+            <!-- Day Selector Buttons -->
+            <div class="execution-header">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h5 class="mb-0" style="color:#341F97; font-weight:700;">
+                        <i class="fa fa-clipboard-check mr-2"></i>
+                        <span id="executionDayLabel">@L("DailyExecution")</span>
+                    </h5>
+                    <div class="d-flex align-items-center">
+                        <div id="executionDayButtons" class="btn-group mr-3">
+                            <!-- JS renders 7 day buttons (Mon-Sun) -->
+                        </div>
+                        <button class="btn btn-sm btn-outline-primary" id="addUnplannedVisitBtn" title="@L("AddUnplannedVisit")">
+                            <i class="fa fa-plus mr-1"></i> @L("AddUnplannedVisit")
+                        </button>
+                    </div>
+                </div>
+                <!-- Progress Bar -->
+                <div class="progress mb-0" style="height:24px; border-radius:12px;">
+                    <div class="progress-bar bg-success" id="executionProgress"
+                         role="progressbar" style="width:0%; border-radius:12px; font-size:12px; font-weight:600;">
+                        <span id="executionProgressText">0/0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Visit Checklist -->
+            <div class="execution-checklist" id="executionChecklist">
+                <div class="execution-empty">
+                    <i class="fa fa-calendar-day"></i>
+                    @L("NoVisitsPlanned")
+                </div>
+            </div>
+        </div><!-- /executionTab -->
+
+    </div><!-- /tab-content -->
 
     <!-- Hidden dropdown templates (JS moves these into filterCol1/2/3) -->
     <div style="display:none;" id="filterTemplates">

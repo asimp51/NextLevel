@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -12,6 +12,7 @@ using GRC.Web.Controllers;
 using GRC.Authorization;
 using GRC.SalesVisitManager;
 using GRC.SalesVisitManager.Dtos;
+using GRC.LookUps;
 using Abp.Application.Services.Dto;
 using Abp.Extensions;
 
@@ -24,15 +25,18 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly ISalesTeamsAppService _salesTeamsAppService;
         private readonly IRepository<SalesArea> _salesAreaRepository;
         private readonly IRepository<SalesTeamMember> _salesTeamMemberRepository;
+        private readonly ITblTeamsAppService _tblTeamsAppService;
 
         public SalesTeamsController(
             ISalesTeamsAppService salesTeamsAppService,
             IRepository<SalesArea> salesAreaRepository,
-            IRepository<SalesTeamMember> salesTeamMemberRepository)
+            IRepository<SalesTeamMember> salesTeamMemberRepository,
+            ITblTeamsAppService tblTeamsAppService)
         {
             _salesTeamsAppService = salesTeamsAppService;
             _salesAreaRepository = salesAreaRepository;
             _salesTeamMemberRepository = salesTeamMemberRepository;
+            _tblTeamsAppService = tblTeamsAppService;
         }
 
         public ActionResult Index()
@@ -83,6 +87,7 @@ namespace GRC.Web.Areas.App.Controllers
                 SalesTeamUserList = await _salesTeamsAppService.GetAllUserForTableDropdown(),
                 SalesAreaList = salesAreas,
                 SelectedMemberIdsJson = JsonConvert.SerializeObject(selectedMemberIds),
+                Manager = await _tblTeamsAppService.UserListWithDepartment(),
             };
 
             return PartialView("_CreateOrEditModal", viewModel);

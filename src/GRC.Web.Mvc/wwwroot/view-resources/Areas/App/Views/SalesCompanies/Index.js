@@ -96,56 +96,32 @@
                 },
                 {
                     targets: 3,
-                    data: "salesCompany.lastVisitDate",
-                    name: "lastVisitDate",
-                    render: function (lastVisitDate) {
-                        if (lastVisitDate) {
-                            return moment(lastVisitDate).format('YYYY-MM-DD');
-                        }
-                        return "";
-                    }
-                },
-                {
-                    targets: 4,
-                    data: "salesCompany.interestLevel",
-                    name: "interestLevel",
-                    render: function (interestLevel) {
-                        if (interestLevel === null || interestLevel === undefined) {
-                            return '';
-                        }
-                        var badgeClass = 'badge-secondary';
-                        var badgeText = interestLevel;
-
-                        if (interestLevel >= 8) {
-                            badgeClass = 'badge-success';
-                            badgeText = 'High';
-                        } else if (interestLevel >= 5) {
-                            badgeClass = 'badge-warning';
-                            badgeText = 'Medium';
-                        } else if (interestLevel >= 1) {
-                            badgeClass = 'badge-info';
-                            badgeText = 'Some';
-                        } else {
-                            badgeClass = 'badge-secondary';
-                            badgeText = 'None';
-                        }
-
-                        return '<span class="badge ' + badgeClass + '">' + badgeText + '</span>';
-                    }
-                },
-                {
-                    targets: 5,
                     data: null,
                     orderable: false,
                     autoWidth: false,
                     defaultContent: '',
-                    render: function (data, type, row) {
-                        var actions = '';
-                        actions += '<button class="btn btn-sm btn-outline-primary view-btn mr-1" title="View"><i class="far fa-eye"></i></button>';
-                        if (_permissions.edit) {
-                            actions += '<button class="btn btn-sm btn-outline-secondary edit-btn" title="Edit"><i class="far fa-edit"></i></button>';
-                        }
-                        return actions;
+                    rowAction: {
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
+                        items: [
+                            {
+                                text: app.localize('Edit'),
+                                visible: function () {
+                                    return _permissions.edit;
+                                },
+                                action: function (data) {
+                                    _createOrEditModal.open({ id: data.record.salesCompany.id });
+                                }
+                            },
+                            {
+                                text: app.localize('Delete'),
+                                visible: function () {
+                                    return _permissions.delete;
+                                },
+                                action: function (data) {
+                                    deleteSalesCompany(data.record.salesCompany);
+                                }
+                            }]
                     }
                 }
             ]
@@ -154,20 +130,6 @@
         function getSalesCompanies() {
             dataTable.ajax.reload();
         }
-
-        // View button click handler
-        _$salesCompaniesTable.on('click', '.view-btn', function (e) {
-            e.preventDefault();
-            var data = dataTable.row($(this).closest('tr')).data();
-            _createOrEditModal.open({ id: data.salesCompany.id });
-        });
-
-        // Edit button click handler
-        _$salesCompaniesTable.on('click', '.edit-btn', function (e) {
-            e.preventDefault();
-            var data = dataTable.row($(this).closest('tr')).data();
-            _createOrEditModal.open({ id: data.salesCompany.id });
-        });
 
         function deleteSalesCompany(salesCompany) {
             abp.message.confirm(
