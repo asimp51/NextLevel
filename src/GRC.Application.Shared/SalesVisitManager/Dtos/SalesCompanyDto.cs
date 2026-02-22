@@ -29,6 +29,8 @@ namespace GRC.SalesVisitManager.Dtos
 
         public bool IsActive { get; set; }
 
+        public int? PipelineStatus { get; set; }
+
         public int? SalesAreaId { get; set; }
 
         public int? SalesCompanyTypeId { get; set; }

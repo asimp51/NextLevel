@@ -661,7 +661,7 @@
                                 var isExternal = comm.isExternal;
                                 html += '<div class="comm-message ' + (isExternal ? 'external' : 'internal') + '">' +
                                     '<div class="d-flex justify-content-between">' +
-                                    '<strong>' + comm.userName + (isExternal ? ' <span class="badge badge-secondary">' + app.localize('External') + '</span>' : '') + '</strong>' +
+                                    '<strong>' + comm.userName + (isExternal ? ' <span class="badge1 badge-secondary">' + app.localize('External') + '</span>' : '') + '</strong>' +
                                     '<small class="text-muted">' + moment(comm.timestamp).format('L LT') + '</small>' +
                                     '</div>' +
                                     '<div class="mt-1">' + comm.message + '</div>';
@@ -745,7 +745,7 @@
                     html += '<tr>' +
                         '<td><i class="fas fa-file"></i> ' + file.fileName + '</td>' +
                         '<td>' + file.ncTitle + '</td>' +
-                        '<td>' + file.uploadedBy + (file.isExternal ? ' <span class="badge badge-secondary">' + app.localize('External') + '</span>' : '') + '</td>' +
+                        '<td>' + file.uploadedBy + (file.isExternal ? ' <span class="badge1 badge-secondary">' + app.localize('External') + '</span>' : '') + '</td>' +
                         '<td>' + moment(file.uploadedAt).format('L LT') + '</td>' +
                         '<td><span class="' + getFileStatusClass(file.status) + ' file-status">' + getFileStatusText(file.status) + '</span></td>' +
                         '<td>' +

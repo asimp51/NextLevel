@@ -4938,7 +4938,6 @@
   
     <text name="ExcelOperations">Excel operations</text>
     <text name="ImportFromExcel">Import from excel</text>
-    <text name="ExportToExcel">Export to excel</text>
     <text name="ExportToWord">Export to Word</text>
     <text name="ImportToExcelSampleFileDownloadInfo">{0} to download sample import file.</text>
     <text name="ImportUsersProcessStart">User import process has begun.</text>
@@ -5323,7 +5322,7 @@
 	
 	<text name="SalesVisits">Sales Visits</text>
 	<text name="SalesVisit">Sales Visit</text>
-	<text name="CreateNewSalesVisit">Create New Sales Visit</text>
+	<text name="CreateNewSalesVisit">Log Visit Details</text>
 	<text name="EditSalesVisit">Edit Sales Visit</text>
 	<text name="DeleteSalesVisit">Delete Sales Visit</text>
 	<text name="SalesVisitDetails">Sales Visit Details</text>
@@ -5557,11 +5556,38 @@
 	<text name="PleaseSelectAPlan">Please select a plan first</text>
 	<text name="Unnamed">Unnamed</text>
 	<text name="Visits">visits</text>
+	<text name="PlanInfo">Plan Info</text>
+	<text name="Filters">Filters</text>
 	<text name="WeeklyPlanning">Weekly Planning</text>
 	<text name="DailyExecution">Daily Execution</text>
+	<text name="ExecutionHub">Execution Hub</text>
 	<text name="LogVisit">Log Visit</text>
+	<text name="LogNewVisit">Log New Visit</text>
+	<text name="VisitHistory">Visit History</text>
+	<text name="NoChildVisits">No additional visits logged yet</text>
+	<text name="AddNewNote">Add new note</text>
+	<text name="SalesPerson">Sales Person</text>
 	<text name="NoVisitsPlanned">No visits planned for this day</text>
+	<text name="NoVisitFoundForEdit">No visit record found to edit</text>
 	<text name="AddUnplannedVisit">Add Unplanned Visit</text>
+	<text name="BackToPlans">Back to Plans</text>
+	<text name="Execute">Execute</text>
+	<text name="TeamUser">Team/User</text>
+	<text name="TypeTaskAndPressEnter">Type a task and press Enter</text>
+	<text name="SaveVisitFirstToAddReminders">Save the visit first to add reminders</text>
+	<text name="NoRemindersYet">No reminders yet</text>
+	<text name="TaskCompleted">Task Completed</text>
+	<text name="PipelineStatus">Pipeline Status</text>
+	<text name="Lead">Lead</text>
+	<text name="Qualified">Qualified</text>
+	<text name="Proposal">Proposal</text>
+	<text name="Negotiation">Negotiation</text>
+	<text name="Won">Won</text>
+	<text name="Lost">Lost</text>
+	<text name="Dormant">Dormant</text>
+	<text name="SelectPipelineStatus">Select Pipeline Status</text>
+	<text name="PipelineFunnel">Pipeline Funnel</text>
+	<text name="AutoSuggested">Auto-suggested</text>
 	<text name="BusinessSectors">Business Sectors</text>
 	<text name="ANewCorrectiveAction{0}hasbeenassignedtoyouby{1}">A New Corrective Action {0} has been assigned to you by {1}</text>
 
@@ -6808,6 +6834,45 @@
 	  <text name="AITipCreating">Creating questions tailored to your industry...</text>
 	  <text name="AITipStructuring">Structuring checklist sections...</text>
 	  <text name="AITipCompliance">Adding compliance references...</text>
+	  <text name="ZakiIsThinking">Zaki is thinking...</text>
+	  <text name="AnalyzingRiskData">Analyzing risk data...</text>
+	  <text name="AIGeneratingCauses">Generating possible causes...</text>
+	  <text name="AIGeneratingConsequences">Generating consequences...</text>
+	  <text name="AIGeneratingControls">Generating existing controls...</text>
+	  <text name="AIGeneratingMitigations">Generating mitigations...</text>
+	  <text name="AIGeneratingPostMitigations">Generating post-event mitigations...</text>
+	  <text name="AIGeneratingContingencyPlan">Generating contingency plan...</text>
+	  <text name="AITipRiskCauses">AI is identifying potential causes for this risk...</text>
+	  <text name="AITipRiskConsequences">AI is analyzing possible consequences...</text>
+	  <text name="AITipRiskControls">AI is suggesting existing controls...</text>
+	  <text name="AITipRiskMitigations">AI is generating mitigation strategies...</text>
+	  <text name="AITipRiskPostMitigations">AI is generating post-event response measures...</text>
+	  <text name="AITipRiskContingencyPlan">AI is creating a contingency plan...</text>
+	  <text name="AIStreamingResponse">Receiving AI response...</text>
+	  <text name="AIGeneratingActionPlan">Generating action plan...</text>
+	  <text name="AITipActionPlan">AI is analyzing your task to create an actionable plan...</text>
+	  <text name="AIGeneratingObjectives">Generating objectives...</text>
+	  <text name="AITipObjective">AI is analyzing your strategy to suggest objectives...</text>
+	  <text name="AIGeneratingSuggestions">Generating suggestions...</text>
+	  <text name="AITipSuggestions">AI is generating strategic suggestions...</text>
+	  <text name="AIGeneratingKeyResults">Generating key results...</text>
+	  <text name="AITipKeyResults">AI is analyzing your objective to suggest key results...</text>
+	  <text name="AIGeneratingForm">Generating form structure...</text>
+	  <text name="AITipFormBuilder">AI is analyzing your input to create a form...</text>
+	  <text name="AIAnalyzingDocument">Analyzing document...</text>
+	  <text name="AIGeneratingMinutes">Enhancing meeting minutes...</text>
+	  <text name="AITipMinutes">AI is improving your meeting notes...</text>
+	  <text name="AIGeneratingStatement">Generating NC statement...</text>
+	  <text name="AITipAuditFinding">AI is analyzing audit observations to generate a comprehensive NC statement...</text>
+	  <text name="AIGeneratingAnalysis">Generating context analysis...</text>
+	  <text name="AITipContextAnalysis">AI is analyzing your organization context...</text>
+	  <text name="AITipCorrectiveAction">AI is analyzing the non-conformity to suggest possible causes...</text>
+	  <text name="AIGeneratingContent">Generating document content...</text>
+	  <text name="AITipDocument">AI is generating document content based on your input...</text>
+	  <text name="AIGeneratingIncidentReport">Enhancing incident report...</text>
+	  <text name="AITipIncident">AI is improving your incident description...</text>
+	  <text name="AIGeneratingHazards">Generating hazard suggestions...</text>
+	  <text name="AITipHazards">AI is analyzing the activity to identify potential hazards...</text>
 	  <text name="AITipOptimizing">Optimizing question flow...</text>
 	  <text name="AITipFinalizing">Finalizing checklist structure...</text>
 	  <text name="AITipAlmostThere">Almost there...</text>
@@ -6889,6 +6954,37 @@
 	  <!-- MOC Duration Localization -->
 	  <text name="Permanent">Permanent</text>
 	  <text name="Temporary">Temporary</text>
+
+	  <!-- Sales Visit Actions -->
+	  <text name="SendCompanyProductInfo">Send Company/Product Info</text>
+	  <text name="SendProposal">Send Proposal</text>
+	  <text name="SendQuotation">Send Quotation</text>
+	  <text name="ScheduleDemo">Schedule Demo</text>
+	  <text name="OtherTaskDescription">Other task description</text>
+	  <text name="MyPendingActions">My Pending Actions</text>
+	  <text name="Upcoming">Upcoming</text>
+	  <text name="ActionCompleted">Action Completed</text>
+	  <text name="NoActionsRightNow">No actions right now</text>
+	  <text name="Call">Call</text>
+	  <text name="Visit">Visit</text>
+	  <text name="FollowUpDue">Follow-up Due</text>
+	  <text name="AddFollowUp">Add Follow-up</text>
+
+	  <!-- Sales Excel Import/Export -->
+	  <text name="ExportToExcel">Export to Excel</text>
+	  <text name="ExportAllSalesData">Export All Sales Data</text>
+	  <text name="ImportSuccessCount">{0} records imported successfully</text>
+	  <text name="ImportErrors">Import Errors</text>
+	  <text name="SelectFileToImport">Select a file to import</text>
+	  <text name="ImportingData">Importing data...</text>
+
+	  <text name="RouteOptimizedNotification">Route Optimization Notification</text>
+	  <text name="RouteOptimizedByUser">Route optimized by {0}</text>
+	  <text name="ViewRouteInGoogleMaps">View Route in Google Maps</text>
+
+	  <text name="DetectMyLocation">Detect My Location</text>
+	  <text name="LocationDetected">Location detected successfully</text>
+	  <text name="LocationDetectionFailed">Could not detect location. Please enter address manually.</text>
 
   </texts>
 </localizationDictionary>

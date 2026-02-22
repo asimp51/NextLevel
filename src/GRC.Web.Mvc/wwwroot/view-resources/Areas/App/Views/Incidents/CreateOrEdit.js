@@ -1802,10 +1802,83 @@
             });
 
         });
+        // Incidents AI Overlay Helper
+        if (typeof IncAI === 'undefined') {
+            var IncAI = (function () {
+                var _tipInterval = null;
+                var _progressInterval = null;
+                var _currentStep = 1;
+                var _overlayCreated = false;
+
+                function _ensureOverlay() {
+                    if (_overlayCreated) return;
+                    var overlayHtml = '<div id="IncAIOverlay" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(255,255,255,0.95);z-index:10500;align-items:center;justify-content:center;">' +
+                        '<div style="text-align:center;padding:40px;max-width:420px;">' +
+                        '<div style="position:relative;width:120px;height:120px;margin:0 auto 30px;">' +
+                        '<div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:80px;height:80px;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);border-radius:50%;display:flex;align-items:center;justify-content:center;z-index:2;box-shadow:0 10px 40px rgba(102,126,234,0.4);">' +
+                        '<i class="fas fa-brain" style="font-size:36px;color:white;"></i>' +
+                        '</div></div>' +
+                        '<h5 id="IncAITitle" style="color:#333;font-weight:600;">' + app.localize('ZakiIsThinking') + '</h5>' +
+                        '<p id="IncAIStatus" class="text-muted mb-3" style="font-size:14px;">' + app.localize('AIGeneratingIncidentReport') + '</p>' +
+                        '<div style="margin-top:20px;"><div style="height:4px;background:#e9ecef;border-radius:4px;overflow:hidden;margin-bottom:20px;">' +
+                        '<div id="IncAIProgressFill" style="height:100%;background:linear-gradient(90deg,#667eea 0%,#764ba2 100%);border-radius:4px;width:0%;transition:width 0.5s ease;"></div>' +
+                        '</div></div>' +
+                        '<div style="padding:15px;background:#f8f9fa;border-radius:8px;margin-top:15px;">' +
+                        '<small class="text-muted"><i class="fas fa-lightbulb text-warning mr-1"></i> <span id="IncAITipText">' + app.localize('AITipIncident') + '</span></small>' +
+                        '</div></div></div>';
+                    $('body').append(overlayHtml);
+                    _overlayCreated = true;
+                }
+
+                var _tips = [app.localize('AITipIncident'), app.localize('AITipAnalyzing'), app.localize('AIStreamingResponse')];
+
+                function _cycleTips() {
+                    var idx = 0;
+                    _tipInterval = setInterval(function () {
+                        idx = (idx + 1) % _tips.length;
+                        $('#IncAITipText').text(_tips[idx]);
+                    }, 3500);
+                }
+
+                function _autoProgress() {
+                    _progressInterval = setInterval(function () {
+                        if (_currentStep < 3) {
+                            _currentStep++;
+                            var pct = Math.min(((_currentStep - 1) / 4) * 100 + 10, 95);
+                            $('#IncAIProgressFill').css('width', pct + '%');
+                        } else {
+                            clearInterval(_progressInterval);
+                        }
+                    }, 3000);
+                }
+
+                return {
+                    show: function (title, statusText) {
+                        _ensureOverlay();
+                        _currentStep = 1;
+                        $('#IncAITitle').text(title || app.localize('ZakiIsThinking'));
+                        $('#IncAIStatus').text(statusText || app.localize('AIGeneratingIncidentReport'));
+                        $('#IncAIProgressFill').css('width', '10%');
+                        $('#IncAIOverlay').css('display', 'flex').hide().fadeIn(300);
+                        _cycleTips();
+                        _autoProgress();
+                    },
+                    hide: function () {
+                        _currentStep = 4;
+                        $('#IncAIProgressFill').css('width', '100%');
+                        clearInterval(_tipInterval);
+                        clearInterval(_progressInterval);
+                        setTimeout(function () {
+                            $('#IncAIOverlay').fadeOut(300);
+                        }, 500);
+                    }
+                };
+            })();
+        }
+
         $(document).on("click", ".AIbutton", function (e) {
-            debugger;
-            abp.ui.setBusy();
             e.stopImmediatePropagation();
+            if (typeof IncAI !== 'undefined') { IncAI.show(app.localize('ZakiIsThinking'), app.localize('AIGeneratingIncidentReport')); } else { abp.ui.setBusy(); }
             $.ajax({
                 method: 'POST',
                 url: abp.appPath + "App/Incidents/GetAIData",
@@ -1813,20 +1886,16 @@
                 async: true,
                 data: { Notes: CKEDITOR.instances.Incident_WhatHappend.getData(), IsGrammer: false },
                 success: function (response) {
-                    abp.ui.clearBusy();
-
-                    CKEDITOR.instances.Incident_WhatHappend.setData(response.result)
-
+                    CKEDITOR.instances.Incident_WhatHappend.setData(response.result);
                 }
             }).always(function () {
-                abp.ui.clearBusy();
-            });;
+                if (typeof IncAI !== 'undefined') { IncAI.hide(); } else { abp.ui.clearBusy(); }
+            });
         });
 
         $(document).on("click", ".AIbutton1", function (e) {
-            debugger;
-            abp.ui.setBusy();
             e.stopImmediatePropagation();
+            if (typeof IncAI !== 'undefined') { IncAI.show(app.localize('ZakiIsThinking'), app.localize('AIGeneratingIncidentReport')); } else { abp.ui.setBusy(); }
             $.ajax({
                 method: 'POST',
                 url: abp.appPath + "App/Incidents/GetAIData",
@@ -1834,13 +1903,10 @@
                 async: true,
                 data: { Notes: CKEDITOR.instances.Incident_WhatHappend.getData(), IsGrammer: true },
                 success: function (response) {
-                    abp.ui.clearBusy();
-
-                    CKEDITOR.instances.Incident_WhatHappend.setData(response.result)
-
+                    CKEDITOR.instances.Incident_WhatHappend.setData(response.result);
                 }
             }).always(function () {
-                abp.ui.clearBusy();
+                if (typeof IncAI !== 'undefined') { IncAI.hide(); } else { abp.ui.clearBusy(); }
             });
         });
 

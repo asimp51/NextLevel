@@ -17,5 +17,9 @@ namespace GRC.SalesVisitManager.Dtos
 
         public int? SalesCompanyId { get; set; }
 
+        public int? ParentId { get; set; }
+
+        public string ActionsJson { get; set; }
+
     }
 }

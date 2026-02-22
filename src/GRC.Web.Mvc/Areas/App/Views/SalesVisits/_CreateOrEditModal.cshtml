@@ -450,13 +450,17 @@
  *@
  @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditSalesVisit")) : L("CreateNewSalesVisit")))
  
-  <div class="modal-body">
+  <div class="modal-body" style="max-height: calc(100vh - 210px); overflow-y: auto;">
         <div id="SalesVisitInformationsTab">
             <form name="SalesVisitInformationsForm" role="form" novalidate class="form-validation">
             <div class="row g-3">
                 @if (Model.IsEditMode)
                 {
                     <input type="hidden" name="id" value="@Model.SalesVisit.Id" />
+                }
+                @if (Model.SalesVisit.ParentId.HasValue)
+                {
+                    <input type="hidden" name="parentId" value="@Model.SalesVisit.ParentId" />
                 }
                 <div class="col-lg-4 mt-3">
                     <div class="form-group">
@@ -472,14 +476,19 @@
                 </div>
                  <div class="col-lg-6 mt-3">
                     <div class="form-group">
-                        <label for="SalesVisit_SalesUserId">@L("SalesAreas")</label>
-                        @Html.DropDownList("areaId", new SelectList(Model.SalesArea, "Id", "Name", (Model.IsEditMode ? Model.SalesVisit.SalesCompanyId.ToString() : "")), @L("SelectAUser"), new { @class = "form-select" })
+                        <label for="areaId">@L("SalesAreas")</label>
+                        @Html.DropDownList("areaId", new SelectList(Model.SalesArea, "Id", "Name", Model.SelectedSalesAreaId.HasValue ? Model.SelectedSalesAreaId.ToString() : ""), @L("SelectArea"), new { @class = "form-select" })
                     </div>
                 </div>
                  <div class="col-lg-6 mt-3">
                     <div class="form-group">
                         <label for="salesCompanyId">@L("SalesCompany")</label>
-                        @Html.DropDownList("salesCompanyId", new SelectList(Model.SalesVisitSalesCompanyList, "Id", "DisplayName", (Model.IsEditMode ? Model.SalesVisit.SalesCompanyId.ToString() : "")), @L("SelectASalesCompany"), new { @class = "form-control" })
+                        <div class="d-flex" style="gap:4px;">
+                            @Html.DropDownList("salesCompanyId", new SelectList(Model.SalesVisitSalesCompanyList, "Id", "DisplayName", Model.SalesVisit.SalesCompanyId.HasValue ? Model.SalesVisit.SalesCompanyId.ToString() : ""), @L("SelectASalesCompany"), new { @class = "form-control", style = "flex:1;" })
+                            <button type="button" id="addNewCompanyBtn" class="btn btn-sm btn-outline-primary" title="@L("CreateNewSalesCompany")" style="white-space:nowrap; height:38px;">
+                                <i class="fa fa-plus"></i>
+                            </button>
+                        </div>
                     </div>
                 </div>
                  <div class="col-lg-6 mt-3">
@@ -551,6 +560,30 @@
                         </select>
                     </div>
                 </div>
+                <div class="col-lg-6 mt-3">
+                    <div class="form-group">
+                        <label>@L("PipelineStatus")
+                            <small class="text-muted ml-1" id="pipelineStatusHint" style="display:none;">
+                                <i class="fas fa-magic"></i> @L("AutoSuggested")
+                            </small>
+                        </label>
+                        @{
+                            var pipelineOptions = new[] {
+                                new { Value = 1, Label = L("Lead") },
+                                new { Value = 2, Label = L("Qualified") },
+                                new { Value = 3, Label = L("Proposal") },
+                                new { Value = 4, Label = L("Negotiation") },
+                                new { Value = 5, Label = L("Won") },
+                                new { Value = 6, Label = L("Lost") },
+                                new { Value = 7, Label = L("Dormant") }
+                            };
+                            var pipelineSelectList = new SelectList(pipelineOptions, "Value", "Label", Model.CurrentCompanyPipelineStatus);
+                        }
+                        @Html.DropDownList("companyPipelineStatus", pipelineSelectList, L("SelectPipelineStatus"), new { @class = "form-select", id = "SalesVisit_PipelineStatus" })
+                    </div>
+                </div>
+                <input type="hidden" id="CurrentCompanyPipelineStatus" value="@(Model.CurrentCompanyPipelineStatus)" />
+
                  <div class="col-lg-6 mt-3">
                     <div class="form-group">
                         <label for="saleserviceId">@L("SalesServices")</label>
@@ -559,11 +592,81 @@
                     <input type="hidden" id="SelectedServiceIdsJson" value="@Model.SelectedServiceIdsJson" />
                 </div>
                  <div class="col-lg-12 mt-3">
-                    <div class="form-group">
-                        <label for="SalesVisit_Notes">@L("Notes")</label>
-                        <textarea class="form-control" id="SalesVisit_Notes" value="@Model.SalesVisit.Notes" type="text" name="notes" rows="4">@Model.SalesVisit.Notes</textarea>
+                    <div class="card">
+                        <div class="card-header p-2" style="cursor:pointer; background:#f8f9fa;" data-toggle="collapse" data-target="#notesCollapseBody">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <strong><i class="fas fa-sticky-note mr-1"></i> @L("Notes")</strong>
+                                <span id="notesBadge" class="badge1 badge-primary" style="display:none;"></span>
+                            </div>
+                        </div>
+                        <div id="notesCollapseBody" class="collapse show">
+                            <div class="card-body p-2">
+                                <!-- Existing notes timeline (rendered by JS from JSON) -->
+                                <div id="notesTimeline" style="max-height:250px; overflow-y:auto; margin-bottom:10px;"></div>
+                                <!-- New note entry with user info -->
+                                <div class="d-flex align-items-start" style="gap:10px;">
+                                    <img id="noteUserAvatar" src="/Profile/GetProfilePictureByUser?userId=@(ViewBag.CurrentUserId)" alt="" style="width:36px; height:36px; border-radius:50%; object-fit:cover; border:2px solid #341F97; flex-shrink:0; margin-top:2px;" onerror="this.src='/Common/Images/default-profile-picture.png'" />
+                                    <div style="flex:1;">
+                                        <div class="d-flex align-items-center mb-1" style="font-size:12px; color:#6c757d;">
+                                            <strong id="noteUserName" style="color:#341F97;">@(ViewBag.CurrentUserName ?? "")</strong>
+                                        </div>
+                                        <textarea class="form-control" id="SalesVisit_NewNote" placeholder="@L("AddNewNote")..." rows="2" style="font-size:13px;"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <input type="hidden" id="SalesVisit_Notes" name="notes" value="@Html.Raw(System.Net.WebUtility.HtmlEncode(Model.SalesVisit.Notes ?? ""))" />
+                    <input type="hidden" id="CurrentUserId" value="@(ViewBag.CurrentUserId)" />
+                    <input type="hidden" id="CurrentUserName" value="@(ViewBag.CurrentUserName ?? "")" />
+                </div>
+
+                @* ── Tasks Panel (Dynamic Todolist) ── *@
+                <div class="col-lg-12 mt-3">
+                    <div class="card">
+                        <div class="card-header p-2" style="cursor:pointer; background:#f8f9fa;" data-toggle="collapse" data-target="#tasksCollapseBody">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <strong><i class="fas fa-tasks mr-1"></i> @L("Tasks")</strong>
+                                <span id="tasksBadge" class="badge1 badge-info" style="display:none;"></span>
+                            </div>
+                        </div>
+                        <div id="tasksCollapseBody" class="collapse show">
+                            <div class="card-body p-2">
+                                <div class="input-group input-group-sm mb-2">
+                                    <input type="text" class="form-control" id="newTaskInput" placeholder="@L("TypeTaskAndPressEnter")..." />
+                                    <div class="input-group-append">
+                                        <button type="button" class="btn btn-primary" id="addTaskBtn"><i class="fa fa-plus"></i></button>
+                                    </div>
+                                </div>
+                                <div id="tasksList"></div>
+                            </div>
+                        </div>
                     </div>
                 </div>
+
+                @* ── Reminders Panel (ApplicationReminders Integration) ── *@
+                <div class="col-lg-12 mt-3">
+                    <div class="card">
+                        <div class="card-header p-2" style="cursor:pointer; background:#f8f9fa;" data-toggle="collapse" data-target="#remindersCollapseBody">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <strong><i class="fas fa-bell mr-1"></i> @L("Reminders")</strong>
+                                <span id="remindersBadge" class="badge1 badge-warning" style="display:none;"></span>
+                            </div>
+                        </div>
+                        <div id="remindersCollapseBody" class="collapse">
+                            <div class="card-body p-2">
+                                <div id="remindersList">
+                                    <div class="text-muted text-center p-2" style="font-size:12px;">@L("NoRemindersFound")</div>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-outline-primary mt-2" id="addReminderBtn">
+                                    <i class="fa fa-plus mr-1"></i>@L("AddNewReminder")
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <input type="hidden" id="SalesVisit_ActionsJson" name="actionsJson" value="@Html.Raw(System.Net.WebUtility.HtmlEncode(Model.SalesVisit.ActionsJson ?? ""))" />
 
             </div>
 

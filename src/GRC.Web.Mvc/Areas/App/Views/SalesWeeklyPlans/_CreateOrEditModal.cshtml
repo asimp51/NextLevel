@@ -462,7 +462,7 @@
  
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditSalesWeeklyPlan")) : L("CreateNewSalesWeeklyPlan")))
 
-<div class="modal-body">
+<div class="modal-body" style="max-height: calc(100vh - 210px); overflow-y: auto;">
         <div id="SalesWeeklyPlanInformationsTab">
             <form name="SalesWeeklyPlanInformationsForm" role="form" novalidate class="form-validation">
 

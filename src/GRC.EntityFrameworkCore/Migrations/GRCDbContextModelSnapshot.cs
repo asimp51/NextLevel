@@ -18138,6 +18138,9 @@ namespace GRC.Migrations
                     b.Property<string>("Phone")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("PipelineStatus")
+                        .HasColumnType("int");
+
                     b.Property<int?>("SalesAreaId")
                         .HasColumnType("int");
 
@@ -18463,6 +18466,9 @@ namespace GRC.Migrations
                         .HasColumnType("int")
                         .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
 
+                    b.Property<string>("ActionsJson")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
 
@@ -18490,6 +18496,9 @@ namespace GRC.Migrations
                     b.Property<int?>("Outcome")
                         .HasColumnType("int");
 
+                    b.Property<int?>("ParentId")
+                        .HasColumnType("int");
+
                     b.Property<int?>("SalesCompanyId")
                         .HasColumnType("int");
 
@@ -18506,6 +18515,8 @@ namespace GRC.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ParentId");
 
                     b.HasIndex("SalesCompanyId");
 
@@ -22005,6 +22016,10 @@ namespace GRC.Migrations
 
             modelBuilder.Entity("GRC.SalesVisitManager.SalesVisit", b =>
                 {
+                    b.HasOne("GRC.SalesVisitManager.SalesVisit", "ParentFk")
+                        .WithMany()
+                        .HasForeignKey("ParentId");
+
                     b.HasOne("GRC.SalesVisitManager.SalesCompany", "SalesCompanyFk")
                         .WithMany()
                         .HasForeignKey("SalesCompanyId");

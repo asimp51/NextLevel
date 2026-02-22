@@ -986,7 +986,12 @@
         });
 
         $(document).on("click", '.AIbutton', function () {
-            abp.ui.setBusy();
+            // Show AI overlay instead of setBusy
+            if (typeof ObjAI !== 'undefined' && ObjAI.show) {
+                ObjAI.show(app.localize('ZakiIsThinking'), app.localize('AIGeneratingKeyResults'), 'keyResults');
+            } else {
+                abp.ui.setBusy();
+            }
 
             $.ajax({
                 url: abp.appPath + "App/objectives/GetKeyResult",
@@ -994,7 +999,11 @@
                 datatype: 'html',
                 data: { data: CKEDITOR.instances.description.getData() },
                 success: function (data) {
-                    abp.ui.clearBusy();
+                    if (typeof ObjAI !== 'undefined' && ObjAI.hide) {
+                        ObjAI.hide();
+                    } else {
+                        abp.ui.clearBusy();
+                    }
                     $("#AIKR").html("");
                     $("#AIKR").html(data);
                     $('#kt_repeater_1').repeater({

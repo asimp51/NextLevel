@@ -14,6 +14,8 @@ namespace GRC.SalesVisitManager.Dtos
 
         public string FilterContext { get; set; }
 
+        public int? SalesTeamId { get; set; }
+
         public List<WeeklyPlanGridItemDto> Items { get; set; }
     }
 }

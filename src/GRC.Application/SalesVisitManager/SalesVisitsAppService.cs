@@ -17,6 +17,8 @@ using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Abp.UI;
 using GRC.Storage;
+using GRC.SalesVisitManager.Exporting;
+using Newtonsoft.Json;
 
 namespace GRC.SalesVisitManager
 {
@@ -30,7 +32,11 @@ namespace GRC.SalesVisitManager
         private readonly IRepository<SalesService> _salesServiceRepository;
         private readonly IRepository<SalesVisitService> _salesVisitServiceRepository;
         private readonly IRepository<SalesWeeklyPlanItem> _salesWeeklyPlanItemRepository;
-        public SalesVisitsAppService(IRepository<SalesVisit> salesVisitRepository, IRepository<User, long> lookup_userRepository, IRepository<SalesCompany, int> lookup_salesCompanyRepository, IRepository<SalesArea> salesAreaRepository, IRepository<SalesService> salesServiceRepository, IRepository<SalesVisitService> salesVisitServiceRepository, IRepository<SalesWeeklyPlanItem> salesWeeklyPlanItemRepository)
+        private readonly IRepository<SalesTeam> _salesTeamRepository;
+        private readonly IRepository<SalesTeamMember> _salesTeamMemberRepository;
+        private readonly IRepository<SalesCompanyType> _salesCompanyTypeRepository;
+        private readonly ISalesDataExcelExporter _salesDataExcelExporter;
+        public SalesVisitsAppService(IRepository<SalesVisit> salesVisitRepository, IRepository<User, long> lookup_userRepository, IRepository<SalesCompany, int> lookup_salesCompanyRepository, IRepository<SalesArea> salesAreaRepository, IRepository<SalesService> salesServiceRepository, IRepository<SalesVisitService> salesVisitServiceRepository, IRepository<SalesWeeklyPlanItem> salesWeeklyPlanItemRepository, IRepository<SalesTeam> salesTeamRepository, IRepository<SalesTeamMember> salesTeamMemberRepository, IRepository<SalesCompanyType> salesCompanyTypeRepository, ISalesDataExcelExporter salesDataExcelExporter)
         {
             _salesVisitRepository = salesVisitRepository;
             _lookup_userRepository = lookup_userRepository;
@@ -39,14 +45,59 @@ namespace GRC.SalesVisitManager
             _salesServiceRepository = salesServiceRepository;
             _salesVisitServiceRepository = salesVisitServiceRepository;
             _salesWeeklyPlanItemRepository = salesWeeklyPlanItemRepository;
+            _salesTeamRepository = salesTeamRepository;
+            _salesTeamMemberRepository = salesTeamMemberRepository;
+            _salesCompanyTypeRepository = salesCompanyTypeRepository;
+            _salesDataExcelExporter = salesDataExcelExporter;
         }
 
         public async Task<PagedResultDto<GetSalesVisitForViewDto>> GetAll(GetAllSalesVisitsInput input)
         {
 
+            // Role-based visibility: admin sees all, manager sees subordinates, sales person sees own
+            List<long> visibleUserIds = null;
+            try
+            {
+                var currentUserId = AbpSession.UserId;
+                bool isAdmin = await PermissionChecker.IsGrantedAsync(AppPermissions.Pages_Administration);
+
+                if (!isAdmin && currentUserId.HasValue)
+                {
+                    // Teams where current user is the manager
+                    var managedTeamIds = await _salesTeamRepository.GetAll()
+                        .Where(t => t.ManagerId == currentUserId.Value)
+                        .Select(t => t.Id)
+                        .ToListAsync();
+
+                    if (managedTeamIds.Any())
+                    {
+                        // Manager: get all team member user IDs + self
+                        visibleUserIds = await _salesTeamMemberRepository.GetAll()
+                            .Where(m => managedTeamIds.Contains(m.SalesTeamId))
+                            .Select(m => m.UserId)
+                            .Distinct()
+                            .ToListAsync();
+                        if (!visibleUserIds.Contains(currentUserId.Value))
+                            visibleUserIds.Add(currentUserId.Value);
+                    }
+                    else
+                    {
+                        // Sales person: see only own visits
+                        visibleUserIds = new List<long> { currentUserId.Value };
+                    }
+                }
+            }
+            catch
+            {
+                // If role check fails, show all (fail-open)
+                visibleUserIds = null;
+            }
+
             var filteredSalesVisits = _salesVisitRepository.GetAll()
                         .Include(e => e.UserFk)
                         .Include(e => e.SalesCompanyFk)
+                        .Where(e => e.ParentId == null)
+                        .WhereIf(visibleUserIds != null, e => e.UserId.HasValue && visibleUserIds.Contains(e.UserId.Value))
                         .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Notes.Contains(input.Filter))
                         .WhereIf(input.MinVisitDateFilter != null, e => e.VisitDate >= input.MinVisitDateFilter)
                         .WhereIf(input.MaxVisitDateFilter != null, e => e.VisitDate <= input.MaxVisitDateFilter)
@@ -62,6 +113,7 @@ namespace GRC.SalesVisitManager
                 .OrderBy(input.Sorting ?? "id asc")
                 .PageBy(input);
 
+            var allVisits = _salesVisitRepository.GetAll();
             var salesVisits = from o in pagedAndFilteredSalesVisits
                               join o1 in _lookup_userRepository.GetAll() on o.UserId equals o1.Id into j1
                               from s1 in j1.DefaultIfEmpty()
@@ -77,8 +129,13 @@ namespace GRC.SalesVisitManager
                                   o.Outcome,
                                   o.Notes,
                                   Id = o.Id,
+                                  o.ParentId,
+                                  o.SalesCompanyId,
+                                  o.UserId,
                                   UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString(),
-                                  SalesCompanyName = s2 == null || s2.Name == null ? "" : s2.Name.ToString()
+                                  SalesCompanyName = s2 == null || s2.Name == null ? "" : s2.Name.ToString(),
+                                  ChildCount = allVisits.Count(c => c.ParentId == o.Id),
+                                  CompanyPipelineStatus = s2 == null ? (int?)null : s2.PipelineStatus
                               };
 
             var totalCount = await filteredSalesVisits.CountAsync();
@@ -98,9 +155,14 @@ namespace GRC.SalesVisitManager
                         Outcome = o.Outcome,
                         Notes = o.Notes,
                         Id = o.Id,
+                        ParentId = o.ParentId,
+                        SalesCompanyId = o.SalesCompanyId,
+                        UserId = o.UserId,
                     },
                     UserName = o.UserName,
-                    SalesCompanyName = o.SalesCompanyName
+                    SalesCompanyName = o.SalesCompanyName,
+                    ChildCount = o.ChildCount,
+                    CompanyPipelineStatus = o.CompanyPipelineStatus
                 };
 
                 results.Add(res);
@@ -195,6 +257,26 @@ namespace GRC.SalesVisitManager
                     matchingPlanItem.IsCompleted = true;
                 }
             }
+
+            // Auto-update company PipelineStatus and LastVisitDate
+            if (salesVisit.SalesCompanyId.HasValue)
+            {
+                var company = await _lookup_salesCompanyRepository.FirstOrDefaultAsync(salesVisit.SalesCompanyId.Value);
+                if (company != null)
+                {
+                    company.LastVisitDate = salesVisit.VisitDate ?? DateTime.Now;
+
+                    // New Visit on Won/Lost company → reset to Lead (new cycle)
+                    if (input.VisitType == 1 && (company.PipelineStatus == 5 || company.PipelineStatus == 6))
+                    {
+                        company.PipelineStatus = 1;
+                    }
+                    else if (input.CompanyPipelineStatus.HasValue)
+                    {
+                        company.PipelineStatus = input.CompanyPipelineStatus.Value;
+                    }
+                }
+            }
         }
 
         [AbpAuthorize(AppPermissions.Pages_SalesVisits_Edit)]
@@ -223,6 +305,20 @@ namespace GRC.SalesVisitManager
                         SalesServiceId = serviceId,
                         TenantId = AbpSession.TenantId
                     });
+                }
+            }
+
+            // Auto-update company PipelineStatus and LastVisitDate
+            if (input.SalesCompanyId.HasValue)
+            {
+                var company = await _lookup_salesCompanyRepository.FirstOrDefaultAsync(input.SalesCompanyId.Value);
+                if (company != null)
+                {
+                    company.LastVisitDate = salesVisit.VisitDate ?? DateTime.Now;
+                    if (input.CompanyPipelineStatus.HasValue)
+                    {
+                        company.PipelineStatus = input.CompanyPipelineStatus.Value;
+                    }
                 }
             }
         }
@@ -280,6 +376,241 @@ namespace GRC.SalesVisitManager
                    Name = s.Name,
                }).ToListAsync();
         }
+        public async Task<List<GetSalesVisitForViewDto>> GetChildVisits(int parentId)
+        {
+            var childVisits = from o in _salesVisitRepository.GetAll().Where(e => e.ParentId == parentId)
+                              join o1 in _lookup_userRepository.GetAll() on o.UserId equals o1.Id into j1
+                              from s1 in j1.DefaultIfEmpty()
+                              join o2 in _lookup_salesCompanyRepository.GetAll() on o.SalesCompanyId equals o2.Id into j2
+                              from s2 in j2.DefaultIfEmpty()
+                              orderby o.VisitDate descending
+                              select new
+                              {
+                                  o.VisitDate,
+                                  o.VisitType,
+                                  o.Outcome,
+                                  o.Notes,
+                                  Id = o.Id,
+                                  o.ParentId,
+                                  o.SalesCompanyId,
+                                  UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString(),
+                                  SalesCompanyName = s2 == null || s2.Name == null ? "" : s2.Name.ToString()
+                              };
+
+            var dbList = await childVisits.ToListAsync();
+            return dbList.Select(o => new GetSalesVisitForViewDto
+            {
+                SalesVisit = new SalesVisitDto
+                {
+                    VisitDate = o.VisitDate,
+                    VisitType = o.VisitType,
+                    Outcome = o.Outcome,
+                    Notes = o.Notes,
+                    Id = o.Id,
+                    ParentId = o.ParentId,
+                    SalesCompanyId = o.SalesCompanyId,
+                },
+                UserName = o.UserName,
+                SalesCompanyName = o.SalesCompanyName
+            }).ToList();
+        }
+
+        public async Task<int?> GetVisitIdByCompanyAndDate(int salesCompanyId, string visitDate)
+        {
+            if (!DateTime.TryParse(visitDate, out var parsedDate))
+                return null;
+
+            var visit = await _salesVisitRepository.GetAll()
+                .Where(v => v.SalesCompanyId == salesCompanyId && v.VisitDate.HasValue
+                    && v.VisitDate.Value.Date == parsedDate.Date)
+                .OrderByDescending(v => v.VisitDate)
+                .FirstOrDefaultAsync();
+
+            return visit?.Id;
+        }
+
+        public async Task<List<PendingActionItemDto>> GetPendingActions()
+        {
+            var currentUserId = AbpSession.UserId;
+            if (!currentUserId.HasValue) return new List<PendingActionItemDto>();
+
+            var cutoffDate = DateTime.Now.AddDays(-90);
+            var visits = await _salesVisitRepository.GetAll()
+                .Include(v => v.SalesCompanyFk)
+                .Where(v => v.UserId == currentUserId.Value
+                    && v.ActionsJson != null && v.ActionsJson != ""
+                    && v.VisitDate >= cutoffDate)
+                .ToListAsync();
+
+            var result = new List<PendingActionItemDto>();
+            var today = DateTime.Today;
+
+            foreach (var visit in visits)
+            {
+                List<ActionItem> actions;
+                try { actions = JsonConvert.DeserializeObject<List<ActionItem>>(visit.ActionsJson); }
+                catch { continue; }
+                if (actions == null) continue;
+
+                for (int i = 0; i < actions.Count; i++)
+                {
+                    var a = actions[i];
+                    // Check both new (isCompleted) and old (done) format
+                    if (a.isCompleted || a.done) continue;
+
+                    string status = "upcoming";
+                    if (!string.IsNullOrEmpty(a.due))
+                    {
+                        if (DateTime.TryParse(a.due, out var dueDate))
+                        {
+                            if (dueDate.Date < today) status = "overdue";
+                            else if (dueDate.Date == today) status = "today";
+                        }
+                    }
+
+                    // Use new text field, fall back to old desc field
+                    var description = !string.IsNullOrEmpty(a.text) ? a.text : a.desc;
+
+                    result.Add(new PendingActionItemDto
+                    {
+                        SalesVisitId = visit.Id,
+                        ActionIndex = i,
+                        ActionType = a.type,
+                        ActionCategory = a.cat,
+                        Description = description,
+                        DueDate = a.due,
+                        IsCompleted = false,
+                        CompanyName = visit.SalesCompanyFk?.Name,
+                        SalesCompanyId = visit.SalesCompanyId,
+                        VisitDate = visit.VisitDate,
+                        Status = status
+                    });
+                }
+            }
+
+            return result.OrderBy(r => r.Status == "overdue" ? 0 : r.Status == "today" ? 1 : 2)
+                         .ThenBy(r => r.DueDate)
+                         .ToList();
+        }
+
+        public async Task MarkActionCompleted(MarkActionCompletedInput input)
+        {
+            var visit = await _salesVisitRepository.FirstOrDefaultAsync(input.SalesVisitId);
+            if (visit == null || string.IsNullOrEmpty(visit.ActionsJson)) return;
+
+            List<ActionItem> actions;
+            try { actions = JsonConvert.DeserializeObject<List<ActionItem>>(visit.ActionsJson); }
+            catch { return; }
+
+            if (input.ActionIndex < 0 || input.ActionIndex >= actions.Count) return;
+
+            actions[input.ActionIndex].done = true;
+            actions[input.ActionIndex].doneDate = DateTime.Now.ToString("yyyy-MM-dd");
+            actions[input.ActionIndex].isCompleted = true;
+            actions[input.ActionIndex].completedAt = DateTime.Now.ToString("o");
+            actions[input.ActionIndex].completedBy = AbpSession.UserId;
+            visit.ActionsJson = JsonConvert.SerializeObject(actions);
+        }
+
+        // Internal helper class matching JSON structure (supports both old and new format)
+        private class ActionItem
+        {
+            public int type { get; set; }
+            // New format fields
+            public string text { get; set; }
+            public bool isCompleted { get; set; }
+            public string completedAt { get; set; }
+            public long? completedBy { get; set; }
+            public string createdAt { get; set; }
+            public long? createdBy { get; set; }
+            // Old format fields (backward compat)
+            public int cat { get; set; }
+            public string desc { get; set; }
+            public string due { get; set; }
+            public bool done { get; set; }
+            public string doneDate { get; set; }
+        }
+
+        public async Task<FileDto> GetSalesDataToExcel()
+        {
+            var companies = await _lookup_salesCompanyRepository.GetAll()
+                .Include(c => c.SalesAreaFk)
+                .Include(c => c.SalesCompanyTypeFk)
+                .ToListAsync();
+
+            var areas = await _salesAreaRepository.GetAll().ToListAsync();
+            var teams = await _salesTeamRepository.GetAll()
+                .Include(t => t.SalesAreaFk)
+                .Include(t => t.ManagerFk)
+                .ToListAsync();
+            var services = await _salesServiceRepository.GetAll().ToListAsync();
+            var companyTypes = await _salesCompanyTypeRepository.GetAll().ToListAsync();
+            var visits = await _salesVisitRepository.GetAll()
+                .Include(v => v.SalesCompanyFk)
+                .Include(v => v.UserFk)
+                .ToListAsync();
+
+            var data = new Dtos.SalesExportDataDto
+            {
+                Companies = companies.Select(c => new Dtos.SalesCompanyExportDto
+                {
+                    Name = c.Name,
+                    Address = c.Address,
+                    ContactPerson = c.ContactPerson,
+                    Designation = c.Designation,
+                    Phone = c.Phone,
+                    Email = c.Email,
+                    InterestLevel = c.InterestLevel,
+                    Latitude = c.Latitude,
+                    Longitude = c.Longitude,
+                    Notes = c.Notes,
+                    WebAddress = c.WebAddress,
+                    IsActive = c.IsActive,
+                    AreaName = c.SalesAreaFk?.Name,
+                    TypeName = c.SalesCompanyTypeFk?.Name
+                }).ToList(),
+                Areas = areas.Select(a => new Dtos.SalesAreaExportDto
+                {
+                    Name = a.Name,
+                    Description = a.Description,
+                    IsActive = a.IsActive
+                }).ToList(),
+                Teams = teams.Select(t => new Dtos.SalesTeamExportDto
+                {
+                    Name = t.Name,
+                    Description = t.Description,
+                    IsActive = t.IsActive,
+                    IsTeam = t.IsTeam,
+                    AreaName = t.SalesAreaFk?.Name,
+                    ManagerName = t.ManagerFk?.FullName
+                }).ToList(),
+                Services = services.Select(s => new Dtos.SalesServiceExportDto
+                {
+                    Name = s.Name,
+                    Category = s.Category,
+                    Description = s.Description,
+                    IsActive = s.IsActive
+                }).ToList(),
+                CompanyTypes = companyTypes.Select(ct => new Dtos.SalesCompanyTypeExportDto
+                {
+                    Name = ct.Name,
+                    Description = ct.Description,
+                    IsActive = ct.IsActive
+                }).ToList(),
+                Visits = visits.Select(v => new Dtos.SalesVisitExportDto
+                {
+                    VisitDate = v.VisitDate,
+                    CompanyName = v.SalesCompanyFk?.Name,
+                    VisitType = v.VisitType,
+                    Outcome = v.Outcome,
+                    Notes = v.Notes,
+                    SalesPersonName = v.UserFk?.FullName
+                }).ToList()
+            };
+
+            return _salesDataExcelExporter.ExportAll(data);
+        }
+
         //public async Task<SalesVisitDto> GetSalesVisit(int id)
         //{
         //    var visit = await _salesVisitRepository.GetAll()

@@ -129,6 +129,9 @@ namespace GRC.SalesVisitManager
             // AI Suggestions (rule-based)
             var suggestions = await GenerateSuggestions(currentUserId, visitsThisWeek.Count, weeklyTarget, last30Days);
 
+            // Pipeline summary
+            var pipelineSummary = await GetPipelineSummary();
+
             return new SalesDashboardDto
             {
                 TotalVisitsThisWeek = visitsThisWeek.Count,
@@ -139,7 +142,8 @@ namespace GRC.SalesVisitManager
                 WeeklyPerformance = weeklyPerformance,
                 RecentVisits = recentVisits,
                 Suggestions = suggestions,
-                VisitLocations = visitLocations
+                VisitLocations = visitLocations,
+                PipelineSummary = pipelineSummary
             };
         }
 
@@ -217,6 +221,9 @@ namespace GRC.SalesVisitManager
             // Alerts
             var alerts = GenerateManagerAlerts(allVisitsThisWeek.Count, totalWeeklyTarget, activeReps, leaderboard);
 
+            // Pipeline summary
+            var pipelineSummary = await GetPipelineSummary();
+
             return new ManagerDashboardDto
             {
                 TotalTeamVisits = allVisitsThisWeek.Count,
@@ -225,7 +232,8 @@ namespace GRC.SalesVisitManager
                 ActiveSalesReps = activeReps,
                 Leaderboard = leaderboard,
                 AreaPerformance = areaPerformance,
-                Alerts = alerts
+                Alerts = alerts,
+                PipelineSummary = pipelineSummary
             };
         }
 
@@ -320,6 +328,37 @@ namespace GRC.SalesVisitManager
             }
 
             return suggestions;
+        }
+
+        private async Task<List<PipelineStatusSummaryDto>> GetPipelineSummary()
+        {
+            var pipelineSummary = await _salesCompanyRepository.GetAll()
+                .Where(c => c.IsActive && c.PipelineStatus.HasValue)
+                .GroupBy(c => c.PipelineStatus.Value)
+                .Select(g => new PipelineStatusSummaryDto { Status = g.Key, Count = g.Count() })
+                .ToListAsync();
+
+            var statusConfig = new Dictionary<int, (string Label, string Color)>
+            {
+                {1, ("Lead", "#6c757d")},
+                {2, ("Qualified", "#17a2b8")},
+                {3, ("Proposal", "#ffc107")},
+                {4, ("Negotiation", "#fd7e14")},
+                {5, ("Won", "#28a745")},
+                {6, ("Lost", "#dc3545")},
+                {7, ("Dormant", "#343a40")}
+            };
+
+            foreach (var item in pipelineSummary)
+            {
+                if (statusConfig.TryGetValue(item.Status, out var cfg))
+                {
+                    item.Label = cfg.Label;
+                    item.Color = cfg.Color;
+                }
+            }
+
+            return pipelineSummary;
         }
 
         private List<AlertDto> GenerateManagerAlerts(int totalVisits, int totalTarget, int activeReps, List<TeamMemberPerformanceDto> leaderboard)

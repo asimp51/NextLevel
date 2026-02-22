@@ -5,6 +5,8 @@
 
         var _modalManager;
         var _$salesVisitInformationForm = null;
+        var _notesLog = []; // JSON notes array
+        var _actionsLog = []; // JSON actions array
 
 		        var _SalesVisituserLookupTableModal = new app.ModalManager({
             viewUrl: abp.appPath + 'App/SalesVisits/UserLookupTableModal',
@@ -15,8 +17,232 @@
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/SalesVisits/_SalesVisitSalesCompanyLookupTableModal.js',
             modalClass: 'SalesCompanyLookupTableModal'
         });
+        var _createSalesCompanyModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/SalesCompanies/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/SalesCompanies/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditSalesCompanyModal'
+        });
 
-       /* var _this = this;*/
+        function parseNotesJson(raw) {
+            if (!raw) return [];
+            try {
+                var parsed = JSON.parse(raw);
+                if (Array.isArray(parsed)) return parsed;
+            } catch (e) {
+                // Backward compatibility: plain text → wrap in first entry
+                if (raw.trim().length > 0) {
+                    return [{ text: raw, userId: null, userName: 'System', dateTime: null }];
+                }
+            }
+            return [];
+        }
+
+        function renderNotesTimeline(notes) {
+            var $timeline = $('#notesTimeline');
+            $timeline.empty();
+            if (!notes || notes.length === 0) return;
+
+            for (var i = notes.length - 1; i >= 0; i--) {
+                var entry = notes[i];
+                var avatarUrl = entry.userId
+                    ? '/Profile/GetProfilePictureByUser?userId=' + entry.userId
+                    : '/Common/Images/default-profile-picture.png';
+                var dateStr = entry.dateTime
+                    ? new Date(entry.dateTime).toLocaleString()
+                    : '';
+                var userName = entry.userName || 'Unknown';
+                var noteText = $('<span/>').text(entry.text || '').html();
+
+                var html = '<div style="display:flex; align-items:flex-start; gap:10px; padding:8px 0; border-bottom:1px solid #eee;">' +
+                    '<img src="' + avatarUrl + '" alt="" style="width:32px; height:32px; border-radius:50%; object-fit:cover; border:1px solid #ddd; flex-shrink:0;" onerror="this.src=\'/Common/Images/default-profile-picture.png\'" />' +
+                    '<div style="flex:1; min-width:0;">' +
+                    '<div style="font-size:12px; color:#6c757d;">' +
+                    '<strong style="color:#341F97;">' + $('<span/>').text(userName).html() + '</strong>' +
+                    (dateStr ? ' <span style="margin-left:8px;">' + dateStr + '</span>' : '') +
+                    '</div>' +
+                    '<div style="font-size:13px; margin-top:2px; white-space:pre-wrap; word-break:break-word;">' + noteText + '</div>' +
+                    '</div></div>';
+                $timeline.append(html);
+            }
+            // Scroll to top (latest entry)
+            $timeline.scrollTop(0);
+        }
+
+        function parseActionsJson(raw) {
+            if (!raw) return [];
+            try {
+                var parsed = JSON.parse(raw);
+                if (Array.isArray(parsed)) return parsed;
+            } catch (e) { }
+            return [];
+        }
+
+        // ── Dynamic Task List ──
+        var _taskItems = [];
+
+        function restoreTasksFromJson(actions) {
+            _taskItems = [];
+            for (var i = 0; i < actions.length; i++) {
+                var a = actions[i];
+                if (a.type === 1) {
+                    // Backward compat: old format had cat 1-4 with desc
+                    var taskText = a.text || a.desc || '';
+                    if (!taskText && a.cat) {
+                        var oldLabels = { 1: 'Send Company/Product Info', 2: 'Send Proposal', 3: 'Send Quotation', 4: 'Schedule Demo' };
+                        taskText = oldLabels[a.cat] || '';
+                    }
+                    if (taskText) {
+                        _taskItems.push({
+                            text: taskText,
+                            isCompleted: a.isCompleted || a.done || false,
+                            completedAt: a.completedAt || a.doneDate || null,
+                            completedBy: a.completedBy || null,
+                            createdAt: a.createdAt || null,
+                            createdBy: a.createdBy || null
+                        });
+                    }
+                }
+            }
+            renderTasksList();
+            updateTaskBadge();
+        }
+
+        function renderTasksList() {
+            var $list = $('#tasksList');
+            $list.empty();
+            if (_taskItems.length === 0) {
+                $list.html('<div class="text-muted text-center p-2" style="font-size:12px;">' + app.localize('NoData') + '</div>');
+                return;
+            }
+            for (var i = 0; i < _taskItems.length; i++) {
+                var t = _taskItems[i];
+                var checkedAttr = t.isCompleted ? ' checked' : '';
+                var doneStyle = t.isCompleted ? 'text-decoration:line-through; opacity:0.6;' : '';
+                var doneInfo = '';
+                if (t.isCompleted && t.completedAt) {
+                    doneInfo = '<small class="text-muted ml-2">' + moment(t.completedAt).format('DD MMM YYYY HH:mm') + '</small>';
+                }
+                var html = '<div class="d-flex align-items-center py-1 px-2 mb-1 task-item" data-index="' + i + '" style="background:#f8f9fa; border-radius:6px; ' + doneStyle + '">' +
+                    '<input type="checkbox" class="task-complete-check mr-2" style="cursor:pointer;"' + checkedAttr + ' />' +
+                    '<div style="flex:1; min-width:0;">' +
+                    '<span style="font-size:13px;">' + $('<span/>').text(t.text).html() + '</span>' +
+                    doneInfo +
+                    '</div>' +
+                    '<button type="button" class="btn btn-sm btn-link text-danger remove-task-btn p-0 ml-2" title="Remove"><i class="fa fa-times"></i></button>' +
+                    '</div>';
+                $list.append(html);
+            }
+        }
+
+        function addNewTask() {
+            var text = $.trim($('#newTaskInput').val());
+            if (!text) return;
+            _taskItems.push({
+                text: text,
+                isCompleted: false,
+                completedAt: null,
+                completedBy: null,
+                createdAt: new Date().toISOString(),
+                createdBy: abp.session.userId
+            });
+            renderTasksList();
+            $('#newTaskInput').val('').focus();
+            updateTaskBadge();
+        }
+
+        function updateTaskBadge() {
+            var count = _taskItems.length;
+            if (count > 0) {
+                var completed = _taskItems.filter(function (t) { return t.isCompleted; }).length;
+                $('#tasksBadge').text(completed + '/' + count).show();
+            } else {
+                $('#tasksBadge').hide();
+            }
+        }
+
+        function collectTasksJson() {
+            var tasks = [];
+            for (var i = 0; i < _taskItems.length; i++) {
+                var t = _taskItems[i];
+                tasks.push({
+                    type: 1,
+                    text: t.text,
+                    isCompleted: t.isCompleted,
+                    completedAt: t.completedAt,
+                    completedBy: t.completedBy,
+                    createdAt: t.createdAt,
+                    createdBy: t.createdBy
+                });
+            }
+            return tasks;
+        }
+
+        // ── Pipeline Status Auto-Suggest ──
+        var _userOverridePipeline = false;
+
+        function suggestPipelineStatus() {
+            if (_userOverridePipeline) return;
+            var visitType = parseInt($('#SalesVisit_VisitType').val()) || 0;
+            var outcome = parseInt($('#SalesVisit_Outcome').val());
+            var suggested = '';
+            if (visitType === 1) suggested = '1';       // Lead
+            else if (visitType === 2) suggested = '2';  // Qualified
+            else if (visitType === 3) suggested = '3';  // Proposal
+            else if (visitType === 4) {
+                if (outcome >= 80) suggested = '5';     // Won
+                else if (outcome < 40) suggested = '6'; // Lost
+                else suggested = '4';                    // Negotiation
+            }
+            if (suggested) {
+                $('#SalesVisit_PipelineStatus').val(suggested).trigger('change.select2');
+                $('#pipelineStatusHint').show();
+            }
+        }
+
+        // ── Reminders Integration ──
+        var _reminderModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/ApplicationReminders/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ApplicationReminders/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditApplicationReminderModal'
+        });
+
+        function loadReminders() {
+            var visitId = parseInt($('#SalesVisit_Id').val()) || 0;
+            if (!visitId) {
+                $('#remindersList').html('<div class="text-muted text-center p-2" style="font-size:12px;">' + app.localize('SaveVisitFirstToAddReminders') + '</div>');
+                $('#addReminderBtn').prop('disabled', true);
+                $('#remindersBadge').hide();
+                return;
+            }
+            $('#addReminderBtn').prop('disabled', false);
+            abp.services.app.applicationReminders.getRemindersByRecordId(visitId, 16).done(function (result) {
+                renderReminders(result);
+            });
+        }
+
+        function renderReminders(reminders) {
+            var $list = $('#remindersList');
+            $list.empty();
+            if (!reminders || reminders.length === 0) {
+                $list.html('<div class="text-muted text-center p-2" style="font-size:12px;">' + app.localize('NoRemindersYet') + '</div>');
+                $('#remindersBadge').hide();
+                return;
+            }
+            for (var i = 0; i < reminders.length; i++) {
+                var r = reminders[i];
+                var dateStr = r.reminderDate ? moment(r.reminderDate).format('DD MMM YYYY HH:mm') : '';
+                $list.append(
+                    '<div class="d-flex align-items-center p-2 mb-1" style="background:#f8f9fa; border-radius:6px;">' +
+                    '<i class="fa fa-bell text-warning mr-2"></i>' +
+                    '<div style="flex:1; min-width:0;">' +
+                    '<div style="font-size:13px;">' + $('<span/>').text(r.message || '').html() + '</div>' +
+                    '<small class="text-muted">' + dateStr + '</small>' +
+                    '</div>' +
+                    '</div>'
+                );
+            }
+            $('#remindersBadge').text(reminders.length).show();
+        }
 
         this.init = function (modalManager) {
             _modalManager = modalManager;
@@ -67,8 +293,104 @@
                 allowClear: true,
                 width: 'resolve'
             });
+
+            // Pipeline status select2
+            modal.find('#SalesVisit_PipelineStatus').select2({
+                placeholder: app.localize('SelectPipelineStatus'),
+                allowClear: true,
+                width: 'resolve'
+            });
+
+            // Auto-suggest pipeline on VisitType change
+            modal.find('#SalesVisit_VisitType').on('change', function () { suggestPipelineStatus(); });
+
+            // Re-suggest on Outcome change (only for Closing type)
+            modal.find('#SalesVisit_Outcome').on('change', function () {
+                if (parseInt($('#SalesVisit_VisitType').val()) === 4) {
+                    _userOverridePipeline = false;
+                    suggestPipelineStatus();
+                }
+            });
+
+            // Track user manual override
+            modal.find('#SalesVisit_PipelineStatus').on('select2:select select2:clear', function () {
+                _userOverridePipeline = true;
+                $('#pipelineStatusHint').hide();
+            });
+
+            _userOverridePipeline = false;
+
             _$salesVisitInformationForm = _modalManager.getModal().find('form[name=SalesVisitInformationsForm]');
             _$salesVisitInformationForm.validate();
+
+            // Initialize notes timeline from existing JSON
+            var existingNotes = modal.find('#SalesVisit_Notes').val();
+            _notesLog = parseNotesJson(existingNotes);
+            renderNotesTimeline(_notesLog);
+
+            // Show badge with note count
+            if (_notesLog.length > 0) {
+                modal.find('#notesBadge').text(_notesLog.length).show();
+            }
+
+            // Initialize tasks from existing JSON
+            var existingActions = modal.find('#SalesVisit_ActionsJson').val();
+            _actionsLog = parseActionsJson(existingActions);
+            if (_actionsLog.length > 0) {
+                restoreTasksFromJson(_actionsLog);
+                var hasTasks = _actionsLog.some(function (a) { return a.type === 1; });
+                if (hasTasks) modal.find('#tasksCollapseBody').addClass('show');
+            }
+
+            // Add Task button + Enter key
+            modal.find('#addTaskBtn').off('click').on('click', function () {
+                addNewTask();
+            });
+            modal.find('#newTaskInput').off('keypress').on('keypress', function (e) {
+                if (e.which === 13) { e.preventDefault(); addNewTask(); }
+            });
+
+            // Task checkbox toggle
+            modal.find('#tasksList').off('change', '.task-complete-check').on('change', '.task-complete-check', function () {
+                var idx = parseInt($(this).closest('.task-item').data('index'));
+                if (idx >= 0 && idx < _taskItems.length) {
+                    if ($(this).is(':checked')) {
+                        _taskItems[idx].isCompleted = true;
+                        _taskItems[idx].completedAt = new Date().toISOString();
+                        _taskItems[idx].completedBy = abp.session.userId;
+                    } else {
+                        _taskItems[idx].isCompleted = false;
+                        _taskItems[idx].completedAt = null;
+                        _taskItems[idx].completedBy = null;
+                    }
+                    renderTasksList();
+                    updateTaskBadge();
+                }
+            });
+
+            // Remove task
+            modal.find('#tasksList').off('click', '.remove-task-btn').on('click', '.remove-task-btn', function () {
+                var idx = parseInt($(this).closest('.task-item').data('index'));
+                if (idx >= 0 && idx < _taskItems.length) {
+                    _taskItems.splice(idx, 1);
+                    renderTasksList();
+                    updateTaskBadge();
+                }
+            });
+
+            // Initialize reminders
+            loadReminders();
+
+            // Add Reminder button
+            modal.find('#addReminderBtn').off('click').on('click', function () {
+                var visitId = parseInt($('#SalesVisit_Id').val()) || 0;
+                _reminderModal.open({ recordId: visitId, moduleId: 16 });
+            });
+
+            // Reload reminders after reminder saved
+            _reminderModal.onClose(function () {
+                loadReminders();
+            });
         };
 
 		          $('#OpenUserLookupTableButton').click(function () {
@@ -101,7 +423,30 @@
                 _$salesVisitInformationForm.find('input[name=salesCompanyId]').val('');
         });
 
+        // Add New Company button → open SalesCompanies modal
+        $('#addNewCompanyBtn').click(function () {
+            _createSalesCompanyModal.open();
+        });
 
+        // After new company is saved, reload the company dropdown and select the new one
+        abp.event.on('app.createOrEditSalesCompanyModalSaved', function () {
+            var _salesVisitsService2 = abp.services.app.salesVisits;
+            _salesVisitsService2.getAllSalesCompanyForTableDropdown().done(function (companies) {
+                var $dd = $('#salesCompanyId');
+                var currentVal = $dd.val();
+                $dd.empty();
+                $dd.append('<option value="">' + app.localize('SelectASalesCompany') + '</option>');
+                $.each(companies, function (i, c) {
+                    $dd.append('<option value="' + c.id + '">' + c.displayName + '</option>');
+                });
+                // Select the last added company (highest ID)
+                if (companies && companies.length > 0) {
+                    var lastCompany = companies[companies.length - 1];
+                    $dd.val(lastCompany.id);
+                }
+                $dd.trigger('change');
+            });
+        });
 
         this.save = function () {
 
@@ -115,6 +460,21 @@
             if ($('#SalesVisit_SalesCompanyId').prop('required') && $('#SalesVisit_SalesCompanyId').val() == '') {
                 abp.message.error(app.localize('{0}IsRequired', app.localize('SalesCompany')));
                 return;
+            }
+
+            // Append new note to JSON log if user typed something
+            var newNoteText = $.trim($('#SalesVisit_NewNote').val());
+            if (newNoteText) {
+                var currentUserId = $('#CurrentUserId').val();
+                var currentUserName = $('#CurrentUserName').val();
+                _notesLog.push({
+                    text: newNoteText,
+                    userId: currentUserId ? parseInt(currentUserId) : null,
+                    userName: currentUserName || 'Unknown',
+                    dateTime: new Date().toISOString()
+                });
+                // Update the hidden input with serialized JSON
+                $('#SalesVisit_Notes').val(JSON.stringify(_notesLog));
             }
 
             var salesVisit = _$salesVisitInformationForm.serializeFormToObject();
@@ -132,6 +492,13 @@
             var selectedServiceIds = $('#saleserviceId').val();
             salesVisit.serviceIds = selectedServiceIds ? selectedServiceIds.map(function(id) { return parseInt(id); }) : [];
 
+            // Collect tasks into JSON
+            var tasks = collectTasksJson();
+            $('#SalesVisit_ActionsJson').val(tasks.length > 0 ? JSON.stringify(tasks) : '');
+            salesVisit.actionsJson = $('#SalesVisit_ActionsJson').val();
+
+            // Pipeline status
+            salesVisit.companyPipelineStatus = parseInt($('#SalesVisit_PipelineStatus').val()) || null;
 
 			 _modalManager.setBusy(true);
 			 _salesVisitsService.createOrEdit(
@@ -139,7 +506,11 @@
 			 ).done(function () {
                abp.notify.info(app.localize('SavedSuccessfully'));
                _modalManager.close();
-               abp.event.trigger('app.createOrEditSalesVisitModalSaved');
+               abp.event.trigger('app.createOrEditSalesVisitModalSaved', {
+                   salesCompanyId: parseInt($('#salesCompanyId').val()) || 0,
+                   salesCompanyName: $('#salesCompanyId option:selected').text() || '',
+                   visitDate: $('#SalesVisit_VisitDate').val() || ''
+               });
 			 }).always(function () {
                _modalManager.setBusy(false);
 			});

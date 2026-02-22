@@ -8,5 +8,9 @@
 
         public string SalesCompanyName { get; set; }
 
+        public int ChildCount { get; set; }
+
+        public int? CompanyPipelineStatus { get; set; }
+
     }
 }

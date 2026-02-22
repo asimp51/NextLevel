@@ -330,19 +330,30 @@
 
 
         $(document).on("click", ".AIbutton", function (e) {
-            debugger;
             var hazard = $("#StrategyId").select2('data')[0].text;
-            abp.ui.setBusy();
+            // Show AI overlay instead of setBusy
+            if (typeof ObjAI !== 'undefined' && ObjAI.show) {
+                ObjAI.show(app.localize('ZakiIsThinking'), app.localize('AIGeneratingObjectives'), 'objectives');
+            } else {
+                abp.ui.setBusy();
+            }
 
-            debugger
             e.stopImmediatePropagation();
             var source = new EventSource(abp.appPath + "App/Objectives/GetObjective?Strategy=" + hazard);
 
             source.onmessage = function (event) {
-                if (event.data == "lengthC" || event.data == 'lengthC' || event.data == "stopC" || event.data == 'stopC') {
-                    debugger;
+                // Track chunk for AI overlay
+                if (typeof ObjAI !== 'undefined' && ObjAI.onChunk) {
+                    ObjAI.onChunk(event.data);
+                }
 
-                    abp.ui.clearBusy();
+                if (event.data == "lengthC" || event.data == 'lengthC' || event.data == "stopC" || event.data == 'stopC') {
+                    // Hide AI overlay
+                    if (typeof ObjAI !== 'undefined' && ObjAI.hide) {
+                        ObjAI.hide();
+                    } else {
+                        abp.ui.clearBusy();
+                    }
 
                     source.close(); // stop retry
 

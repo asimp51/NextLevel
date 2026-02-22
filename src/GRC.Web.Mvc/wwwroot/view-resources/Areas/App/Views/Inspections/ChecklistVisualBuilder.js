@@ -2283,7 +2283,7 @@
                 html += '<label class="custom-control-label" for="suggestion_' + i + '">' + escapeHtml(s.question) + '</label>';
                 html += '</div>';
                 html += '<div class="suggestion-meta">';
-                html += '<span class="badge badge-secondary">' + (s.responseType || 'yesnona') + '</span>';
+                html += '<span class="badge1 badge-secondary">' + (s.responseType || 'yesnona') + '</span>';
                 if (s.rationale) {
                     html += '<small class="text-muted d-block mt-1"><i class="fas fa-info-circle mr-1"></i>' + escapeHtml(s.rationale) + '</small>';
                 }

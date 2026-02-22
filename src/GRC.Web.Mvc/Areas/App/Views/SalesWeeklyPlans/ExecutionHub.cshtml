@@ -1,0 +1,347 @@
+@using GRC.Web.Areas.App.Startup
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.SalesExecutionHub;
+}
+@section Styles
+{
+    <link rel="stylesheet" href="~/lib/leaflet/leaflet.css" />
+    <link rel="stylesheet" href="~/lib/leaflet/leaflet-routing-machine.css" />
+}
+@section Scripts
+{
+    <script src="~/lib/leaflet/leaflet.js"></script>
+    <script src="~/lib/leaflet/leaflet-routing-machine.min.js"></script>
+    <script abp-src="/view-resources/Areas/App/Views/SalesWeeklyPlans/ExecutionHub.js" asp-append-version="true"></script>
+}
+<style>
+    .div-wrapper {
+        background: white;
+        overflow: hidden;
+        margin-bottom: 30px;
+    }
+    .div-content {
+        padding: 10px 0px;
+    }
+
+    /* ── Week Navigation ── */
+    .week-nav-section {
+        background: white;
+        padding: 15px 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        margin-bottom: 20px;
+    }
+    .week-nav-btn {
+        border: 1px solid #dee2e6;
+        background: white;
+        padding: 6px 14px;
+        border-radius: 6px;
+        font-size: 13px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .week-nav-btn:hover { background: #f8f6ff; border-color: #341F97; color: #341F97; }
+
+    /* ── Daily Execution ── */
+    .execution-header { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 15px; }
+    .execution-day-btn { border: 1px solid #dee2e6; background: white; padding: 8px 16px; border-radius: 6px; font-size: 12px; cursor: pointer; transition: all 0.2s; margin-left: 4px; }
+    .execution-day-btn:hover { background: #f8f6ff; border-color: #341F97; }
+    .execution-day-btn.active { background: #341F97; color: white; border-color: #341F97; }
+    .execution-day-btn.has-visits::after { content: ''; width: 6px; height: 6px; background: #341F97; border-radius: 50%; display: block; margin: 4px auto 0; }
+    .execution-day-btn.active.has-visits::after { background: white; }
+    .execution-checklist { background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); overflow: hidden; }
+    .execution-item { display: flex; align-items: center; padding: 15px 20px; border-bottom: 1px solid #f0f0f0; transition: background 0.2s; }
+    .execution-item:hover { background: #f8f9fa; }
+    .execution-item.completed { background: #f0fff4; }
+    .execution-item .exec-status { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 15px; flex-shrink: 0; }
+    .execution-item .exec-status.pending { background: #fff3cd; color: #856404; }
+    .execution-item .exec-status.done { background: #d4edda; color: #155724; }
+    .execution-item .exec-info { flex: 1; }
+    .execution-item .exec-company { font-weight: 700; color: #333; font-size: 14px; }
+    .execution-item .exec-detail { font-size: 12px; color: #6c757d; }
+    .execution-item .exec-actions { flex-shrink: 0; }
+    .execution-empty { text-align: center; padding: 40px 20px; color: #adb5bd; }
+    .execution-empty i { font-size: 48px; display: block; margin-bottom: 10px; }
+
+    /* ── Route Optimizer Panel ── */
+    .route-optimizer-panel {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        margin-top: 20px;
+        overflow: hidden;
+        display: none;
+    }
+    .route-optimizer-panel.active { display: block; }
+    .route-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 15px 20px;
+        background: linear-gradient(135deg, #341F97, #5D34D6);
+        color: white;
+    }
+    .route-header h5 { margin: 0; font-weight: 700; font-size: 15px; }
+    .route-header .btn { color: white; border: 1px solid rgba(255,255,255,0.3); font-size: 12px; }
+    .route-header .btn:hover { background: rgba(255,255,255,0.15); }
+    .route-body { display: flex; gap: 0; }
+    .route-map-section { flex: 1; min-height: 400px; position: relative; }
+    #routeMap { width: 100%; height: 100%; min-height: 400px; }
+    .route-details-section {
+        width: 320px;
+        min-width: 320px;
+        border-left: 1px solid #e9ecef;
+        display: flex;
+        flex-direction: column;
+    }
+    .route-inputs {
+        padding: 15px;
+        border-bottom: 1px solid #e9ecef;
+        background: #f8f9fa;
+    }
+    .route-inputs label { font-size: 11px; font-weight: 700; color: #555; text-transform: uppercase; margin-bottom: 4px; }
+    .route-inputs .form-control { font-size: 13px; padding: 6px 10px; }
+    .route-stops-list { flex: 1; overflow-y: auto; padding: 0; }
+    .route-stop-item {
+        display: flex;
+        align-items: center;
+        padding: 10px 15px;
+        border-bottom: 1px solid #f0f0f0;
+        font-size: 12px;
+    }
+    .route-stop-item:hover { background: #f8f6ff; }
+    .route-stop-number {
+        width: 24px; height: 24px; border-radius: 50%;
+        background: #341F97; color: white;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 11px; font-weight: 700; margin-right: 10px; flex-shrink: 0;
+    }
+    .route-stop-number.start { background: #28a745; }
+    .route-stop-number.end { background: #dc3545; }
+    .route-stop-info { flex: 1; }
+    .route-stop-info .stop-name { font-weight: 600; color: #333; }
+    .route-stop-info .stop-detail { font-size: 11px; color: #888; }
+    .route-stop-distance { text-align: right; font-size: 11px; color: #6c757d; }
+    .route-summary {
+        padding: 12px 15px;
+        background: #f0ebff;
+        border-top: 2px solid #341F97;
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+        font-weight: 600;
+    }
+    .route-summary .summary-item { color: #341F97; }
+    .route-actions {
+        padding: 12px 15px;
+        border-top: 1px solid #e9ecef;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+    .route-actions .btn { font-size: 12px; flex: 1; min-width: 0; }
+    .btn-whatsapp { background: #25D366; border-color: #25D366; color: white; }
+    .btn-whatsapp:hover { background: #1EBE57; color: white; }
+    .btn-email { background: #0078D4; border-color: #0078D4; color: white; }
+    .btn-email:hover { background: #006ABC; color: white; }
+    .btn-gmaps { background: #EA4335; border-color: #EA4335; color: white; }
+    .btn-gmaps:hover { background: #D33426; color: white; }
+    .route-loading {
+        display: flex; align-items: center; justify-content: center;
+        height: 100%; min-height: 400px; color: #6c757d;
+    }
+    .autocomplete-results {
+        position: absolute; top: 100%; left: 0; right: 0; z-index: 1050;
+        background: white; border: 1px solid #dee2e6; border-top: none;
+        border-radius: 0 0 6px 6px; max-height: 200px; overflow-y: auto;
+        display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .autocomplete-results .ac-item {
+        padding: 8px 12px; cursor: pointer; font-size: 12px;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    .autocomplete-results .ac-item:hover { background: #f0f3ff; }
+    .autocomplete-results .ac-item:last-child { border-bottom: none; }
+
+    @@media (max-width: 992px) {
+        .route-body { flex-direction: column; }
+        .route-details-section { width: 100%; min-width: unset; border-left: none; border-top: 1px solid #e9ecef; }
+        .route-map-section { min-height: 300px; }
+    }
+</style>
+
+<div class="kt-content kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
+
+    <!-- Page Header -->
+    <div class="div-wrapper">
+        <div class="d-flex flex-wrap">
+            <div class="div-left flex-grow-2 div-content" style="flex-basis: 400px;">
+                <h1 class="subheader-title">
+                    @L("ExecutionHub")
+                </h1>
+                <span class="kt-subheader__separator kt-subheader__separator--v"></span>
+                <p class="kt-subheader__desc">
+                    @L("DailyExecution")
+                </p>
+            </div>
+            <div class="div-right flex-grow-1 div-content" style="flex-basis: 200px; text-align: right;">
+            </div>
+        </div>
+    </div>
+
+    <!-- Plans List Section -->
+    <div id="plansListSection">
+        <div class="kt-portlet kt-portlet--mobile">
+            <div class="kt-portlet__body">
+                <div class="row align-items-center">
+                    <div class="col-lg-12">
+                        <table id="plansTable" class="table m-0 table-sm table-striped table-light table-bordered table-hover w-100 table-responsive-sm table-responsive-ms table-responsive-lg table-responsive-xl">
+                            <thead>
+                                <tr>
+                                    <th>@L("PlanName")</th>
+                                    <th>@L("WeekStartDate")</th>
+                                    <th>@L("TeamUser")</th>
+                                    <th>@L("Visits")</th>
+                                    <th>@L("Status")</th>
+                                    <th>@L("Actions")</th>
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Execution Section (hidden by default, shown when Execute/View is clicked) -->
+    <div id="executionSection" style="display:none;">
+        <div class="mb-3 d-flex align-items-center">
+            <button class="btn btn-outline-secondary btn-sm" id="backToPlansBtn">
+                <i class="fa fa-arrow-left mr-1"></i> @L("BackToPlans")
+            </button>
+            <span id="executingPlanLabel" class="ml-3 font-weight-bold" style="color:#341F97; font-size:15px;"></span>
+        </div>
+
+        <!-- Week Navigation (hidden in execution mode) -->
+        <div class="week-nav-section" style="display:none;">
+            <div class="d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center">
+                    <button class="week-nav-btn mr-2" id="prevWeekBtn" title="@L("PreviousWeek")">
+                        <i class="fa fa-chevron-left"></i>
+                    </button>
+                    <input type="text" id="weekStartDatePicker" class="form-control" style="width:140px; text-align:center;" readonly />
+                    <button class="week-nav-btn ml-2" id="nextWeekBtn" title="@L("NextWeek")">
+                        <i class="fa fa-chevron-right"></i>
+                    </button>
+                </div>
+                <div>
+                    <span id="weekRangeLabel" style="font-weight:600; color:#555;"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Daily Execution Section -->
+        <div class="execution-header">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <h5 class="mb-0" style="color:#341F97; font-weight:700;">
+                    <i class="fa fa-clipboard-check mr-2"></i>
+                    <span id="executionDayLabel">@L("DailyExecution")</span>
+                </h5>
+                <div class="d-flex align-items-center">
+                    <div id="executionDayButtons" class="btn-group mr-3">
+                        <!-- JS renders 7 day buttons -->
+                    </div>
+                    <button class="btn btn-sm btn-outline-primary" id="addUnplannedVisitBtn" title="@L("AddUnplannedVisit")">
+                        <i class="fa fa-plus mr-1"></i> @L("AddUnplannedVisit")
+                    </button>
+                </div>
+            </div>
+            <!-- Progress Bar -->
+            <div class="progress mb-0" style="height:24px; border-radius:12px;">
+                <div class="progress-bar bg-success" id="executionProgress"
+                     role="progressbar" style="width:0%; border-radius:12px; font-size:12px; font-weight:600;">
+                    <span id="executionProgressText">0/0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Visit Checklist -->
+        <div class="execution-checklist" id="executionChecklist">
+            <div class="execution-empty">
+                <i class="fa fa-calendar-day"></i>
+                @L("NoVisitsPlanned")
+            </div>
+        </div>
+
+        <!-- Route Optimizer Panel -->
+        <div class="route-optimizer-panel" id="routeOptimizerPanel">
+        <div class="route-header">
+            <h5><i class="fa fa-route mr-2"></i>@L("RouteOptimizer") — <span id="routeDayLabel"></span></h5>
+            <div>
+                <button class="btn btn-sm mr-2" id="reOptimizeBtn" title="@L("ReOptimizeRoute")">
+                    <i class="fa fa-sync-alt mr-1"></i> @L("ReOptimize")
+                </button>
+                <button class="btn btn-sm" id="closeRoutePanel">
+                    <i class="fa fa-times"></i>
+                </button>
+            </div>
+        </div>
+        <div class="route-body">
+            <div class="route-map-section">
+                <div id="routeMap"></div>
+                <div class="route-loading" id="routeLoading" style="display:none;">
+                    <div class="text-center">
+                        <i class="fa fa-spinner fa-spin fa-2x mb-2"></i>
+                        <div>@L("OptimizingRoute")...</div>
+                    </div>
+                </div>
+            </div>
+            <div class="route-details-section">
+                <div class="route-inputs">
+                    <div class="form-group mb-2" style="position:relative;">
+                        <label>@L("StartPoint")
+                            <a href="javascript:;" id="btnDetectLocation" title="@L("DetectMyLocation")" style="font-size:11px;margin-left:6px;">
+                                <i class="fa fa-crosshairs"></i> @L("DetectMyLocation")
+                            </a>
+                        </label>
+                        <input type="text" class="form-control" id="routeStartPoint" placeholder="@L("EnterStartAddress")" value="" autocomplete="off" />
+                        <div class="autocomplete-results" id="startPointResults"></div>
+                    </div>
+                    <div class="form-group mb-2" style="position:relative;">
+                        <label>@L("EndPoint")</label>
+                        <input type="text" class="form-control" id="routeEndPoint" placeholder="@L("EnterEndAddress")" value="" autocomplete="off" />
+                        <div class="autocomplete-results" id="endPointResults"></div>
+                        <div class="form-check mt-1">
+                            <input class="form-check-input" type="checkbox" id="returnToStart" checked />
+                            <label class="form-check-label" for="returnToStart" style="font-size:11px;">@L("ReturnToStartPoint")</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="route-stops-list" id="routeStopsList">
+                    <div class="text-center text-muted p-4" style="font-size:13px;">
+                        @L("ClickOptimizeToSeeRoute")
+                    </div>
+                </div>
+                <div class="route-summary" id="routeSummary" style="display:none;">
+                    <span class="summary-item"><i class="fa fa-road mr-1"></i><span id="totalDistance">0</span> km</span>
+                    <span class="summary-item"><i class="fa fa-clock mr-1"></i><span id="totalDuration">0</span> min</span>
+                    <span class="summary-item"><i class="fa fa-building mr-1"></i><span id="totalStops">0</span> @L("Stops")</span>
+                </div>
+                <div class="route-actions" id="routeActions" style="display:none;">
+                    <button class="btn btn-sm btn-whatsapp" id="shareWhatsApp" title="@L("ShareViaWhatsApp")">
+                        <i class="fab fa-whatsapp mr-1"></i> WhatsApp
+                    </button>
+                    <button class="btn btn-sm btn-email" id="shareEmail" title="@L("ShareViaEmail")">
+                        <i class="fa fa-envelope mr-1"></i> Email
+                    </button>
+                    <button class="btn btn-sm btn-gmaps" id="openGoogleMaps" title="@L("OpenInGoogleMaps")">
+                        <i class="fa fa-map mr-1"></i> Google Maps
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    </div><!-- /executionSection -->
+
+</div>

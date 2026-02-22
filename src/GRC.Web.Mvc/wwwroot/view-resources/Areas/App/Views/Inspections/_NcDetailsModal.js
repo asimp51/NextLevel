@@ -345,9 +345,9 @@
         // Helper: Get status badge
         function getStatusBadge(status) {
             switch (status) {
-                case 1: return '<span class="badge badge-warning">' + app.localize('Pending') + '</span>';
-                case 2: return '<span class="badge badge-success">' + app.localize('Accepted') + '</span>';
-                case 3: return '<span class="badge badge-danger">' + app.localize('Rejected') + '</span>';
+                case 1: return '<span class="badge1 badge-warning">' + app.localize('Pending') + '</span>';
+                case 2: return '<span class="badge1 badge-success">' + app.localize('Accepted') + '</span>';
+                case 3: return '<span class="badge1 badge-danger">' + app.localize('Rejected') + '</span>';
                 default: return '';
             }
         }

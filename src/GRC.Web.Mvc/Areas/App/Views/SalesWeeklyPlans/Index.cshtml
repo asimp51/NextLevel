@@ -389,6 +389,43 @@
         height: 100%; min-height: 400px; color: #6c757d;
     }
 
+    /* ── Collapsible Panels ── */
+    .panel-collapse-header {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        margin-bottom: 10px;
+        overflow: hidden;
+    }
+    .panel-collapse-header .panel-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 20px;
+        cursor: pointer;
+        user-select: none;
+        transition: background 0.2s;
+    }
+    .panel-collapse-header .panel-toggle:hover {
+        background: #f8f6ff;
+    }
+    .panel-collapse-header .panel-toggle h6 {
+        margin: 0;
+        font-weight: 700;
+        color: #341F97;
+        font-size: 14px;
+    }
+    .panel-collapse-header .panel-toggle .toggle-icon {
+        transition: transform 0.3s;
+        color: #341F97;
+    }
+    .panel-collapse-header .panel-toggle.collapsed .toggle-icon {
+        transform: rotate(-90deg);
+    }
+    .panel-collapse-header .panel-body {
+        padding: 0 20px 15px;
+    }
+
     /* ── Daily Execution ── */
     .execution-header { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 15px; }
     .execution-day-btn { border: 1px solid #dee2e6; background: white; padding: 8px 16px; border-radius: 6px; font-size: 12px; cursor: pointer; transition: all 0.2s; margin-left: 4px; }
@@ -440,88 +477,98 @@
         </div>
     </div>
 
-    <!-- Plan Name & Saved Plans -->
-    <div class="plan-header-section">
-        <div class="row align-items-end">
-            <div class="col-md-3">
-                <div class="form-group mb-0">
-                    <label class="font-weight-bold" for="planName">@L("PlanName")</label>
-                    <input type="text" id="planName" class="form-control" placeholder="@L("EnterPlanName")" />
-                </div>
-            </div>
-            <div class="col-md-2">
-                <div class="form-group mb-0">
-                    <label class="font-weight-bold" for="weekStartDatePicker">@L("WeekStartDate")</label>
-                    <input type="text" id="weekStartDatePicker" class="form-control" placeholder="@L("SelectDate")" readonly />
-                </div>
-            </div>
-            <div class="col-md-3">
-                <div class="form-group mb-0">
-                    <label class="font-weight-bold" for="savedPlansDropdown">@L("LoadSavedPlan")</label>
-                    <select id="savedPlansDropdown" class="form-control">
-                        <option value="">@L("SelectSavedPlan")</option>
-                    </select>
-                </div>
-            </div>
-            <div class="col-md-4 d-flex align-items-end">
-                <button class="btn btn-outline-primary btn-sm" id="loadPlanBtn">
-                    <i class="fa fa-folder-open mr-1"></i> @L("LoadPlan")
-                </button>
-                <button class="btn btn-outline-secondary btn-sm ml-2" id="newPlanBtn">
-                    <i class="fa fa-plus mr-1"></i> @L("NewPlan")
-                </button>
-            </div>
+    <!-- Panel 1: Plan Info (Collapsible) -->
+    <div class="panel-collapse-header">
+        <div class="panel-toggle" data-toggle="collapse" data-target="#planInfoBody">
+            <h6><i class="fa fa-info-circle mr-2"></i>@L("PlanInfo")</h6>
+            <i class="fa fa-chevron-down toggle-icon"></i>
         </div>
-    </div>
-
-    <!-- Filter Section -->
-    <div class="filter-section">
-        <div class="row">
-            <!-- Radio Buttons -->
-            <div class="col-md-12 mb-3">
-                <label class="form-label font-weight-bold">@L("PlanBy")</label>
-                <div class="plan-radio-group frame-wrap d-flex flex-wrap">
-                    <div class="custom-control custom-radio custom-control-inline">
-                        <input class="custom-control-input" type="radio" name="planByRadio" id="planBySalesPerson" value="person" checked />
-                        <label class="custom-control-label" for="planBySalesPerson">@L("PlanBySalesPerson")</label>
+        <div class="collapse show" id="planInfoBody">
+            <div class="panel-body">
+                <div class="row align-items-end">
+                    <div class="col-md-3">
+                        <div class="form-group mb-0">
+                            <label class="font-weight-bold" for="planName">@L("PlanName")</label>
+                            <input type="text" id="planName" class="form-control" placeholder="@L("EnterPlanName")" />
+                        </div>
                     </div>
-                    <div class="custom-control custom-radio custom-control-inline">
-                        <input class="custom-control-input" type="radio" name="planByRadio" id="planBySalesTeam" value="team" />
-                        <label class="custom-control-label" for="planBySalesTeam">@L("PlanBySalesTeam")</label>
+                    <div class="col-md-2">
+                        <div class="form-group mb-0">
+                            <label class="font-weight-bold" for="weekStartDatePicker">@L("WeekStartDate")</label>
+                            <input type="text" id="weekStartDatePicker" class="form-control" placeholder="@L("SelectDate")" readonly />
+                        </div>
                     </div>
-                    <div class="custom-control custom-radio custom-control-inline">
-                        <input class="custom-control-input" type="radio" name="planByRadio" id="planByArea" value="area" />
-                        <label class="custom-control-label" for="planByArea">@L("PlanByArea")</label>
+                    <div class="col-md-3" style="display:none;">
+                        <div class="form-group mb-0">
+                            <label class="font-weight-bold" for="savedPlansDropdown">@L("LoadSavedPlan")</label>
+                            <select id="savedPlansDropdown" class="form-control">
+                                <option value="">@L("SelectSavedPlan")</option>
+                            </select>
+                        </div>
                     </div>
-                    <div class="custom-control custom-radio custom-control-inline">
-                        <input class="custom-control-input" type="radio" name="planByRadio" id="planByBusinessSector" value="sector" />
-                        <label class="custom-control-label" for="planByBusinessSector">@L("PlanByBusinessSector")</label>
+                    <div class="col-md-4 d-flex align-items-end">
+                        <button class="btn btn-outline-primary btn-sm" id="loadPlanBtn" style="display:none;">
+                            <i class="fa fa-folder-open mr-1"></i> @L("LoadPlan")
+                        </button>
+                        <button class="btn btn-outline-secondary btn-sm ml-2" id="newPlanBtn">
+                            <i class="fa fa-plus mr-1"></i> @L("NewPlan")
+                        </button>
                     </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Cascading Dropdowns (order changes per mode) -->
-        <div class="cascading-section">
-            <div class="row" id="filterDropdownsRow">
-                <!-- Column 1: Primary filter -->
-                <div class="col-md-3" id="filterCol1">
-                    <!-- JS fills: User / Team / Areas / Sectors depending on mode -->
-                </div>
-                <!-- Column 2: Secondary filter -->
-                <div class="col-md-3" id="filterCol2">
-                    <!-- JS fills: Areas / Sectors -->
-                </div>
-                <!-- Column 3: Tertiary (User/Team radio for Area/Sector modes) -->
-                <div class="col-md-3" id="filterCol3">
-                    <!-- JS fills: User or Team picker for area/sector modes -->
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Tab Navigation -->
-    <ul class="nav nav-tabs mb-0" id="weeklyPlanTabs" style="background:white; padding:10px 20px 0; border-radius:8px 8px 0 0; box-shadow:0 2px 8px rgba(0,0,0,0.08);">
+    <!-- Panel 2: Filters (Collapsible) -->
+    <div class="panel-collapse-header">
+        <div class="panel-toggle" data-toggle="collapse" data-target="#filtersBody">
+            <h6><i class="fa fa-filter mr-2"></i>@L("Filters")</h6>
+            <i class="fa fa-chevron-down toggle-icon"></i>
+        </div>
+        <div class="collapse show" id="filtersBody">
+            <div class="panel-body">
+                <!-- Row 1: Radio Buttons -->
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        <label class="form-label font-weight-bold">@L("PlanBy")</label>
+                        <div class="plan-radio-group frame-wrap d-flex flex-wrap">
+                            <div class="custom-control custom-radio custom-control-inline">
+                                <input class="custom-control-input" type="radio" name="planByRadio" id="planBySalesPerson" value="person" checked />
+                                <label class="custom-control-label" for="planBySalesPerson">@L("PlanBySalesPerson")</label>
+                            </div>
+                            <div class="custom-control custom-radio custom-control-inline">
+                                <input class="custom-control-input" type="radio" name="planByRadio" id="planBySalesTeam" value="team" />
+                                <label class="custom-control-label" for="planBySalesTeam">@L("PlanBySalesTeam")</label>
+                            </div>
+                            <div class="custom-control custom-radio custom-control-inline">
+                                <input class="custom-control-input" type="radio" name="planByRadio" id="planByArea" value="area" />
+                                <label class="custom-control-label" for="planByArea">@L("PlanByArea")</label>
+                            </div>
+                            <div class="custom-control custom-radio custom-control-inline">
+                                <input class="custom-control-input" type="radio" name="planByRadio" id="planByBusinessSector" value="sector" />
+                                <label class="custom-control-label" for="planByBusinessSector">@L("PlanByBusinessSector")</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Row 2: Cascading Dropdowns -->
+                <div class="row" id="filterDropdownsRow">
+                    <div class="col-md-4" id="filterCol1">
+                        <!-- JS fills: User / Team / Areas / Sectors depending on mode -->
+                    </div>
+                    <div class="col-md-4" id="filterCol2">
+                        <!-- JS fills: Areas / Sectors -->
+                    </div>
+                    <div class="col-md-4" id="filterCol3">
+                        <!-- JS fills: User or Team picker for area/sector modes -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab Navigation (hidden - Execution Hub is now a separate page) -->
+    <ul class="nav nav-tabs mb-0" id="weeklyPlanTabs" style="display:none; background:white; padding:10px 20px 0; border-radius:8px 8px 0 0; box-shadow:0 2px 8px rgba(0,0,0,0.08);">
         <li class="nav-item">
             <a class="nav-link active" data-toggle="tab" href="#planningTab">
                 <i class="fa fa-calendar-alt mr-1"></i> @L("WeeklyPlanning")
@@ -533,6 +580,15 @@
             </a>
         </li>
     </ul>
+
+    <!-- Panel 3: Planning Grid (Collapsible) -->
+    <div class="panel-collapse-header">
+        <div class="panel-toggle" data-toggle="collapse" data-target="#planningGridBody">
+            <h6><i class="fa fa-calendar-alt mr-2"></i>@L("WeeklyPlanning")</h6>
+            <i class="fa fa-chevron-down toggle-icon"></i>
+        </div>
+        <div class="collapse show" id="planningGridBody">
+            <div class="panel-body" style="padding:0;">
 
     <div class="tab-content">
         <!-- Tab 1: Weekly Planning -->
@@ -579,8 +635,8 @@
         </div>
     </div>
 
-    <!-- Route Optimizer Panel -->
-    <div class="route-optimizer-panel" id="routeOptimizerPanel">
+    <!-- Route Optimizer Panel (hidden - moved to Execution Hub) -->
+    <div class="route-optimizer-panel" id="routeOptimizerPanel" style="display:none !important">
         <div class="route-header">
             <h5><i class="fa fa-route mr-2"></i>@L("RouteOptimizer") — <span id="routeDayLabel"></span></h5>
             <div>
@@ -645,7 +701,8 @@
         </div><!-- /planningTab -->
 
         <!-- Tab 2: Daily Execution -->
-        <div class="tab-pane fade" id="executionTab">
+        <!-- Daily Execution tab (hidden - moved to Execution Hub) -->
+        <div class="tab-pane fade" id="executionTab" style="display:none">
             <!-- Day Selector Buttons -->
             <div class="execution-header">
                 <div class="d-flex align-items-center justify-content-between mb-3">
@@ -681,6 +738,10 @@
         </div><!-- /executionTab -->
 
     </div><!-- /tab-content -->
+
+            </div><!-- /panel-body -->
+        </div><!-- /collapse planningGridBody -->
+    </div><!-- /Panel 3 -->
 
     <!-- Hidden dropdown templates (JS moves these into filterCol1/2/3) -->
     <div style="display:none;" id="filterTemplates">

@@ -9260,11 +9260,38 @@
 			  <text name="PleaseSelectAPlan">يرجى اختيار خطة أولاً</text>
 			  <text name="Unnamed">بدون اسم</text>
 			  <text name="Visits">زيارات</text>
+			  <text name="PlanInfo">معلومات الخطة</text>
+			  <text name="Filters">التصفية</text>
 			  <text name="WeeklyPlanning">التخطيط الأسبوعي</text>
 			  <text name="DailyExecution">التنفيذ اليومي</text>
+			  <text name="ExecutionHub">مركز التنفيذ</text>
 			  <text name="LogVisit">تسجيل الزيارة</text>
+			  <text name="LogNewVisit">تسجيل زيارة جديدة</text>
+			  <text name="VisitHistory">سجل الزيارات</text>
+			  <text name="NoChildVisits">لم يتم تسجيل زيارات إضافية بعد</text>
+			  <text name="AddNewNote">إضافة ملاحظة جديدة</text>
+			  <text name="SalesPerson">مندوب المبيعات</text>
 			  <text name="NoVisitsPlanned">لا توجد زيارات مخططة لهذا اليوم</text>
+			  <text name="NoVisitFoundForEdit">لم يتم العثور على سجل زيارة للتعديل</text>
 			  <text name="AddUnplannedVisit">إضافة زيارة غير مخططة</text>
+			  <text name="BackToPlans">العودة إلى الخطط</text>
+			  <text name="Execute">تنفيذ</text>
+			  <text name="TeamUser">الفريق/المستخدم</text>
+			  <text name="TypeTaskAndPressEnter">اكتب المهمة واضغط إدخال</text>
+			  <text name="SaveVisitFirstToAddReminders">احفظ الزيارة أولاً لإضافة التذكيرات</text>
+			  <text name="NoRemindersYet">لا توجد تذكيرات بعد</text>
+			  <text name="TaskCompleted">اكتملت المهمة</text>
+			  <text name="PipelineStatus">حالة المسار</text>
+			  <text name="Lead">عميل محتمل</text>
+			  <text name="Qualified">مؤهل</text>
+			  <text name="Proposal">عرض</text>
+			  <text name="Negotiation">تفاوض</text>
+			  <text name="Won">تم الفوز</text>
+			  <text name="Lost">خسارة</text>
+			  <text name="Dormant">خامل</text>
+			  <text name="SelectPipelineStatus">اختر حالة المسار</text>
+			  <text name="PipelineFunnel">مسار المبيعات</text>
+			  <text name="AutoSuggested">مقترح تلقائياً</text>
 			  <text name="BusinessSectors">القطاعات التجارية</text>
 	          <text name="Objectivetitled">
 		         الهدف بعنوان <b>"{0}"</b> الذي كلفك به "{1}" متأخر الآن بمقدار "{2}" يوم. يرجى ملاحظة أن هذا كان هدف "{3}" بتاريخ استحقاق "{4}". لم يتم إكماله خلال المدة المحددة — يرجى مراجعته وإكماله في أقرب وقت ممكن. يرجى الإبلاغ عن أي مشكلة أو استفسار إلى مُكلِّف الهدف.
@@ -9350,7 +9377,7 @@
 
 		<text name="SalesVisits">زيارات المبيعات</text>
 		<text name="SalesVisit">زيارة مبيعات</text>
-		<text name="CreateNewSalesVisit">إنشاء زيارة مبيعات جديدة</text>
+		<text name="CreateNewSalesVisit">تسجيل تفاصيل الزيارة</text>
 		<text name="EditSalesVisit">تعديل زيارة المبيعات</text>
 		<text name="DeleteSalesVisit">حذف زيارة المبيعات</text>
 		<text name="SalesVisitDetails">تفاصيل زيارة المبيعات</text>
@@ -9867,7 +9894,6 @@
 		<text name="RAGStatus">حالة RAG</text>
 		<text name="GenerateReport">إنشاء تقرير</text>
 		<text name="ExportToPDF">تصدير إلى PDF</text>
-		<text name="ExportToExcel">تصدير إلى إكسل - Excel</text>
 		<text name="ExportToWord">تصدير إلى وورد - Word</text>
 		<text name="EmailReport">تقرير البريد الإلكتروني</text>
 		<text name="ReportPreview">معاينة التقرير</text>
@@ -10411,6 +10437,45 @@
 		<text name="AITipCreating">إنشاء أسئلة مخصصة لصناعتك...</text>
 		<text name="AITipStructuring">هيكلة أقسام قائمة التحقق...</text>
 		<text name="AITipCompliance">إضافة مراجع الامتثال...</text>
+		<text name="ZakiIsThinking">زكي يفكر...</text>
+		<text name="AnalyzingRiskData">جاري تحليل بيانات المخاطر...</text>
+		<text name="AIGeneratingCauses">جاري إنشاء الأسباب المحتملة...</text>
+		<text name="AIGeneratingConsequences">جاري إنشاء العواقب...</text>
+		<text name="AIGeneratingControls">جاري إنشاء الضوابط الحالية...</text>
+		<text name="AIGeneratingMitigations">جاري إنشاء استراتيجيات التخفيف...</text>
+		<text name="AIGeneratingPostMitigations">جاري إنشاء إجراءات ما بعد الحدث...</text>
+		<text name="AIGeneratingContingencyPlan">جاري إنشاء خطة الطوارئ...</text>
+		<text name="AITipRiskCauses">الذكاء الاصطناعي يحدد الأسباب المحتملة لهذه المخاطر...</text>
+		<text name="AITipRiskConsequences">الذكاء الاصطناعي يحلل العواقب المحتملة...</text>
+		<text name="AITipRiskControls">الذكاء الاصطناعي يقترح الضوابط الحالية...</text>
+		<text name="AITipRiskMitigations">الذكاء الاصطناعي يولد استراتيجيات التخفيف...</text>
+		<text name="AITipRiskPostMitigations">الذكاء الاصطناعي يولد إجراءات الاستجابة بعد الحدث...</text>
+		<text name="AITipRiskContingencyPlan">الذكاء الاصطناعي ينشئ خطة طوارئ...</text>
+		<text name="AIStreamingResponse">جاري استقبال استجابة الذكاء الاصطناعي...</text>
+		<text name="AIGeneratingActionPlan">جاري إنشاء خطة العمل...</text>
+		<text name="AITipActionPlan">الذكاء الاصطناعي يحلل مهمتك لإنشاء خطة عمل قابلة للتنفيذ...</text>
+		<text name="AIGeneratingObjectives">جاري إنشاء الأهداف...</text>
+		<text name="AITipObjective">الذكاء الاصطناعي يحلل استراتيجيتك لاقتراح أهداف...</text>
+		<text name="AIGeneratingSuggestions">جاري إنشاء الاقتراحات...</text>
+		<text name="AITipSuggestions">الذكاء الاصطناعي يولد اقتراحات استراتيجية...</text>
+		<text name="AIGeneratingKeyResults">جاري إنشاء النتائج الرئيسية...</text>
+		<text name="AITipKeyResults">الذكاء الاصطناعي يحلل هدفك لاقتراح نتائج رئيسية...</text>
+		<text name="AIGeneratingForm">جاري إنشاء هيكل النموذج...</text>
+		<text name="AITipFormBuilder">الذكاء الاصطناعي يحلل مدخلاتك لإنشاء نموذج...</text>
+		<text name="AIAnalyzingDocument">جاري تحليل المستند...</text>
+		<text name="AIGeneratingMinutes">جاري تحسين محاضر الاجتماع...</text>
+		<text name="AITipMinutes">الذكاء الاصطناعي يحسن ملاحظات اجتماعك...</text>
+		<text name="AIGeneratingStatement">جاري إنشاء بيان عدم المطابقة...</text>
+		<text name="AITipAuditFinding">الذكاء الاصطناعي يحلل ملاحظات التدقيق لإنشاء بيان شامل لعدم المطابقة...</text>
+		<text name="AIGeneratingAnalysis">جاري إنشاء تحليل السياق...</text>
+		<text name="AITipContextAnalysis">الذكاء الاصطناعي يحلل سياق مؤسستك...</text>
+		<text name="AITipCorrectiveAction">الذكاء الاصطناعي يحلل عدم المطابقة لاقتراح الأسباب المحتملة...</text>
+		<text name="AIGeneratingContent">جاري إنشاء محتوى المستند...</text>
+		<text name="AITipDocument">الذكاء الاصطناعي ينشئ محتوى المستند بناءً على مدخلاتك...</text>
+		<text name="AIGeneratingIncidentReport">جاري تحسين تقرير الحادث...</text>
+		<text name="AITipIncident">الذكاء الاصطناعي يحسن وصف الحادث...</text>
+		<text name="AIGeneratingHazards">جاري إنشاء اقتراحات المخاطر...</text>
+		<text name="AITipHazards">الذكاء الاصطناعي يحلل النشاط لتحديد المخاطر المحتملة...</text>
 		<text name="AITipOptimizing">تحسين تدفق الأسئلة...</text>
 		<text name="AITipFinalizing">إنهاء هيكل قائمة التحقق...</text>
 		<text name="AITipAlmostThere">أوشكنا على الانتهاء...</text>
@@ -10502,6 +10567,37 @@
 		<text name="Permanent">دائم</text>
 		<text name="Temporary">مؤقت</text>
 		<text name="ExpectedDuration">المدة المتوقعة</text>
+
+		<!-- Sales Visit Actions -->
+		<text name="SendCompanyProductInfo">إرسال معلومات الشركة/المنتج</text>
+		<text name="SendProposal">إرسال عرض</text>
+		<text name="SendQuotation">إرسال عرض سعر</text>
+		<text name="ScheduleDemo">جدولة عرض تجريبي</text>
+		<text name="OtherTaskDescription">وصف مهمة أخرى</text>
+		<text name="MyPendingActions">إجراءاتي المعلقة</text>
+		<text name="Upcoming">قادم</text>
+		<text name="ActionCompleted">تم إكمال الإجراء</text>
+		<text name="NoActionsRightNow">لا توجد إجراءات حالياً</text>
+		<text name="Call">اتصال</text>
+		<text name="Visit">زيارة</text>
+		<text name="FollowUpDue">متابعة مستحقة</text>
+		<text name="AddFollowUp">إضافة متابعة</text>
+
+		<!-- Sales Excel Import/Export -->
+		<text name="ExportToExcel">تصدير إلى إكسل</text>
+		<text name="ExportAllSalesData">تصدير جميع بيانات المبيعات</text>
+		<text name="ImportSuccessCount">تم استيراد {0} سجل بنجاح</text>
+		<text name="ImportErrors">أخطاء الاستيراد</text>
+		<text name="SelectFileToImport">اختر ملف للاستيراد</text>
+		<text name="ImportingData">جاري استيراد البيانات...</text>
+
+		<text name="RouteOptimizedNotification">إشعار تحسين المسار</text>
+		<text name="RouteOptimizedByUser">تم تحسين المسار بواسطة {0}</text>
+		<text name="ViewRouteInGoogleMaps">عرض المسار في خرائط جوجل</text>
+
+		<text name="DetectMyLocation">تحديد موقعي</text>
+		<text name="LocationDetected">تم تحديد الموقع بنجاح</text>
+		<text name="LocationDetectionFailed">تعذر تحديد الموقع. يرجى إدخال العنوان يدويًا.</text>
 
 	</texts>
 </localizationDictionary>

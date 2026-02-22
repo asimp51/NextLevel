@@ -579,14 +579,26 @@
                                 null, // getResultCallback
                                 function (modal) { // onShownCallback - this runs AFTER modal is fully opened
 
+                                    // Show AI overlay animation
+                                    if (typeof ObjAPAI !== 'undefined' && ObjAPAI.show) {
+                                        ObjAPAI.show();
+                                    }
 
                                                  var source = new EventSource(abp.appPath + "App/Objectives/GetActionPlan?Task=" + encodeURIComponent(MasterId));
 
                             source.onmessage = function (event) {
-                                debugger;
                                 var eventList = document.getElementById("actionplan");
 
+                                // Track chunk for AI overlay
+                                if (typeof ObjAPAI !== 'undefined' && ObjAPAI.onChunk) {
+                                    ObjAPAI.onChunk(event.data);
+                                }
+
                                 if (event.data === "stopC" || event.data === 'stopC') {
+                                    // Hide AI overlay
+                                    if (typeof ObjAPAI !== 'undefined' && ObjAPAI.hide) {
+                                        ObjAPAI.hide();
+                                    }
                                     source.close(); // stop retry
                                     return;
                                 }
@@ -610,7 +622,7 @@
                                     newElement = document.createElement("label");
                                     newElement.setAttribute("for", "default" + event.data);
                                     newElement.classList.add('custom-control-label');
-                                    div.appendChild(newElement); // Moved this line here
+                                    div.appendChild(newElement);
                                 }
                                 else {
                                     if (!$.isNumeric(event.data) && event.data !== "." && event.data !== ' "') {
@@ -622,6 +634,9 @@
                             };
 
                             source.onerror = function() {
+                                if (typeof ObjAPAI !== 'undefined' && ObjAPAI.hide) {
+                                    ObjAPAI.hide();
+                                }
                                 source.close();
                             };
                                 }

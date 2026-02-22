@@ -33,5 +33,12 @@ namespace GRC.SalesVisitManager
         [ForeignKey("SalesCompanyId")]
         public SalesCompany SalesCompanyFk { get; set; }
 
+        public virtual int? ParentId { get; set; }
+
+        [ForeignKey("ParentId")]
+        public SalesVisit ParentFk { get; set; }
+
+        public virtual string ActionsJson { get; set; }
+
     }
 }

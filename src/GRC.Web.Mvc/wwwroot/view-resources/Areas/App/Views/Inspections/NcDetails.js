@@ -155,7 +155,7 @@
             html += '<div class="chat-meta">';
             html += msg.userName + ' - ' + formattedDate;
             if (isExternal) {
-                html += ' <span class="badge badge-success ml-1">' + app.localize('External') + '</span>';
+                html += ' <span class="badge1 badge-success ml-1">' + app.localize('External') + '</span>';
             }
             // Show delete button for own messages
             if (isOwnMessage) {
@@ -324,7 +324,7 @@
             html += '<div class="file-name">' + escapeHtml(file.fileName) + '</div>';
             html += '<div class="file-meta">' + app.localize('UploadedBy') + ' ' + file.uploadedBy;
             if (file.isExternal) {
-                html += ' <span class="badge badge-success">' + app.localize('External') + '</span>';
+                html += ' <span class="badge1 badge-success">' + app.localize('External') + '</span>';
             }
             html += ' - ' + moment(file.uploadedAt).format('MMM DD, YYYY') + '</div>';
             html += '</div>';
@@ -509,7 +509,7 @@
                 html += ' - ' + moment(rc.submittedAt).format('MMM DD, YYYY HH:mm');
             }
             if (rc.isExternalSubmission) {
-                html += ' <span class="badge badge-info ml-1">' + app.localize('External') + '</span>';
+                html += ' <span class="badge1 badge-info ml-1">' + app.localize('External') + '</span>';
             }
             html += '</div>';
         }
@@ -625,7 +625,7 @@
                 html += '<div class="timeline-user text-muted small">';
                 html += '<i class="fas fa-user mr-1"></i> ' + entry.userName;
                 if (entry.isExternal) {
-                    html += ' <span class="badge badge-success ml-1">' + app.localize('External') + '</span>';
+                    html += ' <span class="badge1 badge-success ml-1">' + app.localize('External') + '</span>';
                 }
                 html += '</div>';
             }

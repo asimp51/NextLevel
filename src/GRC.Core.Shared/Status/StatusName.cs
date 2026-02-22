@@ -101,6 +101,7 @@ namespace GRC.Status
         MOC = 13,
         FormBuilder = 14,
             BCPlan = 15,
+            SalesVisit = 16,
 
 
 

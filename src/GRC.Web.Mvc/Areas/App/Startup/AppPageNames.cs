@@ -24,6 +24,7 @@
             public const string SalesTeams = "SalesVisitManager.SalesTeams";
             public const string SalesCompanies = "SalesVisitManager.SalesCompanies";
             public const string SalesWeeklyPlans = "SalesVisitManager.SalesWeeklyPlans";
+            public const string SalesExecutionHub = "SalesVisitManager.ExecutionHub";
             public const string SalesAreas = "SalesVisitManager.SalesAreas";
             public const string SalesServices = "SalesVisitManager.SalesServices";
             public const string SalesCompanyTypes = "SalesVisitManager.SalesCompanyTypes";

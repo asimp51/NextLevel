@@ -14,6 +14,7 @@ namespace GRC.SalesVisitManager.Dtos
         public List<RecentVisitDto> RecentVisits { get; set; }
         public List<AiSuggestionDto> Suggestions { get; set; }
         public List<VisitLocationDto> VisitLocations { get; set; }
+        public List<PipelineStatusSummaryDto> PipelineSummary { get; set; }
     }
 
     public class OutcomeDistributionDto
@@ -62,6 +63,7 @@ namespace GRC.SalesVisitManager.Dtos
         public List<TeamMemberPerformanceDto> Leaderboard { get; set; }
         public List<AreaPerformanceDto> AreaPerformance { get; set; }
         public List<AlertDto> Alerts { get; set; }
+        public List<PipelineStatusSummaryDto> PipelineSummary { get; set; }
     }
 
     public class TeamMemberPerformanceDto
@@ -84,5 +86,13 @@ namespace GRC.SalesVisitManager.Dtos
         public string Icon { get; set; }
         public string Message { get; set; }
         public string Type { get; set; }
+    }
+
+    public class PipelineStatusSummaryDto
+    {
+        public int Status { get; set; }
+        public string Label { get; set; }
+        public int Count { get; set; }
+        public string Color { get; set; }
     }
 }

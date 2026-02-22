@@ -12,13 +12,69 @@
 <style>
     .div-wrapper {
         background: white;
-       
+
         overflow: hidden;
         margin-bottom: 30px;
     }
 
     .div-content {
         padding: 10px 0px;
+    }
+
+    td.details-control {
+        background: url('https://raw.githubusercontent.com/DataTables/DataTables/1.10.7/examples/resources/details_open.png') no-repeat center center;
+        cursor: pointer;
+    }
+
+    tr.shown td.details-control {
+        background: url('https://raw.githubusercontent.com/DataTables/DataTables/1.10.7/examples/resources/details_close.png') no-repeat center center;
+    }
+
+    .child-visits-table {
+        background: #f8f9fa;
+        width: 100%;
+        margin: 0;
+    }
+
+    .child-visits-table th {
+        background: #341F97;
+        color: white;
+        font-size: 12px;
+        padding: 8px 12px;
+    }
+
+    .child-visits-table td {
+        font-size: 12px;
+        padding: 8px 12px;
+    }
+
+    .detail-wrapper {
+        padding: 15px;
+        background: #f8f6ff;
+        border-left: 3px solid #341F97;
+    }
+
+    .detail-wrapper .btn-log-new {
+        background: #341F97;
+        color: white;
+        border: none;
+        font-size: 12px;
+        padding: 5px 12px;
+        border-radius: 4px;
+    }
+
+    .detail-wrapper .btn-log-new:hover {
+        background: #5D34D6;
+    }
+
+    .child-count-badge {
+        background: #341F97;
+        color: white;
+        border-radius: 50%;
+        padding: 2px 7px;
+        font-size: 11px;
+        font-weight: 700;
+        margin-left: 4px;
     }
 </style>
 <div class="kt-content  kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
@@ -47,9 +103,9 @@
                   </div>
                 </div> *@
     <div class="div-wrapper">
-        <div class="d-flex flex-wrap">
+        <div class="d-flex flex-wrap align-items-center">
             <div class="div-left flex-grow-2 div-content" style="flex-basis: 400px;">
-               
+
                 <h1 class="subheader-title">
                      @L("SalesVisits")
                 </h1>
@@ -58,10 +114,18 @@
                     @L("SalesVisitsHeaderInfo")
                 </p>
             </div>
-            <div class="div-right flex-grow-1 div-content" style="flex-basis: 200px;">
+            <div class="div-content d-flex align-items-center" style="gap:10px;">
+                <img src="/Profile/GetProfilePictureByUser?userId=@(Model.CurrentUserId)" alt="" style="width:42px; height:42px; border-radius:50%; object-fit:cover; border:2px solid #341F97;" onerror="this.src='/Common/Images/default-profile-picture.png'" />
+                <div>
+                    <strong style="color:#341F97; font-size:14px;">@Model.CurrentUserName</strong>
+                    <div style="font-size:11px; color:#6c757d;">@L("SalesPerson")</div>
+                </div>
+            </div>
+            <div class="div-right flex-grow-1 div-content" style="flex-basis: 200px; text-align: right;">
+                <button id="ExportAllSalesDataButton" class="btn btn-success" style="margin-right: 5px;" title="@L("ExportAllSalesData")"><i class="fa fa-file-excel"></i> @L("ExportAllSalesData")</button>
                 @if (IsGranted(AppPermissions.Pages_SalesVisits_Create))
                 {
-                    <button id="CreateNewSalesVisitButton" class="btn btn-primary blue float-right"><i class="fa fa-plus"></i> @L("CreateNewSalesVisit")</button>
+                    <button id="CreateNewSalesVisitButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewSalesVisit")</button>
                 }
             </div>
         </div>
@@ -154,15 +218,13 @@
 
                             <thead>
                                 <tr>
-                                    @* <th></th> *@
-
-
+                                    <th></th>
+                                    <th>@L("SalesCompanyName")</th>
+                                    <th>@L("PipelineStatus")</th>
                                     <th>@L("VisitDate")</th>
                                     <th>@L("VisitType")</th>
-                                    <th>@L("Outcome")</th>
+                                    <th>@L("SalesPerson")</th>
                                     <th>@L("Notes")</th>
-                                    @* <th>@L("UserName")</th> *@
-                                    <th>@L("SalesCompanyName")</th>
                                     <th>@L("Actions")</th>
                                 </tr>
                             </thead>

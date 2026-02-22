@@ -56,11 +56,14 @@
                     @L("SalesCompaniesHeaderInfo")
                 </p>
             </div>
-            <div class="div-right flex-grow-1 div-content" style="flex-basis: 200px;">
+            <div class="div-right flex-grow-1 div-content" style="flex-basis: 200px; text-align: right;">
+                <button id="ExportToExcelButton" class="btn btn-success" style="margin-right: 5px;" title="@L("ExportToExcel")"><i class="fa fa-file-excel"></i> @L("ExportToExcel")</button>
                 @if (IsGranted(AppPermissions.Pages_SalesCompanies_Create))
                 {
-                    <button id="CreateNewSalesCompanyButton" class="btn btn-primary blue" style="float: inline-end;"><i class="fa fa-plus"></i> @L("CreateNewSalesCompany")</button>
+                    <button id="ImportFromExcelButton" class="btn btn-info" style="margin-right: 5px;" title="@L("ImportFromExcel")"><i class="fa fa-upload"></i> @L("ImportFromExcel")</button>
+                    <button id="CreateNewSalesCompanyButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewSalesCompany")</button>
                 }
+                <input type="file" id="ImportFileInput" accept=".xlsx,.xls" style="display:none;" />
             </div>
         </div>
     </div>
@@ -206,6 +209,7 @@
 								<th>@L("CompanyName")</th>
 								<th>@L("Area")</th>
 								<th>@L("Type")</th>
+								<th>@L("PipelineStatus")</th>
 								<th>@L("Actions")</th>
                         </tr>
                     </thead>

@@ -45,8 +45,8 @@
             for (var i = 0; i < leaderboard.length; i++) {
                 var m = leaderboard[i];
                 var rankBadge = '';
-                if (i === 0) rankBadge = '<span class="badge badge-warning mr-2" style="display:inline-block;padding:0.35em 0.65em;font-size:75%;font-weight:700;line-height:1;color:#fff;text-align:center;white-space:nowrap;vertical-align:baseline;border-radius:0.25rem;"><i class="fas fa-crown"></i></span>';
-                else rankBadge = '<span class="badge badge-secondary mr-2" style="display:inline-block;padding:0.35em 0.65em;font-size:75%;font-weight:700;line-height:1;color:#fff;text-align:center;white-space:nowrap;vertical-align:baseline;border-radius:0.25rem;">#' + (i + 1) + '</span>';
+                if (i === 0) rankBadge = '<span class="badge1 badge-warning mr-2" style="display:inline-block;padding:0.35em 0.65em;font-size:75%;font-weight:700;line-height:1;color:#fff;text-align:center;white-space:nowrap;vertical-align:baseline;border-radius:0.25rem;"><i class="fas fa-crown"></i></span>';
+                else rankBadge = '<span class="badge1 badge-secondary mr-2" style="display:inline-block;padding:0.35em 0.65em;font-size:75%;font-weight:700;line-height:1;color:#fff;text-align:center;white-space:nowrap;vertical-align:baseline;border-radius:0.25rem;">#' + (i + 1) + '</span>';
 
                 var progressColor = m.completionPercent >= 80 ? 'bg-success' : m.completionPercent >= 50 ? 'bg-warning' : 'bg-danger';
 

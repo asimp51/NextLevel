@@ -1,6 +1,8 @@
-﻿using System;
+using System;
+using System.IO;
 using System.Threading.Tasks;
 using Abp.AspNetCore.Mvc.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using GRC.Web.Areas.App.Models.SalesCompanies;
 using GRC.Web.Controllers;
@@ -21,7 +23,6 @@ namespace GRC.Web.Areas.App.Controllers
         public SalesCompaniesController(ISalesCompaniesAppService salesCompaniesAppService)
         {
             _salesCompaniesAppService = salesCompaniesAppService;
-
         }
 
         public ActionResult Index()
@@ -63,6 +64,32 @@ namespace GRC.Web.Areas.App.Controllers
             };
 
             return PartialView("_CreateOrEditModal", viewModel);
+        }
+
+        [HttpPost]
+        [RequestSizeLimit(10485760)]
+        public async Task<JsonResult> ImportFromExcel(IFormFile file)
+        {
+            if (file == null || file.Length == 0)
+            {
+                return Json(new ImportResultDto { ErrorCount = 1, Errors = { L("SelectFileToImport") } });
+            }
+
+            byte[] fileBytes;
+            using (var ms = new MemoryStream())
+            {
+                await file.CopyToAsync(ms);
+                fileBytes = ms.ToArray();
+            }
+
+            var result = await _salesCompaniesAppService.ImportCompaniesFromExcel(fileBytes);
+            return Json(result);
+        }
+
+        public JsonResult DownloadImportTemplate()
+        {
+            var file = _salesCompaniesAppService.GetImportTemplate();
+            return Json(file);
         }
 
     }

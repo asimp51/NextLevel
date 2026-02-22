@@ -2,6 +2,7 @@
     $(function () {
 
         var _salesWeeklyPlansService = abp.services.app.salesWeeklyPlans;
+        var _salesVisitsService = abp.services.app.salesVisits;
 
         var _permissions = {
             create: abp.auth.hasPermission('Pages.SalesWeeklyPlans.Create'),
@@ -320,6 +321,40 @@
             initCompanySortable();
         }
 
+        function loadFollowUpSuggestions(weekStartDate) {
+            var dateStr = moment(weekStartDate).format('YYYY-MM-DDTHH:mm:ss') + 'Z';
+            _salesWeeklyPlansService.getFollowUpSuggestionsForWeek(dateStr).done(function (followUps) {
+                renderFollowUpBadges(followUps);
+            });
+        }
+
+        function renderFollowUpBadges(followUps) {
+            // Remove existing follow-up badges
+            $('#companyCardsList .followup-badge').remove();
+
+            if (!followUps || followUps.length === 0) return;
+
+            var catLabels = { 10: app.localize('Call'), 11: app.localize('Visit') };
+
+            for (var i = 0; i < followUps.length; i++) {
+                var fu = followUps[i];
+                var $card = $('#companyCardsList .company-card[data-company-id="' + fu.salesCompanyId + '"]');
+                var dateLabel = fu.followUpDate ? moment(fu.followUpDate).format('DD MMM') : '';
+                var catLabel = catLabels[fu.actionCategory] || app.localize('FollowUp');
+                var badgeHtml = '<span class="followup-badge" style="display:inline-block; background:#341F97; color:#fff; font-size:11px; padding:2px 8px; border-radius:10px; margin:2px 4px 2px 0;">' +
+                    '<i class="fa ' + (fu.actionCategory === 10 ? 'fa-phone' : 'fa-walking') + ' mr-1"></i>' +
+                    catLabel + (dateLabel ? ' - ' + dateLabel : '') +
+                    '</span>';
+
+                if ($card.length > 0) {
+                    // Append badge to existing card
+                    $card.append(badgeHtml);
+                    // Move card to top
+                    $card.prependTo('#companyCardsList');
+                }
+            }
+        }
+
         function clearCompanyCards() {
             $('#companyCardsList').html(
                 '<div class="sidebar-empty" id="companiesEmpty">' +
@@ -420,6 +455,8 @@
                     $('#planName').val('');
                     renderWeeklyGrid([]);
                 }
+                // Load follow-up suggestions for this week
+                loadFollowUpSuggestions(weekStartDate);
             }).fail(function () {
                 renderWeeklyGrid([]);
             });
@@ -483,8 +520,9 @@
                     '<span class="day-name">' + weekDayNames[d] + '</span>' +
                     '<span class="day-date">' + dateStr + '</span>' +
                     '<span class="day-count' + (count === 0 ? ' empty' : '') + '" id="dayCount_' + d + '">' + count + '</span>' +
-                    '<br/><a href="javascript:;" class="optimize-day-btn" data-day-index="' + d + '" style="font-size:10px; color:#341F97;" title="' + app.localize('OptimizeRoute') + '">' +
-                    '<i class="fa fa-route"></i></a>' +
+                    // Route optimize button hidden - moved to Execution Hub
+                    //'<br/><a href="javascript:;" class="optimize-day-btn" data-day-index="' + d + '" style="font-size:10px; color:#341F97;" title="' + app.localize('OptimizeRoute') + '">' +
+                    //'<i class="fa fa-route"></i></a>' +
                     '</div>'
                 );
 
@@ -625,12 +663,36 @@
             _createOrEditVisitModal.open({ salesCompanyId: companyId, visitDate: dayDate });
         });
 
-        // After saving a visit, mark the plan item as completed
-        abp.event.on('app.createOrEditSalesVisitModalSaved', function () {
+        // After saving a visit, mark the plan item as completed or add unplanned visit to plan
+        abp.event.on('app.createOrEditSalesVisitModalSaved', function (data) {
             if (_pendingPlanItemId && _pendingPlanItemId > 0) {
+                // Planned visit → mark as completed
                 _salesWeeklyPlansService.markItemCompleted({ id: _pendingPlanItemId }).done(function () {
                     if (_pendingVisitCard) {
                         _pendingVisitCard.addClass('completed');
+                    }
+                    updateExecutionChecklist();
+                });
+            } else if (data && data.salesCompanyId && data.visitDate) {
+                // Unplanned visit → create plan item and re-render
+                _salesWeeklyPlansService.addUnplannedVisitToPlan({
+                    salesCompanyId: data.salesCompanyId,
+                    plannedDate: data.visitDate + 'T00:00:00Z',
+                    notes: ''
+                }).done(function (newItem) {
+                    // Add a card to the calendar grid for the new item
+                    if (newItem) {
+                        var dateStr = data.visitDate;
+                        for (var d = 0; d < 7; d++) {
+                            var $dayBody = $('#dayBody_' + d);
+                            if ($dayBody.data('date') === dateStr) {
+                                var cardHtml = '<div class="visit-card completed" data-company-id="' + newItem.salesCompanyId + '" data-item-id="' + newItem.id + '" data-time="" data-notes="" data-company-name="' + escapeHtml(newItem.companyName || data.salesCompanyName || '') + '">' +
+                                    '<div class="card-company">' + escapeHtml(newItem.companyName || data.salesCompanyName || '') + '</div>' +
+                                    '</div>';
+                                $dayBody.append(cardHtml);
+                                break;
+                            }
+                        }
                     }
                     updateExecutionChecklist();
                 });
@@ -977,8 +1039,9 @@
         function initRouteMap() {
             if (routeMap) { routeMap.invalidateSize(); return; }
             routeMap = L.map('routeMap').setView([26.0667, 50.5577], 12);
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                attribution: '&copy; OpenStreetMap contributors', maxZoom: 18
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/">CARTO</a>',
+                subdomains: 'abcd', maxZoom: 20
             }).addTo(routeMap);
         }
 
@@ -1009,7 +1072,7 @@
 
                 geocodeAddress(startAddress, function (startLatLng) {
                     if (!startLatLng) { startLatLng = [26.0667, 50.5577]; }
-                    waypoints.push({ lat: startLatLng[0], lng: startLatLng[1], name: app.localize('StartPoint'), isStart: true });
+                    waypoints.push({ lat: startLatLng[0], lng: startLatLng[1], name: startAddress, isStart: true });
 
                     $.each(stops, function (i, stop) {
                         var coord = coordMap[stop.companyId];
@@ -1026,12 +1089,12 @@
                     }
 
                     if (returnToStart) {
-                        waypoints.push({ lat: startLatLng[0], lng: startLatLng[1], name: app.localize('EndPoint'), isEnd: true });
+                        waypoints.push({ lat: startLatLng[0], lng: startLatLng[1], name: startAddress, isEnd: true });
                     } else {
                         var endAddress = $('#routeEndPoint').val();
                         if (endAddress) {
                             geocodeAddress(endAddress, function (endLatLng) {
-                                if (endLatLng) { waypoints.push({ lat: endLatLng[0], lng: endLatLng[1], name: app.localize('EndPoint'), isEnd: true }); }
+                                if (endLatLng) { waypoints.push({ lat: endLatLng[0], lng: endLatLng[1], name: endAddress, isEnd: true }); }
                                 callOsrmTrip(waypoints);
                             });
                             return;
@@ -1044,17 +1107,33 @@
 
         function getCompanyCoordinates(companyIds, callback) {
             var coordMap = {};
-            $.ajax({
-                url: abp.appPath + 'api/services/app/salesWeeklyPlans/GetCompaniesByFilter',
-                type: 'POST',
-                contentType: 'application/json',
-                data: JSON.stringify({ filterType: 'area', salesTeamId: null, areaIds: [], sectorIds: [] })
-            }).done(function (response) {
-                var companies = response.result || response;
-                if (companies) {
-                    $.each(companies, function (i, c) { coordMap[c.id] = { lat: c.latitude, lng: c.longitude }; });
-                }
-                callback(coordMap);
+            if (!companyIds || companyIds.length === 0) { callback(coordMap); return; }
+
+            _salesWeeklyPlansService.getCompaniesByIds(companyIds).done(function (companies) {
+                if (!companies || !Array.isArray(companies)) { callback(coordMap); return; }
+
+                var needGeocode = [];
+                $.each(companies, function (i, c) {
+                    if (c.latitude && c.longitude) {
+                        coordMap[c.id] = { lat: c.latitude, lng: c.longitude };
+                    } else if (c.address) {
+                        needGeocode.push(c);
+                    }
+                });
+
+                // Geocode companies that have address but no lat/lng
+                if (needGeocode.length === 0) { callback(coordMap); return; }
+
+                var geocoded = 0;
+                $.each(needGeocode, function (i, c) {
+                    geocodeAddress(c.address, function (latlng) {
+                        if (latlng) {
+                            coordMap[c.id] = { lat: latlng[0], lng: latlng[1] };
+                        }
+                        geocoded++;
+                        if (geocoded === needGeocode.length) { callback(coordMap); }
+                    });
+                });
             }).fail(function () { callback(coordMap); });
         }
 
@@ -1269,9 +1348,11 @@
                     '</div></div>' +
                     '<div class="exec-actions">' +
                     (isCompleted
-                        ? '<span class="badge badge-success"><i class="fa fa-check mr-1"></i>' + app.localize('Completed') + '</span>'
+                        ? '<span class="badge1 badge-success"><i class="fa fa-check mr-1"></i>' + app.localize('Completed') + '</span> '
                         : '<button class="btn btn-sm btn-primary log-visit-btn" data-company-id="' + companyId + '" data-date="' + dateStr + '" data-item-id="' + itemId + '">' +
-                          '<i class="fa fa-pen mr-1"></i>' + app.localize('LogVisit') + '</button>') +
+                          '<i class="fa fa-pen mr-1"></i>' + app.localize('LogVisit') + '</button> ') +
+                    '<button class="btn btn-sm btn-outline-primary edit-visit-btn ml-1" data-company-id="' + companyId + '" data-date="' + dateStr + '" data-item-id="' + itemId + '" style="font-size:11px; padding:2px 8px;">' +
+                    '<i class="fa fa-pen mr-1"></i>' + app.localize('Edit') + '</button>' +
                     '</div></div>'
                 );
             });
@@ -1310,6 +1391,25 @@
                 return $(this).closest('.day-body').data('date') === visitDate;
             }).first();
             _createOrEditVisitModal.open({ salesCompanyId: companyId, visitDate: visitDate });
+        });
+
+        // Edit completed visit → find existing visit and open modal for editing
+        $(document).on('click', '.edit-visit-btn', function (e) {
+            e.stopPropagation();
+            var $btn = $(this);
+            var companyId = $btn.data('company-id');
+            var visitDate = $btn.data('date');
+            $btn.prop('disabled', true);
+            _salesVisitsService.getVisitIdByCompanyAndDate(companyId, visitDate).done(function (visitId) {
+                if (visitId) {
+                    _createOrEditVisitModal.open({ id: visitId });
+                } else {
+                    // No visit found, open as new with company pre-filled
+                    _createOrEditVisitModal.open({ salesCompanyId: companyId, visitDate: visitDate });
+                }
+            }).always(function () {
+                $btn.prop('disabled', false);
+            });
         });
 
         // ══════════════════════════════════════════

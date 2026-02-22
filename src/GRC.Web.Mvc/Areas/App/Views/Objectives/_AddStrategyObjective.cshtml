@@ -16,6 +16,97 @@
 <script>
     $("#ObjCount").val(@Model.Objectives.Count())
 </script>
+<script>
+    // Objective AI Overlay Helper (for strategy modal context)
+    if (typeof ObjAI === 'undefined') {
+        var ObjAI = (function () {
+            var _tipInterval = null;
+            var _progressInterval = null;
+            var _chunkCount = 0;
+            var _currentStep = 1;
+            var _overlayCreated = false;
+
+            function _ensureOverlay() {
+                if (_overlayCreated) return;
+                var overlayHtml = '<div id="ObjAIOverlay" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(255,255,255,0.95);z-index:10500;align-items:center;justify-content:center;">' +
+                    '<div style="text-align:center;padding:40px;max-width:420px;">' +
+                    '<div style="position:relative;width:120px;height:120px;margin:0 auto 30px;">' +
+                    '<div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:80px;height:80px;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);border-radius:50%;display:flex;align-items:center;justify-content:center;z-index:2;box-shadow:0 10px 40px rgba(102,126,234,0.4);">' +
+                    '<i class="fas fa-brain" style="font-size:36px;color:white;"></i>' +
+                    '</div></div>' +
+                    '<h5 id="ObjAITitle" style="color:#333;font-weight:600;">' + app.localize('ZakiIsThinking') + '</h5>' +
+                    '<p id="ObjAIStatus" class="text-muted mb-3" style="font-size:14px;">' + app.localize('AIGeneratingSuggestions') + '</p>' +
+                    '<div style="margin-top:20px;"><div style="height:4px;background:#e9ecef;border-radius:4px;overflow:hidden;margin-bottom:20px;">' +
+                    '<div id="ObjAIProgressFill" style="height:100%;background:linear-gradient(90deg,#667eea 0%,#764ba2 100%);border-radius:4px;width:0%;transition:width 0.5s ease;"></div>' +
+                    '</div></div>' +
+                    '<div style="padding:15px;background:#f8f9fa;border-radius:8px;margin-top:15px;">' +
+                    '<small class="text-muted"><i class="fas fa-lightbulb text-warning mr-1"></i> <span id="ObjAITipText">' + app.localize('AITipAnalyzing') + '</span></small>' +
+                    '</div></div></div>';
+                $('body').append(overlayHtml);
+                _overlayCreated = true;
+            }
+
+            var _tips = {
+                objectives: [app.localize('AITipObjective'), app.localize('AITipAnalyzing'), app.localize('AIStreamingResponse')],
+                suggestions: [app.localize('AITipSuggestions'), app.localize('AITipAnalyzing'), app.localize('AIStreamingResponse')]
+            };
+
+            function _cycleTips(section) {
+                var tips = _tips[section] || _tips.objectives;
+                var idx = 0;
+                _tipInterval = setInterval(function () {
+                    idx = (idx + 1) % tips.length;
+                    $('#ObjAITipText').text(tips[idx]);
+                }, 3500);
+            }
+
+            function _autoProgress() {
+                _progressInterval = setInterval(function () {
+                    if (_currentStep < 3) {
+                        _currentStep++;
+                        var pct = Math.min(((_currentStep - 1) / 4) * 100 + 10, 95);
+                        $('#ObjAIProgressFill').css('width', pct + '%');
+                    } else {
+                        clearInterval(_progressInterval);
+                    }
+                }, 3000);
+            }
+
+            return {
+                show: function (title, statusText, section) {
+                    _ensureOverlay();
+                    _chunkCount = 0;
+                    _currentStep = 1;
+                    $('#ObjAITitle').text(title || app.localize('ZakiIsThinking'));
+                    $('#ObjAIStatus').text(statusText || app.localize('AIGeneratingSuggestions'));
+                    $('#ObjAIProgressFill').css('width', '10%');
+                    $('#ObjAIOverlay').css('display', 'flex').hide().fadeIn(300);
+                    _cycleTips(section || 'suggestions');
+                    _autoProgress();
+                },
+                hide: function () {
+                    _currentStep = 4;
+                    $('#ObjAIProgressFill').css('width', '100%');
+                    clearInterval(_tipInterval);
+                    clearInterval(_progressInterval);
+                    setTimeout(function () {
+                        $('#ObjAIOverlay').fadeOut(300);
+                    }, 500);
+                },
+                onChunk: function (text) {
+                    _chunkCount++;
+                    if (_chunkCount === 1) {
+                        _currentStep = 2;
+                        $('#ObjAIStatus').text(app.localize('AIStreamingResponse'));
+                    }
+                    if (_chunkCount === 5) _currentStep = 3;
+                    var pct = Math.min(20 + (_chunkCount * 2), 90);
+                    $('#ObjAIProgressFill').css('width', pct + '%');
+                }
+            };
+        })();
+    }
+</script>
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(L("AddEditStrategicGoal")))
 
 <div class="modal-body">

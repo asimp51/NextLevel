@@ -2,7 +2,9 @@
 using Abp.AspNetCore.Mvc.Authorization;
 using Abp.Domain.Repositories;
 using Abp.Extensions;
+using Abp.Runtime.Session;
 using GRC.Authorization;
+using GRC.Authorization.Users;
 using GRC.SalesVisitManager;
 using GRC.SalesVisitManager.Dtos;
 using GRC.Web.Areas.App.Models.SalesVisits;
@@ -22,25 +24,38 @@ namespace GRC.Web.Areas.App.Controllers
         private readonly ISalesVisitsAppService _salesVisitsAppService;
         private readonly ISalesAreasAppService _salesAreasAppService;
         private readonly IRepository<SalesService> _salesServiceRepository;
-        public SalesVisitsController(ISalesVisitsAppService salesVisitsAppService, ISalesAreasAppService salesAreasAppService, IRepository<SalesService> salesServiceRepository)
+        private readonly IRepository<SalesCompany> _salesCompanyRepository;
+        private readonly UserManager _userManager;
+        public SalesVisitsController(ISalesVisitsAppService salesVisitsAppService, ISalesAreasAppService salesAreasAppService, IRepository<SalesService> salesServiceRepository, IRepository<SalesCompany> salesCompanyRepository, UserManager userManager)
         {
             _salesVisitsAppService = salesVisitsAppService;
             _salesAreasAppService = salesAreasAppService;
             _salesServiceRepository = salesServiceRepository;
+            _salesCompanyRepository = salesCompanyRepository;
+            _userManager = userManager;
         }
 
         public ActionResult Index()
         {
+            string userName = "";
+            if (AbpSession.UserId.HasValue)
+            {
+                var user = _userManager.GetUserById(AbpSession.GetUserId());
+                userName = $"{user.Name} {user.Surname}";
+            }
+
             var model = new SalesVisitsViewModel
             {
-                FilterText = ""
+                FilterText = "",
+                CurrentUserId = AbpSession.UserId,
+                CurrentUserName = userName
             };
 
             return View(model);
         }
 
         [AbpMvcAuthorize(AppPermissions.Pages_SalesVisits_Create, AppPermissions.Pages_SalesVisits_Edit)]
-        public async Task<PartialViewResult> CreateOrEditModal(int? id, int? salesCompanyId = null, string visitDate = null)
+        public async Task<PartialViewResult> CreateOrEditModal(int? id, int? salesCompanyId = null, string visitDate = null, int? parentId = null)
         {
             GetSalesVisitForEditOutput getSalesVisitForEditOutput;
 
@@ -65,6 +80,24 @@ namespace GRC.Web.Areas.App.Controllers
                 {
                     getSalesVisitForEditOutput.SalesVisit.VisitDate = parsedDate;
                 }
+                if (parentId.HasValue)
+                {
+                    getSalesVisitForEditOutput.SalesVisit.ParentId = parentId;
+                }
+            }
+
+            // Look up SalesAreaId and PipelineStatus from company
+            int? selectedSalesAreaId = null;
+            int? currentPipelineStatus = null;
+            var companyId = getSalesVisitForEditOutput.SalesVisit.SalesCompanyId;
+            if (companyId.HasValue)
+            {
+                var company = await _salesCompanyRepository.FirstOrDefaultAsync(companyId.Value);
+                if (company != null)
+                {
+                    selectedSalesAreaId = company.SalesAreaId;
+                    currentPipelineStatus = company.PipelineStatus;
+                }
             }
 
             var viewModel = new CreateOrEditSalesVisitModalViewModel()
@@ -78,7 +111,17 @@ namespace GRC.Web.Areas.App.Controllers
                 VisitType = await _salesVisitsAppService.GetAllVisitTypeForTableDropdown(),
                 SalesServices = await _salesVisitsAppService.GetAllSaleServicesForTableDropdown(),
                 SelectedServiceIdsJson = JsonConvert.SerializeObject(getSalesVisitForEditOutput.SalesVisit.ServiceIds ?? new List<int>()),
+                SelectedSalesAreaId = selectedSalesAreaId,
+                CurrentCompanyPipelineStatus = currentPipelineStatus,
             };
+
+            // Pass current user info for notes timeline
+            if (AbpSession.UserId.HasValue)
+            {
+                var currentUser = _userManager.GetUserById(AbpSession.GetUserId());
+                ViewBag.CurrentUserId = AbpSession.UserId;
+                ViewBag.CurrentUserName = $"{currentUser.Name} {currentUser.Surname}";
+            }
 
             return PartialView("_CreateOrEditModal", viewModel);
         }

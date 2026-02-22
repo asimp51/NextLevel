@@ -146,24 +146,110 @@
             window.open("ContextOfOrganizations/Report/" + company, "_blank");
         });
 
+        // ContextOfOrganizations AI Overlay Helper
+        if (typeof CoaAI === 'undefined') {
+            var CoaAI = (function () {
+                var _tipInterval = null;
+                var _progressInterval = null;
+                var _chunkCount = 0;
+                var _currentStep = 1;
+                var _overlayCreated = false;
+
+                function _ensureOverlay() {
+                    if (_overlayCreated) return;
+                    var overlayHtml = '<div id="CoaAIOverlay" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(255,255,255,0.95);z-index:10500;align-items:center;justify-content:center;">' +
+                        '<div style="text-align:center;padding:40px;max-width:420px;">' +
+                        '<div style="position:relative;width:120px;height:120px;margin:0 auto 30px;">' +
+                        '<div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:80px;height:80px;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);border-radius:50%;display:flex;align-items:center;justify-content:center;z-index:2;box-shadow:0 10px 40px rgba(102,126,234,0.4);">' +
+                        '<i class="fas fa-brain" style="font-size:36px;color:white;"></i>' +
+                        '</div></div>' +
+                        '<h5 id="CoaAITitle" style="color:#333;font-weight:600;">' + app.localize('ZakiIsThinking') + '</h5>' +
+                        '<p id="CoaAIStatus" class="text-muted mb-3" style="font-size:14px;">' + app.localize('AIGeneratingAnalysis') + '</p>' +
+                        '<div style="margin-top:20px;"><div style="height:4px;background:#e9ecef;border-radius:4px;overflow:hidden;margin-bottom:20px;">' +
+                        '<div id="CoaAIProgressFill" style="height:100%;background:linear-gradient(90deg,#667eea 0%,#764ba2 100%);border-radius:4px;width:0%;transition:width 0.5s ease;"></div>' +
+                        '</div></div>' +
+                        '<div style="padding:15px;background:#f8f9fa;border-radius:8px;margin-top:15px;">' +
+                        '<small class="text-muted"><i class="fas fa-lightbulb text-warning mr-1"></i> <span id="CoaAITipText">' + app.localize('AITipContextAnalysis') + '</span></small>' +
+                        '</div></div></div>';
+                    $('body').append(overlayHtml);
+                    _overlayCreated = true;
+                }
+
+                var _tips = [app.localize('AITipContextAnalysis'), app.localize('AITipAnalyzing'), app.localize('AIStreamingResponse')];
+
+                function _cycleTips() {
+                    var idx = 0;
+                    _tipInterval = setInterval(function () {
+                        idx = (idx + 1) % _tips.length;
+                        $('#CoaAITipText').text(_tips[idx]);
+                    }, 3500);
+                }
+
+                function _autoProgress() {
+                    _progressInterval = setInterval(function () {
+                        if (_currentStep < 3) {
+                            _currentStep++;
+                            var pct = Math.min(((_currentStep - 1) / 4) * 100 + 10, 95);
+                            $('#CoaAIProgressFill').css('width', pct + '%');
+                        } else {
+                            clearInterval(_progressInterval);
+                        }
+                    }, 3000);
+                }
+
+                return {
+                    show: function (title, statusText) {
+                        _ensureOverlay();
+                        _chunkCount = 0;
+                        _currentStep = 1;
+                        $('#CoaAITitle').text(title || app.localize('ZakiIsThinking'));
+                        $('#CoaAIStatus').text(statusText || app.localize('AIGeneratingAnalysis'));
+                        $('#CoaAIProgressFill').css('width', '10%');
+                        $('#CoaAIOverlay').css('display', 'flex').hide().fadeIn(300);
+                        _cycleTips();
+                        _autoProgress();
+                    },
+                    hide: function () {
+                        _currentStep = 4;
+                        $('#CoaAIProgressFill').css('width', '100%');
+                        clearInterval(_tipInterval);
+                        clearInterval(_progressInterval);
+                        setTimeout(function () {
+                            $('#CoaAIOverlay').fadeOut(300);
+                        }, 500);
+                    },
+                    onChunk: function (text) {
+                        _chunkCount++;
+                        if (_chunkCount === 1) {
+                            _currentStep = 2;
+                            $('#CoaAIStatus').text(app.localize('AIStreamingResponse'));
+                        }
+                        if (_chunkCount === 5) _currentStep = 3;
+                        var pct = Math.min(20 + (_chunkCount * 2), 90);
+                        $('#CoaAIProgressFill').css('width', pct + '%');
+                    }
+                };
+            })();
+        }
+
         $(document).on("click", ".AIbutton10", function (e) {
             e.preventDefault();
-
-            
 
             const company = $("#organizationUnitId option:selected").text();
             const country = $("#CountryId option:selected").text();
             const scope = $("#Scope").val();
             if (scope != "") {
-                abp.ui.setBusy();
+                if (typeof CoaAI !== 'undefined') { CoaAI.show(app.localize('ZakiIsThinking'), app.localize('AIGeneratingAnalysis')); } else { abp.ui.setBusy(); }
                 const source = new EventSource(abp.appPath + `App/ContextOfOrganizations/GetResult?Company=${company}&Scope=${scope}&Country=${country}`);
 
                 source.onmessage = function (event) {
                     if (event.data === "stop") {
-                        abp.ui.clearBusy();
-                        source.close(); // Stop the event source connection
+                        if (typeof CoaAI !== 'undefined') { CoaAI.hide(); } else { abp.ui.clearBusy(); }
+                        source.close();
                         return;
                     }
+
+                    if (typeof CoaAI !== 'undefined') { CoaAI.onChunk(event.data); }
 
                     // Update DOM incrementally
                     $("#tableContainerHidden").text($("#tableContainerHidden").text() + event.data);
@@ -173,10 +259,9 @@
                     }
                 };
 
-
                 source.onerror = function (error) {
                     console.error("Stream error occurred: ", error);
-                    abp.ui.clearBusy();
+                    if (typeof CoaAI !== 'undefined') { CoaAI.hide(); } else { abp.ui.clearBusy(); }
                     source.close();
                 };
             }

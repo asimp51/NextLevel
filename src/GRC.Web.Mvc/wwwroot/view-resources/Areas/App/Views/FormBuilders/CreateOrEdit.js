@@ -409,21 +409,13 @@
         });
 
         $(document).on('click',"#btnupload", function () {
-            abp.ui.setBusy();
+            // Show AI overlay instead of setBusy
+            if (typeof FormAI !== 'undefined' && FormAI.show) {
+                FormAI.show(app.localize('ZakiIsThinking'), app.localize('AIAnalyzingDocument'), 'document');
+            } else {
+                abp.ui.setBusy();
+            }
 
-            //var fileExtension = ['xls', 'xlsx'];
-            //var filename = $('#fileupload').val();
-            //if (filename.length == 0) {
-            //    alert("Please select a file.");
-            //    return false;
-            //}
-            //else {
-            //    var extension = filename.replace(/^.*\./, '');
-            //    if ($.inArray(extension, fileExtension) == -1) {
-            //        alert("Please select only excel files.");
-            //        return false;
-            //    }
-            //}
             var fdata = new FormData();
             var fileUpload = $("#fileupload").get(0);
             var files = fileUpload.files;
@@ -436,8 +428,11 @@
                 contentType: false,
                 processData: false,
                 success: function (response) {
-                    debugger
-                    abp.ui.clearBusy();
+                    if (typeof FormAI !== 'undefined' && FormAI.hide) {
+                        FormAI.hide();
+                    } else {
+                        abp.ui.clearBusy();
+                    }
 
                     if (response) {
                                                             _OpenAIModal.close();
@@ -446,10 +441,14 @@
                         creator.render("surveyCreator");
 
                     }
-                   
+
                 },
                 error: function (e) {
-                    abp.ui.clearBusy();
+                    if (typeof FormAI !== 'undefined' && FormAI.hide) {
+                        FormAI.hide();
+                    } else {
+                        abp.ui.clearBusy();
+                    }
 
                     $('#divPrint').html(e.responseText);
                 }
@@ -458,9 +457,13 @@
 
 
           $(document).on('click',".save-button", function () {
-            abp.ui.setBusy();
-            debugger;
-            
+            // Show AI overlay instead of setBusy
+            if (typeof FormAI !== 'undefined' && FormAI.show) {
+                FormAI.show(app.localize('ZakiIsThinking'), app.localize('AIGeneratingForm'), 'form');
+            } else {
+                abp.ui.setBusy();
+            }
+
            var data = "Create "+$("#template").val()+" "+ $("#que").val();
 
             $.ajax({
@@ -468,10 +471,13 @@
                 dataType: 'json',
                 url: abp.appPath + 'App/FormBuilders/GenerateForm',
                data: { query: data },
-            
+
                 success: function (response) {
-                    debugger
-                    abp.ui.clearBusy();
+                    if (typeof FormAI !== 'undefined' && FormAI.hide) {
+                        FormAI.hide();
+                    } else {
+                        abp.ui.clearBusy();
+                    }
 
                     if (response) {
                                                             _OpenAIModal.close();
@@ -480,10 +486,14 @@
                         creator.render("surveyCreator");
 
                     }
-                   
+
                 },
                 error: function (e) {
-                    abp.ui.clearBusy();
+                    if (typeof FormAI !== 'undefined' && FormAI.hide) {
+                        FormAI.hide();
+                    } else {
+                        abp.ui.clearBusy();
+                    }
 
                     $('#divPrint').html(e.responseText);
                 }

@@ -485,6 +485,8 @@ namespace GRC.Web.Areas.App.Startup
 
                                            .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesWeeklyPlans, L("PlanningHub"), url: "App/SalesWeeklyPlans", icon: "fas fa-calendar-week"))
 
+                                           .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesExecutionHub, L("ExecutionHub"), url: "App/SalesWeeklyPlans/ExecutionHub", icon: "fas fa-clipboard-check"))
+
                                            .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesTeams, L("TeamHub"), url: "App/SalesTeams", icon: "fas fa-users"))
 
                                            .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesCompanies, L("CompanyHub"), url: "App/SalesCompanies", icon: "fas fa-building"))

@@ -23,5 +23,11 @@ namespace GRC.SalesVisitManager
 
         Task<List<SalesCompanySalesCompanyTypeLookupTableDto>> GetAllSalesCompanyTypeForTableDropdown();
 
+        Task<FileDto> GetSalesCompaniesToExcel();
+
+        Task<ImportResultDto> ImportCompaniesFromExcel(byte[] fileBytes);
+
+        FileDto GetImportTemplate();
+
     }
 }

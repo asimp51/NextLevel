@@ -41,6 +41,8 @@ namespace GRC.SalesVisitManager
 
         public virtual bool IsActive { get; set; }
 
+        public virtual int? PipelineStatus { get; set; }
+
         public virtual int? SalesAreaId { get; set; }
 
         [ForeignKey("SalesAreaId")]

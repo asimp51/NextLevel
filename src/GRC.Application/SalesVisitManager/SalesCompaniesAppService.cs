@@ -16,6 +16,8 @@ using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Abp.UI;
 using GRC.Storage;
+using GRC.SalesVisitManager.Exporting;
+using GRC.SalesVisitManager.Importing;
 
 namespace GRC.SalesVisitManager
 {
@@ -25,12 +27,16 @@ namespace GRC.SalesVisitManager
         private readonly IRepository<SalesCompany> _salesCompanyRepository;
         private readonly IRepository<SalesArea, int> _lookup_salesAreaRepository;
         private readonly IRepository<SalesCompanyType, int> _lookup_salesCompanyTypeRepository;
+        private readonly ISalesDataExcelExporter _salesDataExcelExporter;
+        private readonly ISalesDataExcelImporter _salesDataExcelImporter;
 
-        public SalesCompaniesAppService(IRepository<SalesCompany> salesCompanyRepository, IRepository<SalesArea, int> lookup_salesAreaRepository, IRepository<SalesCompanyType, int> lookup_salesCompanyTypeRepository)
+        public SalesCompaniesAppService(IRepository<SalesCompany> salesCompanyRepository, IRepository<SalesArea, int> lookup_salesAreaRepository, IRepository<SalesCompanyType, int> lookup_salesCompanyTypeRepository, ISalesDataExcelExporter salesDataExcelExporter, ISalesDataExcelImporter salesDataExcelImporter)
         {
             _salesCompanyRepository = salesCompanyRepository;
             _lookup_salesAreaRepository = lookup_salesAreaRepository;
             _lookup_salesCompanyTypeRepository = lookup_salesCompanyTypeRepository;
+            _salesDataExcelExporter = salesDataExcelExporter;
+            _salesDataExcelImporter = salesDataExcelImporter;
 
         }
 
@@ -212,6 +218,132 @@ namespace GRC.SalesVisitManager
                     Id = salesCompanyType.Id,
                     DisplayName = salesCompanyType == null || salesCompanyType.Name == null ? "" : salesCompanyType.Name.ToString()
                 }).ToListAsync();
+        }
+
+        public async Task<FileDto> GetSalesCompaniesToExcel()
+        {
+            var companies = await _salesCompanyRepository.GetAll()
+                .Include(e => e.SalesAreaFk)
+                .Include(e => e.SalesCompanyTypeFk)
+                .ToListAsync();
+
+            var exportList = companies.Select(c => new Dtos.SalesCompanyExportDto
+            {
+                Name = c.Name,
+                Address = c.Address,
+                ContactPerson = c.ContactPerson,
+                Designation = c.Designation,
+                Phone = c.Phone,
+                Email = c.Email,
+                InterestLevel = c.InterestLevel,
+                Latitude = c.Latitude,
+                Longitude = c.Longitude,
+                Notes = c.Notes,
+                WebAddress = c.WebAddress,
+                IsActive = c.IsActive,
+                AreaName = c.SalesAreaFk?.Name,
+                TypeName = c.SalesCompanyTypeFk?.Name
+            }).ToList();
+
+            return _salesDataExcelExporter.ExportCompanies(exportList);
+        }
+
+        public async Task<Dtos.ImportResultDto> ImportCompaniesFromExcel(byte[] fileBytes)
+        {
+            var result = new Dtos.ImportResultDto();
+            var importedCompanies = _salesDataExcelImporter.GetCompaniesFromExcel(fileBytes);
+
+            var allAreas = await _lookup_salesAreaRepository.GetAll().ToListAsync();
+            var allTypes = await _lookup_salesCompanyTypeRepository.GetAll().ToListAsync();
+
+            foreach (var dto in importedCompanies)
+            {
+                if (!string.IsNullOrWhiteSpace(dto.Exception))
+                {
+                    result.ErrorCount++;
+                    result.Errors.Add(dto.Exception);
+                    continue;
+                }
+
+                if (string.IsNullOrWhiteSpace(dto.Name))
+                {
+                    result.ErrorCount++;
+                    result.Errors.Add(L("Name") + " " + L("IsRequired"));
+                    continue;
+                }
+
+                try
+                {
+                    int? areaId = null;
+                    if (!string.IsNullOrWhiteSpace(dto.AreaName))
+                    {
+                        var area = allAreas.FirstOrDefault(a =>
+                            string.Equals(a.Name, dto.AreaName.Trim(), StringComparison.OrdinalIgnoreCase));
+                        areaId = area?.Id;
+                    }
+
+                    int? typeId = null;
+                    if (!string.IsNullOrWhiteSpace(dto.TypeName))
+                    {
+                        var type = allTypes.FirstOrDefault(t =>
+                            string.Equals(t.Name, dto.TypeName.Trim(), StringComparison.OrdinalIgnoreCase));
+                        typeId = type?.Id;
+                    }
+
+                    var existing = await _salesCompanyRepository.GetAll()
+                        .FirstOrDefaultAsync(c => c.Name == dto.Name.Trim());
+
+                    if (existing != null)
+                    {
+                        existing.Address = dto.Address;
+                        existing.ContactPerson = dto.ContactPerson;
+                        existing.Designation = dto.Designation;
+                        existing.Phone = dto.Phone;
+                        existing.Email = dto.Email;
+                        existing.InterestLevel = dto.InterestLevel;
+                        existing.Latitude = dto.Latitude;
+                        existing.Longitude = dto.Longitude;
+                        existing.Notes = dto.Notes;
+                        existing.WebAddress = dto.WebAddress;
+                        existing.SalesAreaId = areaId;
+                        existing.SalesCompanyTypeId = typeId;
+                    }
+                    else
+                    {
+                        await _salesCompanyRepository.InsertAsync(new SalesCompany
+                        {
+                            Name = dto.Name.Trim(),
+                            Address = dto.Address,
+                            ContactPerson = dto.ContactPerson,
+                            Designation = dto.Designation,
+                            Phone = dto.Phone,
+                            Email = dto.Email,
+                            InterestLevel = dto.InterestLevel,
+                            Latitude = dto.Latitude,
+                            Longitude = dto.Longitude,
+                            Notes = dto.Notes,
+                            WebAddress = dto.WebAddress,
+                            IsActive = true,
+                            SalesAreaId = areaId,
+                            SalesCompanyTypeId = typeId
+                        });
+                    }
+
+                    result.SuccessCount++;
+                }
+                catch (Exception ex)
+                {
+                    result.ErrorCount++;
+                    result.Errors.Add(dto.Name + ": " + ex.Message);
+                }
+            }
+
+            return result;
+        }
+
+        public FileDto GetImportTemplate()
+        {
+            return _salesDataExcelExporter.GetImportTemplate("companies");
         }
 
     }

@@ -27,5 +27,15 @@ namespace GRC.SalesVisitManager
         Task<List<SalesVisitDto>> GetAllVisitTypeForTableDropdown();
         Task<List<SalesServiceDto>> GetAllSaleServicesForTableDropdown();
 
+        Task<List<GetSalesVisitForViewDto>> GetChildVisits(int parentId);
+
+        Task<int?> GetVisitIdByCompanyAndDate(int salesCompanyId, string visitDate);
+
+        Task<List<PendingActionItemDto>> GetPendingActions();
+
+        Task MarkActionCompleted(MarkActionCompletedInput input);
+
+        Task<FileDto> GetSalesDataToExcel();
+
     }
 }

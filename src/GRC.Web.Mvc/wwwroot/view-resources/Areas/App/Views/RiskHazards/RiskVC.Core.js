@@ -193,18 +193,26 @@
         },
 
         /**
-         * Show loading indicator
+         * Show loading indicator (uses RiskAI overlay if available, falls back to setBusy)
          */
         showLoading: function (message) {
             message = message || app.localize('PleaseWait');
-            abp.ui.setBusy(message);
+            if (typeof RiskAI !== 'undefined' && RiskAI.show) {
+                RiskAI.show(app.localize('ZakiIsThinking'), message, 'causes');
+            } else {
+                abp.ui.setBusy(message);
+            }
         },
 
         /**
          * Hide loading indicator
          */
         hideLoading: function () {
-            abp.ui.clearBusy();
+            if (typeof RiskAI !== 'undefined' && RiskAI.hide) {
+                RiskAI.hide();
+            } else {
+                abp.ui.clearBusy();
+            }
         },
 
         /**
@@ -386,18 +394,30 @@
          * @param {Function} onSuccess - Success callback
          * @param {Function} onError - Error callback (optional)
          */
-        generateSuggestions: function (apiCall, onSuccess, onError) {
-            RiskVC.Utils.showLoading(app.localize('GeneratingSuggestions'));
+        generateSuggestions: function (apiCall, onSuccess, onError, section) {
+            if (typeof RiskAI !== 'undefined' && RiskAI.show) {
+                RiskAI.show(app.localize('ZakiIsThinking'), app.localize('GeneratingSuggestions'), section || 'causes');
+            } else {
+                RiskVC.Utils.showLoading(app.localize('GeneratingSuggestions'));
+            }
 
             apiCall()
                 .done(function (result) {
-                    RiskVC.Utils.hideLoading();
+                    if (typeof RiskAI !== 'undefined' && RiskAI.hide) {
+                        RiskAI.hide();
+                    } else {
+                        RiskVC.Utils.hideLoading();
+                    }
                     if (onSuccess) {
                         onSuccess(result);
                     }
                 })
                 .fail(function (error) {
-                    RiskVC.Utils.hideLoading();
+                    if (typeof RiskAI !== 'undefined' && RiskAI.hide) {
+                        RiskAI.hide();
+                    } else {
+                        RiskVC.Utils.hideLoading();
+                    }
                     var errorMsg = error.message || app.localize('AIRequestFailed');
                     RiskVC.Utils.showError(errorMsg);
 

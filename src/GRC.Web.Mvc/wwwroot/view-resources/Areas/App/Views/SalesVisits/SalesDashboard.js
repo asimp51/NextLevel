@@ -2,6 +2,7 @@
     $(function () {
 
         var _salesDashboardService = abp.services.app.salesDashboard;
+        var _salesVisitsService = abp.services.app.salesVisits;
         var outcomeChart = null;
         var weeklyChart = null;
         var dashboardMap = null;
@@ -16,6 +17,7 @@
                     renderRecentVisits(result.recentVisits);
                     renderSuggestions(result.suggestions);
                     renderMap(result.visitLocations);
+                    renderPipelineFunnel(result.pipelineSummary);
                 })
                 .always(function () {
                     abp.ui.clearBusy();
@@ -195,7 +197,140 @@
             }
         }
 
+        function renderPipelineFunnel(pipelineSummary) {
+            var $el = $('#pipelineFunnelChart');
+            if (!pipelineSummary || pipelineSummary.length === 0) {
+                $el.html('<div class="text-center text-muted py-3">' + app.localize('NoData') + '</div>');
+                return;
+            }
+
+            // Sort by status order (Lead→Won→Lost→Dormant)
+            pipelineSummary.sort(function (a, b) { return a.status - b.status; });
+
+            var categories = [];
+            var data = [];
+            var colors = [];
+            for (var i = 0; i < pipelineSummary.length; i++) {
+                var item = pipelineSummary[i];
+                categories.push(item.label || ('Status ' + item.status));
+                data.push(item.count);
+                colors.push(item.color || '#6c757d');
+            }
+
+            Highcharts.chart('pipelineFunnelChart', {
+                chart: { type: 'bar', height: 250 },
+                title: { text: '' },
+                credits: { enabled: false },
+                xAxis: { categories: categories, crosshair: true },
+                yAxis: { min: 0, title: { text: '' }, allowDecimals: false },
+                plotOptions: {
+                    bar: {
+                        colorByPoint: true,
+                        colors: colors,
+                        dataLabels: { enabled: true, format: '{y}' },
+                        borderRadius: 4
+                    }
+                },
+                legend: { enabled: false },
+                series: [{ name: app.localize('Companies'), data: data }]
+            });
+        }
+
+        function loadPendingActions() {
+            _salesVisitsService.getPendingActions().done(function (actions) {
+                renderPendingActions(actions);
+            });
+        }
+
+        function renderPendingActions(actions) {
+            var $container = $('#pendingActionsContainer');
+            $container.empty();
+
+            if (!actions || actions.length === 0) {
+                $container.html('<div class="text-center text-muted py-3"><i class="fas fa-check-circle mr-2"></i>' + app.localize('NoActionsRightNow') + '</div>');
+                $('#pendingActionsBadge').hide();
+                return;
+            }
+
+            $('#pendingActionsBadge').text(actions.length).show();
+
+            var catLabels = {
+                1: app.localize('SendCompanyProductInfo'),
+                2: app.localize('SendProposal'),
+                3: app.localize('SendQuotation'),
+                4: app.localize('ScheduleDemo'),
+                5: '',
+                10: app.localize('Call'),
+                11: app.localize('Visit')
+            };
+
+            // Group by status
+            var groups = { overdue: [], today: [], upcoming: [] };
+            for (var i = 0; i < actions.length; i++) {
+                var s = actions[i].status || 'upcoming';
+                if (groups[s]) groups[s].push(actions[i]);
+                else groups.upcoming.push(actions[i]);
+            }
+
+            var sections = [
+                { key: 'overdue', label: app.localize('Overdue'), color: '#dc3545', icon: 'fa-exclamation-triangle' },
+                { key: 'today', label: app.localize('Today'), color: '#ffc107', icon: 'fa-clock' },
+                { key: 'upcoming', label: app.localize('Upcoming'), color: '#28a745', icon: 'fa-calendar-alt' }
+            ];
+
+            for (var s = 0; s < sections.length; s++) {
+                var sec = sections[s];
+                var items = groups[sec.key];
+                if (!items || items.length === 0) continue;
+
+                $container.append('<div class="mb-2"><strong style="color:' + sec.color + ';"><i class="fas ' + sec.icon + ' mr-1"></i> ' + sec.label + ' (' + items.length + ')</strong></div>');
+
+                for (var j = 0; j < items.length; j++) {
+                    var a = items[j];
+                    var catLabel = catLabels[a.actionCategory] || a.description || a.text || '';
+                    var desc = a.description || a.text || catLabel;
+                    var dueBadge = a.dueDate ? '<span class="badge1 badge-light ml-2">' + a.dueDate + '</span>' : '';
+                    var typeIcon = a.actionType === 2 ? (a.actionCategory === 10 ? 'fa-phone' : 'fa-walking') : 'fa-tasks';
+
+                    $container.append(
+                        '<div class="d-flex align-items-center py-1 px-2 mb-1 action-row" style="border-left:3px solid ' + sec.color + '; background:rgba(0,0,0,0.02); border-radius:0 4px 4px 0;" data-visit-id="' + a.salesVisitId + '" data-action-index="' + a.actionIndex + '">' +
+                        '<input type="checkbox" class="action-complete-check mr-2" style="cursor:pointer;" />' +
+                        '<i class="fas ' + typeIcon + ' mr-2" style="color:#6c757d;"></i>' +
+                        '<div style="flex:1; min-width:0;">' +
+                        '<span style="font-size:13px;">' + $('<span/>').text(desc).html() + '</span>' +
+                        dueBadge +
+                        '<small class="text-muted ml-2">' + $('<span/>').text(a.companyName || '').html() + '</small>' +
+                        '</div>' +
+                        '</div>'
+                    );
+                }
+            }
+        }
+
+        // Mark action as completed
+        $(document).on('change', '.action-complete-check', function () {
+            var $row = $(this).closest('.action-row');
+            var visitId = parseInt($row.data('visit-id'));
+            var actionIndex = parseInt($row.data('action-index'));
+            var $check = $(this);
+
+            if ($check.is(':checked')) {
+                $row.css({ opacity: 0.5, textDecoration: 'line-through' });
+                _salesVisitsService.markActionCompleted({
+                    salesVisitId: visitId,
+                    actionIndex: actionIndex
+                }).done(function () {
+                    abp.notify.success(app.localize('ActionCompleted'));
+                    setTimeout(function () { $row.slideUp(300, function () { $row.remove(); }); }, 500);
+                }).fail(function () {
+                    $check.prop('checked', false);
+                    $row.css({ opacity: 1, textDecoration: 'none' });
+                });
+            }
+        });
+
         // Load on page ready
         loadDashboard();
+        loadPendingActions();
     });
 })();

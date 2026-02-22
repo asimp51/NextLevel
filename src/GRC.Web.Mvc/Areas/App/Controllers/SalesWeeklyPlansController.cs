@@ -39,6 +39,11 @@ namespace GRC.Web.Areas.App.Controllers
             return View(model);
         }
 
+        public ActionResult ExecutionHub()
+        {
+            return View();
+        }
+
         [AbpMvcAuthorize(AppPermissions.Pages_SalesWeeklyPlans_Create, AppPermissions.Pages_SalesWeeklyPlans_Edit)]
         public async Task<PartialViewResult> CreateOrEditModal(int? id)
         {

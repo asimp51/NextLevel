@@ -183,9 +183,9 @@
 
             if (checklist.metadata) {
                 html += '<div class="preview-stats">';
-                html += '<span class="badge badge-primary"><i class="fas fa-file-alt mr-1"></i>' + (checklist.metadata.totalPages || 0) + ' ' + (app.localize('Pages') || 'Pages') + '</span> ';
-                html += '<span class="badge badge-info"><i class="fas fa-layer-group mr-1"></i>' + (checklist.metadata.totalSections || 0) + ' ' + (app.localize('Sections') || 'Sections') + '</span> ';
-                html += '<span class="badge badge-success"><i class="fas fa-question-circle mr-1"></i>' + (checklist.metadata.totalQuestions || 0) + ' ' + (app.localize('Questions') || 'Questions') + '</span>';
+                html += '<span class="badge1 badge-primary"><i class="fas fa-file-alt mr-1"></i>' + (checklist.metadata.totalPages || 0) + ' ' + (app.localize('Pages') || 'Pages') + '</span> ';
+                html += '<span class="badge1 badge-info"><i class="fas fa-layer-group mr-1"></i>' + (checklist.metadata.totalSections || 0) + ' ' + (app.localize('Sections') || 'Sections') + '</span> ';
+                html += '<span class="badge1 badge-success"><i class="fas fa-question-circle mr-1"></i>' + (checklist.metadata.totalQuestions || 0) + ' ' + (app.localize('Questions') || 'Questions') + '</span>';
                 html += '</div>';
             }
 

@@ -144,7 +144,11 @@
                     { MasterId: masterId },
                     null, // getResultCallback
                     function (modal) { // onShownCallback - this runs AFTER modal is fully opened
-                        debugger;
+                        // Show AI overlay animation
+                        if (typeof TaskAI !== 'undefined' && TaskAI.show) {
+                            TaskAI.show();
+                        }
+
                         // Start the stream only after modal is opened
                         var source = new EventSource(`${abp.appPath}App/Todolists/GetActionPlan?Task=${id}`);
                         var eventList = document.getElementById("actionplan");
@@ -158,6 +162,11 @@
                             return function (event) {
                                 var val = event.data;
 
+                                // Track chunk for AI overlay
+                                if (typeof TaskAI !== 'undefined' && TaskAI.onChunk) {
+                                    TaskAI.onChunk(val);
+                                }
+
                                 if (["lengthC", "stopC"].includes(val)) {
                                     // Before closing, add any remaining text to the current label
                                     if (currentTextGroup && checkboxCreated) {
@@ -166,6 +175,10 @@
                                             labels[labels.length - 1].textContent += currentTextGroup;
                                         }
                                         currentTextGroup = "";
+                                    }
+                                    // Hide AI overlay
+                                    if (typeof TaskAI !== 'undefined' && TaskAI.hide) {
+                                        TaskAI.hide();
                                     }
                                     source.close();
                                     return;
@@ -220,6 +233,13 @@
                         })();
 
                         source.onmessage = messageProcessor;
+
+                        source.onerror = function () {
+                            if (typeof TaskAI !== 'undefined' && TaskAI.hide) {
+                                TaskAI.hide();
+                            }
+                            source.close();
+                        };
                     }
                 );
             });

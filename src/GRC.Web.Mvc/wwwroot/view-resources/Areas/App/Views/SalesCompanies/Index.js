@@ -22,6 +22,21 @@
             modalClass: 'CreateOrEditSalesCompanyModal'
         });
 
+        function renderPipelineBadge(status) {
+            var map = {
+                1: { label: app.localize('Lead'), color: '#6c757d' },
+                2: { label: app.localize('Qualified'), color: '#17a2b8' },
+                3: { label: app.localize('Proposal'), color: '#ffc107' },
+                4: { label: app.localize('Negotiation'), color: '#fd7e14' },
+                5: { label: app.localize('Won'), color: '#28a745' },
+                6: { label: app.localize('Lost'), color: '#dc3545' },
+                7: { label: app.localize('Dormant'), color: '#343a40' }
+            };
+            if (!status || !map[status]) return '';
+            var s = map[status];
+            return '<span class="badge1" style="display:inline-block;padding:0.35em 0.65em;font-size:75%;font-weight:700;line-height:1;color:#fff;background:' + s.color + ';border-radius:0.25rem;">' + s.label + '</span>';
+        }
+
 
 
         var _entityTypeHistoryModal = app.modals.EntityTypeHistoryModal.create();
@@ -96,6 +111,14 @@
                 },
                 {
                     targets: 3,
+                    data: "salesCompany.pipelineStatus",
+                    orderable: false,
+                    render: function (status) {
+                        return renderPipelineBadge(status);
+                    }
+                },
+                {
+                    targets: 4,
                     data: null,
                     orderable: false,
                     autoWidth: false,
@@ -121,7 +144,8 @@
                                 action: function (data) {
                                     deleteSalesCompany(data.record.salesCompany);
                                 }
-                            }]
+                            },
+                            {}]
                     }
                 }
             ]
@@ -181,7 +205,70 @@
             }
         });
 
+        // Export to Excel
+        $('#ExportToExcelButton').click(function () {
+            _salesCompaniesService.getSalesCompaniesToExcel()
+                .done(function (result) {
+                    app.downloadTempFile(result);
+                });
+        });
 
+        // Import from Excel
+        $('#ImportFromExcelButton').click(function () {
+            $('#ImportFileInput').click();
+        });
+
+        $('#ImportFileInput').change(function () {
+            var file = this.files[0];
+            if (!file) return;
+
+            var formData = new FormData();
+            formData.append('file', file);
+
+            abp.ui.setBusy();
+            $.ajax({
+                url: abp.appPath + 'App/SalesCompanies/ImportFromExcel',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                headers: {
+                    'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
+                }
+            }).done(function (result) {
+                abp.ui.clearBusy();
+
+                var msg = app.localize('ImportSuccessCount').replace('{0}', result.successCount);
+                if (result.errorCount > 0) {
+                    msg += '\n' + app.localize('ImportErrors') + ': ' + result.errorCount;
+                    if (result.errors && result.errors.length > 0) {
+                        msg += '\n' + result.errors.join('\n');
+                    }
+                }
+
+                if (result.errorCount > 0) {
+                    abp.message.warn(msg, app.localize('ImportFromExcel'));
+                } else {
+                    abp.notify.success(msg);
+                }
+
+                getSalesCompanies();
+            }).fail(function () {
+                abp.ui.clearBusy();
+                abp.notify.error(app.localize('ImportErrors'));
+            });
+
+            // Reset file input
+            $(this).val('');
+        });
+
+        // Download import template
+        $('#DownloadTemplateButton').click(function () {
+            _salesCompaniesService.getSalesCompaniesToExcel()
+                .done(function (result) {
+                    app.downloadTempFile(result);
+                });
+        });
 
     });
 })();

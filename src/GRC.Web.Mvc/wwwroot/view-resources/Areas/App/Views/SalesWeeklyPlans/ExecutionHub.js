@@ -1,0 +1,804 @@
+(function () {
+    $(function () {
+
+        var _salesWeeklyPlansService = abp.services.app.salesWeeklyPlans;
+        var _salesVisitsService = abp.services.app.salesVisits;
+
+        // ── State ──
+        var currentWeekStart = getMonday(new Date());
+        var _weekItems = [];
+        var _selectedExecutionDay = null;
+        var _pendingPlanItemId = null;
+        var _pendingVisitCard = null;
+        var _currentSalesTeamId = null;
+        var _isViewMode = false;
+
+        // ══════════════════════════════════════════
+        // PLANS DATATABLE
+        // ══════════════════════════════════════════
+        var _plansTable = $('#plansTable').DataTable({
+            paging: true,
+            serverSide: true,
+            processing: true,
+            ordering: true,
+            listAction: {
+                ajaxFunction: _salesWeeklyPlansService.getAll,
+                inputFilter: function () { return {}; }
+            },
+            columnDefs: [
+                {
+                    targets: 0,
+                    data: 'salesWeeklyPlan.planName',
+                    name: 'planName',
+                    defaultContent: '—',
+                    render: function (data) { return data ? '<strong>' + $('<span/>').text(data).html() + '</strong>' : '—'; }
+                },
+                {
+                    targets: 1,
+                    data: 'salesWeeklyPlan.weekStartDate',
+                    name: 'weekStartDate',
+                    render: function (data) { return data ? moment(data).format('DD MMM YYYY') : '—'; }
+                },
+                {
+                    targets: 2,
+                    data: null,
+                    orderable: false,
+                    render: function (data) { return data.teamName || data.userName || '—'; }
+                },
+                {
+                    targets: 3,
+                    data: 'itemCount',
+                    defaultContent: '0',
+                    className: 'text-center'
+                },
+                {
+                    targets: 4,
+                    data: 'salesWeeklyPlan.status',
+                    name: 'status',
+                    className: 'text-center',
+                    render: function (data) {
+                        if (data === 0 || data === null) return '<span class="badge1 badge-secondary">' + app.localize('Draft') + '</span>';
+                        if (data === 1) return '<span class="badge1 badge-success">' + app.localize('Active') + '</span>';
+                        if (data === 2) return '<span class="badge1 badge-primary">' + app.localize('Completed') + '</span>';
+                        return '<span class="badge1 badge-info">' + data + '</span>';
+                    }
+                },
+                {
+                    targets: 5,
+                    data: null,
+                    orderable: false,
+                    autoWidth: false,
+                    defaultContent: '',
+                    rowAction: {
+                        cssClass: '',
+                        text: '<i class="fal fa-ellipsis-v btnfont"></i> <span class="caret"></span>',
+                        items: [
+                            {
+                                text: app.localize('Execute'),
+                                action: function (data) {
+                                    enterExecutionMode(data.record, false);
+                                }
+                            },
+                            {
+                                text: app.localize('View'),
+                                action: function (data) {
+                                    enterExecutionMode(data.record, true);
+                                }
+                            },
+                            {}]
+                    }
+                }
+            ]
+        });
+
+        function enterExecutionMode(data, isView) {
+            _isViewMode = isView;
+            var weekStart = data.salesWeeklyPlan.weekStartDate;
+            var planName = data.salesWeeklyPlan.planName || '';
+            var label = data.teamName || data.userName || '';
+
+            $('#plansListSection').hide();
+            $('#executionSection').show();
+            $('#executingPlanLabel').text(planName + (label ? ' \u2014 ' + label : ''));
+
+            // Hide action buttons in view mode
+            if (_isViewMode) {
+                $('#addUnplannedVisitBtn').hide();
+            } else {
+                $('#addUnplannedVisitBtn').show();
+            }
+
+            // Load plan data
+            currentWeekStart = new Date(weekStart);
+            loadPlanForWeek(currentWeekStart);
+        }
+
+        // Back to plans button
+        $('#backToPlansBtn').on('click', function () {
+            $('#executionSection').hide();
+            $('#routeOptimizerPanel').removeClass('active');
+            $('#plansListSection').show();
+            _isViewMode = false;
+            _weekItems = [];
+            _plansTable.ajax.reload();
+        });
+
+        // ── SalesVisit Modal (for logging visits) ──
+        var _createOrEditVisitModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/SalesVisits/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/SalesVisits/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditSalesVisitModal'
+        });
+
+        // ══════════════════════════════════════════
+        // WEEK NAVIGATION
+        // ══════════════════════════════════════════
+        var weekStartPicker = flatpickr('#weekStartDatePicker', {
+            dateFormat: 'Y-m-d',
+            defaultDate: currentWeekStart,
+            locale: abp.localization.currentLanguage.name === 'ar' ? 'ar' : 'default',
+            onChange: function (selectedDates) {
+                if (selectedDates.length > 0) {
+                    currentWeekStart = getMonday(selectedDates[0]);
+                    weekStartPicker.setDate(currentWeekStart, false);
+                    updateWeekLabel();
+                    loadPlanForWeek(currentWeekStart);
+                }
+            }
+        });
+
+        function getMonday(d) {
+            d = new Date(d);
+            var day = d.getDay();
+            var diff = d.getDate() - day + (day === 0 ? -6 : 1);
+            return new Date(d.setDate(diff));
+        }
+
+        function updateWeekLabel() {
+            var end = new Date(currentWeekStart);
+            end.setDate(end.getDate() + 6);
+            var startStr = moment(currentWeekStart).format('MMM DD, YYYY');
+            var endStr = moment(end).format('MMM DD, YYYY');
+            $('#weekRangeLabel').text(startStr + '  —  ' + endStr);
+        }
+
+        $('#prevWeekBtn').on('click', function () {
+            currentWeekStart.setDate(currentWeekStart.getDate() - 7);
+            updateWeekLabel();
+            weekStartPicker.setDate(currentWeekStart, false);
+            loadPlanForWeek(currentWeekStart);
+        });
+
+        $('#nextWeekBtn').on('click', function () {
+            currentWeekStart.setDate(currentWeekStart.getDate() + 7);
+            updateWeekLabel();
+            weekStartPicker.setDate(currentWeekStart, false);
+            loadPlanForWeek(currentWeekStart);
+        });
+
+        // ══════════════════════════════════════════
+        // LOAD PLAN DATA
+        // ══════════════════════════════════════════
+        function loadPlanForWeek(weekStartDate) {
+            var dateStr = moment(weekStartDate).format('YYYY-MM-DDTHH:mm:ss') + 'Z';
+            _salesWeeklyPlansService.getPlanByWeekStart(dateStr).done(function (result) {
+                if (result && result.items) {
+                    _weekItems = result.items;
+                    _currentSalesTeamId = result.salesTeamId || null;
+                    if (result.weekStartDate) {
+                        currentWeekStart = new Date(result.weekStartDate);
+                        updateWeekLabel();
+                        weekStartPicker.setDate(currentWeekStart, false);
+                    }
+                } else {
+                    _weekItems = [];
+                    _currentSalesTeamId = null;
+                }
+                renderExecutionDayButtons();
+                // Auto-select today or first day
+                var today = moment().format('YYYY-MM-DD');
+                selectExecutionDay(today);
+            }).fail(function () {
+                _weekItems = [];
+                renderExecutionDayButtons();
+                selectExecutionDay(moment().format('YYYY-MM-DD'));
+            });
+        }
+
+        // ══════════════════════════════════════════
+        // DAY BUTTONS
+        // ══════════════════════════════════════════
+        function renderExecutionDayButtons() {
+            var allDayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            var $btns = $('#executionDayButtons');
+            $btns.empty();
+            for (var d = 0; d < 7; d++) {
+                var date = moment(currentWeekStart).add(d, 'days');
+                var dateStr = date.format('YYYY-MM-DD');
+                var isToday = date.isSame(moment(), 'day');
+                var visitCount = getItemsForDate(dateStr).length;
+                var cls = 'execution-day-btn' + (isToday ? ' active' : '') + (visitCount > 0 ? ' has-visits' : '');
+                $btns.append(
+                    '<div class="execution-day-wrapper" style="display:inline-block;position:relative;">' +
+                    '<button class="' + cls + '" data-date="' + dateStr + '" data-day-index="' + d + '">' +
+                    date.format('ddd') + '<br><small>' + date.format('DD') + '</small>' +
+                    '</button>' +
+                    (visitCount > 0 && !_isViewMode
+                        ? '<button class="btn btn-sm btn-outline-info day-optimize-btn" data-date="' + dateStr + '" title="' + app.localize('OptimizeRoute') + '" style="position:absolute;top:-6px;right:-6px;padding:1px 4px;font-size:10px;border-radius:50%;z-index:2;">' +
+                          '<i class="fa fa-route"></i></button>'
+                        : '') +
+                    '</div>'
+                );
+            }
+        }
+
+        $(document).on('click', '.execution-day-btn', function () {
+            $('.execution-day-btn').removeClass('active');
+            $(this).addClass('active');
+            selectExecutionDay($(this).data('date'));
+        });
+
+        function selectExecutionDay(dateStr) {
+            _selectedExecutionDay = dateStr;
+            $('#executionDayLabel').text(moment(dateStr).format('dddd, DD MMM YYYY'));
+            renderExecutionChecklist(dateStr);
+        }
+
+        function getItemsForDate(dateStr) {
+            return _weekItems.filter(function (item) {
+                if (!item.plannedDate) return false;
+                return moment(item.plannedDate).format('YYYY-MM-DD') === dateStr;
+            });
+        }
+
+        // ══════════════════════════════════════════
+        // EXECUTION CHECKLIST
+        // ══════════════════════════════════════════
+        function renderExecutionChecklist(dateStr) {
+            var $list = $('#executionChecklist');
+            $list.empty();
+
+            var items = getItemsForDate(dateStr);
+
+            if (items.length === 0) {
+                $list.html(
+                    '<div class="execution-empty">' +
+                    '<i class="fa fa-calendar-day"></i>' +
+                    app.localize('NoVisitsPlanned') +
+                    '</div>'
+                );
+                updateExecutionProgress(0, 0);
+                return;
+            }
+
+            var completed = 0;
+            $.each(items, function (idx, item) {
+                var isCompleted = item.isCompleted || false;
+                if (isCompleted) completed++;
+                var companyName = item.companyName || 'N/A';
+                var companyId = item.salesCompanyId || item.id;
+                var timeStr = item.plannedTime ? moment(item.plannedTime).format('HH:mm') : '';
+                var notes = item.notes || '';
+                var itemId = item.id || 0;
+
+                $list.append(
+                    '<div class="execution-item' + (isCompleted ? ' completed' : '') + '" data-item-id="' + itemId + '" data-company-id="' + companyId + '">' +
+                    '<div class="exec-status ' + (isCompleted ? 'done' : 'pending') + '">' +
+                    '<i class="fa ' + (isCompleted ? 'fa-check' : 'fa-clock') + '"></i></div>' +
+                    '<div class="exec-info">' +
+                    '<div class="exec-company">' + escapeHtml(companyName) + '</div>' +
+                    '<div class="exec-detail">' +
+                    (timeStr ? '<i class="fa fa-clock mr-1"></i>' + timeStr + '&nbsp;&nbsp;' : '') +
+                    (notes ? '<i class="fa fa-sticky-note mr-1"></i>' + escapeHtml(notes) : '') +
+                    '</div></div>' +
+                    '<div class="exec-actions d-flex align-items-center">' +
+                    (isCompleted
+                        ? '<span class="badge1 badge-success"><i class="fa fa-check mr-1"></i>' + app.localize('Completed') + '</span> '
+                        : (_isViewMode
+                            ? '<span class="badge1 badge-warning"><i class="fa fa-clock mr-1"></i>' + app.localize('Pending') + '</span> '
+                            : '<button class="btn btn-sm btn-primary log-visit-btn mr-2" data-company-id="' + companyId + '" data-date="' + dateStr + '" data-item-id="' + itemId + '">' +
+                              '<i class="fa fa-pen mr-1"></i>' + app.localize('LogVisit') + '</button> ')) +
+                    '<button class="btn btn-sm btn-outline-primary edit-visit-btn ml-1" data-company-id="' + companyId + '" data-date="' + dateStr + '" data-item-id="' + itemId + '" style="display:none;">' +
+                    '<i class="fa fa-pen mr-1"></i>' + app.localize('Edit') + '</button>' +
+                    '<button class="btn btn-sm btn-outline-secondary optimize-visit-btn ml-1" data-date="' + dateStr + '" title="' + app.localize('OptimizeRoute') + '" style="display:none;">' +
+                    '<i class="fa fa-route"></i></button>' +
+                    '</div></div>'
+                );
+            });
+
+            updateExecutionProgress(completed, items.length);
+        }
+
+        function updateExecutionProgress(completed, total) {
+            var pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+            $('#executionProgress').css('width', pct + '%');
+            $('#executionProgressText').text(completed + '/' + total + ' ' + app.localize('Completed'));
+        }
+
+        function updateExecutionChecklist() {
+            if (_selectedExecutionDay) {
+                renderExecutionChecklist(_selectedExecutionDay);
+            }
+        }
+
+        // ══════════════════════════════════════════
+        // UNPLANNED VISIT
+        // ══════════════════════════════════════════
+        $('#addUnplannedVisitBtn').on('click', function () {
+            var visitDate = _selectedExecutionDay || moment().format('YYYY-MM-DD');
+            _pendingPlanItemId = null;
+            _pendingVisitCard = null;
+            _createOrEditVisitModal.open({ visitDate: visitDate });
+        });
+
+        // ══════════════════════════════════════════
+        // LOG VISIT
+        // ══════════════════════════════════════════
+        $(document).on('click', '.log-visit-btn', function (e) {
+            e.stopPropagation();
+            var companyId = $(this).data('company-id');
+            var visitDate = $(this).data('date');
+            var itemId = $(this).data('item-id');
+            _pendingPlanItemId = itemId;
+            _pendingVisitCard = null;
+            _createOrEditVisitModal.open({ salesCompanyId: companyId, visitDate: visitDate });
+        });
+
+        // ══════════════════════════════════════════
+        // EDIT COMPLETED VISIT
+        // ══════════════════════════════════════════
+        $(document).on('click', '.edit-visit-btn', function (e) {
+            e.stopPropagation();
+            var $btn = $(this);
+            var companyId = $btn.data('company-id');
+            var dateStr = $btn.data('date');
+            var itemId = $btn.data('item-id');
+            _pendingPlanItemId = null;
+            _pendingVisitCard = null;
+            $btn.prop('disabled', true);
+
+            _salesVisitsService.getVisitIdByCompanyAndDate(companyId, dateStr).done(function (visitId) {
+                if (visitId && visitId > 0) {
+                    _createOrEditVisitModal.open({ id: visitId });
+                } else {
+                    // No visit found, open as new with company pre-filled
+                    _createOrEditVisitModal.open({ salesCompanyId: companyId, visitDate: dateStr });
+                }
+            }).always(function () {
+                $btn.prop('disabled', false);
+            });
+        });
+
+        // After saving a visit, mark the plan item as completed or add unplanned visit to plan
+        abp.event.on('app.createOrEditSalesVisitModalSaved', function (data) {
+            if (_pendingPlanItemId && _pendingPlanItemId > 0) {
+                // Planned visit → mark as completed
+                _salesWeeklyPlansService.markItemCompleted({ id: _pendingPlanItemId }).done(function () {
+                    for (var i = 0; i < _weekItems.length; i++) {
+                        if (_weekItems[i].id === _pendingPlanItemId) {
+                            _weekItems[i].isCompleted = true;
+                            break;
+                        }
+                    }
+                    updateExecutionChecklist();
+                    renderExecutionDayButtons();
+                });
+            } else if (data && data.salesCompanyId && data.visitDate) {
+                // Unplanned visit → create a plan item and reload
+                _salesWeeklyPlansService.addUnplannedVisitToPlan({
+                    salesCompanyId: data.salesCompanyId,
+                    plannedDate: data.visitDate + 'T00:00:00Z',
+                    notes: ''
+                }).done(function () {
+                    loadPlanForWeek(currentWeekStart);
+                });
+            } else {
+                // Fallback: just reload the plan
+                loadPlanForWeek(currentWeekStart);
+            }
+            _pendingPlanItemId = null;
+            _pendingVisitCard = null;
+        });
+
+        // ══════════════════════════════════════════
+        // ROUTE OPTIMIZER
+        // ══════════════════════════════════════════
+        var routeMap = null;
+        var routingControl = null;
+        var _optimizedWaypoints = [];
+        var _currentRouteDate = null;
+
+        if (typeof L !== 'undefined') {
+            L.Icon.Default.imagePath = abp.appPath + 'lib/leaflet/images/';
+        }
+
+        // ── Auto-detect location on load ──
+        detectCurrentLocation();
+
+        function detectCurrentLocation() {
+            if (!navigator.geolocation) return;
+            navigator.geolocation.getCurrentPosition(function (pos) {
+                reverseGeocode(pos.coords.latitude, pos.coords.longitude, function (address) {
+                    if (address) {
+                        $('#routeStartPoint').val(address);
+                    }
+                });
+            }, function () {
+                // Geolocation denied/failed — leave start point empty
+            }, { timeout: 5000 });
+        }
+
+        $('#btnDetectLocation').on('click', function () {
+            var $btn = $(this);
+            $btn.html('<i class="fa fa-spinner fa-spin"></i>');
+            if (!navigator.geolocation) {
+                abp.notify.warn('Geolocation not supported');
+                $btn.html('<i class="fa fa-crosshairs"></i> ' + app.localize('DetectMyLocation'));
+                return;
+            }
+            navigator.geolocation.getCurrentPosition(function (pos) {
+                reverseGeocode(pos.coords.latitude, pos.coords.longitude, function (address) {
+                    if (address) {
+                        $('#routeStartPoint').val(address);
+                        abp.notify.success(app.localize('LocationDetected'));
+                    } else {
+                        $('#routeStartPoint').val(pos.coords.latitude.toFixed(6) + ', ' + pos.coords.longitude.toFixed(6));
+                    }
+                    $btn.html('<i class="fa fa-crosshairs"></i> ' + app.localize('DetectMyLocation'));
+                });
+            }, function () {
+                abp.notify.warn(app.localize('LocationDetectionFailed'));
+                $btn.html('<i class="fa fa-crosshairs"></i> ' + app.localize('DetectMyLocation'));
+            }, { timeout: 8000 });
+        });
+
+        function reverseGeocode(lat, lng, callback) {
+            $.ajax({
+                url: 'https://nominatim.openstreetmap.org/reverse',
+                data: { lat: lat, lon: lng, format: 'json', addressdetails: 1 },
+                dataType: 'json', timeout: 5000
+            }).done(function (result) {
+                callback(result && result.display_name ? result.display_name : null);
+            }).fail(function () { callback(null); });
+        }
+
+        // ── Address autocomplete for start/end inputs ──
+        var _acTimer = null;
+        function setupAutocomplete(inputId, resultsId) {
+            $('#' + inputId).on('input', function () {
+                var query = $(this).val().trim();
+                var $results = $('#' + resultsId);
+                if (query.length < 3) { $results.hide().empty(); return; }
+                clearTimeout(_acTimer);
+                _acTimer = setTimeout(function () {
+                    $.ajax({
+                        url: 'https://nominatim.openstreetmap.org/search',
+                        data: { q: query, format: 'json', limit: 5, countrycodes: 'bh', addressdetails: 1 },
+                        dataType: 'json', timeout: 5000
+                    }).done(function (results) {
+                        $results.empty();
+                        if (results && results.length > 0) {
+                            $.each(results, function (i, r) {
+                                $results.append(
+                                    '<div class="ac-item" data-display="' + escapeHtml(r.display_name) + '">' +
+                                    '<i class="fa fa-map-marker-alt mr-1" style="color:#341F97;"></i> ' +
+                                    escapeHtml(r.display_name) + '</div>'
+                                );
+                            });
+                            $results.show();
+                        } else {
+                            $results.hide();
+                        }
+                    });
+                }, 350);
+            });
+
+            $(document).on('click', '#' + resultsId + ' .ac-item', function () {
+                var display = $(this).data('display');
+                $('#' + inputId).val(display);
+                $('#' + resultsId).hide().empty();
+            });
+
+            $('#' + inputId).on('blur', function () {
+                setTimeout(function () { $('#' + resultsId).hide(); }, 200);
+            });
+        }
+
+        setupAutocomplete('routeStartPoint', 'startPointResults');
+        setupAutocomplete('routeEndPoint', 'endPointResults');
+
+        // Optimize route button on day header
+        $(document).on('click', '.day-optimize-btn', function (e) {
+            e.stopPropagation();
+            var dateStr = $(this).data('date');
+            openRouteOptimizer(dateStr);
+        });
+
+        // Optimize route button on each checklist item (hidden but kept for future use)
+        $(document).on('click', '.optimize-visit-btn', function (e) {
+            e.stopPropagation();
+            var dateStr = $(this).data('date');
+            openRouteOptimizer(dateStr);
+        });
+
+        $('#closeRoutePanel').on('click', function () {
+            $('#routeOptimizerPanel').removeClass('active');
+            if (routingControl && routeMap) {
+                routeMap.removeControl(routingControl);
+                routingControl = null;
+            }
+        });
+
+        $('#reOptimizeBtn').on('click', function () {
+            if (_currentRouteDate) { optimizeRoute(_currentRouteDate); }
+        });
+
+        function openRouteOptimizer(dateStr) {
+            _currentRouteDate = dateStr;
+            $('#routeDayLabel').text(moment(dateStr).format('dddd, DD MMM YYYY'));
+            $('#routeOptimizerPanel').addClass('active');
+            setTimeout(function () { initRouteMap(); optimizeRoute(dateStr); }, 200);
+        }
+
+        function initRouteMap() {
+            if (routeMap) { routeMap.invalidateSize(); return; }
+            routeMap = L.map('routeMap').setView([26.0667, 50.5577], 12);
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/">CARTO</a>',
+                subdomains: 'abcd', maxZoom: 20
+            }).addTo(routeMap);
+        }
+
+        function optimizeRoute(dateStr) {
+            var items = getItemsForDate(dateStr);
+            var stops = [];
+            $.each(items, function (i, item) {
+                stops.push({
+                    companyId: item.salesCompanyId || item.id,
+                    name: item.companyName || 'N/A',
+                    time: item.plannedTime ? moment(item.plannedTime).format('HH:mm') : ''
+                });
+            });
+
+            if (stops.length === 0) { abp.message.warn(app.localize('NoVisitsForThisDay')); return; }
+
+            $('#routeLoading').show();
+            $('#routeStopsList').html('');
+            $('#routeSummary').hide();
+            $('#routeActions').hide();
+
+            var companyIds = stops.map(function (s) { return s.companyId; });
+            getCompanyCoordinates(companyIds, function (coordMap) {
+                var waypoints = [];
+                var validStops = [];
+                var startAddress = $('#routeStartPoint').val() || 'Bahrain Bay, Manama';
+                var returnToStart = $('#returnToStart').is(':checked');
+
+                geocodeAddress(startAddress, function (startLatLng) {
+                    if (!startLatLng) { startLatLng = [26.0667, 50.5577]; }
+                    waypoints.push({ lat: startLatLng[0], lng: startLatLng[1], name: startAddress, isStart: true });
+
+                    $.each(stops, function (i, stop) {
+                        var coord = coordMap[stop.companyId];
+                        if (coord && coord.lat && coord.lng) {
+                            waypoints.push({ lat: coord.lat, lng: coord.lng, name: stop.name, time: stop.time, companyId: stop.companyId });
+                            validStops.push(stop);
+                        }
+                    });
+
+                    if (validStops.length === 0) {
+                        $('#routeLoading').hide();
+                        $('#routeStopsList').html('<div class="text-center text-muted p-4" style="font-size:12px;">' + app.localize('NoCompaniesWithCoordinates') + '</div>');
+                        return;
+                    }
+
+                    if (returnToStart) {
+                        waypoints.push({ lat: startLatLng[0], lng: startLatLng[1], name: startAddress, isEnd: true });
+                    } else {
+                        var endAddress = $('#routeEndPoint').val();
+                        if (endAddress) {
+                            geocodeAddress(endAddress, function (endLatLng) {
+                                if (endLatLng) { waypoints.push({ lat: endLatLng[0], lng: endLatLng[1], name: endAddress, isEnd: true }); }
+                                callOsrmTrip(waypoints);
+                            });
+                            return;
+                        }
+                    }
+                    callOsrmTrip(waypoints);
+                });
+            });
+        }
+
+        function getCompanyCoordinates(companyIds, callback) {
+            var coordMap = {};
+            if (!companyIds || companyIds.length === 0) { callback(coordMap); return; }
+
+            _salesWeeklyPlansService.getCompaniesByIds(companyIds).done(function (companies) {
+                if (!companies || !Array.isArray(companies)) { callback(coordMap); return; }
+
+                var needGeocode = [];
+                $.each(companies, function (i, c) {
+                    if (c.latitude && c.longitude) {
+                        coordMap[c.id] = { lat: c.latitude, lng: c.longitude };
+                    } else if (c.address) {
+                        needGeocode.push(c);
+                    }
+                });
+
+                // Geocode companies that have address but no lat/lng
+                if (needGeocode.length === 0) { callback(coordMap); return; }
+
+                var geocoded = 0;
+                $.each(needGeocode, function (i, c) {
+                    geocodeAddress(c.address, function (latlng) {
+                        if (latlng) {
+                            coordMap[c.id] = { lat: latlng[0], lng: latlng[1] };
+                        }
+                        geocoded++;
+                        if (geocoded === needGeocode.length) { callback(coordMap); }
+                    });
+                });
+            }).fail(function () { callback(coordMap); });
+        }
+
+        function geocodeAddress(address, callback) {
+            $.ajax({
+                url: 'https://nominatim.openstreetmap.org/search',
+                data: { q: address, format: 'json', limit: 1, countrycodes: 'bh' },
+                dataType: 'json'
+            }).done(function (results) {
+                if (results && results.length > 0) { callback([parseFloat(results[0].lat), parseFloat(results[0].lon)]); }
+                else { callback(null); }
+            }).fail(function () { callback(null); });
+        }
+
+        function callOsrmTrip(waypoints) {
+            if (waypoints.length < 3) { drawDirectRoute(waypoints); return; }
+            var coords = waypoints.map(function (w) { return w.lng + ',' + w.lat; }).join(';');
+            var osrmUrl = 'https://router.project-osrm.org/trip/v1/driving/' + coords +
+                '?source=first&destination=last&roundtrip=false&overview=full&geometries=geojson&steps=true';
+
+            $.ajax({ url: osrmUrl, dataType: 'json', timeout: 15000 }).done(function (data) {
+                if (data.code === 'Ok' && data.trips && data.trips.length > 0) {
+                    var trip = data.trips[0];
+                    var optimizedOrder = data.waypoints.map(function (wp) { return wp.waypoint_index; });
+                    var orderedWaypoints = optimizedOrder.map(function (idx) { return waypoints[idx]; });
+                    _optimizedWaypoints = orderedWaypoints;
+                    displayRoute(orderedWaypoints, trip);
+                } else { drawDirectRoute(waypoints); }
+            }).fail(function () { drawDirectRoute(waypoints); });
+        }
+
+        function drawDirectRoute(waypoints) { _optimizedWaypoints = waypoints; displayRouteWithLRM(waypoints); }
+
+        function displayRoute(waypoints, tripData) {
+            if (routingControl) { routeMap.removeControl(routingControl); routingControl = null; }
+            routeMap.eachLayer(function (layer) { if (!(layer instanceof L.TileLayer)) { routeMap.removeLayer(layer); } });
+            if (tripData.geometry && tripData.geometry.coordinates) {
+                var latlngs = tripData.geometry.coordinates.map(function (c) { return [c[1], c[0]]; });
+                L.polyline(latlngs, { color: '#341F97', weight: 5, opacity: 0.8 }).addTo(routeMap);
+                routeMap.fitBounds(L.latLngBounds(latlngs), { padding: [30, 30] });
+            }
+            $.each(waypoints, function (i, wp) {
+                var icon = createNumberedIcon(i, wp.isStart, wp.isEnd);
+                L.marker([wp.lat, wp.lng], { icon: icon }).bindPopup('<b>' + (i + 1) + '. ' + escapeHtml(wp.name) + '</b>').addTo(routeMap);
+            });
+            renderRouteStops(waypoints, tripData);
+            $('#routeLoading').hide();
+        }
+
+        function displayRouteWithLRM(waypoints) {
+            if (routingControl) { routeMap.removeControl(routingControl); }
+            routeMap.eachLayer(function (layer) { if (!(layer instanceof L.TileLayer)) { routeMap.removeLayer(layer); } });
+            var lrmWaypoints = waypoints.map(function (w) { return L.latLng(w.lat, w.lng); });
+            routingControl = L.Routing.control({
+                waypoints: lrmWaypoints,
+                router: L.Routing.osrmv1({ serviceUrl: 'https://router.project-osrm.org/route/v1' }),
+                lineOptions: { styles: [{ color: '#341F97', weight: 5, opacity: 0.8 }] },
+                show: false, addWaypoints: false, fitSelectedRoutes: true,
+                createMarker: function (i, wp) {
+                    var point = waypoints[i];
+                    var icon = createNumberedIcon(i, point ? point.isStart : false, point ? point.isEnd : false);
+                    return L.marker(wp.latLng, { icon: icon }).bindPopup('<b>' + (i + 1) + '. ' + escapeHtml(point ? point.name : '') + '</b>');
+                }
+            }).addTo(routeMap);
+            routingControl.on('routesfound', function (e) { renderRouteStopsFromLRM(waypoints, e.routes[0]); $('#routeLoading').hide(); });
+            routingControl.on('routingerror', function () { $('#routeLoading').hide(); $('#routeStopsList').html('<div class="text-center text-danger p-3" style="font-size:12px;">' + app.localize('RouteCalculationFailed') + '</div>'); });
+        }
+
+        function createNumberedIcon(index, isStart, isEnd) {
+            var color = isStart ? '#28a745' : (isEnd ? '#dc3545' : '#341F97');
+            var label = isStart ? 'S' : (isEnd ? 'E' : (index).toString());
+            return L.divIcon({
+                className: 'custom-route-marker',
+                html: '<div style="background:' + color + '; color:white; width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:12px; border:2px solid white; box-shadow:0 2px 6px rgba(0,0,0,0.3);">' + label + '</div>',
+                iconSize: [28, 28], iconAnchor: [14, 14], popupAnchor: [0, -14]
+            });
+        }
+
+        function renderRouteStops(waypoints, tripData) {
+            var $list = $('#routeStopsList'); $list.empty();
+            var totalDistance = 0, totalDuration = 0, legs = tripData.legs || [];
+            $.each(waypoints, function (i, wp) {
+                var distText = '', durText = '';
+                if (i > 0 && legs[i - 1]) {
+                    var legDist = (legs[i - 1].distance / 1000).toFixed(1); var legDur = Math.round(legs[i - 1].duration / 60);
+                    totalDistance += legs[i - 1].distance; totalDuration += legs[i - 1].duration;
+                    distText = legDist + ' km'; durText = legDur + ' min';
+                }
+                var numClass = wp.isStart ? 'start' : (wp.isEnd ? 'end' : '');
+                $list.append('<div class="route-stop-item"><div class="route-stop-number ' + numClass + '">' + (wp.isStart ? 'S' : (wp.isEnd ? 'E' : i)) + '</div><div class="route-stop-info"><div class="stop-name">' + escapeHtml(wp.name) + '</div>' + (wp.time ? '<div class="stop-detail"><i class="fa fa-clock"></i> ' + wp.time + '</div>' : '') + '</div>' + (distText ? '<div class="route-stop-distance">' + distText + '<br/>' + durText + '</div>' : '') + '</div>');
+            });
+            $('#totalDistance').text((totalDistance / 1000).toFixed(1)); $('#totalDuration').text(Math.round(totalDuration / 60));
+            $('#totalStops').text(waypoints.length - 2); $('#routeSummary').show(); $('#routeActions').show();
+            notifyManagerRouteOptimized();
+        }
+
+        function renderRouteStopsFromLRM(waypoints, route) {
+            var $list = $('#routeStopsList'); $list.empty();
+            $.each(waypoints, function (i, wp) {
+                var numClass = wp.isStart ? 'start' : (wp.isEnd ? 'end' : '');
+                $list.append('<div class="route-stop-item"><div class="route-stop-number ' + numClass + '">' + (wp.isStart ? 'S' : (wp.isEnd ? 'E' : i)) + '</div><div class="route-stop-info"><div class="stop-name">' + escapeHtml(wp.name) + '</div>' + (wp.time ? '<div class="stop-detail"><i class="fa fa-clock"></i> ' + wp.time + '</div>' : '') + '</div></div>');
+            });
+            $('#totalDistance').text((route.summary.totalDistance / 1000).toFixed(1)); $('#totalDuration').text(Math.round(route.summary.totalTime / 60));
+            $('#totalStops').text(waypoints.length - 2); $('#routeSummary').show(); $('#routeActions').show();
+            notifyManagerRouteOptimized();
+        }
+
+        function notifyManagerRouteOptimized() {
+            if (!_currentSalesTeamId) return;
+            _salesWeeklyPlansService.notifyManagerRouteOptimized({
+                salesTeamId: _currentSalesTeamId,
+                dayLabel: $('#routeDayLabel').text(),
+                routeText: buildShareText(),
+                googleMapsUrl: buildGoogleMapsUrl(),
+                totalDistanceKm: parseFloat($('#totalDistance').text()) || 0,
+                totalDurationMin: parseInt($('#totalDuration').text()) || 0,
+                totalStops: parseInt($('#totalStops').text()) || 0
+            });
+        }
+
+        // ══════════════════════════════════════════
+        // SHARE FUNCTIONS
+        // ══════════════════════════════════════════
+        function buildGoogleMapsUrl() {
+            if (_optimizedWaypoints.length < 2) return '';
+            var start = _optimizedWaypoints[0]; var end = _optimizedWaypoints[_optimizedWaypoints.length - 1];
+            var stops = _optimizedWaypoints.slice(1, -1);
+            var url = 'https://www.google.com/maps/dir/?api=1&origin=' + start.lat + ',' + start.lng + '&destination=' + end.lat + ',' + end.lng + '&travelmode=driving';
+            if (stops.length > 0) { url += '&waypoints=' + stops.map(function (s) { return s.lat + ',' + s.lng; }).join('|'); }
+            return url;
+        }
+
+        function buildShareText() {
+            var dayLabel = $('#routeDayLabel').text();
+            var text = '\ud83d\udccd *Sales Visit Route - ' + dayLabel + '*\n\n';
+            $.each(_optimizedWaypoints, function (i, wp) {
+                if (wp.isStart) { text += '\ud83d\udfe2 Start: ' + wp.name + '\n'; }
+                else if (wp.isEnd) { text += '\ud83d\udd34 End: ' + wp.name + '\n'; }
+                else { text += '\ud83d\udccc ' + i + '. ' + wp.name + (wp.time ? ' (' + wp.time + ')' : '') + '\n'; }
+            });
+            text += '\n\ud83d\udccf Total: ' + $('#totalDistance').text() + ' km | \u23f1 ' + $('#totalDuration').text() + ' min';
+            text += '\n\n\ud83d\uddfa\ufe0f Open in Google Maps:\n' + buildGoogleMapsUrl();
+            return text;
+        }
+
+        $('#shareWhatsApp').on('click', function () { window.open('https://wa.me/?text=' + encodeURIComponent(buildShareText()), '_blank'); });
+        $('#shareEmail').on('click', function () { window.location.href = 'mailto:?subject=' + encodeURIComponent('Sales Visit Route - ' + $('#routeDayLabel').text()) + '&body=' + encodeURIComponent(buildShareText()); });
+        $('#openGoogleMaps').on('click', function () { var url = buildGoogleMapsUrl(); if (url) { window.open(url, '_blank'); } });
+
+        // ══════════════════════════════════════════
+        // UTILITIES
+        // ══════════════════════════════════════════
+        function escapeHtml(text) {
+            if (!text) return '';
+            return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+        }
+
+        // ══════════════════════════════════════════
+        // INITIAL LOAD
+        // ══════════════════════════════════════════
+        // Page starts with plans DataTable; execution loads on Execute/View click
+    });
+})();

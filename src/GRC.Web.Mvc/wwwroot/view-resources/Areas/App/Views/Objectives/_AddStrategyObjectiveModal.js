@@ -129,21 +129,31 @@
 
 
             $(document).on("click", ".AIbutton2", function (e) {
-                debugger;
                 var id = this.id;
                 var activity = $("#obj-" + id).text();
 
-                debugger
                 e.stopImmediatePropagation();
                 var source = new EventSource(abp.appPath + "App/Objectives/GetSuggestions?Activityname=" + activity);
-                abp.ui.setBusy("#" + modalId);
+                // Show AI overlay instead of setBusy
+                if (typeof ObjAI !== 'undefined' && ObjAI.show) {
+                    ObjAI.show(app.localize('ZakiIsThinking'), app.localize('AIGeneratingSuggestions'), 'suggestions');
+                } else {
+                    abp.ui.setBusy("#" + modalId);
+                }
 
                 source.onmessage = function (event) {
-                    debugger
-                    if (event.data == "stopC" || event.data == 'stopC' || event.data == 'length' || event.data == "length") {
-                        debugger;
+                    // Track chunk for AI overlay
+                    if (typeof ObjAI !== 'undefined' && ObjAI.onChunk) {
+                        ObjAI.onChunk(event.data);
+                    }
 
-                        abp.ui.clearBusy("#" + modalId);
+                    if (event.data == "stopC" || event.data == 'stopC' || event.data == 'length' || event.data == "length") {
+                        // Hide AI overlay
+                        if (typeof ObjAI !== 'undefined' && ObjAI.hide) {
+                            ObjAI.hide();
+                        } else {
+                            abp.ui.clearBusy("#" + modalId);
+                        }
 
                         source.close(); // stop retry
 

@@ -38,5 +38,7 @@ namespace GRC.SalesVisitManager.Dtos
 
         public int? SalesCompanyTypeId { get; set; }
 
+        public int? PipelineStatus { get; set; }
+
     }
 }

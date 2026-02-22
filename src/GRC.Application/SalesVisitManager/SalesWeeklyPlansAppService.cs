@@ -16,6 +16,9 @@ using Abp.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Abp.UI;
 using GRC.Storage;
+using Newtonsoft.Json;
+using Abp.Net.Mail;
+using System.Net.Mail;
 
 namespace GRC.SalesVisitManager
 {
@@ -30,6 +33,8 @@ namespace GRC.SalesVisitManager
         private readonly IRepository<SalesTeamMember> _salesTeamMemberRepository;
         private readonly IRepository<SalesCompany> _salesCompanyRepository;
         private readonly IRepository<SalesWeeklyPlanItem> _salesWeeklyPlanItemRepository;
+        private readonly IRepository<SalesVisit> _salesVisitRepository;
+        private readonly IEmailSender _emailSender;
 
         public SalesWeeklyPlansAppService(
             IRepository<SalesWeeklyPlan> salesWeeklyPlanRepository,
@@ -39,7 +44,9 @@ namespace GRC.SalesVisitManager
             IRepository<SalesTeam> salesTeamRepository,
             IRepository<SalesTeamMember> salesTeamMemberRepository,
             IRepository<SalesCompany> salesCompanyRepository,
-            IRepository<SalesWeeklyPlanItem> salesWeeklyPlanItemRepository)
+            IRepository<SalesWeeklyPlanItem> salesWeeklyPlanItemRepository,
+            IRepository<SalesVisit> salesVisitRepository,
+            IEmailSender emailSender)
         {
             _salesWeeklyPlanRepository = salesWeeklyPlanRepository;
             _lookup_userRepository = lookup_userRepository;
@@ -49,6 +56,8 @@ namespace GRC.SalesVisitManager
             _salesTeamMemberRepository = salesTeamMemberRepository;
             _salesCompanyRepository = salesCompanyRepository;
             _salesWeeklyPlanItemRepository = salesWeeklyPlanItemRepository;
+            _salesVisitRepository = salesVisitRepository;
+            _emailSender = emailSender;
         }
 
         public async Task<PagedResultDto<GetSalesWeeklyPlanForViewDto>> GetAll(GetAllSalesWeeklyPlansInput input)
@@ -79,6 +88,9 @@ namespace GRC.SalesVisitManager
                                    join o1 in _lookup_userRepository.GetAll() on o.UserId equals o1.Id into j1
                                    from s1 in j1.DefaultIfEmpty()
 
+                                   join o2 in _salesTeamRepository.GetAll() on o.SalesTeamId equals o2.Id into j2
+                                   from s2 in j2.DefaultIfEmpty()
+
                                    select new
                                    {
 
@@ -89,8 +101,12 @@ namespace GRC.SalesVisitManager
                                        o.OptimizeRoute,
                                        o.Status,
                                        o.Notes,
+                                       o.PlanName,
+                                       o.SalesTeamId,
                                        Id = o.Id,
-                                       UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString()
+                                       UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString(),
+                                       TeamName = s2 == null || s2.Name == null ? "" : s2.Name.ToString(),
+                                       ItemCount = _salesWeeklyPlanItemRepository.GetAll().Count(i => i.SalesWeeklyPlanId == o.Id)
                                    };
 
             var totalCount = await filteredSalesWeeklyPlans.CountAsync();
@@ -112,9 +128,13 @@ namespace GRC.SalesVisitManager
                         OptimizeRoute = o.OptimizeRoute,
                         Status = o.Status,
                         Notes = o.Notes,
+                        PlanName = o.PlanName,
+                        SalesTeamId = o.SalesTeamId,
                         Id = o.Id,
                     },
-                    UserName = o.UserName
+                    UserName = o.UserName,
+                    TeamName = o.TeamName,
+                    ItemCount = o.ItemCount
                 };
 
                 results.Add(res);
@@ -476,8 +496,91 @@ namespace GRC.SalesVisitManager
                     Designation = c.Designation,
                     SalesAreaId = c.SalesAreaId,
                     SalesCompanyTypeId = c.SalesCompanyTypeId,
+                    Latitude = c.Latitude,
+                    Longitude = c.Longitude,
                     LastVisitDate = c.LastVisitDate
                 }).OrderBy(c => c.Name).ToListAsync();
+        }
+
+        public async Task<List<CompanyCardDto>> GetCompaniesByIds(List<int> companyIds)
+        {
+            if (companyIds == null || companyIds.Count == 0)
+                return new List<CompanyCardDto>();
+
+            return await _salesCompanyRepository.GetAll()
+                .Include(c => c.SalesAreaFk)
+                .Include(c => c.SalesCompanyTypeFk)
+                .Where(c => companyIds.Contains(c.Id))
+                .Select(c => new CompanyCardDto
+                {
+                    Id = c.Id,
+                    Name = c.Name,
+                    Address = c.Address,
+                    SectorName = c.SalesCompanyTypeFk != null ? c.SalesCompanyTypeFk.Name : "",
+                    AreaName = c.SalesAreaFk != null ? c.SalesAreaFk.Name : "",
+                    Phone = c.Phone,
+                    ContactPerson = c.ContactPerson,
+                    Designation = c.Designation,
+                    SalesAreaId = c.SalesAreaId,
+                    SalesCompanyTypeId = c.SalesCompanyTypeId,
+                    Latitude = c.Latitude,
+                    Longitude = c.Longitude,
+                    LastVisitDate = c.LastVisitDate
+                }).ToListAsync();
+        }
+
+        public async Task NotifyManagerRouteOptimized(RouteOptimizedNotificationInput input)
+        {
+            if (!input.SalesTeamId.HasValue)
+                return;
+
+            var team = await _salesTeamRepository.GetAll()
+                .Include(t => t.ManagerFk)
+                .FirstOrDefaultAsync(t => t.Id == input.SalesTeamId.Value);
+
+            if (team == null || !team.ManagerId.HasValue || team.ManagerFk == null)
+                return;
+
+            var manager = team.ManagerFk;
+            if (string.IsNullOrWhiteSpace(manager.EmailAddress))
+                return;
+
+            var currentUser = await GetCurrentUserAsync();
+            var senderName = currentUser.FullName ?? currentUser.UserName;
+
+            var routeLines = (input.RouteText ?? "").Replace("\n", "<br/>");
+
+            var body = $@"
+<div style='font-family:Segoe UI,Arial,sans-serif;max-width:600px;margin:0 auto;'>
+    <div style='background:#341F97;color:white;padding:16px 24px;border-radius:8px 8px 0 0;'>
+        <h3 style='margin:0;'>{L("RouteOptimizedNotification")}</h3>
+    </div>
+    <div style='padding:20px 24px;border:1px solid #e0e0e0;border-top:none;border-radius:0 0 8px 8px;'>
+        <p style='margin:0 0 12px;color:#333;'>{string.Format(L("RouteOptimizedByUser"), $"<b>{senderName}</b>")}</p>
+        <div style='background:#f8f9fa;padding:16px;border-radius:8px;margin-bottom:16px;border-left:4px solid #341F97;'>
+            <p style='margin:0 0 8px;font-weight:600;color:#341F97;'>{input.DayLabel}</p>
+            <p style='margin:0 0 4px;'><b>{input.TotalStops}</b> {L("Stops")} &bull; <b>{input.TotalDistanceKm:F1}</b> km &bull; <b>{input.TotalDurationMin}</b> min</p>
+        </div>
+        <div style='background:#fafafa;padding:12px 16px;border-radius:8px;margin-bottom:16px;font-size:13px;line-height:1.8;'>
+            {routeLines}
+        </div>
+        {(string.IsNullOrWhiteSpace(input.GoogleMapsUrl) ? "" : $@"<a href='{input.GoogleMapsUrl}' target='_blank' style='display:inline-block;background:#341F97;color:white;padding:10px 20px;border-radius:6px;text-decoration:none;font-weight:600;'>{L("ViewRouteInGoogleMaps")}</a>")}
+    </div>
+</div>";
+
+            try
+            {
+                await _emailSender.SendAsync(
+                    manager.EmailAddress,
+                    L("RouteOptimizedNotification"),
+                    body,
+                    isBodyHtml: true
+                );
+            }
+            catch
+            {
+                // Email failure should not break the route optimization flow
+            }
         }
 
         /// <summary>
@@ -589,6 +692,7 @@ namespace GRC.SalesVisitManager
                 WeekStartDate = plan.WeekStartDate,
                 WeekEndDate = plan.WeekEndDate,
                 FilterContext = plan.FilterContext,
+                SalesTeamId = plan.SalesTeamId,
                 Items = items
             };
         }
@@ -598,6 +702,116 @@ namespace GRC.SalesVisitManager
             var item = await _salesWeeklyPlanItemRepository.GetAsync(input.Id);
             item.IsCompleted = true;
             await _salesWeeklyPlanItemRepository.UpdateAsync(item);
+        }
+
+        public async Task<WeeklyPlanGridItemDto> AddUnplannedVisitToPlan(AddUnplannedVisitInput input)
+        {
+            var monday = input.PlannedDate.Date;
+            var dayOfWeek = (int)monday.DayOfWeek;
+            monday = monday.AddDays(-(dayOfWeek == 0 ? 6 : dayOfWeek - 1));
+
+            // Find existing plan for the week
+            var plan = await _salesWeeklyPlanRepository.GetAll()
+                .Where(p => p.WeekStartDate.HasValue && p.WeekStartDate.Value.Date == monday)
+                .OrderByDescending(p => p.CreationTime)
+                .FirstOrDefaultAsync();
+
+            // If no plan exists, create one
+            if (plan == null)
+            {
+                plan = new SalesWeeklyPlan
+                {
+                    WeekStartDate = monday,
+                    WeekEndDate = monday.AddDays(6),
+                    PlanName = "Week " + monday.ToString("dd MMM yyyy"),
+                    Status = 1,
+                    UserId = AbpSession.UserId,
+                    TenantId = AbpSession.TenantId
+                };
+                await _salesWeeklyPlanRepository.InsertAndGetIdAsync(plan);
+                await CurrentUnitOfWork.SaveChangesAsync();
+            }
+
+            // Create the plan item marked as completed
+            var newItem = new SalesWeeklyPlanItem
+            {
+                SalesWeeklyPlanId = plan.Id,
+                SalesCompanyId = input.SalesCompanyId,
+                PlannedDate = input.PlannedDate.Date,
+                IsCompleted = true,
+                Notes = input.Notes,
+                TenantId = AbpSession.TenantId
+            };
+            var itemId = await _salesWeeklyPlanItemRepository.InsertAndGetIdAsync(newItem);
+            await CurrentUnitOfWork.SaveChangesAsync();
+
+            // Return the item DTO
+            var company = await _salesCompanyRepository.FirstOrDefaultAsync(input.SalesCompanyId);
+            return new WeeklyPlanGridItemDto
+            {
+                Id = itemId,
+                PlannedDate = newItem.PlannedDate,
+                IsCompleted = true,
+                Notes = input.Notes,
+                CompanyName = company?.Name ?? "",
+                SalesCompanyId = input.SalesCompanyId,
+                SalesWeeklyPlanId = plan.Id
+            };
+        }
+
+        public async Task<List<FollowUpSuggestionDto>> GetFollowUpSuggestionsForWeek(DateTime weekStartDate)
+        {
+            var weekStart = weekStartDate.Date;
+            var weekEnd = weekStart.AddDays(7);
+            var cutoffDate = DateTime.Now.AddDays(-90);
+
+            var visits = await _salesVisitRepository.GetAll()
+                .Include(v => v.SalesCompanyFk)
+                .Where(v => v.ActionsJson != null && v.ActionsJson != ""
+                    && v.VisitDate >= cutoffDate)
+                .ToListAsync();
+
+            var result = new List<FollowUpSuggestionDto>();
+
+            foreach (var visit in visits)
+            {
+                List<FollowUpActionItem> actions;
+                try { actions = JsonConvert.DeserializeObject<List<FollowUpActionItem>>(visit.ActionsJson); }
+                catch { continue; }
+                if (actions == null) continue;
+
+                foreach (var a in actions)
+                {
+                    if (a.type != 2 || a.done) continue; // Only follow-ups, not completed
+                    if (string.IsNullOrEmpty(a.due)) continue;
+                    if (!DateTime.TryParse(a.due, out var dueDate)) continue;
+
+                    if (dueDate.Date >= weekStart && dueDate.Date < weekEnd)
+                    {
+                        result.Add(new FollowUpSuggestionDto
+                        {
+                            SalesCompanyId = visit.SalesCompanyId ?? 0,
+                            CompanyName = visit.SalesCompanyFk?.Name ?? "",
+                            FollowUpDate = a.due,
+                            ActionCategory = a.cat,
+                            Description = a.desc
+                        });
+                    }
+                }
+            }
+
+            return result.OrderBy(r => r.FollowUpDate).ToList();
+        }
+
+        // Internal helper class matching JSON structure
+        private class FollowUpActionItem
+        {
+            public int type { get; set; }
+            public int cat { get; set; }
+            public string desc { get; set; }
+            public string due { get; set; }
+            public bool done { get; set; }
+            public string doneDate { get; set; }
         }
     }
 }

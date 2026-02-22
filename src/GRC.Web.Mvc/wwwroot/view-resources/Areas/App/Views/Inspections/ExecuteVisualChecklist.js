@@ -152,7 +152,7 @@
                 var $header = $('<div class="section-header-view"></div>');
                 var $title = $('<div class="section-title-view">' + escapeHtml(section.subtitle));
                 if (isRepeat) {
-                    $title.append(' <span class="badge badge-info"><i class="fas fa-redo mr-1"></i>' + app.localize('Repeat') + '</span>');
+                    $title.append(' <span class="badge1 badge-info"><i class="fas fa-redo mr-1"></i>' + app.localize('Repeat') + '</span>');
                 }
                 $title.append('</div>');
                 $header.append($title);
@@ -1652,7 +1652,7 @@
                 var profilePicUrl = comm.userId ? '/Profile/GetProfilePictureByUser?userId=' + comm.userId : '/Common/Images/default-profile-picture.png';
                 var roleBadge = '';
                 if (comm.isExternal) {
-                    roleBadge = '<span class="badge badge-success ml-1">' + app.localize('External') + '</span>';
+                    roleBadge = '<span class="badge1 badge-success ml-1">' + app.localize('External') + '</span>';
                 }
                 var roleText = isSent ? app.localize('You') : (comm.isExternal ? app.localize('Vendor') : app.localize('User'));
 

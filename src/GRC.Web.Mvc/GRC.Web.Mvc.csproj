@@ -1898,10 +1898,13 @@
     <Content Include="Areas\App\Views\SalesVisitServices\_CreateOrEditModal.cshtml" />
     <Content Include="Areas\App\Views\SalesVisits\Index.cshtml" />
     <Content Include="Areas\App\Views\SalesVisits\Setup.cshtml" />
+    <Content Include="Areas\App\Views\SalesVisits\SalesDashboard.cshtml" />
+    <Content Include="Areas\App\Views\SalesVisits\ManagerDashboard.cshtml" />
     <Content Include="Areas\App\Views\SalesVisits\_CreateOrEditModal.cshtml" />
     <Content Include="Areas\App\Views\SalesWeeklyPlanItems\Index.cshtml" />
     <Content Include="Areas\App\Views\SalesWeeklyPlanItems\_CreateOrEditModal.cshtml" />
     <Content Include="Areas\App\Views\SalesWeeklyPlans\Index.cshtml" />
+    <Content Include="Areas\App\Views\SalesWeeklyPlans\ExecutionHub.cshtml" />
     <Content Include="Areas\App\Views\SalesWeeklyPlans\_CreateOrEditModal.cshtml" />
     <Content Include="Areas\App\Views\SampleReport\Index.cshtml" />
     <Content Include="Areas\App\Views\Sectors\Index.cshtml" />
