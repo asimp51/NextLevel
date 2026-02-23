@@ -44,6 +44,7 @@
 
         var dataTable = _$salesTeamMembersTable.DataTable({
             paging: true,
+            bFilter: false,
             serverSide: true,
             processing: true,
             listAction: {

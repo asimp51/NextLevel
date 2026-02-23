@@ -59,8 +59,8 @@ namespace GRC.Web.Areas.App.Controllers
                 {
                     SalesWeeklyPlan = new CreateOrEditSalesWeeklyPlanDto()
                 };
-                getSalesWeeklyPlanForEditOutput.SalesWeeklyPlan.WeekStartDate = DateTime.Now;
-                getSalesWeeklyPlanForEditOutput.SalesWeeklyPlan.WeekEndDate = DateTime.Now;
+                getSalesWeeklyPlanForEditOutput.SalesWeeklyPlan.StartDate = DateTime.Now;
+                getSalesWeeklyPlanForEditOutput.SalesWeeklyPlan.EndDate = DateTime.Now;
             }
 
             var viewModel = new CreateOrEditSalesWeeklyPlanModalViewModel()

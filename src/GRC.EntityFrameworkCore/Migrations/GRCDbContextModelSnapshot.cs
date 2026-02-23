@@ -18603,6 +18603,9 @@ namespace GRC.Migrations
                     b.Property<DateTime?>("DeletionTime")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime?>("EndDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("FilterContext")
                         .HasColumnType("nvarchar(max)");
 
@@ -18630,6 +18633,9 @@ namespace GRC.Migrations
                     b.Property<int?>("SalesTeamId")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("StartDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<int?>("Status")
                         .HasColumnType("int");
 
@@ -18638,12 +18644,6 @@ namespace GRC.Migrations
 
                     b.Property<long?>("UserId")
                         .HasColumnType("bigint");
-
-                    b.Property<DateTime?>("WeekEndDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime?>("WeekStartDate")
-                        .HasColumnType("datetime2");
 
                     b.HasKey("Id");
 
@@ -18679,6 +18679,9 @@ namespace GRC.Migrations
                         .HasColumnType("bit");
 
                     b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsUnplanned")
                         .HasColumnType("bit");
 
                     b.Property<DateTime?>("LastModificationTime")

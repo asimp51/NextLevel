@@ -519,16 +519,16 @@
 								</div> *@
 					<div class="row g-3">
                    
-<div class="col-md-6">
-    <label for="SalesWeeklyPlan_WeekStartDate" class="form-label">@L("WeekStartDate")</label>
-    <input type="text" class="form-control date-picker" id="SalesWeeklyPlan_WeekStartDate" name="weekStartDate" value="@Model.SalesWeeklyPlan.WeekStartDate" />
+<div class="col-md-12">
+    <label for="SalesWeeklyPlan_StartDate" class="form-label"><i class="fas fa-calendar-alt mr-1 text-muted"></i>@L("StartDate")</label>
+    <input type="text" class="form-control date-picker" id="SalesWeeklyPlan_StartDate" name="startDate" value="@Model.SalesWeeklyPlan.StartDate" />
 </div>
-<div class="col-md-6">
-    <label for="SalesWeeklyPlan_WeekEndDate" class="form-label">@L("WeekEndDate")</label>
-    <input type="text" class="form-control date-picker" id="SalesWeeklyPlan_WeekEndDate" name="weekEndDate" value="@Model.SalesWeeklyPlan.WeekEndDate">
+<div class="col-md-12 mt-3">
+    <label for="SalesWeeklyPlan_EndDate" class="form-label"><i class="fas fa-calendar-alt mr-1 text-muted"></i>@L("EndDate")</label>
+    <input type="text" class="form-control date-picker" id="SalesWeeklyPlan_EndDate" name="endDate" value="@Model.SalesWeeklyPlan.EndDate">
 </div>
 <div class="col-md-6 mt-3">
-    <label for="SalesWeeklyPlan_NewVisitRatio" class="form-label">@L("NewVisitRatio")</label>
+    <label for="SalesWeeklyPlan_NewVisitRatio" class="form-label"><i class="fas fa-percentage mr-1 text-muted"></i>@L("NewVisitRatio")</label>
     <br />
     <input type="range" class="form-range" style="width: -webkit-fill-available;" min="0" max="100" step="5" id="SalesWeeklyPlan_NewVisitRatio" type="number" name="newVisitRatio" value="@Model.SalesWeeklyPlan.NewVisitRatio?.ToString(CultureInfo.InvariantCulture)">
     <div class="d-flex justify-content-between">
@@ -539,17 +539,17 @@
 </div>
 
 <div class="col-md-6 mt-3">
-    <label for="SalesWeeklyPlan_DailyVisitTarget" class="form-label">@L("DailyVisitTarget")</label>
+    <label for="SalesWeeklyPlan_DailyVisitTarget" class="form-label"><i class="fas fa-bullseye mr-1 text-muted"></i>@L("DailyVisitTarget")</label>
     <input type="number" class="form-control" min="1" max="10" name="dailyVisitTarget" id="SalesWeeklyPlan_DailyVisitTarget" value="@Model.SalesWeeklyPlan.DailyVisitTarget?.ToString(CultureInfo.InvariantCulture)" />
 </div>
 <div class="col-md-6  mt-3">
-    <label for="userId" class="form-label">@L("SalesAreas")*</label>
+    <label for="userId" class="form-label"><i class="fas fa-map-marked-alt mr-1 text-muted"></i>@L("SalesAreas")*</label>
     @Html.DropDownList("areaId", new SelectList(Model.SalesArea, "Id", "Name", (Model.IsEditMode ? Model.SalesWeeklyPlan.UserId.ToString() : "")), @L("SalesAreas"), new { @class = "form-select" })
 
 
 </div>
 <div class="col-md-6  mt-3">
-    <label for="userId" class="form-label">@L("SalesCompanyType")*</label>
+    <label for="userId" class="form-label"><i class="fas fa-tag mr-1 text-muted"></i>@L("SalesCompanyType")*</label>
     @Html.DropDownList(
         "companyTypeId",
         new SelectList(
@@ -568,7 +568,7 @@
     <div class="form-check">
         <input class="form-check-input" id="SalesWeeklyPlan_OptimizeRoute" type="checkbox" name="optimizeRoute" value="true" @Html.Raw(Model.SalesWeeklyPlan.OptimizeRoute ? "checked=\"checked\"" : "")>
         <label class="form-check-label" for="optimizeRoute">
-            @L("OptimizeRoute")
+            <i class="fas fa-route mr-1 text-muted"></i>@L("OptimizeRoute")
         </label>
     </div>
 </div>

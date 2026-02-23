@@ -24,6 +24,8 @@ namespace GRC.SalesVisitManager
 
         public virtual bool IsCompleted { get; set; }
 
+        public virtual bool IsUnplanned { get; set; }
+
         public virtual string Notes { get; set; }
 
         public virtual int? SalesVisitId { get; set; }

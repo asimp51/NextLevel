@@ -17,12 +17,12 @@
 
 				            
 						<div class="form-group">
-							<label for="salesVisitId">@L("SalesVisit")</label>
+							<label for="salesVisitId"><i class="fas fa-handshake mr-1 text-muted"></i>@L("SalesVisit")</label>
 							@Html.DropDownList("salesVisitId", new SelectList(Model.SalesVisitServiceSalesVisitList,"Id","DisplayName", (Model.IsEditMode ? Model.SalesVisitService.SalesVisitId.ToString() : "")),@L("SelectASalesVisit"), new { @class = "form-control"   })
 						</div>
             
 						<div class="form-group">
-							<label for="salesServiceId">@L("SalesService")</label>
+							<label for="salesServiceId"><i class="fas fa-box-open mr-1 text-muted"></i>@L("SalesService")</label>
 							@Html.DropDownList("salesServiceId", new SelectList(Model.SalesVisitServiceSalesServiceList,"Id","DisplayName", (Model.IsEditMode ? Model.SalesVisitService.SalesServiceId.ToString() : "")),@L("SelectASalesService"), new { @class = "form-control"   })
 						</div>
 
@@ -31,13 +31,13 @@
 								<div class="m-checkbox-list">
 									<label for="SalesVisitService_IsDiscussed" class="kt-checkbox">
 										<input id="SalesVisitService_IsDiscussed" type="checkbox" name="isDiscussed" value="true" @Html.Raw(Model.SalesVisitService.IsDiscussed ?"checked=\"checked\"":"") />
-										@L("IsDiscussed")
+										<i class="fas fa-comments mr-1 text-muted"></i>@L("IsDiscussed")
 										<span></span>
 									</label>
 								</div>
 					
 								<div class="form-group">
-									<label for="SalesVisitService_Notes">@L("Notes")</label>
+									<label for="SalesVisitService_Notes"><i class="fas fa-sticky-note mr-1 text-muted"></i>@L("Notes")</label>
 									<input class="form-control" id="SalesVisitService_Notes" value="@Model.SalesVisitService.Notes" type="text" name="notes"     />
 								</div>
 					

@@ -14,9 +14,9 @@ namespace GRC.SalesVisitManager
     {
         public int? TenantId { get; set; }
 
-        public virtual DateTime? WeekStartDate { get; set; }
+        public virtual DateTime? StartDate { get; set; }
 
-        public virtual DateTime? WeekEndDate { get; set; }
+        public virtual DateTime? EndDate { get; set; }
 
         public virtual int? DailyVisitTarget { get; set; }
 

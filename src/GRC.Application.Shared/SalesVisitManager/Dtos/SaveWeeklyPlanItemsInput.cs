@@ -5,7 +5,9 @@ namespace GRC.SalesVisitManager.Dtos
 {
     public class SaveWeeklyPlanItemsInput
     {
-        public DateTime WeekStartDate { get; set; }
+        public DateTime StartDate { get; set; }
+
+        public int? PlanId { get; set; }
 
         public int? SalesTeamId { get; set; }
 
@@ -20,12 +22,14 @@ namespace GRC.SalesVisitManager.Dtos
 
     public class WeeklyPlanItemInput
     {
-        public int SalesCompanyId { get; set; }
+        public int? SalesCompanyId { get; set; }
 
         public DateTime PlannedDate { get; set; }
 
         public string PlannedTime { get; set; }
 
         public string Notes { get; set; }
+
+        public bool IsUnplanned { get; set; }
     }
 }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Threading.Tasks;
 using Abp.Application.Services;
 using Abp.Application.Services.Dto;
@@ -34,9 +34,10 @@ namespace GRC.SalesVisitManager
         Task<List<CompanyCardDto>> GetCompaniesByFilter(GetCompaniesByFilterInput input);
         Task SaveWeeklyPlanItems(SaveWeeklyPlanItemsInput input);
         Task<List<SavedPlanLookupDto>> GetSavedPlans();
-        Task<SavedPlanWithItemsDto> GetPlanByWeekStart(DateTime weekStartDate);
+        Task<SavedPlanWithItemsDto> GetPlanByStartDate(DateTime startDate);
+        Task<SavedPlanWithItemsDto> GetPlanById(int planId);
         Task MarkItemCompleted(EntityDto input);
-        Task<WeeklyPlanGridItemDto> AddUnplannedVisitToPlan(AddUnplannedVisitInput input);
+        Task<List<WeeklyPlanGridItemDto>> AddUnplannedVisitToPlan(AddUnplannedVisitInput input);
 
         Task<List<FollowUpSuggestionDto>> GetFollowUpSuggestionsForWeek(DateTime weekStartDate);
 

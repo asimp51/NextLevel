@@ -49,18 +49,14 @@
             <div class="div-left flex-grow-2 div-content" style="flex-basis: 400px;">
 
                 <h1 class="subheader-title">
-                    @L("SalesCompanies")
+                    @L("CompaniesDetail")
                 </h1>
-                <span class="kt-subheader__separator kt-subheader__separator--v"></span>
-                <p class="kt-subheader__desc">
-                    @L("SalesCompaniesHeaderInfo")
-                </p>
             </div>
             <div class="div-right flex-grow-1 div-content" style="flex-basis: 200px; text-align: right;">
                 <button id="ExportToExcelButton" class="btn btn-success" style="margin-right: 5px;" title="@L("ExportToExcel")"><i class="fa fa-file-excel"></i> @L("ExportToExcel")</button>
                 @if (IsGranted(AppPermissions.Pages_SalesCompanies_Create))
                 {
-                    <button id="ImportFromExcelButton" class="btn btn-info" style="margin-right: 5px;" title="@L("ImportFromExcel")"><i class="fa fa-upload"></i> @L("ImportFromExcel")</button>
+                    <button id="ImportFromExcelButton" class="btn btn-warning" style="margin-right: 5px;" title="@L("ImportFromExcel")"><i class="fa fa-upload"></i> @L("ImportFromExcel")</button>
                     <button id="CreateNewSalesCompanyButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewSalesCompany")</button>
                 }
                 <input type="file" id="ImportFileInput" accept=".xlsx,.xls" style="display:none;" />
@@ -72,8 +68,8 @@
         <div class="kt-portlet__body">
             <div class="kt-form">
                 <div class="row align-items-center mb-4">
-                    <div class="col-xl-12">                        
-                        
+                    <div class="col-xl-12">
+
                 <div class="form-group align-items-center">
                     <div class="input-group">
                         <input type="text" id="SalesCompaniesTableFilter" class="form-control m-input" placeholder='@L("SearchWithThreeDot")' value="@Model.FilterText">
@@ -209,7 +205,6 @@
 								<th>@L("CompanyName")</th>
 								<th>@L("Area")</th>
 								<th>@L("Type")</th>
-								<th>@L("PipelineStatus")</th>
 								<th>@L("Actions")</th>
                         </tr>
                     </thead>

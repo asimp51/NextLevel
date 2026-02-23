@@ -196,8 +196,8 @@
 		<text name="GRC.SalesVisitManager.SalesWeeklyPlan">الخطة الأسبوعية للمبيعات</text>
 		<text name="NotOptimizeRoute">عدم تحسين المسار</text>
 		<text name="SalesWeeklyPlansHeaderInfo">معلومات رأس الخطط الأسبوعية للمبيعات</text>
-		<text name="WeekStartDateRange">نطاق تاريخ بداية الأسبوع</text>
-		<text name="WeekEndDateRange">نطاق تاريخ نهاية الأسبوع</text>
+		<text name="StartDateRange">نطاق تاريخ البداية</text>
+		<text name="EndDateRange">نطاق تاريخ النهاية</text>
 		<text name="SalesTarget">هدف المبيعات</text>
 		<text name="GRC.SalesVisitManager.SalesTarget">هدف المبيعات</text>
 		<text name="TargetType">نوع الهدف</text>
@@ -215,6 +215,7 @@
 		<text name="PeriodRange">نطاق الفترة</text>
 		<text name="GRC.SalesVisitManager.SalesCompany">شركة المبيعات</text>
 		<text name="SalesCompaniesHeaderInfo">معلومات رأس شركات المبيعات</text>
+		<text name="CompaniesDetail">تفاصيل الشركات</text>
 		<text name="SalesAreaName">اسم منطقة المبيعات</text>
 		<text name="PickSalesArea">اختر منطقة المبيعات</text>
 		<text name="SelectASalesArea">اختر منطقة مبيعات</text>
@@ -2905,7 +2906,6 @@
 				<text name="InterestedPartyIssue">قضية الأطراف المهتمة</text>
 				<text name="Needs">الاحتياجات</text>
 				<text name="Risk">المخاطر</text>
-				<text name="Opportunity">الفرصة</text>
 
 				<text name="InterestedParty">طرف مهتم</text>
 				<text name="InterestedPartyName">طرف مهتم</text>
@@ -3299,8 +3299,6 @@
 				<text name="EditDocumentType">تعديل نوع المستند</text>
 				<text name="DeleteDocumentType">حذف نوع المستند</text>
 				<text name="DocumentTypes">أنواع المستندات</text>
-				<text name="EndDate">تاريخ الانتهاء</text>
-				<text name="EndDateRange">نطاق تاريخ الانتهاء</text>
 
 				<text name="Description">الوصف</text>
 				<text name="ByClause">حسب البند</text>
@@ -3324,7 +3322,6 @@
 
 				<text name="PrioritizeMyTask">إعطاء أولوية لمهامي</text>
 
-				<text name="StartDate">تاريخ البدء</text>
 				<text name="StartDateTime">تاريخ ووقت البدء</text>
 				<text name="EndDateTime">تاريخ ووقت الانتهاء</text>
 
@@ -3493,7 +3490,6 @@
 				<text name="SaveAndAddAnotherActivity">حفظ وإضافة نشاط آخر</text>
 				<text name="SaveAndFinish">حفظ وإنهاء</text>
 
-				<text name="StartDateRange">نطاق تاريخ البدء</text>
 
 				<text name="MeetingAgenda">جدول أعمال الاجتماع</text>
 				<text name="CreateNewMeeting">إنشاء اجتماع جديد</text>
@@ -8676,8 +8672,6 @@
 			<text name="EditDocumentType">تحرير نوع الوثيقة</text>
 			<text name="DeleteDocumentType">حذف نوع الوثيقة</text>
 			<text name="DocumentTypes">أنواع الوثائق</text>
-			<text name="EndDate">تاريخ الانتهاء</text>
-			<text name="EndDateRange">نطاق تاريخ الانتهاء</text>
 			<text name="Description">الوصف</text>
 			<text name="ByClause">حسب البند</text>
 			<text name="ByProcess">حسب العملية</text>
@@ -8693,7 +8687,6 @@
 			<text name="AddCustomVisual">إضافة عنصر مرئي مخصص</text>
 			<text name="AIGeneratedTaskPriority">أولوية المهمة المولدة بالذكاء الاصطناعي</text>
 			<text name="PrioritizeMyTask">ترتيب أولوية مهامي</text>
-			<text name="StartDate">تاريخ البداية</text>
 			<text name="StartDateTime">تاريخ ووقت البداية</text>
 			<text name="EndDateTime">تاريخ ووقت النهاية</text>
 			<text name="Setup">الإعداد</text>
@@ -8756,7 +8749,6 @@
 			<text name="ActivityDescription">وصف النشاط</text>
 			<text name="SaveAndAddAnotherActivity">حفظ وإضافة نشاط آخر</text>
 			<text name="SaveAndFinish">حفظ وإنهاء</text>
-			<text name="StartDateRange">نطاق تاريخ البداية</text>
 			<text name="MeetingAgenda">جدول أعمال الاجتماع</text>
 			<text name="CreateNewMeeting">إنشاء اجتماع جديد</text>
 			<text name="GRC.MRM.MeetingAgenda">جدول أعمال الاجتماع</text>
@@ -9261,6 +9253,9 @@
 			  <text name="Unnamed">بدون اسم</text>
 			  <text name="Visits">زيارات</text>
 			  <text name="PlanInfo">معلومات الخطة</text>
+			  <text name="PlanStartingDate">تاريخ بدء الخطة</text>
+			  <text name="TeamMembers">أعضاء الفريق</text>
+			  <text name="PlanSetup">إعداد الخطة</text>
 			  <text name="Filters">التصفية</text>
 			  <text name="WeeklyPlanning">التخطيط الأسبوعي</text>
 			  <text name="DailyExecution">التنفيذ اليومي</text>
@@ -9274,6 +9269,14 @@
 			  <text name="NoVisitsPlanned">لا توجد زيارات مخططة لهذا اليوم</text>
 			  <text name="NoVisitFoundForEdit">لم يتم العثور على سجل زيارة للتعديل</text>
 			  <text name="AddUnplannedVisit">إضافة زيارة غير مخططة</text>
+			  <text name="UnplannedVisit">زيارة غير مخططة</text>
+			  <text name="UnplannedVisitCount">عدد الزيارات غير المخططة</text>
+			  <text name="HowManyUnplannedVisits">كم عدد الزيارات غير المخططة لهذا اليوم؟</text>
+			  <text name="SavePlanFirst">يرجى حفظ الخطة أولاً</text>
+			  <text name="SavePlanConfirmationMessage">هل أنت متأكد من حفظ هذه الخطة؟ سيتم حفظ جميع الزيارات عبر جميع الأسابيع.</text>
+			  <text name="CannotNavigateBeforePlanStart">لا يمكن التنقل قبل تاريخ بدء الخطة</text>
+			  <text name="NoTeamMembersFound">لم يتم العثور على أعضاء الفريق</text>
+			  <text name="ErrorLoadingTeamMembers">خطأ في تحميل أعضاء الفريق</text>
 			  <text name="BackToPlans">العودة إلى الخطط</text>
 			  <text name="Execute">تنفيذ</text>
 			  <text name="TeamUser">الفريق/المستخدم</text>
@@ -9284,14 +9287,14 @@
 			  <text name="PipelineStatus">حالة المسار</text>
 			  <text name="Lead">عميل محتمل</text>
 			  <text name="Qualified">مؤهل</text>
-			  <text name="Proposal">عرض</text>
-			  <text name="Negotiation">تفاوض</text>
-			  <text name="Won">تم الفوز</text>
+			  <text name="CustomerWon">عميل / تم الفوز</text>
 			  <text name="Lost">خسارة</text>
 			  <text name="Dormant">خامل</text>
 			  <text name="SelectPipelineStatus">اختر حالة المسار</text>
 			  <text name="PipelineFunnel">مسار المبيعات</text>
 			  <text name="AutoSuggested">مقترح تلقائياً</text>
+			  <text name="MoveToLostOrDormant">نقل إلى خسارة أو خامل؟</text>
+			  <text name="NoInterestDetected">لم يتم اكتشاف اهتمام (0%). اختر حالة المسار:</text>
 			  <text name="BusinessSectors">القطاعات التجارية</text>
 	          <text name="Objectivetitled">
 		         الهدف بعنوان <b>"{0}"</b> الذي كلفك به "{1}" متأخر الآن بمقدار "{2}" يوم. يرجى ملاحظة أن هذا كان هدف "{3}" بتاريخ استحقاق "{4}". لم يتم إكماله خلال المدة المحددة — يرجى مراجعته وإكماله في أقرب وقت ممكن. يرجى الإبلاغ عن أي مشكلة أو استفسار إلى مُكلِّف الهدف.
@@ -9360,8 +9363,8 @@
 		<text name="GenerateSalesWeeklyPlan">إنشاء خطة أسبوعية للمبيعات</text>
 		<text name="ManageWeeklyPlans">إدارة الخطط الأسبوعية</text>
 		<text name="WeeklyPlans">الخطط الأسبوعية</text>
-		<text name="WeekStartDate">تاريخ بدء الأسبوع</text>
-		<text name="WeekEndDate">تاريخ انتهاء الأسبوع</text>
+		<text name="StartDate">تاريخ البداية</text>
+		<text name="EndDate">تاريخ النهاية</text>
 		<text name="WeekDateRange">نطاق تاريخ الأسبوع</text>
 		<text name="DailyVisitTarget">الهدف اليومي للزيارات</text>
 		<text name="DailyTarget">الهدف اليومي</text>
@@ -9381,6 +9384,7 @@
 		<text name="EditSalesVisit">تعديل زيارة المبيعات</text>
 		<text name="DeleteSalesVisit">حذف زيارة المبيعات</text>
 		<text name="SalesVisitDetails">تفاصيل زيارة المبيعات</text>
+		<text name="VisitDetails">تفاصيل الزيارة</text>
 		<text name="SalesVisitDeleteWarningMessage">هل أنت متأكد من حذف زيارة المبيعات هذه؟</text>
 		<text name="ExportSalesVisits">تصدير زيارات المبيعات</text>
 		<text name="ManageSalesVisits">إدارة زيارات المبيعات</text>
@@ -9393,7 +9397,6 @@
 		<text name="SalesTeamDeleteWarningMessage">هل أنت متأكد من حذف فريق المبيعات هذا؟</text>
 		<text name="ManageSalesTeams">إدارة فرق المبيعات</text>
 		<text name="TeamName">اسم الفريق</text>
-		<text name="TeamMembers">أعضاء الفريق</text>
 		<text name="ManageTeamMembers">إدارة أعضاء الفريق</text>
 		<text name="SelectTeamMembers">اختر أعضاء الفريق</text>
 		<text name="ConfigureTeamsAndMembers">تكوين الفرق وتعيين الأعضاء</text>
@@ -9413,7 +9416,7 @@
 
 		<text name="SalesCompanies">شركات المبيعات</text>
 		<text name="SalesCompany">شركة مبيعات</text>
-		<text name="CreateNewSalesCompany">إنشاء شركة مبيعات جديدة</text>
+		<text name="CreateNewSalesCompany">إنشاء شركة جديدة</text>
 		<text name="EditSalesCompany">تعديل شركة المبيعات</text>
 		<text name="DeleteSalesCompany">حذف شركة المبيعات</text>
 		<text name="SalesCompanyDeleteWarningMessage">هل أنت متأكد من حذف شركة المبيعات هذه؟</text>

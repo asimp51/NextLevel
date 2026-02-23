@@ -248,8 +248,8 @@
     <text name="GRC.SalesVisitManager.SalesWeeklyPlan">SalesWeeklyPlan</text>
     <text name="NotOptimizeRoute">Not optimize route</text>
     <text name="SalesWeeklyPlansHeaderInfo">Sales weekly plans header info</text>
-    <text name="WeekStartDateRange">Week start date range</text>
-    <text name="WeekEndDateRange">Week end date range</text>
+    <text name="StartDateRange">Start date range</text>
+    <text name="EndDateRange">End date range</text>
     <text name="SalesTarget">Sales target</text>
     <text name="GRC.SalesVisitManager.SalesTarget">SalesTarget</text>
     <text name="TargetType">Target type</text>
@@ -267,6 +267,7 @@
     <text name="PeriodRange">Period range</text>
     <text name="GRC.SalesVisitManager.SalesCompany">SalesCompany</text>
     <text name="SalesCompaniesHeaderInfo">Sales companies header info</text>
+    <text name="CompaniesDetail">Companies Detail</text>
     <text name="SalesAreaName">Sales area name</text>
     <text name="PickSalesArea">Pick sales area</text>
     <text name="SelectASalesArea">Select a sales area</text>
@@ -3015,7 +3016,6 @@
     <!--<text name="GRC.OrganizationContext.InterestedPartyIssue">InterestedPartyIssue</text>-->
     <text name="Needs">Needs</text>
     <text name="Risk">Risk</text>
-    <text name="Opportunity">Opportunity</text>
 
     <text name="InterestedParty">Interested party</text>
     <text name="InterestedPartyName">Interested party</text>
@@ -3434,8 +3434,6 @@
     <text name="EditDocumentType">Edit document type</text>
     <text name="DeleteDocumentType">Delete document type</text>
     <text name="DocumentTypes">Document Types</text>
-    <text name="EndDate">End Date</text>
-    <text name="EndDateRange">End date range</text>
 
     <text name="Description">Description</text>
     <text name="ByClause">By Clause</text>
@@ -3461,7 +3459,6 @@
     <text name="PrioritizeMyTask">Prioritize My Task</text>
 
    
-    <text name="StartDate">Start Date</text>
     <text name="StartDateTime">Start Date and Time</text>
     <text name="EndDateTime">End Date and Time</text>
 
@@ -3638,7 +3635,6 @@
 
 
 
-    <text name="StartDateRange">Start date range</text>
  
     <text name="MeetingAgenda">Meeting Agenda</text>
     <text name="CreateNewMeeting">Create new meeting</text>
@@ -5326,6 +5322,7 @@
 	<text name="EditSalesVisit">Edit Sales Visit</text>
 	<text name="DeleteSalesVisit">Delete Sales Visit</text>
 	<text name="SalesVisitDetails">Sales Visit Details</text>
+	<text name="VisitDetails">Visit Details</text>
 	<text name="SalesVisitDeleteWarningMessage">Are you sure you want to delete this sales visit?</text>
 	<text name="ExportSalesVisits">Export Sales Visits</text>
 	<text name="ManageSalesVisits">Manage Sales Visits</text>
@@ -5338,7 +5335,6 @@
 	<text name="SalesTeamDeleteWarningMessage">Are you sure you want to delete this sales team?</text>
 	<text name="ManageSalesTeams">Manage Sales Teams</text>
 	<text name="TeamName">Team Name</text>
-	<text name="TeamMembers">Team Members</text>
 	<text name="ManageTeamMembers">Manage Team Members</text>
 	<text name="SelectTeamMembers">Select Team Members</text>
 	<text name="ConfigureTeamsAndMembers">Configure teams and assign members</text>
@@ -5358,7 +5354,7 @@
 	
 	<text name="SalesCompanies">Sales Companies</text>
 	<text name="SalesCompany">Sales Company</text>
-	<text name="CreateNewSalesCompany">Create New Sales Company</text>
+	<text name="CreateNewSalesCompany">Create New Company</text>
 	<text name="EditSalesCompany">Edit Sales Company</text>
 	<text name="DeleteSalesCompany">Delete Sales Company</text>
 	<text name="SalesCompanyDeleteWarningMessage">Are you sure you want to delete this sales company?</text>
@@ -5388,8 +5384,8 @@
 	<text name="GenerateSalesWeeklyPlan">Generate Sales Weekly Plan</text>
 	<text name="ManageWeeklyPlans">Manage Weekly Plans</text>
 	<text name="WeeklyPlans">Weekly Plans</text>
-	<text name="WeekStartDate">Week Start Date</text>
-	<text name="WeekEndDate">Week End Date</text>
+	<text name="StartDate">Start Date</text>
+	<text name="EndDate">End Date</text>
 	<text name="WeekDateRange">Week Date Range</text>
 	<text name="DailyVisitTarget">Daily Visit Target</text>
 	<text name="DailyTarget">Daily Target</text>
@@ -5557,6 +5553,9 @@
 	<text name="Unnamed">Unnamed</text>
 	<text name="Visits">visits</text>
 	<text name="PlanInfo">Plan Info</text>
+	<text name="PlanStartingDate">Plan Starting Date</text>
+	<text name="TeamMembers">Team Members</text>
+	<text name="PlanSetup">Plan Setup</text>
 	<text name="Filters">Filters</text>
 	<text name="WeeklyPlanning">Weekly Planning</text>
 	<text name="DailyExecution">Daily Execution</text>
@@ -5570,6 +5569,14 @@
 	<text name="NoVisitsPlanned">No visits planned for this day</text>
 	<text name="NoVisitFoundForEdit">No visit record found to edit</text>
 	<text name="AddUnplannedVisit">Add Unplanned Visit</text>
+	<text name="UnplannedVisit">Unplanned Visit</text>
+	<text name="UnplannedVisitCount">Unplanned Visit Count</text>
+	<text name="HowManyUnplannedVisits">How many unplanned visits for this day?</text>
+	<text name="SavePlanFirst">Please save the plan first</text>
+	<text name="SavePlanConfirmationMessage">Are you sure you want to save this plan? All visits across all weeks will be saved.</text>
+	<text name="CannotNavigateBeforePlanStart">Cannot navigate before plan start date</text>
+	<text name="NoTeamMembersFound">No team members found</text>
+	<text name="ErrorLoadingTeamMembers">Error loading team members</text>
 	<text name="BackToPlans">Back to Plans</text>
 	<text name="Execute">Execute</text>
 	<text name="TeamUser">Team/User</text>
@@ -5580,14 +5587,15 @@
 	<text name="PipelineStatus">Pipeline Status</text>
 	<text name="Lead">Lead</text>
 	<text name="Qualified">Qualified</text>
-	<text name="Proposal">Proposal</text>
-	<text name="Negotiation">Negotiation</text>
-	<text name="Won">Won</text>
+	<text name="Opportunity">Opportunity</text>
+	<text name="CustomerWon">Customer / Won</text>
 	<text name="Lost">Lost</text>
 	<text name="Dormant">Dormant</text>
 	<text name="SelectPipelineStatus">Select Pipeline Status</text>
 	<text name="PipelineFunnel">Pipeline Funnel</text>
 	<text name="AutoSuggested">Auto-suggested</text>
+	<text name="MoveToLostOrDormant">Move to Lost or Dormant?</text>
+	<text name="NoInterestDetected">No interest detected (0%). Choose pipeline status:</text>
 	<text name="BusinessSectors">Business Sectors</text>
 	<text name="ANewCorrectiveAction{0}hasbeenassignedtoyouby{1}">A New Corrective Action {0} has been assigned to you by {1}</text>
 

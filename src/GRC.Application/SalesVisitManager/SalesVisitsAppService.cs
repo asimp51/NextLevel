@@ -266,8 +266,8 @@ namespace GRC.SalesVisitManager
                 {
                     company.LastVisitDate = salesVisit.VisitDate ?? DateTime.Now;
 
-                    // New Visit on Won/Lost company → reset to Lead (new cycle)
-                    if (input.VisitType == 1 && (company.PipelineStatus == 5 || company.PipelineStatus == 6))
+                    // New Visit on Customer/Won or Lost company → reset to Lead (new cycle)
+                    if (input.VisitType == 1 && (company.PipelineStatus == 4 || company.PipelineStatus == 5))
                     {
                         company.PipelineStatus = 1;
                     }

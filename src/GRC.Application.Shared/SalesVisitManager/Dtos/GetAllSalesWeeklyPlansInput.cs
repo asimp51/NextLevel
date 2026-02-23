@@ -7,11 +7,11 @@ namespace GRC.SalesVisitManager.Dtos
     {
         public string Filter { get; set; }
 
-        public DateTime? MaxWeekStartDateFilter { get; set; }
-        public DateTime? MinWeekStartDateFilter { get; set; }
+        public DateTime? MaxStartDateFilter { get; set; }
+        public DateTime? MinStartDateFilter { get; set; }
 
-        public DateTime? MaxWeekEndDateFilter { get; set; }
-        public DateTime? MinWeekEndDateFilter { get; set; }
+        public DateTime? MaxEndDateFilter { get; set; }
+        public DateTime? MinEndDateFilter { get; set; }
 
         public int? MaxDailyVisitTargetFilter { get; set; }
         public int? MinDailyVisitTargetFilter { get; set; }

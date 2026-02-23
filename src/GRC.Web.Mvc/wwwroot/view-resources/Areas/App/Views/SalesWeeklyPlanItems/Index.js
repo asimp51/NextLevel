@@ -50,6 +50,7 @@
 
         var dataTable = _$salesWeeklyPlanItemsTable.DataTable({
             paging: true,
+            bFilter: false,
             serverSide: true,
             processing: true,
             listAction: {

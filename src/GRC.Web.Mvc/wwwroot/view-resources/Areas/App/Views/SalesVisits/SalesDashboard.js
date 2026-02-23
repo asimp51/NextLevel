@@ -207,12 +207,20 @@
             // Sort by status order (Lead→Won→Lost→Dormant)
             pipelineSummary.sort(function (a, b) { return a.status - b.status; });
 
+            var iconMap = {
+                1: 'fa-user-plus', 2: 'fa-clipboard-check', 3: 'fa-bullseye',
+                4: 'fa-trophy', 5: 'fa-times-circle', 6: 'fa-moon'
+            };
             var categories = [];
             var data = [];
             var colors = [];
             for (var i = 0; i < pipelineSummary.length; i++) {
                 var item = pipelineSummary[i];
-                categories.push(item.label || ('Status ' + item.status));
+                var icon = iconMap[item.status] || '';
+                var labelHtml = icon
+                    ? '<i class="fas ' + icon + '" style="margin-right:5px;color:' + (item.color || '#6c757d') + ';"></i>' + (item.label || ('Status ' + item.status))
+                    : (item.label || ('Status ' + item.status));
+                categories.push(labelHtml);
                 data.push(item.count);
                 colors.push(item.color || '#6c757d');
             }
@@ -221,7 +229,7 @@
                 chart: { type: 'bar', height: 250 },
                 title: { text: '' },
                 credits: { enabled: false },
-                xAxis: { categories: categories, crosshair: true },
+                xAxis: { categories: categories, crosshair: true, labels: { useHTML: true } },
                 yAxis: { min: 0, title: { text: '' }, allowDecimals: false },
                 plotOptions: {
                     bar: {

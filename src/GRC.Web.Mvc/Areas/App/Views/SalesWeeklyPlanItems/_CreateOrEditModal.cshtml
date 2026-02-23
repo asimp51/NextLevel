@@ -17,47 +17,47 @@
 
 				            
 						<div class="form-group">
-							<label for="salesVisitId">@L("SalesVisit")</label>
+							<label for="salesVisitId"><i class="fas fa-handshake mr-1 text-muted"></i>@L("SalesVisit")</label>
 							@Html.DropDownList("salesVisitId", new SelectList(Model.SalesWeeklyPlanItemSalesVisitList,"Id","DisplayName", (Model.IsEditMode ? Model.SalesWeeklyPlanItem.SalesVisitId.ToString() : "")),@L("SelectASalesVisit"), new { @class = "form-control"   })
 						</div>
             
 						<div class="form-group">
-							<label for="salesWeeklyPlanId">@L("SalesWeeklyPlan")</label>
+							<label for="salesWeeklyPlanId"><i class="fas fa-calendar-week mr-1 text-muted"></i>@L("SalesWeeklyPlan")</label>
 							@Html.DropDownList("salesWeeklyPlanId", new SelectList(Model.SalesWeeklyPlanItemSalesWeeklyPlanList,"Id","DisplayName", (Model.IsEditMode ? Model.SalesWeeklyPlanItem.SalesWeeklyPlanId.ToString() : "")),@L("SelectASalesWeeklyPlan"), new { @class = "form-control"   })
 						</div>
             
 						<div class="form-group">
-							<label for="salesCompanyId">@L("SalesCompany")</label>
+							<label for="salesCompanyId"><i class="fas fa-building mr-1 text-muted"></i>@L("SalesCompany")</label>
 							@Html.DropDownList("salesCompanyId", new SelectList(Model.SalesWeeklyPlanItemSalesCompanyList,"Id","DisplayName", (Model.IsEditMode ? Model.SalesWeeklyPlanItem.SalesCompanyId.ToString() : "")),@L("SelectASalesCompany"), new { @class = "form-control"   })
 						</div>
 
                 
 				
 								<div class="form-group">
-									<label for="SalesWeeklyPlanItem_PlannedDate">@L("PlannedDate")</label>
+									<label for="SalesWeeklyPlanItem_PlannedDate"><i class="fas fa-calendar-alt mr-1 text-muted"></i>@L("PlannedDate")</label>
 									<input class="form-control m-input date-picker" id="SalesWeeklyPlanItem_PlannedDate" type="text" name="plannedDate" value="@Model.SalesWeeklyPlanItem.PlannedDate"/>
 								</div>
 					
 								<div class="form-group">
-									<label for="SalesWeeklyPlanItem_PlannedTime">@L("PlannedTime")</label>
+									<label for="SalesWeeklyPlanItem_PlannedTime"><i class="fas fa-clock mr-1 text-muted"></i>@L("PlannedTime")</label>
 									<input class="form-control m-input date-picker" id="SalesWeeklyPlanItem_PlannedTime" type="text" name="plannedTime" value="@Model.SalesWeeklyPlanItem.PlannedTime"/>
 								</div>
 					
 								<div class="form-group">
-									<label for="SalesWeeklyPlanItem_VisitType">@L("VisitType")</label>
+									<label for="SalesWeeklyPlanItem_VisitType"><i class="fas fa-tag mr-1 text-muted"></i>@L("VisitType")</label>
 									<input class="form-control m-input" id="SalesWeeklyPlanItem_VisitType" value="@Model.SalesWeeklyPlanItem.VisitType?.ToString(CultureInfo.InvariantCulture)" type="number" name="visitType"  />
 								</div>
 					
 								<div class="m-checkbox-list">
 									<label for="SalesWeeklyPlanItem_IsCompleted" class="kt-checkbox">
 										<input id="SalesWeeklyPlanItem_IsCompleted" type="checkbox" name="isCompleted" value="true" @Html.Raw(Model.SalesWeeklyPlanItem.IsCompleted ?"checked=\"checked\"":"") />
-										@L("IsCompleted")
+										<i class="fas fa-check-circle mr-1 text-muted"></i>@L("IsCompleted")
 										<span></span>
 									</label>
 								</div>
 					
 								<div class="form-group">
-									<label for="SalesWeeklyPlanItem_Notes">@L("Notes")</label>
+									<label for="SalesWeeklyPlanItem_Notes"><i class="fas fa-sticky-note mr-1 text-muted"></i>@L("Notes")</label>
 									<input class="form-control" id="SalesWeeklyPlanItem_Notes" value="@Model.SalesWeeklyPlanItem.Notes" type="text" name="notes"     />
 								</div>
 					

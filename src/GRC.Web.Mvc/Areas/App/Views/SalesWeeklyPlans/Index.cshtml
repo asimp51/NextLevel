@@ -271,6 +271,18 @@
         border-left-color: #28a745;
         background: #e8f5e9;
     }
+    .visit-card.unplanned {
+        border-left-color: #ff9800;
+        background: #fff3e0;
+    }
+    .visit-plan-label {
+        font-size: 9px;
+        font-style: italic;
+        color: #999;
+        margin-top: 2px;
+    }
+    .day-header { cursor: pointer; }
+    .day-header:hover { background: #d6ccff !important; }
 
     /* Sortable drag ghost */
     .sortable-ghost { opacity: 0.4; background: #d6ccff !important; }
@@ -460,11 +472,10 @@
 <div class="kt-content kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
 
     <!-- Header -->
-    <div class="filter-section" style="padding: 15px 20px;">
+    <div style="padding: 15px 20px; background: transparent;">
         <div class="d-flex flex-wrap justify-content-between align-items-center">
             <div>
-                <h4 class="mb-0" style="color:#341F97; font-weight:700;">@L("SalesWeeklyPlans")</h4>
-                <small class="text-muted">@L("SalesWeeklyPlansHeaderInfo")</small>
+                <h4 class="mb-0" style="color:#341F97; font-weight:700;">@L("PlanningHub")</h4>
             </div>
             <div>
                 @if (IsGranted(AppPermissions.Pages_SalesWeeklyPlans_Create))
@@ -477,24 +488,25 @@
         </div>
     </div>
 
-    <!-- Panel 1: Plan Info (Collapsible) -->
+    <!-- Combined Panel: Plan Setup (Plan Info + Filters) -->
     <div class="panel-collapse-header">
-        <div class="panel-toggle" data-toggle="collapse" data-target="#planInfoBody">
-            <h6><i class="fa fa-info-circle mr-2"></i>@L("PlanInfo")</h6>
+        <div class="panel-toggle" data-toggle="collapse" data-target="#planSetupBody">
+            <h6><i class="fa fa-cogs mr-2"></i>@L("PlanSetup")</h6>
             <i class="fa fa-chevron-down toggle-icon"></i>
         </div>
-        <div class="collapse show" id="planInfoBody">
+        <div class="collapse show" id="planSetupBody">
             <div class="panel-body">
-                <div class="row align-items-end">
-                    <div class="col-md-3">
+                <!-- Plan Info Row -->
+                <div class="row align-items-end mb-3">
+                    <div class="col-md-5">
                         <div class="form-group mb-0">
-                            <label class="font-weight-bold" for="planName">@L("PlanName")</label>
+                            <label class="font-weight-bold" for="planName"><i class="fas fa-clipboard-list mr-1 text-muted"></i>@L("PlanName")</label>
                             <input type="text" id="planName" class="form-control" placeholder="@L("EnterPlanName")" />
                         </div>
                     </div>
-                    <div class="col-md-2">
+                    <div class="col-md-3">
                         <div class="form-group mb-0">
-                            <label class="font-weight-bold" for="weekStartDatePicker">@L("WeekStartDate")</label>
+                            <label class="font-weight-bold" for="weekStartDatePicker"><i class="fas fa-calendar-alt mr-1 text-muted"></i>@L("PlanStartingDate")</label>
                             <input type="text" id="weekStartDatePicker" class="form-control" placeholder="@L("SelectDate")" readonly />
                         </div>
                     </div>
@@ -506,31 +518,19 @@
                             </select>
                         </div>
                     </div>
-                    <div class="col-md-4 d-flex align-items-end">
+                    <div class="col-md-4 d-flex align-items-end" style="display:none;">
                         <button class="btn btn-outline-primary btn-sm" id="loadPlanBtn" style="display:none;">
                             <i class="fa fa-folder-open mr-1"></i> @L("LoadPlan")
                         </button>
-                        <button class="btn btn-outline-secondary btn-sm ml-2" id="newPlanBtn">
-                            <i class="fa fa-plus mr-1"></i> @L("NewPlan")
-                        </button>
                     </div>
                 </div>
-            </div>
-        </div>
-    </div>
 
-    <!-- Panel 2: Filters (Collapsible) -->
-    <div class="panel-collapse-header">
-        <div class="panel-toggle" data-toggle="collapse" data-target="#filtersBody">
-            <h6><i class="fa fa-filter mr-2"></i>@L("Filters")</h6>
-            <i class="fa fa-chevron-down toggle-icon"></i>
-        </div>
-        <div class="collapse show" id="filtersBody">
-            <div class="panel-body">
-                <!-- Row 1: Radio Buttons -->
+                <hr class="my-3" />
+
+                <!-- Radio Buttons -->
                 <div class="row mb-3">
                     <div class="col-md-12">
-                        <label class="form-label font-weight-bold">@L("PlanBy")</label>
+                        <label class="form-label font-weight-bold"><i class="fas fa-filter mr-1 text-muted"></i>@L("PlanBy")</label>
                         <div class="plan-radio-group frame-wrap d-flex flex-wrap">
                             <div class="custom-control custom-radio custom-control-inline">
                                 <input class="custom-control-input" type="radio" name="planByRadio" id="planBySalesPerson" value="person" checked />
@@ -551,17 +551,30 @@
                         </div>
                     </div>
                 </div>
-                <!-- Row 2: Cascading Dropdowns -->
-                <div class="row" id="filterDropdownsRow">
-                    <div class="col-md-4" id="filterCol1">
-                        <!-- JS fills: User / Team / Areas / Sectors depending on mode -->
+                <!-- Cascading Dropdowns - Each in separate row -->
+                <div id="filterDropdownsRow">
+                    <div class="row mb-2">
+                        <div class="col-md-6" id="filterCol1">
+                            <!-- JS fills: User / Team / Areas / Sectors depending on mode -->
+                        </div>
                     </div>
-                    <div class="col-md-4" id="filterCol2">
-                        <!-- JS fills: Areas / Sectors -->
+                    <div class="row mb-2">
+                        <div class="col-md-6" id="filterCol2">
+                            <!-- JS fills: Areas / Sectors -->
+                        </div>
                     </div>
-                    <div class="col-md-4" id="filterCol3">
-                        <!-- JS fills: User or Team picker for area/sector modes -->
+                    <div class="row mb-2">
+                        <div class="col-md-6" id="filterCol3">
+                            <!-- JS fills: User or Team picker for area/sector modes -->
+                        </div>
                     </div>
+                </div>
+
+                <!-- Team Members Display -->
+                <div id="teamMembersContainer" style="display:none;">
+                    <hr class="my-2" />
+                    <label class="font-weight-bold"><i class="fas fa-users mr-1 text-muted"></i>@L("TeamMembers")</label>
+                    <div id="teamMembersDisplay" class="d-flex flex-wrap mt-2"></div>
                 </div>
             </div>
         </div>
@@ -748,12 +761,12 @@
         <!-- User dropdown -->
         <div id="tpl_filterSalesPerson">
             <div class="form-group">
-                <label>@L("SalesPerson")</label>
+                <label><i class="fas fa-user-tie mr-1 text-muted"></i>@L("SalesPerson")</label>
                 <select id="filterSalesPerson" class="form-control">
                     <option value="">@L("SelectSalesPerson")</option>
                     @foreach (var person in Model.SalesPersonsList)
                     {
-                        <option value="@person.Id">@person.DisplayName</option>
+                        <option value="@person.Id" data-user-id="@person.UserId">@person.DisplayName</option>
                     }
                 </select>
             </div>
@@ -761,7 +774,7 @@
         <!-- Team dropdown -->
         <div id="tpl_filterSalesTeam">
             <div class="form-group">
-                <label>@L("SalesTeam")</label>
+                <label><i class="fas fa-users mr-1 text-muted"></i>@L("SalesTeam")</label>
                 <select id="filterSalesTeam" class="form-control">
                     <option value="">@L("SelectSalesTeam")</option>
                     @foreach (var team in Model.SalesTeamsList)
@@ -774,7 +787,7 @@
         <!-- Areas multi-select -->
         <div id="tpl_filterSalesAreas">
             <div class="form-group">
-                <label>@L("SalesAreas")</label>
+                <label><i class="fas fa-map-marked-alt mr-1 text-muted"></i>@L("SalesAreas")</label>
                 <select id="filterSalesAreas" class="form-control" multiple="multiple">
                     @foreach (var area in Model.SalesAreaList)
                     {
@@ -786,7 +799,7 @@
         <!-- Sectors multi-select -->
         <div id="tpl_filterBusinessSectors">
             <div class="form-group">
-                <label>@L("BusinessSectors")</label>
+                <label><i class="fas fa-industry mr-1 text-muted"></i>@L("BusinessSectors")</label>
                 <select id="filterBusinessSectors" class="form-control" multiple="multiple">
                     @foreach (var sector in Model.BusinessSectorList)
                     {
@@ -814,7 +827,7 @@
                         <option value="">@L("SelectSalesPerson")</option>
                         @foreach (var person in Model.SalesPersonsList)
                         {
-                            <option value="@person.Id">@person.DisplayName</option>
+                            <option value="@person.Id" data-user-id="@person.UserId">@person.DisplayName</option>
                         }
                     </select>
                 </div>

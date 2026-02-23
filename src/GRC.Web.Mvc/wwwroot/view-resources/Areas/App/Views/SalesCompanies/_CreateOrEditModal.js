@@ -34,12 +34,14 @@
             modal.find('#salesAreaId').select2({
                 placeholder: "Select salesArea",
                 allowClear: true,
-                width: 'resolve'
+                width: 'resolve',
+                dropdownParent: modal
             });
             modal.find('#salesCompanyTypeId').select2({
                 placeholder: "Select sales CompanyType",
                 allowClear: true,
-                width: 'resolve'
+                width: 'resolve',
+                dropdownParent: modal
             });
             // InterestLevel is now hidden
             _$salesCompanyInformationForm = _modalManager.getModal().find('form[name=SalesCompanyInformationsForm]');
@@ -95,6 +97,7 @@
             var lat = parseFloat(modal.find('#SalesCompany_Latitude').val()) || 26.0667;
             var lng = parseFloat(modal.find('#SalesCompany_Longitude').val()) || 50.5577;
             var hasCoords = modal.find('#SalesCompany_Latitude').val() && modal.find('#SalesCompany_Longitude').val();
+            var isArabic = abp.localization.currentLanguage.name === 'ar';
 
             setTimeout(function () {
                 if (_companyMap) {
@@ -103,18 +106,30 @@
 
                 _companyMap = L.map('companyMap').setView([lat, lng], hasCoords ? 15 : 11);
 
-                L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/">CARTO</a>',
-                    subdomains: 'abcd',
-                    maxZoom: 20
+                // Culture-aware tile layer
+                var tileUrl = isArabic
+                    ? 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'
+                    : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+                var tileAttribution = isArabic
+                    ? '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>'
+                    : '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+
+                L.tileLayer(tileUrl, {
+                    attribution: tileAttribution,
+                    subdomains: isArabic ? 'abcd' : 'abc',
+                    maxZoom: 19
                 }).addTo(_companyMap);
 
                 if (hasCoords) {
-                    _mapMarker = L.marker([lat, lng]).addTo(_companyMap);
+                    _mapMarker = L.marker([lat, lng], { draggable: true }).addTo(_companyMap);
+                    _mapMarker.on('dragend', function (e) {
+                        var pos = e.target.getLatLng();
+                        setMapLocation(pos.lat, pos.lng, true);
+                    });
                 }
 
                 _companyMap.on('click', function (e) {
-                    setMapLocation(e.latlng.lat, e.latlng.lng);
+                    setMapLocation(e.latlng.lat, e.latlng.lng, true);
                 });
 
                 // Fix map render in modal
@@ -122,7 +137,7 @@
             }, 300);
         }
 
-        function setMapLocation(lat, lng) {
+        function setMapLocation(lat, lng, reverseGeocode) {
             var modal = _modalManager.getModal();
             modal.find('#SalesCompany_Latitude').val(lat.toFixed(6));
             modal.find('#SalesCompany_Longitude').val(lng.toFixed(6));
@@ -131,10 +146,29 @@
             if (_mapMarker) {
                 _mapMarker.setLatLng([lat, lng]);
             } else {
-                _mapMarker = L.marker([lat, lng]).addTo(_companyMap);
+                _mapMarker = L.marker([lat, lng], { draggable: true }).addTo(_companyMap);
+                _mapMarker.on('dragend', function (e) {
+                    var pos = e.target.getLatLng();
+                    setMapLocation(pos.lat, pos.lng, true);
+                });
             }
 
             _companyMap.setView([lat, lng], 15);
+
+            // Reverse geocode to update address field
+            if (reverseGeocode) {
+                var lang = abp.localization.currentLanguage.name === 'ar' ? 'ar' : 'en';
+                $.getJSON('https://nominatim.openstreetmap.org/reverse', {
+                    lat: lat,
+                    lon: lng,
+                    format: 'json',
+                    'accept-language': lang
+                }).done(function (result) {
+                    if (result && result.display_name) {
+                        modal.find('#SalesCompany_Address').val(result.display_name);
+                    }
+                });
+            }
         }
 
         function geocodeAddress() {
@@ -147,10 +181,12 @@
 
             modal.find('#btnLocateOnMap').prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i> Searching...');
 
+            var lang = abp.localization.currentLanguage.name === 'ar' ? 'ar' : 'en';
             $.getJSON('https://nominatim.openstreetmap.org/search', {
                 q: address,
                 format: 'json',
-                limit: 1
+                limit: 1,
+                'accept-language': lang
             }).done(function (results) {
                 if (results && results.length > 0) {
                     var result = results[0];
@@ -193,7 +229,7 @@
                 '<div class="mt-2 text-center">' +
                 '<button type="button" class="btn btn-primary btn-sm mr-1" id="btnStartCamera"><i class="fas fa-video mr-1"></i>Start Camera</button>' +
                 '<button type="button" class="btn btn-success btn-sm mr-1" id="btnCapture" style="display:none;"><i class="fas fa-camera mr-1"></i>Capture</button>' +
-                '<button type="button" class="btn btn-info btn-sm mr-1" id="btnUploadImage"><i class="fas fa-upload mr-1"></i>Upload Image</button>' +
+                '<button type="button" class="btn btn-warning btn-sm mr-1" id="btnUploadImage"><i class="fas fa-upload mr-1"></i>Upload Image</button>' +
                 '<input type="file" id="cardImageInput" accept="image/*" style="display:none;" />' +
                 '</div>' +
                 '<div id="ocrProgress" class="mt-2" style="display:none;">' +
@@ -207,10 +243,14 @@
                 '<h6 class="mb-3">Extracted Information</h6>' +
                 '<div class="form-group"><label>Name</label><input type="text" class="form-control form-control-sm" id="scan_Name" /></div>' +
                 '<div class="form-group"><label>Company</label><input type="text" class="form-control form-control-sm" id="scan_Company" /></div>' +
+                '<div class="form-group"><label>Designation</label><input type="text" class="form-control form-control-sm" id="scan_Designation" /></div>' +
                 '<div class="form-group"><label>Phone</label><input type="text" class="form-control form-control-sm" id="scan_Phone" /></div>' +
                 '<div class="form-group"><label>Email</label><input type="text" class="form-control form-control-sm" id="scan_Email" /></div>' +
-                '<div class="form-group"><label>Designation</label><input type="text" class="form-control form-control-sm" id="scan_Designation" /></div>' +
                 '<div class="form-group"><label>Address</label><input type="text" class="form-control form-control-sm" id="scan_Address" /></div>' +
+                '<div class="form-group mt-2">' +
+                '<label><a href="javascript:;" id="toggleRawText" style="font-size:11px;"><i class="fas fa-code mr-1"></i>Show Raw OCR Text</a></label>' +
+                '<textarea id="scan_RawText" class="form-control form-control-sm" rows="4" style="display:none;font-size:11px;background:#f8f9fa;" readonly></textarea>' +
+                '</div>' +
                 '</div>' +
                 '</div>' +
                 '</div>' +
@@ -260,6 +300,18 @@
             // Apply button
             $scannerModal.find('#btnApplyScannedData').off('click').on('click', function () {
                 applyScannedData(modal, $scannerModal);
+            });
+
+            // Toggle raw OCR text
+            $scannerModal.find('#toggleRawText').off('click').on('click', function () {
+                var $raw = $scannerModal.find('#scan_RawText');
+                if ($raw.is(':visible')) {
+                    $raw.slideUp();
+                    $(this).html('<i class="fas fa-code mr-1"></i>Show Raw OCR Text');
+                } else {
+                    $raw.slideDown();
+                    $(this).html('<i class="fas fa-code mr-1"></i>Hide Raw OCR Text');
+                }
             });
 
             // Clean up camera on close
@@ -330,7 +382,11 @@
                 return;
             }
 
-            Tesseract.recognize(imageData, 'eng', {
+            // Pick OCR language based on current culture
+            var isArabic = abp.localization.currentLanguage.name === 'ar';
+            var ocrLang = isArabic ? 'ara+eng' : 'eng+ara';
+
+            Tesseract.recognize(imageData, ocrLang, {
                 logger: function (m) {
                     if (m.status === 'recognizing text') {
                         var pct = Math.round(m.progress * 100);
@@ -341,67 +397,213 @@
             }).then(function (result) {
                 $scannerModal.find('#ocrProgress').hide();
                 var text = result.data.text;
-                parseBusinessCard(text, $scannerModal);
+                $scannerModal.find('#scan_RawText').val(text);
+                parseBusinessCard(text, $scannerModal, isArabic);
                 abp.notify.success('Text extracted successfully');
             }).catch(function (err) {
                 $scannerModal.find('#ocrProgress').hide();
-                abp.notify.error('OCR failed: ' + err.message);
+                // Fallback to primary language only
+                var fallbackLang = isArabic ? 'ara' : 'eng';
+                Tesseract.recognize(imageData, fallbackLang, {
+                    logger: function (m) {
+                        if (m.status === 'recognizing text') {
+                            var pct = Math.round(m.progress * 100);
+                            $scannerModal.find('#ocrProgressBar').css('width', pct + '%');
+                        }
+                    }
+                }).then(function (result) {
+                    var text = result.data.text;
+                    $scannerModal.find('#scan_RawText').val(text);
+                    parseBusinessCard(text, $scannerModal, isArabic);
+                    abp.notify.success('Text extracted successfully');
+                }).catch(function (err2) {
+                    abp.notify.error('OCR failed: ' + err2.message);
+                });
             });
         }
 
-        function parseBusinessCard(text, $scannerModal) {
-            var lines = text.split('\n').map(function (l) { return l.trim(); }).filter(function (l) { return l.length > 0; });
+        function parseBusinessCard(text, $scannerModal, isArabic) {
+            // ── Clean OCR noise ──
+            function cleanOcrText(str) {
+                return str
+                    .replace(/[|~`^\\<>{}[\]#*=_]/g, '')           // Remove common OCR noise chars
+                    .replace(/[^\x20-\x7E\u00C0-\u024F\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\n\r\t\+\@\.\,\;\:\-\(\)\/&'\"!?%]/g, '') // Keep only printable + Arabic
+                    .replace(/\s{2,}/g, ' ')                        // Collapse multiple spaces
+                    .trim();
+            }
+            function cleanName(str) {
+                return str
+                    .replace(/[^a-zA-Z\u00C0-\u024F\u0600-\u06FF\u0750-\u077F\s\.\-']/g, '') // Only letters, Arabic, dots, hyphens, apostrophes
+                    .replace(/\s{2,}/g, ' ').trim();
+            }
+            function cleanPhone(str) {
+                return str
+                    .replace(/[^0-9\+\-\(\)\s,\.]/g, '')           // Only digits, +, -, (), spaces, commas
+                    .replace(/\s{2,}/g, ' ').trim();
+            }
+            function cleanGeneral(str) {
+                return str
+                    .replace(/[|~`^\\<>{}[\]#*=_]/g, '')
+                    .replace(/\s{2,}/g, ' ').trim();
+            }
 
-            // Email pattern
+            text = cleanOcrText(text);
+            var lines = text.split('\n').map(function (l) { return l.trim(); }).filter(function (l) { return l.length > 1; });
+
+            // Helpers to detect Arabic vs English text
+            function hasArabic(str) { return /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(str); }
+            function hasLatin(str) { return /[a-zA-Z]/.test(str); }
+            function isPreferredCulture(str) {
+                if (isArabic) return hasArabic(str);
+                return hasLatin(str);
+            }
+
+            var extracted = { email: '', phones: [], website: '', addressParts: [] };
+            var usedLines = {};
+
+            // ── Pass 1: Extract definite patterns ──
+
+            // Email
             var emailMatch = text.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
-            if (emailMatch) {
-                $scannerModal.find('#scan_Email').val(emailMatch[0]);
+            if (emailMatch) extracted.email = emailMatch[0];
+
+            // Phone numbers — match with labels like "Tel:", "Mob:", "Fax:", "T:", "M:", "F:"
+            var phoneRegex = /(?:(?:tel|phone|mob|mobile|fax|cell|direct|office|t|m|f)\s*[:.]?\s*)?(\+?[\d][\d\s\-\(\)\.]{6,})/gi;
+            var pm;
+            while ((pm = phoneRegex.exec(text)) !== null) {
+                var cleaned = pm[1].replace(/[\s\-\(\)\.]/g, '');
+                if (cleaned.length >= 7 && cleaned.length <= 16) {
+                    extracted.phones.push(pm[1].trim());
+                }
             }
 
-            // Phone pattern - extract ALL phone numbers, comma-separated
-            var phoneMatches = text.match(/[\+]?[\d\s\-\(\)]{7,}/g);
-            if (phoneMatches && phoneMatches.length > 0) {
-                var phones = phoneMatches.map(function (p) { return p.trim(); }).filter(function (p) { return p.length >= 7; });
-                $scannerModal.find('#scan_Phone').val(phones.join(', '));
-            }
+            // Website
+            var websiteMatch = text.match(/(?:www\.|https?:\/\/)[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}[^\s]*/i);
+            if (websiteMatch) extracted.website = websiteMatch[0];
 
-            // Address (look for common address patterns)
-            var addressLine = '';
+            // Address keywords
+            var addressKeywords = /\b(road|street|st\.|ave|avenue|building|bldg|floor|flat|suite|p\.?o\.?\s*box|box|block|blk|area|kingdom|bahrain|saudi|ksa|dubai|uae|qatar|kuwait|oman|city|town|district|manama|riffa|muharraq|sitra|juffair|seef|adliya|budaiya|isa\s*town|hamad\s*town|tubli|hidd|amwaj|diplomatic|harbour|bay|tower|plaza|center|centre|complex|gate|way|cr\s*no|commercial\s*reg)\b/i;
+
+            // Designation keywords
+            var designationKeywords = /\b(manager|director|ceo|cto|cfo|cio|coo|president|vp|vice\s*president|head\s+of|chief|officer|engineer|consultant|supervisor|coordinator|specialist|analyst|accountant|executive|administrator|secretary|assistant|advisor|adviser|partner|founder|co-?founder|owner|chairman|chairperson|lead|senior|junior|sr\.|jr\.|mgr|representative|rep\b|sales\s+manager|general\s+manager|gm\b|managing\s+director|md\b|team\s+lead|project\s+manager|business\s+development|bd\s+manager|hr\s+manager|it\s+manager|operations|marketing|procurement|purchasing|finance|legal|audit|compliance|hse|qhse|safety|quality|technical|support|developer|architect|designer)\b/i;
+
+            // Company keywords
+            var companyKeywords = /\b(co\.|co\b|corp\.?|inc\.?|llc|ltd\.?|l\.?l\.?c|w\.?l\.?l|b\.?s\.?c|s\.?p\.?c|group|company|enterprise|enterprises|services|solutions|industries|industrial|international|intl|holding|holdings|trading|contracting|consulting|consultancy|bank|hospital|clinic|medical|resort|hotel|university|college|school|institute|organization|organisation|association|authority|ministry|agency|technology|technologies|tech|systems|logistics|transport|shipping|petroleum|oil|gas|energy|telecom|telecommunications|real\s*estate|properties|construction|engineering|development|investments|capital|insurance|travel|tourism|catering|food|marine|aviation|aluminium|aluminum|steel|cement)\b/i;
+
+            // Mark lines as used by data patterns
             for (var i = 0; i < lines.length; i++) {
-                if (/\b(road|street|st\.|ave|avenue|building|bldg|floor|p\.?o\.?\s*box|block|area)\b/i.test(lines[i])) {
-                    addressLine = lines[i];
-                    break;
-                }
-            }
-            if (addressLine) {
-                $scannerModal.find('#scan_Address').val(addressLine);
+                var line = lines[i];
+                // Line contains email
+                if (extracted.email && line.indexOf(extracted.email) !== -1) { usedLines[i] = 'email'; continue; }
+                // Line contains website
+                if (extracted.website && line.indexOf(extracted.website) !== -1) { usedLines[i] = 'website'; continue; }
+                // Line is mostly phone number(s)
+                var lineDigits = line.replace(/[\s\-\(\)\+\.:,]/g, '').replace(/[a-zA-Z]/g, '');
+                var lineAlpha = line.replace(/[^a-zA-Z]/g, '');
+                if (lineDigits.length > 0 && /^\d+$/.test(lineDigits) && lineDigits.length >= 7 && lineAlpha.length < 5) { usedLines[i] = 'phone'; continue; }
+                // Line with phone label prefix
+                if (/^(?:tel|phone|mob|mobile|fax|cell|direct|office|t|m|f)\s*[:.]?\s*\+?[\d\s\-\(\)\.]{7,}$/i.test(line)) { usedLines[i] = 'phone'; continue; }
+                // Address line
+                if (addressKeywords.test(line)) { extracted.addressParts.push(line); usedLines[i] = 'address'; continue; }
             }
 
-            // Name (usually first non-email, non-phone, non-address line)
+            // ── Pass 2: Score remaining lines for Name, Designation, Company ──
+            var candidates = [];
             for (var j = 0; j < lines.length; j++) {
-                var line = lines[j];
-                if (!emailMatch || line.indexOf(emailMatch[0]) === -1) {
-                    if (!phoneMatch || line.indexOf(phoneMatch[0].trim()) === -1) {
-                        if (line !== addressLine && line.length > 2 && line.length < 50) {
-                            $scannerModal.find('#scan_Name').val(line);
-                            // Next line could be designation or company
-                            if (j + 1 < lines.length) {
-                                var nextLine = lines[j + 1];
-                                if (nextLine.length < 40 && !/@/.test(nextLine) && !/[\d]{5,}/.test(nextLine)) {
-                                    $scannerModal.find('#scan_Designation').val(nextLine);
-                                }
-                            }
-                            if (j + 2 < lines.length) {
-                                var companyLine = lines[j + 2];
-                                if (companyLine.length < 60 && !/@/.test(companyLine) && !/[\d]{5,}/.test(companyLine)) {
-                                    $scannerModal.find('#scan_Company').val(companyLine);
-                                }
-                            }
-                            break;
-                        }
-                    }
+                if (usedLines[j]) continue;
+                var l = lines[j];
+                if (l.length < 2 || l.length > 80) continue;
+
+                var scores = { name: 0, designation: 0, company: 0 };
+
+                // Company scoring
+                if (companyKeywords.test(l)) scores.company += 10;
+                if (/^[A-Z][A-Z\s&\-\.]{3,}$/.test(l)) scores.company += 5; // ALL CAPS line
+                if (l.length > 30) scores.company += 2;
+
+                // Designation scoring
+                if (designationKeywords.test(l)) scores.designation += 10;
+                if (/\||\-|\//.test(l) && l.length < 40) scores.designation += 2; // "Title | Department"
+                if (l.length < 35 && !companyKeywords.test(l)) scores.designation += 1;
+
+                // Name scoring
+                var namePattern = /^[A-Za-z\u00C0-\u024F\u0600-\u06FF\s\.\-']+$/; // Letters, Arabic, accents
+                if (namePattern.test(l) && l.length >= 3 && l.length <= 40) scores.name += 8;
+                var wordCount = l.split(/\s+/).length;
+                if (wordCount >= 2 && wordCount <= 4) scores.name += 3;
+                if (/^[A-Z][a-z]+\s+[A-Z]/.test(l)) scores.name += 5; // "Firstname Lastname" pattern
+                // Arabic name pattern: 2-4 Arabic words
+                if (hasArabic(l) && !hasLatin(l) && wordCount >= 2 && wordCount <= 4 && namePattern.test(l)) scores.name += 5;
+                // Penalize name if it has company/designation keywords
+                if (companyKeywords.test(l)) scores.name -= 8;
+                if (designationKeywords.test(l)) scores.name -= 5;
+                // Penalize if line has digits
+                if (/\d/.test(l)) { scores.name -= 5; }
+
+                // Culture preference: boost lines matching selected culture
+                if (isPreferredCulture(l)) {
+                    scores.name += 3;
+                    scores.designation += 2;
+                    scores.company += 2;
+                }
+
+                candidates.push({ index: j, line: l, scores: scores });
+            }
+
+            // Pick best candidates for each field
+            var nameCandidate = '';
+            var designationCandidate = '';
+            var companyCandidate = '';
+
+            // First pass: assign lines with strong keyword matches
+            for (var k = 0; k < candidates.length; k++) {
+                var c = candidates[k];
+                if (!companyCandidate && c.scores.company >= 10) {
+                    companyCandidate = c.line;
+                    c.assigned = 'company';
                 }
             }
+            for (var k2 = 0; k2 < candidates.length; k2++) {
+                var c2 = candidates[k2];
+                if (c2.assigned) continue;
+                if (!designationCandidate && c2.scores.designation >= 10) {
+                    designationCandidate = c2.line;
+                    c2.assigned = 'designation';
+                }
+            }
+
+            // Second pass: best scoring name from remaining
+            var bestNameScore = -1;
+            for (var k3 = 0; k3 < candidates.length; k3++) {
+                var c3 = candidates[k3];
+                if (c3.assigned) continue;
+                if (c3.scores.name > bestNameScore) {
+                    bestNameScore = c3.scores.name;
+                    nameCandidate = c3.line;
+                }
+            }
+
+            // Third pass: fill gaps from remaining unassigned lines (in order)
+            for (var k4 = 0; k4 < candidates.length; k4++) {
+                var c4 = candidates[k4];
+                if (c4.assigned || c4.line === nameCandidate) continue;
+                if (!designationCandidate && c4.scores.designation > c4.scores.company && c4.line.length < 50) {
+                    designationCandidate = c4.line;
+                    continue;
+                }
+                if (!companyCandidate && c4.line.length < 60) {
+                    companyCandidate = c4.line;
+                    continue;
+                }
+            }
+
+            // ── Apply results with field-specific cleaning ──
+            if (nameCandidate) $scannerModal.find('#scan_Name').val(cleanName(nameCandidate));
+            if (companyCandidate) $scannerModal.find('#scan_Company').val(cleanGeneral(companyCandidate));
+            if (designationCandidate) $scannerModal.find('#scan_Designation').val(cleanGeneral(designationCandidate));
+            if (extracted.email) $scannerModal.find('#scan_Email').val(extracted.email.replace(/[^a-zA-Z0-9._%+\-@]/g, ''));
+            if (extracted.phones.length > 0) $scannerModal.find('#scan_Phone').val(cleanPhone(extracted.phones.join(', ')));
+            if (extracted.addressParts.length > 0) $scannerModal.find('#scan_Address').val(cleanGeneral(extracted.addressParts.join(', ')));
         }
 
         function applyScannedData(parentModal, $scannerModal) {

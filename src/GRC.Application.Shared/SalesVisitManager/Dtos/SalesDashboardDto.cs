@@ -94,5 +94,6 @@ namespace GRC.SalesVisitManager.Dtos
         public string Label { get; set; }
         public int Count { get; set; }
         public string Color { get; set; }
+        public string Icon { get; set; }
     }
 }

@@ -59,8 +59,8 @@ namespace GRC.SalesVisitManager
             // Get weekly plan for target info
             var weeklyPlan = await _salesWeeklyPlanRepository.GetAll()
                 .Where(p => p.UserId == currentUserId &&
-                            p.WeekStartDate >= weekStart.AddDays(-1) &&
-                            p.WeekStartDate <= weekEnd)
+                            p.StartDate >= weekStart.AddDays(-1) &&
+                            p.StartDate <= weekEnd)
                 .FirstOrDefaultAsync();
 
             var dailyTarget = weeklyPlan?.DailyVisitTarget ?? 5;
@@ -175,7 +175,7 @@ namespace GRC.SalesVisitManager
 
             // Weekly plans for target calculation
             var weeklyPlans = await _salesWeeklyPlanRepository.GetAll()
-                .Where(p => p.WeekStartDate >= weekStart.AddDays(-1) && p.WeekStartDate <= weekEnd)
+                .Where(p => p.StartDate >= weekStart.AddDays(-1) && p.StartDate <= weekEnd)
                 .ToListAsync();
 
             var totalWeeklyTarget = weeklyPlans.Sum(p => (p.DailyVisitTarget ?? 5) * 5);
@@ -338,15 +338,14 @@ namespace GRC.SalesVisitManager
                 .Select(g => new PipelineStatusSummaryDto { Status = g.Key, Count = g.Count() })
                 .ToListAsync();
 
-            var statusConfig = new Dictionary<int, (string Label, string Color)>
+            var statusConfig = new Dictionary<int, (string Label, string Color, string Icon)>
             {
-                {1, ("Lead", "#6c757d")},
-                {2, ("Qualified", "#17a2b8")},
-                {3, ("Proposal", "#ffc107")},
-                {4, ("Negotiation", "#fd7e14")},
-                {5, ("Won", "#28a745")},
-                {6, ("Lost", "#dc3545")},
-                {7, ("Dormant", "#343a40")}
+                {1, ("Lead", "#6c757d", "fa-user-plus")},
+                {2, ("Qualified", "#17a2b8", "fa-clipboard-check")},
+                {3, ("Opportunity", "#ffc107", "fa-bullseye")},
+                {4, ("Customer / Won", "#28a745", "fa-trophy")},
+                {5, ("Lost", "#dc3545", "fa-times-circle")},
+                {6, ("Dormant", "#343a40", "fa-moon")}
             };
 
             foreach (var item in pipelineSummary)
@@ -355,6 +354,7 @@ namespace GRC.SalesVisitManager
                 {
                     item.Label = cfg.Label;
                     item.Color = cfg.Color;
+                    item.Icon = cfg.Icon;
                 }
             }
 

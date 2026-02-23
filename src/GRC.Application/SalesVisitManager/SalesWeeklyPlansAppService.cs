@@ -66,10 +66,10 @@ namespace GRC.SalesVisitManager
             var filteredSalesWeeklyPlans = _salesWeeklyPlanRepository.GetAll()
                         .Include(e => e.UserFk)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Notes.Contains(input.Filter))
-                        .WhereIf(input.MinWeekStartDateFilter != null, e => e.WeekStartDate >= input.MinWeekStartDateFilter)
-                        .WhereIf(input.MaxWeekStartDateFilter != null, e => e.WeekStartDate <= input.MaxWeekStartDateFilter)
-                        .WhereIf(input.MinWeekEndDateFilter != null, e => e.WeekEndDate >= input.MinWeekEndDateFilter)
-                        .WhereIf(input.MaxWeekEndDateFilter != null, e => e.WeekEndDate <= input.MaxWeekEndDateFilter)
+                        .WhereIf(input.MinStartDateFilter != null, e => e.StartDate >= input.MinStartDateFilter)
+                        .WhereIf(input.MaxStartDateFilter != null, e => e.StartDate <= input.MaxStartDateFilter)
+                        .WhereIf(input.MinEndDateFilter != null, e => e.EndDate >= input.MinEndDateFilter)
+                        .WhereIf(input.MaxEndDateFilter != null, e => e.EndDate <= input.MaxEndDateFilter)
                         .WhereIf(input.MinDailyVisitTargetFilter != null, e => e.DailyVisitTarget >= input.MinDailyVisitTargetFilter)
                         .WhereIf(input.MaxDailyVisitTargetFilter != null, e => e.DailyVisitTarget <= input.MaxDailyVisitTargetFilter)
                         .WhereIf(input.MinNewVisitRatioFilter != null, e => e.NewVisitRatio >= input.MinNewVisitRatioFilter)
@@ -94,8 +94,8 @@ namespace GRC.SalesVisitManager
                                    select new
                                    {
 
-                                       o.WeekStartDate,
-                                       o.WeekEndDate,
+                                       o.StartDate,
+                                       o.EndDate,
                                        o.DailyVisitTarget,
                                        o.NewVisitRatio,
                                        o.OptimizeRoute,
@@ -121,8 +121,8 @@ namespace GRC.SalesVisitManager
                     SalesWeeklyPlan = new SalesWeeklyPlanDto
                     {
 
-                        WeekStartDate = o.WeekStartDate,
-                        WeekEndDate = o.WeekEndDate,
+                        StartDate = o.StartDate,
+                        EndDate = o.EndDate,
                         DailyVisitTarget = o.DailyVisitTarget,
                         NewVisitRatio = o.NewVisitRatio,
                         OptimizeRoute = o.OptimizeRoute,
@@ -244,7 +244,8 @@ namespace GRC.SalesVisitManager
                 {
                     Id = t.Id,
                     DisplayName = t.Name,
-                    SalesAreaId = t.SalesAreaId
+                    SalesAreaId = t.SalesAreaId,
+                    UserId = t.ManagerId
                 }).ToListAsync();
         }
 
@@ -259,7 +260,8 @@ namespace GRC.SalesVisitManager
                 {
                     Id = t.Id,
                     DisplayName = t.Name,
-                    SalesAreaId = t.SalesAreaId
+                    SalesAreaId = t.SalesAreaId,
+                    UserId = t.ManagerId
                 }).ToListAsync();
         }
 
@@ -274,7 +276,8 @@ namespace GRC.SalesVisitManager
                     Id = t.Id,
                     DisplayName = t.Name,
                     IsTeam = t.IsTeam,
-                    SalesAreaId = t.SalesAreaId
+                    SalesAreaId = t.SalesAreaId,
+                    UserId = t.ManagerId
                 }).ToListAsync();
         }
 
@@ -360,7 +363,8 @@ namespace GRC.SalesVisitManager
                         Id = t.Id,
                         DisplayName = t.Name,
                         IsTeam = t.IsTeam,
-                        SalesAreaId = t.SalesAreaId
+                        SalesAreaId = t.SalesAreaId,
+                        UserId = t.ManagerId
                     });
                 }
             }
@@ -391,6 +395,9 @@ namespace GRC.SalesVisitManager
         /// </summary>
         public async Task<List<WeeklyPlanGridItemDto>> GetWeeklyPlanGrid(int planId)
         {
+            var plan = await _salesWeeklyPlanRepository.FirstOrDefaultAsync(planId);
+            var planName = plan?.PlanName ?? "";
+
             var query = _salesWeeklyPlanItemRepository.GetAll()
                 .Include(i => i.SalesCompanyFk)
                 .Where(i => i.SalesWeeklyPlanId == planId);
@@ -405,7 +412,9 @@ namespace GRC.SalesVisitManager
                 Notes = i.Notes,
                 CompanyName = i.SalesCompanyFk != null ? i.SalesCompanyFk.Name : "",
                 SalesCompanyId = i.SalesCompanyId,
-                SalesWeeklyPlanId = i.SalesWeeklyPlanId
+                SalesWeeklyPlanId = i.SalesWeeklyPlanId,
+                PlanName = planName,
+                IsUnplanned = i.IsUnplanned
             }).OrderBy(i => i.PlannedDate).ThenBy(i => i.PlannedTime).ToListAsync();
         }
 
@@ -584,28 +593,56 @@ namespace GRC.SalesVisitManager
         }
 
         /// <summary>
-        /// Save all weekly plan items (batch save from drag-drop grid).
-        /// Creates or finds the weekly plan, then replaces all items for that week/team.
+        /// Save weekly plan items (batch save from drag-drop grid).
+        /// If PlanId is set, updates existing plan and replaces items in the current 7-day window.
+        /// If PlanId is null, creates a new plan.
         /// </summary>
         [AbpAuthorize(AppPermissions.Pages_SalesWeeklyPlans_Create)]
         public async Task SaveWeeklyPlanItems(SaveWeeklyPlanItemsInput input)
         {
-            var weekEndDate = input.WeekStartDate.AddDays(6);
+            SalesWeeklyPlan plan;
+            var windowStart = input.StartDate.Date;
+            var windowEnd = windowStart.AddDays(7);
 
-            // Always create a new plan (keep old plans in the list)
-            var plan = new SalesWeeklyPlan
+            if (input.PlanId.HasValue)
             {
-                WeekStartDate = input.WeekStartDate,
-                WeekEndDate = weekEndDate,
-                PlanName = input.PlanName,
-                FilterContext = input.FilterContext,
-                UserId = AbpSession.UserId,
-                Status = 1, // Active
-                Notes = input.Notes,
-                TenantId = AbpSession.TenantId
-            };
-            await _salesWeeklyPlanRepository.InsertAndGetIdAsync(plan);
-            await CurrentUnitOfWork.SaveChangesAsync();
+                // Update existing plan
+                plan = await _salesWeeklyPlanRepository.FirstOrDefaultAsync(input.PlanId.Value);
+                if (plan == null)
+                    throw new UserFriendlyException("Plan not found");
+
+                plan.PlanName = input.PlanName ?? plan.PlanName;
+                plan.FilterContext = input.FilterContext ?? plan.FilterContext;
+                plan.Notes = input.Notes ?? plan.Notes;
+                plan.SalesTeamId = input.SalesTeamId ?? plan.SalesTeamId;
+
+                // Delete ALL existing items for this plan (full re-save)
+                var existingItems = await _salesWeeklyPlanItemRepository.GetAll()
+                    .Where(i => i.SalesWeeklyPlanId == plan.Id)
+                    .ToListAsync();
+
+                foreach (var existing in existingItems)
+                {
+                    await _salesWeeklyPlanItemRepository.DeleteAsync(existing.Id);
+                }
+            }
+            else
+            {
+                // Create new plan
+                plan = new SalesWeeklyPlan
+                {
+                    StartDate = input.StartDate,
+                    PlanName = input.PlanName,
+                    FilterContext = input.FilterContext,
+                    UserId = AbpSession.UserId,
+                    Status = 1,
+                    Notes = input.Notes,
+                    SalesTeamId = input.SalesTeamId,
+                    TenantId = AbpSession.TenantId
+                };
+                await _salesWeeklyPlanRepository.InsertAndGetIdAsync(plan);
+                await CurrentUnitOfWork.SaveChangesAsync();
+            }
 
             // Insert items from drag-drop
             if (input.Items != null)
@@ -629,6 +666,7 @@ namespace GRC.SalesVisitManager
                         PlannedTime = plannedTime,
                         Notes = item.Notes,
                         IsCompleted = false,
+                        IsUnplanned = item.IsUnplanned,
                         TenantId = AbpSession.TenantId
                     };
                     await _salesWeeklyPlanItemRepository.InsertAsync(planItem);
@@ -647,28 +685,41 @@ namespace GRC.SalesVisitManager
                 {
                     Id = p.Id,
                     PlanName = p.PlanName,
-                    WeekStartDate = p.WeekStartDate,
-                    WeekEndDate = p.WeekEndDate,
+                    StartDate = p.StartDate,
+                    EndDate = p.EndDate,
                     FilterContext = p.FilterContext,
                     ItemCount = _salesWeeklyPlanItemRepository.GetAll().Count(i => i.SalesWeeklyPlanId == p.Id),
                     CreationTime = p.CreationTime
                 }).ToListAsync();
         }
 
-        public async Task<SavedPlanWithItemsDto> GetPlanByWeekStart(DateTime weekStartDate)
+        public async Task<SavedPlanWithItemsDto> GetPlanByStartDate(DateTime startDate)
         {
-            var startDate = weekStartDate.Date;
-            var endDate = startDate.AddDays(6);
+            var planStartDate = startDate.Date;
 
-            // Find the most recent plan whose WeekStartDate falls on the same day
+            // Find the most recent plan whose StartDate falls on the same day
             var plan = await _salesWeeklyPlanRepository.GetAll()
-                .Where(p => p.WeekStartDate.HasValue && p.WeekStartDate.Value.Date == startDate)
+                .Where(p => p.StartDate.HasValue && p.StartDate.Value.Date == planStartDate)
                 .OrderByDescending(p => p.CreationTime)
                 .FirstOrDefaultAsync();
 
             if (plan == null)
                 return null;
 
+            return await BuildPlanWithItemsDto(plan);
+        }
+
+        public async Task<SavedPlanWithItemsDto> GetPlanById(int planId)
+        {
+            var plan = await _salesWeeklyPlanRepository.FirstOrDefaultAsync(planId);
+            if (plan == null)
+                return null;
+
+            return await BuildPlanWithItemsDto(plan);
+        }
+
+        private async Task<SavedPlanWithItemsDto> BuildPlanWithItemsDto(SalesWeeklyPlan plan)
+        {
             var items = await _salesWeeklyPlanItemRepository.GetAll()
                 .Include(i => i.SalesCompanyFk)
                 .Where(i => i.SalesWeeklyPlanId == plan.Id)
@@ -682,15 +733,17 @@ namespace GRC.SalesVisitManager
                     Notes = i.Notes,
                     CompanyName = i.SalesCompanyFk != null ? i.SalesCompanyFk.Name : "",
                     SalesCompanyId = i.SalesCompanyId,
-                    SalesWeeklyPlanId = i.SalesWeeklyPlanId
+                    SalesWeeklyPlanId = i.SalesWeeklyPlanId,
+                    PlanName = plan.PlanName,
+                    IsUnplanned = i.IsUnplanned
                 }).OrderBy(i => i.PlannedDate).ThenBy(i => i.PlannedTime).ToListAsync();
 
             return new SavedPlanWithItemsDto
             {
                 Id = plan.Id,
                 PlanName = plan.PlanName,
-                WeekStartDate = plan.WeekStartDate,
-                WeekEndDate = plan.WeekEndDate,
+                StartDate = plan.StartDate,
+                EndDate = plan.EndDate,
                 FilterContext = plan.FilterContext,
                 SalesTeamId = plan.SalesTeamId,
                 Items = items
@@ -704,59 +757,52 @@ namespace GRC.SalesVisitManager
             await _salesWeeklyPlanItemRepository.UpdateAsync(item);
         }
 
-        public async Task<WeeklyPlanGridItemDto> AddUnplannedVisitToPlan(AddUnplannedVisitInput input)
+        public async Task<List<WeeklyPlanGridItemDto>> AddUnplannedVisitToPlan(AddUnplannedVisitInput input)
         {
-            var monday = input.PlannedDate.Date;
-            var dayOfWeek = (int)monday.DayOfWeek;
-            monday = monday.AddDays(-(dayOfWeek == 0 ? 6 : dayOfWeek - 1));
-
-            // Find existing plan for the week
-            var plan = await _salesWeeklyPlanRepository.GetAll()
-                .Where(p => p.WeekStartDate.HasValue && p.WeekStartDate.Value.Date == monday)
-                .OrderByDescending(p => p.CreationTime)
-                .FirstOrDefaultAsync();
-
-            // If no plan exists, create one
+            var plan = await _salesWeeklyPlanRepository.FirstOrDefaultAsync(input.PlanId);
             if (plan == null)
+                throw new UserFriendlyException("Plan not found. Please save the plan first.");
+
+            var count = input.Count > 0 ? input.Count : 1;
+            var result = new List<WeeklyPlanGridItemDto>();
+
+            string companyName = "";
+            if (input.SalesCompanyId.HasValue)
             {
-                plan = new SalesWeeklyPlan
-                {
-                    WeekStartDate = monday,
-                    WeekEndDate = monday.AddDays(6),
-                    PlanName = "Week " + monday.ToString("dd MMM yyyy"),
-                    Status = 1,
-                    UserId = AbpSession.UserId,
-                    TenantId = AbpSession.TenantId
-                };
-                await _salesWeeklyPlanRepository.InsertAndGetIdAsync(plan);
-                await CurrentUnitOfWork.SaveChangesAsync();
+                var company = await _salesCompanyRepository.FirstOrDefaultAsync(input.SalesCompanyId.Value);
+                companyName = company?.Name ?? "";
             }
 
-            // Create the plan item marked as completed
-            var newItem = new SalesWeeklyPlanItem
+            for (int i = 0; i < count; i++)
             {
-                SalesWeeklyPlanId = plan.Id,
-                SalesCompanyId = input.SalesCompanyId,
-                PlannedDate = input.PlannedDate.Date,
-                IsCompleted = true,
-                Notes = input.Notes,
-                TenantId = AbpSession.TenantId
-            };
-            var itemId = await _salesWeeklyPlanItemRepository.InsertAndGetIdAsync(newItem);
-            await CurrentUnitOfWork.SaveChangesAsync();
+                var newItem = new SalesWeeklyPlanItem
+                {
+                    SalesWeeklyPlanId = plan.Id,
+                    SalesCompanyId = input.SalesCompanyId,
+                    PlannedDate = input.PlannedDate.Date,
+                    IsCompleted = false,
+                    IsUnplanned = true,
+                    Notes = input.Notes,
+                    TenantId = AbpSession.TenantId
+                };
+                var itemId = await _salesWeeklyPlanItemRepository.InsertAndGetIdAsync(newItem);
+                await CurrentUnitOfWork.SaveChangesAsync();
 
-            // Return the item DTO
-            var company = await _salesCompanyRepository.FirstOrDefaultAsync(input.SalesCompanyId);
-            return new WeeklyPlanGridItemDto
-            {
-                Id = itemId,
-                PlannedDate = newItem.PlannedDate,
-                IsCompleted = true,
-                Notes = input.Notes,
-                CompanyName = company?.Name ?? "",
-                SalesCompanyId = input.SalesCompanyId,
-                SalesWeeklyPlanId = plan.Id
-            };
+                result.Add(new WeeklyPlanGridItemDto
+                {
+                    Id = itemId,
+                    PlannedDate = newItem.PlannedDate,
+                    IsCompleted = false,
+                    IsUnplanned = true,
+                    Notes = input.Notes,
+                    CompanyName = companyName,
+                    SalesCompanyId = input.SalesCompanyId,
+                    SalesWeeklyPlanId = plan.Id,
+                    PlanName = plan.PlanName
+                });
+            }
+
+            return result;
         }
 
         public async Task<List<FollowUpSuggestionDto>> GetFollowUpSuggestionsForWeek(DateTime weekStartDate)

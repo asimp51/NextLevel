@@ -177,22 +177,33 @@
             return tasks;
         }
 
-        // ── Pipeline Status Auto-Suggest ──
+        // ── Pipeline Status Auto-Suggest (Outcome-based) ──
+        // 1=Lead, 2=Qualified, 3=Opportunity, 4=Customer/Won, 5=Lost, 6=Dormant
+        // System auto-suggests default; user can always override via dropdown
         var _userOverridePipeline = false;
 
         function suggestPipelineStatus() {
             if (_userOverridePipeline) return;
-            var visitType = parseInt($('#SalesVisit_VisitType').val()) || 0;
-            var outcome = parseInt($('#SalesVisit_Outcome').val());
+            var outcomeVal = $('#SalesVisit_Outcome').val();
             var suggested = '';
-            if (visitType === 1) suggested = '1';       // Lead
-            else if (visitType === 2) suggested = '2';  // Qualified
-            else if (visitType === 3) suggested = '3';  // Proposal
-            else if (visitType === 4) {
-                if (outcome >= 80) suggested = '5';     // Won
-                else if (outcome < 40) suggested = '6'; // Lost
-                else suggested = '4';                    // Negotiation
+
+            if (!outcomeVal || outcomeVal === '') {
+                suggested = '1'; // Unknown → Lead (system default)
+            } else {
+                var outcome = parseInt(outcomeVal);
+                if (outcome === 0) {
+                    suggested = '5'; // No Interest → Lost (system default)
+                } else if (outcome <= 20) {
+                    suggested = '1'; // Low Interest → Lead
+                } else if (outcome <= 40) {
+                    suggested = '2'; // Moderate Interest → Qualified
+                } else if (outcome <= 80) {
+                    suggested = '3'; // High/Very High Interest → Opportunity
+                } else {
+                    suggested = '4'; // Close (100%) → Customer/Won
+                }
             }
+
             if (suggested) {
                 $('#SalesVisit_PipelineStatus').val(suggested).trigger('change.select2');
                 $('#pipelineStatusHint').show();
@@ -294,22 +305,36 @@
                 width: 'resolve'
             });
 
-            // Pipeline status select2
+            // Pipeline status icons map
+            var pipelineIcons = {
+                '1': 'fa-user-plus',
+                '2': 'fa-clipboard-check',
+                '3': 'fa-bullseye',
+                '4': 'fa-trophy',
+                '5': 'fa-times-circle',
+                '6': 'fa-moon'
+            };
+
+            function formatPipelineOption(option) {
+                if (!option.id) return option.text;
+                var icon = pipelineIcons[option.id] || '';
+                if (!icon) return option.text;
+                return $('<span><i class="fas ' + icon + ' mr-1"></i>' + option.text + '</span>');
+            }
+
+            // Pipeline status select2 with icons
             modal.find('#SalesVisit_PipelineStatus').select2({
                 placeholder: app.localize('SelectPipelineStatus'),
                 allowClear: true,
-                width: 'resolve'
+                width: 'resolve',
+                templateResult: formatPipelineOption,
+                templateSelection: formatPipelineOption
             });
 
-            // Auto-suggest pipeline on VisitType change
-            modal.find('#SalesVisit_VisitType').on('change', function () { suggestPipelineStatus(); });
-
-            // Re-suggest on Outcome change (only for Closing type)
+            // Auto-suggest pipeline on Outcome change (primary trigger)
             modal.find('#SalesVisit_Outcome').on('change', function () {
-                if (parseInt($('#SalesVisit_VisitType').val()) === 4) {
-                    _userOverridePipeline = false;
-                    suggestPipelineStatus();
-                }
+                _userOverridePipeline = false;
+                suggestPipelineStatus();
             });
 
             // Track user manual override

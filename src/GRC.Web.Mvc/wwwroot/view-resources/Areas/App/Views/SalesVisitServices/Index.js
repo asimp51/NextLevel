@@ -48,6 +48,7 @@
 
         var dataTable = _$salesVisitServicesTable.DataTable({
             paging: true,
+            bFilter: false,
             serverSide: true,
             processing: true,
             listAction: {

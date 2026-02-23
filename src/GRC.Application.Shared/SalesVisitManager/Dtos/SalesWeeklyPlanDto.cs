@@ -5,9 +5,9 @@ namespace GRC.SalesVisitManager.Dtos
 {
     public class SalesWeeklyPlanDto : EntityDto
     {
-        public DateTime? WeekStartDate { get; set; }
+        public DateTime? StartDate { get; set; }
 
-        public DateTime? WeekEndDate { get; set; }
+        public DateTime? EndDate { get; set; }
 
         public int? DailyVisitTarget { get; set; }
 

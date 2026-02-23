@@ -488,7 +488,7 @@
             <div class="row g-3">
 
                 <div class="col-md-12">
-                    <label for="SalesService_Name" class="form-label">@L("AddProductService")</label>
+                    <label for="SalesService_Name" class="form-label"><i class="fas fa-box-open mr-1 text-muted"></i>@L("AddProductService")</label>
                     <input class="form-control" id="SalesService_Name" value="@Model.SalesService.Name" type="text" name="name" required />
                 </div>
                 <input type="hidden" id="SalesService_Category" value="@Model.SalesService.Category" name="category" />
@@ -496,7 +496,7 @@
                 <div class="col-md-12 mt-3">
                     <label for="SalesService_IsActive" class="kt-checkbox">
                         <input id="SalesService_IsActive" type="checkbox" name="isActive" value="true" @Html.Raw(Model.SalesService.IsActive ? "checked=\"checked\"" : "") />
-                        @L("IsActive")
+                        <i class="fas fa-check-circle mr-1 text-muted"></i>@L("IsActive")
                         <span></span>
                     </label>
                 </div>

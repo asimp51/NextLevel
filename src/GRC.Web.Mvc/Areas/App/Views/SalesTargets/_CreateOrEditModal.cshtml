@@ -17,74 +17,74 @@
 
 				            
 						<div class="form-group">
-							<label for="userId">@L("User")</label>
+							<label for="userId"><i class="fas fa-user mr-1 text-muted"></i>@L("User")</label>
 							@Html.DropDownList("userId", new SelectList(Model.SalesTargetUserList,"Id","DisplayName", (Model.IsEditMode ? Model.SalesTarget.UserId.ToString() : "")),@L("SelectAUser"), new { @class = "form-control"  , @required="required" })
 						</div>
-            
+
 						<div class="form-group">
-							<label for="salesTeamId">@L("SalesTeam")</label>
+							<label for="salesTeamId"><i class="fas fa-users mr-1 text-muted"></i>@L("SalesTeam")</label>
 							@Html.DropDownList("salesTeamId", new SelectList(Model.SalesTargetSalesTeamList,"Id","DisplayName", (Model.IsEditMode ? Model.SalesTarget.SalesTeamId.ToString() : "")),@L("SelectASalesTeam"), new { @class = "form-control"   })
 						</div>
 
                 
 				
 								<div class="form-group">
-									<label for="SalesTarget_To">@L("To")</label>
+									<label for="SalesTarget_To"><i class="fas fa-calendar-alt mr-1 text-muted"></i>@L("To")</label>
 									<input class="form-control m-input date-picker" id="SalesTarget_To" type="text" name="to" value="@Model.SalesTarget.To"/>
 								</div>
 					
 								<div class="form-group">
-									<label for="SalesTarget_From">@L("From")</label>
+									<label for="SalesTarget_From"><i class="fas fa-calendar-alt mr-1 text-muted"></i>@L("From")</label>
 									<input class="form-control m-input date-picker" id="SalesTarget_From" type="text" name="from" value="@Model.SalesTarget.From"/>
 								</div>
 					
 								<div class="form-group">
-									<label for="SalesTarget_Period">@L("Period")</label>
+									<label for="SalesTarget_Period"><i class="fas fa-clock mr-1 text-muted"></i>@L("Period")</label>
 									<input class="form-control m-input date-picker" id="SalesTarget_Period" type="text" name="period" value="@Model.SalesTarget.Period"/>
 								</div>
 					
 								<div class="form-group">
-									<label for="SalesTarget_TargetType">@L("TargetType")</label>
+									<label for="SalesTarget_TargetType"><i class="fas fa-tag mr-1 text-muted"></i>@L("TargetType")</label>
 									<input class="form-control m-input" id="SalesTarget_TargetType" value="@Model.SalesTarget.TargetType?.ToString(CultureInfo.InvariantCulture)" type="number" name="targetType"  />
 								</div>
 					
 								<div class="form-group">
-									<label for="SalesTarget_VisitTarget">@L("VisitTarget")</label>
+									<label for="SalesTarget_VisitTarget"><i class="fas fa-bullseye mr-1 text-muted"></i>@L("VisitTarget")</label>
 									<input class="form-control m-input" id="SalesTarget_VisitTarget" value="@Model.SalesTarget.VisitTarget?.ToString(CultureInfo.InvariantCulture)" type="number" name="visitTarget"  />
 								</div>
 					
 								<div class="form-group">
-									<label for="SalesTarget_LeadTarget">@L("LeadTarget")</label>
+									<label for="SalesTarget_LeadTarget"><i class="fas fa-bullseye mr-1 text-muted"></i>@L("LeadTarget")</label>
 									<input class="form-control m-input" id="SalesTarget_LeadTarget" value="@Model.SalesTarget.LeadTarget?.ToString(CultureInfo.InvariantCulture)" type="number" name="leadTarget"  />
 								</div>
 					
 								<div class="form-group">
-									<label for="SalesTarget_RevenueTarget">@L("RevenueTarget")</label>
+									<label for="SalesTarget_RevenueTarget"><i class="fas fa-dollar-sign mr-1 text-muted"></i>@L("RevenueTarget")</label>
 									<input class="form-control m-input" id="SalesTarget_RevenueTarget" value="@Model.SalesTarget.RevenueTarget?.ToString(CultureInfo.InvariantCulture)" type="number" name="revenueTarget"  />
 								</div>
 					
 								<div class="form-group">
-									<label for="SalesTarget_VisitAchieved">@L("VisitAchieved")</label>
+									<label for="SalesTarget_VisitAchieved"><i class="fas fa-check-circle mr-1 text-muted"></i>@L("VisitAchieved")</label>
 									<input class="form-control m-input" id="SalesTarget_VisitAchieved" value="@Model.SalesTarget.VisitAchieved?.ToString(CultureInfo.InvariantCulture)" type="number" name="visitAchieved"  />
 								</div>
 					
 								<div class="form-group">
-									<label for="SalesTarget_LeadAchieved">@L("LeadAchieved")</label>
+									<label for="SalesTarget_LeadAchieved"><i class="fas fa-check-circle mr-1 text-muted"></i>@L("LeadAchieved")</label>
 									<input class="form-control m-input" id="SalesTarget_LeadAchieved" value="@Model.SalesTarget.LeadAchieved?.ToString(CultureInfo.InvariantCulture)" type="number" name="leadAchieved"  />
 								</div>
 					
 								<div class="form-group">
-									<label for="SalesTarget_RevenueAchieved">@L("RevenueAchieved")</label>
+									<label for="SalesTarget_RevenueAchieved"><i class="fas fa-dollar-sign mr-1 text-muted"></i>@L("RevenueAchieved")</label>
 									<input class="form-control m-input" id="SalesTarget_RevenueAchieved" value="@Model.SalesTarget.RevenueAchieved?.ToString(CultureInfo.InvariantCulture)" type="number" name="revenueAchieved"  />
 								</div>
 					
 								<div class="form-group">
-									<label for="SalesTarget_Status">@L("Status")</label>
+									<label for="SalesTarget_Status"><i class="fas fa-info-circle mr-1 text-muted"></i>@L("Status")</label>
 									<input class="form-control m-input" id="SalesTarget_Status" value="@Model.SalesTarget.Status?.ToString(CultureInfo.InvariantCulture)" type="number" name="status"  />
 								</div>
 					
 								<div class="form-group">
-									<label for="SalesTarget_Notes">@L("Notes")</label>
+									<label for="SalesTarget_Notes"><i class="fas fa-sticky-note mr-1 text-muted"></i>@L("Notes")</label>
 									<input class="form-control" id="SalesTarget_Notes" value="@Model.SalesTarget.Notes" type="text" name="notes"     />
 								</div>
 					

@@ -22,23 +22,6 @@
             modalClass: 'CreateOrEditSalesCompanyModal'
         });
 
-        function renderPipelineBadge(status) {
-            var map = {
-                1: { label: app.localize('Lead'), color: '#6c757d' },
-                2: { label: app.localize('Qualified'), color: '#17a2b8' },
-                3: { label: app.localize('Proposal'), color: '#ffc107' },
-                4: { label: app.localize('Negotiation'), color: '#fd7e14' },
-                5: { label: app.localize('Won'), color: '#28a745' },
-                6: { label: app.localize('Lost'), color: '#dc3545' },
-                7: { label: app.localize('Dormant'), color: '#343a40' }
-            };
-            if (!status || !map[status]) return '';
-            var s = map[status];
-            return '<span class="badge1" style="display:inline-block;padding:0.35em 0.65em;font-size:75%;font-weight:700;line-height:1;color:#fff;background:' + s.color + ';border-radius:0.25rem;">' + s.label + '</span>';
-        }
-
-
-
         var _entityTypeHistoryModal = app.modals.EntityTypeHistoryModal.create();
         function entityHistoryIsEnabled() {
             return abp.auth.hasPermission('Pages.Administration.AuditLogs') &&
@@ -65,6 +48,7 @@
 
         var dataTable = _$salesCompaniesTable.DataTable({
             paging: true,
+            bFilter: false,
             serverSide: true,
             processing: false,
             listAction: {
@@ -111,14 +95,6 @@
                 },
                 {
                     targets: 3,
-                    data: "salesCompany.pipelineStatus",
-                    orderable: false,
-                    render: function (status) {
-                        return renderPipelineBadge(status);
-                    }
-                },
-                {
-                    targets: 4,
                     data: null,
                     orderable: false,
                     autoWidth: false,

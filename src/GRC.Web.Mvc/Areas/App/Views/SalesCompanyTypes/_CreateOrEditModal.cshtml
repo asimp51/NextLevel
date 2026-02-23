@@ -462,7 +462,7 @@
                 
 				
 								<div class="form-group">
-									<label for="SalesCompanyType_Name">@L("BusinessSector")</label>
+									<label for="SalesCompanyType_Name"><i class="fas fa-industry mr-1 text-muted"></i>@L("BusinessSector")</label>
 									<input class="form-control" id="SalesCompanyType_Name" value="@Model.SalesCompanyType.Name" type="text" name="name"  required    />
 								</div>
 					
@@ -471,7 +471,7 @@
 								<div class="m-checkbox-list">
 									<label for="SalesCompanyType_IsActive" class="kt-checkbox">
 										<input id="SalesCompanyType_IsActive" type="checkbox" name="isActive" value="true" @Html.Raw(Model.SalesCompanyType.IsActive ?"checked=\"checked\"":"") />
-										@L("IsActive")
+										<i class="fas fa-check-circle mr-1 text-muted"></i>@L("IsActive")
 										<span></span>
 									</label>
 								</div>

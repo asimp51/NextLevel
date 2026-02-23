@@ -7,9 +7,9 @@ namespace GRC.SalesVisitManager.Dtos
     {
         public string PlanName { get; set; }
 
-        public DateTime? WeekStartDate { get; set; }
+        public DateTime? StartDate { get; set; }
 
-        public DateTime? WeekEndDate { get; set; }
+        public DateTime? EndDate { get; set; }
 
         public string FilterContext { get; set; }
 

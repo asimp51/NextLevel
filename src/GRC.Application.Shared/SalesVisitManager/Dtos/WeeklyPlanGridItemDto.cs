@@ -20,5 +20,9 @@ namespace GRC.SalesVisitManager.Dtos
         public int? SalesCompanyId { get; set; }
 
         public int? SalesWeeklyPlanId { get; set; }
+
+        public string PlanName { get; set; }
+
+        public bool IsUnplanned { get; set; }
     }
 }

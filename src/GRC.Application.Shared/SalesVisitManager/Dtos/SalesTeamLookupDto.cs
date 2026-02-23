@@ -9,5 +9,7 @@ namespace GRC.SalesVisitManager.Dtos
         public bool IsTeam { get; set; }
 
         public int? SalesAreaId { get; set; }
+
+        public long? UserId { get; set; }
     }
 }
