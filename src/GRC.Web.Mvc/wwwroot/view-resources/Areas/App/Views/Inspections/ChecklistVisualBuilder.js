@@ -1,4 +1,36 @@
 (function () {
+    // Compress/resize image before upload to avoid server size limits
+    // Returns compressed base64 via callback
+    function compressImage(base64Data, maxWidth, maxHeight, quality, callback) {
+        var img = new Image();
+        img.onload = function () {
+            var width = img.width;
+            var height = img.height;
+
+            // Only resize if larger than max dimensions
+            if (width > maxWidth || height > maxHeight) {
+                var ratio = Math.min(maxWidth / width, maxHeight / height);
+                width = Math.round(width * ratio);
+                height = Math.round(height * ratio);
+            }
+
+            var canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            var ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+
+            // Compress as JPEG
+            var compressed = canvas.toDataURL('image/jpeg', quality);
+            callback(compressed);
+        };
+        img.onerror = function () {
+            // If compression fails, use original
+            callback(base64Data);
+        };
+        img.src = base64Data;
+    }
+
     $(function () {
         var _checklistDetailsService = abp.services.app.checklistDetails;
 
@@ -1657,6 +1689,7 @@
                 var $page = $(this).closest('.checklist-page');
                 abp.message.confirm(
                     app.localize('DeletePageConfirmation') || 'Are you sure you want to delete this page?',
+                    app.localize('AreYouSure') || 'Are you sure?',
                     function (confirmed) {
                         if (confirmed) {
                             saveState();
@@ -1888,37 +1921,40 @@
             $('#templateImage').on('change', function () {
                 var file = this.files[0];
                 if (file) {
-                    // Validate file size (max 5MB)
-                    if (file.size > 5 * 1024 * 1024) {
-                        abp.notify.warn(app.localize('FileSizeTooLarge') || 'File size must be less than 5MB');
+                    // Validate file size (max 10MB raw - will be compressed before upload)
+                    if (file.size > 10 * 1024 * 1024) {
+                        abp.notify.warn(app.localize('FileSizeTooLarge') || 'File size must be less than 10MB');
                         return;
                     }
                     var reader = new FileReader();
                     reader.onload = function (e) {
-                        var base64Data = e.target.result;
-                        // Show preview immediately
+                        var rawBase64 = e.target.result;
+                        // Show preview immediately with original
                         $('#templateImagePlaceholder')
                             .addClass('has-image')
-                            .html('<img src="' + base64Data + '" class="template-image" /><span class="uploading-indicator"><i class="fas fa-spinner fa-spin"></i></span>');
+                            .html('<img src="' + rawBase64 + '" class="template-image" /><span class="uploading-indicator"><i class="fas fa-spinner fa-spin"></i></span>');
 
-                        // Upload to Azure Blob
-                        var checklistId = $('#ChecklistId').val() ? parseInt($('#ChecklistId').val()) : null;
-                        _checklistDetailsService.uploadTemplateImage(base64Data, checklistId, 'template-image')
-                            .done(function (blobUrl) {
-                                // Store blob URL in checklistData (not base64)
-                                checklistData.templateImage = blobUrl;
-                                $('#templateImagePlaceholder').find('.uploading-indicator').remove();
-                                // Update preview with blob URL
-                                $('#templateImagePlaceholder').html('<img src="' + blobUrl + '" class="template-image" />');
-                                markUnsavedChanges();
-                                abp.notify.success(app.localize('ImageUploaded') || 'Template image uploaded');
-                            })
-                            .fail(function () {
-                                // Fallback: keep base64 in memory
-                                checklistData.templateImage = base64Data;
-                                $('#templateImagePlaceholder').find('.uploading-indicator').remove();
-                                abp.notify.warn(app.localize('UploadFailed') || 'Blob upload failed, image stored locally');
-                            });
+                        // Compress image before uploading (max 1200px, JPEG quality 0.7)
+                        compressImage(rawBase64, 1200, 1200, 0.7, function (compressedBase64) {
+                            // Upload compressed image to Azure Blob
+                            var checklistId = $('#ChecklistId').val() ? parseInt($('#ChecklistId').val()) : null;
+                            _checklistDetailsService.uploadTemplateImage(compressedBase64, checklistId, 'template-image')
+                                .done(function (blobUrl) {
+                                    // Store blob URL in checklistData (not base64)
+                                    checklistData.templateImage = blobUrl;
+                                    $('#templateImagePlaceholder').find('.uploading-indicator').remove();
+                                    // Update preview with blob URL
+                                    $('#templateImagePlaceholder').html('<img src="' + blobUrl + '" class="template-image" />');
+                                    markUnsavedChanges();
+                                    abp.notify.success(app.localize('ImageUploaded') || 'Template image uploaded');
+                                })
+                                .fail(function () {
+                                    // Fallback: keep compressed base64 in memory
+                                    checklistData.templateImage = compressedBase64;
+                                    $('#templateImagePlaceholder').find('.uploading-indicator').remove();
+                                    abp.notify.warn(app.localize('UploadFailed') || 'Blob upload failed, image stored locally');
+                                });
+                        });
                     };
                     reader.readAsDataURL(file);
                 }
@@ -2766,36 +2802,39 @@
                         abp.notify.warn(app.localize('InvalidFileType') || 'Please select an image file');
                         return;
                     }
-                    // Validate file size (2MB max)
-                    if (file.size > 2 * 1024 * 1024) {
-                        abp.notify.warn(app.localize('FileSizeTooLarge') || 'File size must be less than 2MB');
+                    // Validate file size (10MB raw - will be compressed)
+                    if (file.size > 10 * 1024 * 1024) {
+                        abp.notify.warn(app.localize('FileSizeTooLarge') || 'File size must be less than 10MB');
                         return;
                     }
                     var reader = new FileReader();
                     reader.onload = function (e) {
-                        var base64Data = e.target.result;
+                        var rawBase64 = e.target.result;
                         // Show preview immediately
                         $('#reportLogoPlaceholder')
                             .addClass('has-logo')
-                            .html('<img src="' + base64Data + '" class="report-logo-preview" alt="Logo" /><span class="uploading-indicator"><i class="fas fa-spinner fa-spin"></i></span>');
+                            .html('<img src="' + rawBase64 + '" class="report-logo-preview" alt="Logo" /><span class="uploading-indicator"><i class="fas fa-spinner fa-spin"></i></span>');
 
-                        // Upload to Azure Blob
-                        var checklistId = $('#ChecklistId').val() ? parseInt($('#ChecklistId').val()) : null;
-                        _checklistDetailsService.uploadTemplateImage(base64Data, checklistId, 'report-logo')
-                            .done(function (blobUrl) {
-                                // Store blob URL (not base64)
-                                checklistData.reportSettings.branding.logoUrl = blobUrl;
-                                $('#reportLogoPlaceholder').find('.uploading-indicator').remove();
-                                $('#reportLogoPlaceholder').html('<img src="' + blobUrl + '" class="report-logo-preview" alt="Logo" />');
-                                markUnsavedChanges();
-                                abp.notify.success(app.localize('LogoUploaded') || 'Logo uploaded successfully');
-                            })
-                            .fail(function () {
-                                // Fallback: keep base64
-                                checklistData.reportSettings.branding.logoUrl = base64Data;
-                                $('#reportLogoPlaceholder').find('.uploading-indicator').remove();
-                                abp.notify.warn(app.localize('UploadFailed') || 'Blob upload failed, logo stored locally');
-                            });
+                        // Compress image before uploading (max 800px for logo, JPEG quality 0.7)
+                        compressImage(rawBase64, 800, 800, 0.7, function (compressedBase64) {
+                            // Upload to Azure Blob
+                            var checklistId = $('#ChecklistId').val() ? parseInt($('#ChecklistId').val()) : null;
+                            _checklistDetailsService.uploadTemplateImage(compressedBase64, checklistId, 'report-logo')
+                                .done(function (blobUrl) {
+                                    // Store blob URL (not base64)
+                                    checklistData.reportSettings.branding.logoUrl = blobUrl;
+                                    $('#reportLogoPlaceholder').find('.uploading-indicator').remove();
+                                    $('#reportLogoPlaceholder').html('<img src="' + blobUrl + '" class="report-logo-preview" alt="Logo" />');
+                                    markUnsavedChanges();
+                                    abp.notify.success(app.localize('LogoUploaded') || 'Logo uploaded successfully');
+                                })
+                                .fail(function () {
+                                    // Fallback: keep compressed base64
+                                    checklistData.reportSettings.branding.logoUrl = compressedBase64;
+                                    $('#reportLogoPlaceholder').find('.uploading-indicator').remove();
+                                    abp.notify.warn(app.localize('UploadFailed') || 'Blob upload failed, logo stored locally');
+                                });
+                        });
                     };
                     reader.onerror = function () {
                         abp.notify.error(app.localize('UploadFailed') || 'Failed to upload logo');

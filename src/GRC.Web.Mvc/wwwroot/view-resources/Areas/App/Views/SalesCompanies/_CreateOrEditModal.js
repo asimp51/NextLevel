@@ -93,10 +93,18 @@
 
         // ============ Leaflet Map ============
 
+        // Fix Leaflet default marker icon path
+        delete L.Icon.Default.prototype._getIconUrl;
+        L.Icon.Default.mergeOptions({
+            iconRetinaUrl: abp.appPath + 'lib/leaflet/images/marker-icon-2x.png',
+            iconUrl: abp.appPath + 'lib/leaflet/images/marker-icon.png',
+            shadowUrl: abp.appPath + 'lib/leaflet/images/marker-shadow.png'
+        });
+
         function initializeMap(modal) {
-            var lat = parseFloat(modal.find('#SalesCompany_Latitude').val()) || 26.0667;
-            var lng = parseFloat(modal.find('#SalesCompany_Longitude').val()) || 50.5577;
-            var hasCoords = modal.find('#SalesCompany_Latitude').val() && modal.find('#SalesCompany_Longitude').val();
+            var lat = parseFloat(modal.find('#SalesCompany_Latitude').val()) || 0;
+            var lng = parseFloat(modal.find('#SalesCompany_Longitude').val()) || 0;
+            var hasCoords = lat !== 0 && lng !== 0;
             var isArabic = abp.localization.currentLanguage.name === 'ar';
 
             setTimeout(function () {
@@ -104,28 +112,39 @@
                     _companyMap.remove();
                 }
 
-                _companyMap = L.map('companyMap').setView([lat, lng], hasCoords ? 15 : 11);
+                var defaultLat = hasCoords ? lat : 26.0667;
+                var defaultLng = hasCoords ? lng : 50.5577;
+                var defaultZoom = hasCoords ? 15 : 11;
 
-                // Culture-aware tile layer
+                _companyMap = L.map('companyMap', { attributionControl: false }).setView([defaultLat, defaultLng], defaultZoom);
+
+                // Culture-aware tile layer — Arabic labels for Arabic culture
                 var tileUrl = isArabic
-                    ? 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'
-                    : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
-                var tileAttribution = isArabic
-                    ? '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>'
-                    : '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+                    ? 'https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&hl=ar'
+                    : 'https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&hl=en';
 
                 L.tileLayer(tileUrl, {
-                    attribution: tileAttribution,
-                    subdomains: isArabic ? 'abcd' : 'abc',
-                    maxZoom: 19
+                    subdomains: '0123',
+                    maxZoom: 20
                 }).addTo(_companyMap);
 
                 if (hasCoords) {
+                    // Existing company — show saved marker
                     _mapMarker = L.marker([lat, lng], { draggable: true }).addTo(_companyMap);
                     _mapMarker.on('dragend', function (e) {
                         var pos = e.target.getLatLng();
                         setMapLocation(pos.lat, pos.lng, true);
                     });
+                } else {
+                    // New company — detect current position
+                    if (navigator.geolocation) {
+                        navigator.geolocation.getCurrentPosition(function (pos) {
+                            setMapLocation(pos.coords.latitude, pos.coords.longitude, true);
+                            _companyMap.setView([pos.coords.latitude, pos.coords.longitude], 15);
+                        }, function () {
+                            // Geolocation denied — stay on Bahrain default
+                        }, { timeout: 5000 });
+                    }
                 }
 
                 _companyMap.on('click', function (e) {

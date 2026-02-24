@@ -113,6 +113,7 @@ namespace GRC.Web.Areas.App.Controllers
                 SelectedServiceIdsJson = JsonConvert.SerializeObject(getSalesVisitForEditOutput.SalesVisit.ServiceIds ?? new List<int>()),
                 SelectedSalesAreaId = selectedSalesAreaId,
                 CurrentCompanyPipelineStatus = currentPipelineStatus,
+                Currencies = await _salesVisitsAppService.GetAllCurrenciesForDropdown(),
             };
 
             // Pass current user info for notes timeline

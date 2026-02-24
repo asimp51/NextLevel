@@ -60,6 +60,8 @@
     .execution-item .exec-company { font-weight: 700; color: #333; font-size: 14px; }
     .execution-item .exec-detail { font-size: 12px; color: #6c757d; }
     .execution-item .exec-actions { flex-shrink: 0; }
+    .execution-item.unplanned { background: #fff8e1; border-left: 3px solid #ff9800; }
+    .execution-item .exec-status.unplanned { background: #fff3e0; color: #e65100; }
     .execution-empty { text-align: center; padding: 40px 20px; color: #adb5bd; }
     .execution-empty i { font-size: 48px; display: block; margin-bottom: 10px; }
 
@@ -163,6 +165,75 @@
     .autocomplete-results .ac-item:hover { background: #f0f3ff; }
     .autocomplete-results .ac-item:last-child { border-bottom: none; }
 
+    /* ── Route Summary Card ── */
+    .route-summary-card {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        border-left: 4px solid #341F97;
+        overflow: hidden;
+    }
+    .route-summary-card .rsc-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 15px;
+        background: linear-gradient(135deg, #341F97, #5D34D6);
+        color: white;
+        font-weight: 700;
+        font-size: 14px;
+    }
+    .route-summary-card .rsc-header .btn { color: white; border: 1px solid rgba(255,255,255,0.3); padding: 2px 8px; font-size: 11px; }
+    .route-summary-card .rsc-header .btn:hover { background: rgba(255,255,255,0.15); }
+    .route-summary-card .rsc-day {
+        padding: 10px 15px;
+        font-weight: 700;
+        color: #341F97;
+        font-size: 14px;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    .route-summary-card .rsc-stats {
+        padding: 8px 15px;
+        font-size: 13px;
+        color: #555;
+        font-weight: 600;
+        border-bottom: 1px solid #f0f0f0;
+    }
+    .route-summary-card .rsc-stops {
+        padding: 10px 15px;
+        max-height: 300px;
+        overflow-y: auto;
+    }
+    .route-summary-card .rsc-stop-item {
+        padding: 6px 0;
+        font-size: 12px;
+        color: #333;
+        display: flex;
+        align-items: center;
+    }
+    .route-summary-card .rsc-stop-icon {
+        width: 20px;
+        text-align: center;
+        margin-right: 8px;
+        flex-shrink: 0;
+    }
+    .route-summary-card .rsc-total {
+        padding: 10px 15px;
+        background: #f0ebff;
+        border-top: 2px solid #341F97;
+        font-size: 13px;
+        font-weight: 600;
+        color: #341F97;
+    }
+    .route-summary-card .rsc-actions {
+        padding: 10px 15px;
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        border-top: 1px solid #e9ecef;
+    }
+    .route-summary-card .rsc-actions .btn { font-size: 11px; flex: 1; min-width: 0; }
+
     @@media (max-width: 992px) {
         .route-body { flex-direction: column; }
         .route-details-section { width: 100%; min-width: unset; border-left: none; border-top: 1px solid #e9ecef; }
@@ -199,7 +270,7 @@
                             <thead>
                                 <tr>
                                     <th>@L("PlanName")</th>
-                                    <th>@L("WeekStartDate")</th>
+                                    <th>@L("StartDate")</th>
                                     <th>@L("TeamUser")</th>
                                     <th>@L("Visits")</th>
                                     <th>@L("Status")</th>
@@ -218,6 +289,9 @@
         <div class="mb-3 d-flex align-items-center">
             <button class="btn btn-outline-secondary btn-sm" id="backToPlansBtn">
                 <i class="fa fa-arrow-left mr-1"></i> @L("BackToPlans")
+            </button>
+            <button class="btn btn-outline-primary btn-sm ml-2" id="editPlanBtn" style="display:none;">
+                <i class="fa fa-edit mr-1"></i> @L("EditPlan")
             </button>
             <span id="executingPlanLabel" class="ml-3 font-weight-bold" style="color:#341F97; font-size:15px;"></span>
         </div>
@@ -258,18 +332,57 @@
             </div>
             <!-- Progress Bar -->
             <div class="progress mb-0" style="height:24px; border-radius:12px;">
-                <div class="progress-bar bg-success" id="executionProgress"
-                     role="progressbar" style="width:0%; border-radius:12px; font-size:12px; font-weight:600;">
-                    <span id="executionProgressText">0/0</span>
+                <div class="progress-bar bg-success" id="executionProgressPlanned"
+                     role="progressbar" style="width:0%; font-size:12px; font-weight:600;">
+                    <span id="executionProgressPlannedText"></span>
                 </div>
+                <div class="progress-bar" id="executionProgressUnplanned"
+                     role="progressbar" style="width:0%; font-size:12px; font-weight:600; background-color:#ff9800;">
+                    <span id="executionProgressUnplannedText"></span>
+                </div>
+            </div>
+            <div class="d-flex justify-content-between mt-1" style="font-size:11px; color:#6c757d;">
+                <span id="plannedCountLabel"><i class="fa fa-circle text-success mr-1" style="font-size:8px;"></i>@L("Planned"): 0/0</span>
+                <span id="unplannedCountLabel"><i class="fa fa-circle mr-1" style="font-size:8px; color:#ff9800;"></i>@L("Unplanned"): 0/0</span>
             </div>
         </div>
 
-        <!-- Visit Checklist -->
-        <div class="execution-checklist" id="executionChecklist">
-            <div class="execution-empty">
-                <i class="fa fa-calendar-day"></i>
-                @L("NoVisitsPlanned")
+        <!-- Visit Checklist + Route Summary Card -->
+        <div class="row" id="executionContentRow">
+            <div class="col-lg-12" id="checklistColumn">
+                <div class="execution-checklist" id="executionChecklist">
+                    <div class="execution-empty">
+                        <i class="fa fa-calendar-day"></i>
+                        @L("NoVisitsPlanned")
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4" id="routeSummaryColumn" style="display:none;">
+                <div class="route-summary-card">
+                    <div class="rsc-header">
+                        <div>
+                            <i class="fa fa-route mr-2"></i>@L("RouteSummary")
+                        </div>
+                        <button class="btn btn-sm" id="closeRouteSummary" title="@L("Close")">
+                            <i class="fa fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="rsc-day" id="rscDay"></div>
+                    <div class="rsc-stats" id="rscStats"></div>
+                    <div class="rsc-stops" id="rscStops"></div>
+                    <div class="rsc-total" id="rscTotal"></div>
+                    <div class="rsc-actions">
+                        <button class="btn btn-sm btn-whatsapp" id="rscWhatsApp" title="@L("ShareViaWhatsApp")">
+                            <i class="fab fa-whatsapp mr-1"></i>WhatsApp
+                        </button>
+                        <button class="btn btn-sm btn-email" id="rscEmail" title="@L("ShareViaEmail")">
+                            <i class="fa fa-envelope mr-1"></i>Email
+                        </button>
+                        <button class="btn btn-sm btn-gmaps" id="rscGMaps" title="@L("OpenInGoogleMaps")">
+                            <i class="fa fa-map mr-1"></i>Google Maps
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
 

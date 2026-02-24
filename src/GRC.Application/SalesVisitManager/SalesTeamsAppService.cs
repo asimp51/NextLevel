@@ -238,7 +238,7 @@ namespace GRC.SalesVisitManager
                 .Select(user => new SalesTeamUserLookupTableDto
                 {
                     Id = user.Id,
-                    DisplayName = user == null || user.Name == null ? "" : user.Name.ToString()
+                    DisplayName = user == null || user.Name == null ? "" : (user.Name + " " + (user.Surname ?? "")).Trim()
                 }).ToListAsync();
         }
 

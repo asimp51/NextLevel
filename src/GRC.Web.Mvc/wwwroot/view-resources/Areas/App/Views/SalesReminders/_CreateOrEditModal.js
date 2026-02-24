@@ -1,0 +1,62 @@
+(function ($) {
+    app.modals.CreateOrEditSalesReminderModal = function () {
+
+        var _salesRemindersService = abp.services.app.salesReminders;
+
+        var _modalManager;
+        var _$salesReminderInformationForm = null;
+
+        function toggleRecurrence() {
+            var val = $('#SalesReminder_RecurrenceType').val();
+            if (val && val !== '') {
+                $('#recurrenceEndRow').show();
+            } else {
+                $('#recurrenceEndRow').hide();
+            }
+        }
+
+        this.init = function (modalManager) {
+            _modalManager = modalManager;
+
+            var modal = _modalManager.getModal();
+            modal.find('.date-picker').datetimepicker({
+                locale: abp.localization.currentLanguage.name,
+                format: 'L'
+            });
+
+            _$salesReminderInformationForm = modal.find('form[name=SalesReminderInformationsForm]');
+            _$salesReminderInformationForm.validate();
+
+            // Toggle recurrence end date visibility
+            toggleRecurrence();
+            modal.find('#SalesReminder_RecurrenceType').on('change', function () {
+                toggleRecurrence();
+            });
+        };
+
+        this.save = function () {
+            if (!_$salesReminderInformationForm.valid()) {
+                return;
+            }
+
+            var salesReminder = _$salesReminderInformationForm.serializeFormToObject();
+
+            // Clear recurrence end date if one-time
+            if (!salesReminder.recurrenceType || salesReminder.recurrenceType === '') {
+                salesReminder.recurrenceType = null;
+                salesReminder.recurrenceEndDate = null;
+            }
+
+            _modalManager.setBusy(true);
+            _salesRemindersService.createOrEdit(
+                salesReminder
+            ).done(function () {
+                abp.notify.info(app.localize('SavedSuccessfully'));
+                _modalManager.close();
+                abp.event.trigger('app.createOrEditSalesReminderModalSaved');
+            }).always(function () {
+                _modalManager.setBusy(false);
+            });
+        };
+    };
+})(jQuery);

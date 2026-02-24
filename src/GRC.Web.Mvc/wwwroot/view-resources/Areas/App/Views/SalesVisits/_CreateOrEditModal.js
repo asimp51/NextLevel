@@ -179,81 +179,58 @@
 
         // ── Pipeline Status Auto-Suggest (Outcome-based) ──
         // 1=Lead, 2=Qualified, 3=Opportunity, 4=Customer/Won, 5=Lost, 6=Dormant
-        // System auto-suggests default; user can always override via dropdown
+        // Allowed options per outcome level (first = system default):
+        //   Unknown     → [1]
+        //   0%          → [5, 6, 1]
+        //   20%         → [1, 6, 5]
+        //   40%         → [2, 6, 5]
+        //   60%         → [3, 6, 5]
+        //   80%         → [3, 6, 5]
+        //   100%        → [4]
         var _userOverridePipeline = false;
 
-        function suggestPipelineStatus() {
-            if (_userOverridePipeline) return;
-            var outcomeVal = $('#SalesVisit_Outcome').val();
-            var suggested = '';
+        var _pipelineRules = {
+            '':   { allowed: ['1'], defaultVal: '1' },
+            '0':  { allowed: ['5', '6', '1'], defaultVal: '5' },
+            '20': { allowed: ['1', '6', '5'], defaultVal: '1' },
+            '40': { allowed: ['2', '6', '5'], defaultVal: '2' },
+            '60': { allowed: ['3', '6', '5'], defaultVal: '3' },
+            '80': { allowed: ['3', '6', '5'], defaultVal: '3' },
+            '100':{ allowed: ['4'], defaultVal: '4' }
+        };
 
-            if (!outcomeVal || outcomeVal === '') {
-                suggested = '1'; // Unknown → Lead (system default)
-            } else {
-                var outcome = parseInt(outcomeVal);
-                if (outcome === 0) {
-                    suggested = '5'; // No Interest → Lost (system default)
-                } else if (outcome <= 20) {
-                    suggested = '1'; // Low Interest → Lead
-                } else if (outcome <= 40) {
-                    suggested = '2'; // Moderate Interest → Qualified
-                } else if (outcome <= 80) {
-                    suggested = '3'; // High/Very High Interest → Opportunity
+        function applyPipelineRules() {
+            var outcomeVal = $('#SalesVisit_Outcome').val() || '';
+            var rule = _pipelineRules[outcomeVal] || _pipelineRules[''];
+            var $pipeline = $('#SalesVisit_PipelineStatus');
+
+            // Enable/disable options based on allowed list
+            $pipeline.find('option').each(function () {
+                var val = $(this).val();
+                if (val === '') return; // placeholder always enabled
+                if (rule.allowed.indexOf(val) >= 0) {
+                    $(this).prop('disabled', false);
                 } else {
-                    suggested = '4'; // Close (100%) → Customer/Won
+                    $(this).prop('disabled', true);
+                }
+            });
+
+            // Auto-select default if user hasn't manually overridden
+            if (!_userOverridePipeline) {
+                $pipeline.val(rule.defaultVal).trigger('change.select2');
+                $('#pipelineStatusHint').show();
+            } else {
+                // If user's current selection is no longer allowed, reset to default
+                var currentVal = $pipeline.val();
+                if (currentVal && rule.allowed.indexOf(currentVal) < 0) {
+                    $pipeline.val(rule.defaultVal).trigger('change.select2');
+                    $('#pipelineStatusHint').show();
+                    _userOverridePipeline = false;
                 }
             }
-
-            if (suggested) {
-                $('#SalesVisit_PipelineStatus').val(suggested).trigger('change.select2');
-                $('#pipelineStatusHint').show();
-            }
         }
 
-        // ── Reminders Integration ──
-        var _reminderModal = new app.ModalManager({
-            viewUrl: abp.appPath + 'App/ApplicationReminders/CreateOrEditModal',
-            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/ApplicationReminders/_CreateOrEditModal.js',
-            modalClass: 'CreateOrEditApplicationReminderModal'
-        });
-
-        function loadReminders() {
-            var visitId = parseInt($('#SalesVisit_Id').val()) || 0;
-            if (!visitId) {
-                $('#remindersList').html('<div class="text-muted text-center p-2" style="font-size:12px;">' + app.localize('SaveVisitFirstToAddReminders') + '</div>');
-                $('#addReminderBtn').prop('disabled', true);
-                $('#remindersBadge').hide();
-                return;
-            }
-            $('#addReminderBtn').prop('disabled', false);
-            abp.services.app.applicationReminders.getRemindersByRecordId(visitId, 16).done(function (result) {
-                renderReminders(result);
-            });
-        }
-
-        function renderReminders(reminders) {
-            var $list = $('#remindersList');
-            $list.empty();
-            if (!reminders || reminders.length === 0) {
-                $list.html('<div class="text-muted text-center p-2" style="font-size:12px;">' + app.localize('NoRemindersYet') + '</div>');
-                $('#remindersBadge').hide();
-                return;
-            }
-            for (var i = 0; i < reminders.length; i++) {
-                var r = reminders[i];
-                var dateStr = r.reminderDate ? moment(r.reminderDate).format('DD MMM YYYY HH:mm') : '';
-                $list.append(
-                    '<div class="d-flex align-items-center p-2 mb-1" style="background:#f8f9fa; border-radius:6px;">' +
-                    '<i class="fa fa-bell text-warning mr-2"></i>' +
-                    '<div style="flex:1; min-width:0;">' +
-                    '<div style="font-size:13px;">' + $('<span/>').text(r.message || '').html() + '</div>' +
-                    '<small class="text-muted">' + dateStr + '</small>' +
-                    '</div>' +
-                    '</div>'
-                );
-            }
-            $('#remindersBadge').text(reminders.length).show();
-        }
+        // Reminders removed — now accessible from ExecutionHub after visit is saved
 
         this.init = function (modalManager) {
             _modalManager = modalManager;
@@ -305,6 +282,12 @@
                 width: 'resolve'
             });
 
+            modal.find('#SalesVisit_Currency').select2({
+                placeholder: app.localize('SelectCurrency'),
+                allowClear: true,
+                width: 'resolve'
+            });
+
             // Pipeline status icons map
             var pipelineIcons = {
                 '1': 'fa-user-plus',
@@ -334,7 +317,7 @@
             // Auto-suggest pipeline on Outcome change (primary trigger)
             modal.find('#SalesVisit_Outcome').on('change', function () {
                 _userOverridePipeline = false;
-                suggestPipelineStatus();
+                applyPipelineRules();
             });
 
             // Track user manual override
@@ -345,17 +328,33 @@
 
             _userOverridePipeline = false;
 
+            // Apply pipeline rules on initial load (disable non-applicable options)
+            var existingPipeline = modal.find('#SalesVisit_PipelineStatus').val();
+            applyPipelineRules();
+            // In edit mode, restore the saved pipeline value
+            if (existingPipeline && existingPipeline !== '') {
+                modal.find('#SalesVisit_PipelineStatus').val(existingPipeline).trigger('change.select2');
+                _userOverridePipeline = true;
+                $('#pipelineStatusHint').hide();
+            }
+
             _$salesVisitInformationForm = _modalManager.getModal().find('form[name=SalesVisitInformationsForm]');
             _$salesVisitInformationForm.validate();
 
-            // Initialize notes timeline from existing JSON
-            var existingNotes = modal.find('#SalesVisit_Notes').val();
-            _notesLog = parseNotesJson(existingNotes);
-            renderNotesTimeline(_notesLog);
+            // ── Could Not Meet toggle ──
+            modal.find('#SalesVisit_CouldNotMeet').off('change').on('change', function () {
+                if ($(this).is(':checked')) {
+                    modal.find('#meetingDetailsSection').slideUp(200);
+                } else {
+                    modal.find('#meetingDetailsSection').slideDown(200);
+                }
+            });
 
-            // Show badge with note count
-            if (_notesLog.length > 0) {
-                modal.find('#notesBadge').text(_notesLog.length).show();
+            // ── Planned vs Unplanned: lock company if pre-selected ──
+            var companyVal = modal.find('#salesCompanyId').val();
+            if (companyVal && companyVal !== '') {
+                modal.find('#salesCompanyId').prop('disabled', true);
+                modal.find('#addNewCompanyBtn').hide();
             }
 
             // Initialize tasks from existing JSON
@@ -403,19 +402,6 @@
                 }
             });
 
-            // Initialize reminders
-            loadReminders();
-
-            // Add Reminder button
-            modal.find('#addReminderBtn').off('click').on('click', function () {
-                var visitId = parseInt($('#SalesVisit_Id').val()) || 0;
-                _reminderModal.open({ recordId: visitId, moduleId: 16 });
-            });
-
-            // Reload reminders after reminder saved
-            _reminderModal.onClose(function () {
-                loadReminders();
-            });
         };
 
 		          $('#OpenUserLookupTableButton').click(function () {
@@ -487,22 +473,19 @@
                 return;
             }
 
-            // Append new note to JSON log if user typed something
-            var newNoteText = $.trim($('#SalesVisit_NewNote').val());
-            if (newNoteText) {
-                var currentUserId = $('#CurrentUserId').val();
-                var currentUserName = $('#CurrentUserName').val();
-                _notesLog.push({
-                    text: newNoteText,
-                    userId: currentUserId ? parseInt(currentUserId) : null,
-                    userName: currentUserName || 'Unknown',
-                    dateTime: new Date().toISOString()
-                });
-                // Update the hidden input with serialized JSON
-                $('#SalesVisit_Notes').val(JSON.stringify(_notesLog));
-            }
+            // Re-enable disabled dropdowns so they get serialized (hidden but still in form)
+            var $companyDd = $('#salesCompanyId');
+            var wasDisabled = $companyDd.prop('disabled');
+            if (wasDisabled) $companyDd.prop('disabled', false);
 
             var salesVisit = _$salesVisitInformationForm.serializeFormToObject();
+
+            // Re-disable after serialization
+            if (wasDisabled) $companyDd.prop('disabled', true);
+
+            // Ensure company & area IDs are explicitly set (dropdowns are hidden in UI)
+            if (!salesVisit.salesCompanyId) salesVisit.salesCompanyId = parseInt($('#salesCompanyId').val()) || null;
+            if (!salesVisit.areaId) salesVisit.areaId = parseInt($('#areaId').val()) || null;
 
             // Combine date + time into VisitDate
             var dateVal = $('#SalesVisit_VisitDate').val();
@@ -524,6 +507,14 @@
 
             // Pipeline status
             salesVisit.companyPipelineStatus = parseInt($('#SalesVisit_PipelineStatus').val()) || null;
+
+            // Could not meet
+            salesVisit.couldNotMeet = $('#SalesVisit_CouldNotMeet').is(':checked');
+
+            // Estimated value & currency
+            var estVal = $('#SalesVisit_EstimatedValue').val();
+            salesVisit.estimatedValue = estVal ? parseFloat(estVal) : null;
+            salesVisit.currency = parseInt($('#SalesVisit_Currency').val()) || null;
 
 			 _modalManager.setBusy(true);
 			 _salesVisitsService.createOrEdit(

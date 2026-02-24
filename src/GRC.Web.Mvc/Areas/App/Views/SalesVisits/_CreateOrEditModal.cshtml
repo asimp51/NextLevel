@@ -449,7 +449,27 @@
 </style>
  *@
  @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditSalesVisit")) : L("CreateNewSalesVisit")))
- 
+
+ @{
+     var selectedCompanyName = !string.IsNullOrEmpty(Model.SalesCompanyName)
+         ? Model.SalesCompanyName
+         : (Model.SalesVisit.SalesCompanyId.HasValue
+             ? Model.SalesVisitSalesCompanyList.FirstOrDefault(c => c.Id == Model.SalesVisit.SalesCompanyId.Value)?.DisplayName
+             : null);
+     var selectedAreaName = Model.SelectedSalesAreaId.HasValue
+         ? Model.SalesArea.FirstOrDefault(a => a.Id == Model.SelectedSalesAreaId.Value)?.Name
+         : null;
+ }
+ <div id="visitContextBar" class="px-3 py-2" style="background:#f0ebff; border-bottom:1px solid #e0d6f5; font-size:13px; color:#333;">
+     <span id="visitContextCompany" style="font-weight:600;">
+         <i class="fas fa-building mr-1" style="color:#341F97;"></i>@(selectedCompanyName ?? "—")
+     </span>
+     <span class="mx-2" style="color:#bbb;">•</span>
+     <span id="visitContextArea">
+         <i class="fas fa-map-marked-alt mr-1 text-muted"></i>@(selectedAreaName ?? "—")
+     </span>
+ </div>
+
   <div class="modal-body" style="max-height: calc(100vh - 210px); overflow-y: auto;">
         <div id="SalesVisitInformationsTab">
             <form name="SalesVisitInformationsForm" role="form" novalidate class="form-validation">
@@ -488,13 +508,14 @@
                         <input class="form-control" id="SalesVisit_VisitTime" type="time" name="visitTime" value="@(Model.SalesVisit.VisitDate.HasValue ? Model.SalesVisit.VisitDate.Value.ToString("HH:mm") : "")" />
                     </div>
                 </div>
-                 <div class="col-lg-6 mt-3">
+                 @* ── Area & Company dropdowns (hidden, values used by JS) ── *@
+                 <div class="col-lg-6 mt-3" style="display:none;">
                     <div class="form-group">
                         <label for="areaId"><i class="fas fa-map-marked-alt mr-1 text-muted"></i>@L("SalesAreas")</label>
                         @Html.DropDownList("areaId", new SelectList(Model.SalesArea, "Id", "Name", Model.SelectedSalesAreaId.HasValue ? Model.SelectedSalesAreaId.ToString() : ""), @L("SelectArea"), new { @class = "form-select" })
                     </div>
                 </div>
-                 <div class="col-lg-6 mt-3">
+                 <div class="col-lg-6 mt-3" style="display:none;">
                     <div class="form-group">
                         <label for="salesCompanyId"><i class="fas fa-building mr-1 text-muted"></i>@L("SalesCompany")</label>
                         <div class="d-flex" style="gap:4px;">
@@ -505,7 +526,8 @@
                         </div>
                     </div>
                 </div>
-                 <div class="col-lg-6 mt-3">
+                @* ── Visit Type + Could Not Meet (same row) ── *@
+                <div class="col-lg-6 mt-3">
                     <div class="form-group">
                         <label for="SalesVisit_VisitType"><i class="fas fa-tag mr-1 text-muted"></i>@L("VisitType")</label>
                         <select class="form-control" name="visitType" id="SalesVisit_VisitType" required>
@@ -548,10 +570,32 @@
                         </select>
                     </div>
                 </div>
+                <div class="col-lg-6 mt-3">
+                    <div class="form-group mb-0">
+                        <label class="d-block" style="visibility:hidden;">&nbsp;</label>
+                        <div class="custom-control custom-checkbox" style="padding-top:6px;">
+                            <input type="checkbox" class="custom-control-input" id="SalesVisit_CouldNotMeet" name="couldNotMeet" @(Model.SalesVisit.CouldNotMeet ? "checked" : "") />
+                            <label class="custom-control-label" for="SalesVisit_CouldNotMeet">
+                                <i class="fas fa-user-slash mr-1 text-muted"></i>@L("CouldNotMeetAnyone")
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                @* ── Meeting Details (hidden when CouldNotMeet is checked) ── *@
+                <div id="meetingDetailsSection" style="@(Model.SalesVisit.CouldNotMeet ? "display:none;" : "")">
+                <div class="row">
+                 <div class="col-lg-12 mt-3">
+                    <div class="form-group">
+                        <label for="saleserviceId"><i class="fas fa-box-open mr-1 text-muted"></i>@L("SalesServices")</label>
+                        @Html.ListBox("saleserviceId", new MultiSelectList(Model.SalesServices, "Id", "Name", Model.SalesVisit.ServiceIds ?? new List<int>()), new { @class = "form-select", multiple = "multiple" })
+                    </div>
+                    <input type="hidden" id="SelectedServiceIdsJson" value="@Model.SelectedServiceIdsJson" />
+                </div>
                  <div class="col-lg-6 mt-3">
                     <div class="form-group">
                         <label for="SalesVisit_Outcome"><i class="fas fa-chart-line mr-1 text-muted"></i>@L("Outcome")</label>
-                        <select class="form-select" name="outcome" id="SalesVisit_Outcome" required>
+                        <select class="form-select" name="outcome" id="SalesVisit_Outcome">
                             <option value="">@L("SelectOutcome")</option>
                             @foreach (var option in new[] {
                                                         new { Value = 0, Label = @L("NoInterest") + " (0%)" },
@@ -597,54 +641,39 @@
                 </div>
                 <input type="hidden" id="CurrentCompanyPipelineStatus" value="@(Model.CurrentCompanyPipelineStatus)" />
 
-                 <div class="col-lg-12 mt-3">
+                @* ── Estimated Value + Currency ── *@
+                <div class="col-lg-6 mt-3">
                     <div class="form-group">
-                        <label for="saleserviceId"><i class="fas fa-box-open mr-1 text-muted"></i>@L("SalesServices")</label>
-                        @Html.ListBox("saleserviceId", new MultiSelectList(Model.SalesServices, "Id", "Name", Model.SalesVisit.ServiceIds ?? new List<int>()), new { @class = "form-select", multiple = "multiple" })
+                        <label for="SalesVisit_EstimatedValue"><i class="fas fa-dollar-sign mr-1 text-muted"></i>@L("EstimatedValue")</label>
+                        <input class="form-control" id="SalesVisit_EstimatedValue" type="number" name="estimatedValue" step="0.01" min="0" placeholder="0.00" value="@(Model.SalesVisit.EstimatedValue.HasValue ? Model.SalesVisit.EstimatedValue.Value.ToString("F2", System.Globalization.CultureInfo.InvariantCulture) : "")" />
                     </div>
-                    <input type="hidden" id="SelectedServiceIdsJson" value="@Model.SelectedServiceIdsJson" />
                 </div>
-                                </div>
-                            </div>
-                        </div>
+                <div class="col-lg-6 mt-3">
+                    <div class="form-group">
+                        <label for="SalesVisit_Currency"><i class="fas fa-coins mr-1 text-muted"></i>@L("Currency")</label>
+                        @Html.DropDownList("currency", new SelectList(
+                            Model.Currencies.Select(c => new { Value = c.Id, Text = c.Code + " - " + c.CurrencyName }),
+                            "Value", "Text", Model.SalesVisit.Currency), @L("SelectCurrency"), new { @class = "form-control", id = "SalesVisit_Currency" })
                     </div>
+                </div>
+                </div>
                 </div>
 
-                @* ── Panel 2: Notes (collapsed) ── *@
+                @* ── Notes (always visible, at end of Visit Details) ── *@
                 <div class="col-lg-12 mt-3">
-                    <div class="card mb-0">
-                        <div class="card-header p-2" style="cursor:pointer; background:#f8f9fa;" data-toggle="collapse" data-target="#notesCollapseBody">
-                            <div class="d-flex align-items-center justify-content-between">
-                                <strong><i class="fas fa-sticky-note mr-1"></i> @L("Notes")</strong>
-                                <div>
-                                    <span id="notesBadge" class="badge1 badge-primary" style="display:none;"></span>
-                                    <i class="fas fa-chevron-down text-muted ml-2" style="font-size:12px;"></i>
-                                </div>
-                            </div>
-                        </div>
-                        <div id="notesCollapseBody" class="collapse">
-                            <div class="card-body p-2">
-                                <!-- Existing notes timeline (rendered by JS from JSON) -->
-                                <div id="notesTimeline" style="max-height:250px; overflow-y:auto; margin-bottom:10px;"></div>
-                                <!-- New note entry with user info -->
-                                <div class="d-flex align-items-start" style="gap:10px;">
-                                    <img id="noteUserAvatar" src="/Profile/GetProfilePictureByUser?userId=@(ViewBag.CurrentUserId)" alt="" style="width:36px; height:36px; border-radius:50%; object-fit:cover; border:2px solid #341F97; flex-shrink:0; margin-top:2px;" onerror="this.src='/Common/Images/default-profile-picture.png'" />
-                                    <div style="flex:1;">
-                                        <div class="d-flex align-items-center mb-1" style="font-size:12px; color:#6c757d;">
-                                            <strong id="noteUserName" style="color:#341F97;">@(ViewBag.CurrentUserName ?? "")</strong>
-                                        </div>
-                                        <textarea class="form-control" id="SalesVisit_NewNote" placeholder="@L("AddNewNote")..." rows="2" style="font-size:13px;"></textarea>
-                                    </div>
+                    <div class="form-group">
+                        <label for="SalesVisit_Notes"><i class="fas fa-sticky-note mr-1 text-muted"></i>@L("Notes")</label>
+                        <textarea class="form-control" id="SalesVisit_Notes" name="notes" placeholder="@L("Notes")..." rows="3" style="font-size:13px;">@(Model.SalesVisit.Notes ?? "")</textarea>
+                    </div>
+                </div>
+
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <input type="hidden" id="SalesVisit_Notes" name="notes" value="@Html.Raw(System.Net.WebUtility.HtmlEncode(Model.SalesVisit.Notes ?? ""))" />
-                    <input type="hidden" id="CurrentUserId" value="@(ViewBag.CurrentUserId)" />
-                    <input type="hidden" id="CurrentUserName" value="@(ViewBag.CurrentUserName ?? "")" />
                 </div>
 
-                @* ── Panel 3: Tasks (collapsed) ── *@
+                @* ── Panel 2: Tasks (collapsed) ── *@
                 <div class="col-lg-12 mt-3">
                     <div class="card mb-0">
                         <div class="card-header p-2" style="cursor:pointer; background:#f8f9fa;" data-toggle="collapse" data-target="#tasksCollapseBody">
@@ -670,30 +699,7 @@
                     </div>
                 </div>
 
-                @* ── Panel 4: Reminders (collapsed) ── *@
-                <div class="col-lg-12 mt-3">
-                    <div class="card mb-0">
-                        <div class="card-header p-2" style="cursor:pointer; background:#f8f9fa;" data-toggle="collapse" data-target="#remindersCollapseBody">
-                            <div class="d-flex align-items-center justify-content-between">
-                                <strong><i class="fas fa-bell mr-1"></i> @L("Reminders")</strong>
-                                <div>
-                                    <span id="remindersBadge" class="badge1 badge-warning" style="display:none;"></span>
-                                    <i class="fas fa-chevron-down text-muted ml-2" style="font-size:12px;"></i>
-                                </div>
-                            </div>
-                        </div>
-                        <div id="remindersCollapseBody" class="collapse">
-                            <div class="card-body p-2">
-                                <div id="remindersList">
-                                    <div class="text-muted text-center p-2" style="font-size:12px;">@L("NoRemindersFound")</div>
-                                </div>
-                                <button type="button" class="btn btn-sm btn-outline-primary mt-2" id="addReminderBtn">
-                                    <i class="fa fa-plus mr-1"></i>@L("AddNewReminder")
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                @* Reminders panel removed — reminders are now accessible from ExecutionHub after visit is saved *@
 
                 <input type="hidden" id="SalesVisit_ActionsJson" name="actionsJson" value="@Html.Raw(System.Net.WebUtility.HtmlEncode(Model.SalesVisit.ActionsJson ?? ""))" />
 

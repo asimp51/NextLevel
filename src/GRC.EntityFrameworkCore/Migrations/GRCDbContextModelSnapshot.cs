@@ -18212,6 +18212,107 @@ namespace GRC.Migrations
                     b.ToTable("SalesCompanyTypes");
                 });
 
+            modelBuilder.Entity("GRC.SalesVisitManager.SalesReminder", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasAnnotation("SqlServer:ValueGenerationStrategy", SqlServerValueGenerationStrategy.IdentityColumn);
+
+                    b.Property<long?>("CompletedByUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("CompletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("CreatorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DeleterUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DeletionTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Email")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("IsSingle")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("LastModificationTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("LastModifierUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Message")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Priority")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("RecurrenceEndDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("RecurrenceType")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("ReminderDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ReminderType")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SalesCompanyId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SalesTeamId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SalesVisitId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("SalesWeeklyPlanId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("SnoozedUntil")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("int");
+
+                    b.Property<long?>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompletedByUserId");
+
+                    b.HasIndex("SalesCompanyId");
+
+                    b.HasIndex("SalesTeamId");
+
+                    b.HasIndex("SalesVisitId");
+
+                    b.HasIndex("SalesWeeklyPlanId");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("SalesReminders");
+                });
+
             modelBuilder.Entity("GRC.SalesVisitManager.SalesService", b =>
                 {
                     b.Property<int>("Id")
@@ -18469,17 +18570,26 @@ namespace GRC.Migrations
                     b.Property<string>("ActionsJson")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("CouldNotMeet")
+                        .HasColumnType("bit");
+
                     b.Property<DateTime>("CreationTime")
                         .HasColumnType("datetime2");
 
                     b.Property<long?>("CreatorUserId")
                         .HasColumnType("bigint");
 
+                    b.Property<int?>("Currency")
+                        .HasColumnType("int");
+
                     b.Property<long?>("DeleterUserId")
                         .HasColumnType("bigint");
 
                     b.Property<DateTime?>("DeletionTime")
                         .HasColumnType("datetime2");
+
+                    b.Property<decimal?>("EstimatedValue")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
@@ -21976,6 +22086,35 @@ namespace GRC.Migrations
                     b.HasOne("GRC.SalesVisitManager.SalesCompanyType", "SalesCompanyTypeFk")
                         .WithMany()
                         .HasForeignKey("SalesCompanyTypeId");
+                });
+
+            modelBuilder.Entity("GRC.SalesVisitManager.SalesReminder", b =>
+                {
+                    b.HasOne("GRC.Authorization.Users.User", "CompletedByUserFk")
+                        .WithMany()
+                        .HasForeignKey("CompletedByUserId");
+
+                    b.HasOne("GRC.SalesVisitManager.SalesCompany", "SalesCompanyFk")
+                        .WithMany()
+                        .HasForeignKey("SalesCompanyId");
+
+                    b.HasOne("GRC.SalesVisitManager.SalesTeam", "SalesTeamFk")
+                        .WithMany()
+                        .HasForeignKey("SalesTeamId");
+
+                    b.HasOne("GRC.SalesVisitManager.SalesVisit", "SalesVisitFk")
+                        .WithMany()
+                        .HasForeignKey("SalesVisitId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GRC.SalesVisitManager.SalesWeeklyPlan", "SalesWeeklyPlanFk")
+                        .WithMany()
+                        .HasForeignKey("SalesWeeklyPlanId");
+
+                    b.HasOne("GRC.Authorization.Users.User", "UserFk")
+                        .WithMany()
+                        .HasForeignKey("UserId");
                 });
 
             modelBuilder.Entity("GRC.SalesVisitManager.SalesTarget", b =>

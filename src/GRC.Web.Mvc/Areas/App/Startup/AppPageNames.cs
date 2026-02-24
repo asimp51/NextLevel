@@ -4,8 +4,9 @@
     {
         public static class Common
         {
+            public const string SalesReminders = "SalesVisitManager.SalesReminders";
             public const string Inspections = "Inspections";
-             public const string InspectionsSetup = "Inspections Setup";
+            public const string InspectionsSetup = "Inspections Setup";
             public const string InspectionsDashboard = "Inspections Dashboard";
             public const string InspectionLocations = "Inspection Locations";
             public const string InpectionTypes = "Inpection Types";

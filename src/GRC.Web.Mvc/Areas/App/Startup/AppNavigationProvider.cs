@@ -18,29 +18,37 @@ namespace GRC.Web.Areas.App.Startup
             menu
                 .AddItem(new MenuItemDefinition(AppPageNames.Host.Dashboard, L("Dashboard"), url: "App/HostDashboard", icon: "fas fa-chart-line", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Administration_Host_Dashboard)))
                 //.AddItem(new MenuItemDefinition(
-                //        AppPageNames.Common.Inspections,
-                //        L("Inspections"),
-                //        url: "App/Inspections",
+                //        AppPageNames.Common.SalesReminders,
+                //        L("SalesReminders"),
+                //        url: "App/SalesReminders",
                 //        icon: "flaticon-more",
-                //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Inspections)
+                //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_SalesReminders)
                 //    )
                 //)
-                //.AddItem(new MenuItemDefinition(
-                //        AppPageNames.Common.InspectionLocations,
-                //        L("InspectionLocations"),
-                //        url: "App/InspectionLocations",
-                //        icon: "flaticon-more",
-                //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InspectionLocations)
-                //    )
-                //)
-                //.AddItem(new MenuItemDefinition(
-                //        AppPageNames.Common.InpectionTypes,
-                //        L("InpectionTypes"),
-                //        url: "App/InpectionTypes",
-                //        icon: "flaticon-more",
-                //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InpectionTypes)
-                //    )
-                //)
+                         //.AddItem(new MenuItemDefinition(
+                         //        AppPageNames.Common.Inspections,
+                         //        L("Inspections"),
+                         //        url: "App/Inspections",
+                         //        icon: "flaticon-more",
+                         //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Inspections)
+                         //    )
+                         //)
+                         //.AddItem(new MenuItemDefinition(
+                         //        AppPageNames.Common.InspectionLocations,
+                         //        L("InspectionLocations"),
+                         //        url: "App/InspectionLocations",
+                         //        icon: "flaticon-more",
+                         //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InspectionLocations)
+                         //    )
+                         //)
+                         //.AddItem(new MenuItemDefinition(
+                         //        AppPageNames.Common.InpectionTypes,
+                         //        L("InpectionTypes"),
+                         //        url: "App/InpectionTypes",
+                         //        icon: "flaticon-more",
+                         //        permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InpectionTypes)
+                         //    )
+                         //)
                          // .AddItem(new MenuItemDefinition(
                          //        AppPageNames.Common.KPIReportTemplates,
                          //        L("KPIReportTemplates"),
@@ -677,8 +685,6 @@ namespace GRC.Web.Areas.App.Startup
                                    .AddItem(new MenuItemDefinition(AppPageNames.Common.Inspections, L("Home"), url: "App/Inspections", icon: "fas fa-exclamation", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Inspections), featureDependency: new SimpleFeatureDependency(AppFeatures.InspectionsManagement)))
                                    .AddItem(new MenuItemDefinition(AppPageNames.Common.InspectionsDashboard, L("Dashboard"), url: "App/Inspections/Dashboard", icon: "fas fa-tachometer-alt", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Inspections)))
                                    .AddItem(new MenuItemDefinition(AppPageNames.Common.InspectionsSetup, L("Setup"), url: "App/Inspections/Setup", icon: "fa fa-wrench", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Inspections))))
-
-
 
                                    .AddItem(new MenuItemDefinition(AppPageNames.Common.Incidents, L("IncidentManagement"), icon: "fas fa-exclamation-circle", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Incidents), featureDependency: new SimpleFeatureDependency(AppFeatures.IncidentsManagement))
                                    .AddItem(new MenuItemDefinition(AppPageNames.Common.Incidents, L("Home"), url: "App/Incidents", icon: "fas fa-exclamation", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_Incidents), featureDependency: new SimpleFeatureDependency(AppFeatures.IncidentsManagement)))

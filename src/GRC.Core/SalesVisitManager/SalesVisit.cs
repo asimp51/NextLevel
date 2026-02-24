@@ -40,5 +40,11 @@ namespace GRC.SalesVisitManager
 
         public virtual string ActionsJson { get; set; }
 
+        public virtual bool CouldNotMeet { get; set; }
+
+        public virtual decimal? EstimatedValue { get; set; }
+
+        public virtual int? Currency { get; set; }
+
     }
 }

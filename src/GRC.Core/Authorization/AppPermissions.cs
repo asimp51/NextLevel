@@ -6,6 +6,11 @@
     /// </summary>
     public static class AppPermissions
     {
+        //public const string Pages_SalesReminders = "Pages.SalesReminders";
+        //public const string Pages_SalesReminders_Create = "Pages.SalesReminders.Create";
+        //public const string Pages_SalesReminders_Edit = "Pages.SalesReminders.Edit";
+        //public const string Pages_SalesReminders_Delete = "Pages.SalesReminders.Delete";
+
         public const string Pages_Inspections = "Pages.Inspections";
         public const string Pages_Inspections_Create = "Pages.Inspections.Create";
         public const string Pages_Inspections_Edit = "Pages.Inspections.Edit";

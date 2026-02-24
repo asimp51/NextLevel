@@ -103,6 +103,7 @@ namespace GRC.SalesVisitManager
                                        o.Notes,
                                        o.PlanName,
                                        o.SalesTeamId,
+                                       o.UserId,
                                        Id = o.Id,
                                        UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString(),
                                        TeamName = s2 == null || s2.Name == null ? "" : s2.Name.ToString(),
@@ -130,6 +131,7 @@ namespace GRC.SalesVisitManager
                         Notes = o.Notes,
                         PlanName = o.PlanName,
                         SalesTeamId = o.SalesTeamId,
+                        UserId = o.UserId,
                         Id = o.Id,
                     },
                     UserName = o.UserName,
@@ -462,15 +464,22 @@ namespace GRC.SalesVisitManager
             }
             else if (filterType == "sector")
             {
-                // For sector, get companies directly by SalesCompanyTypeId
+                // For sector, get companies by SalesCompanyTypeId and optionally by area
                 if (sectorIds == null || sectorIds.Count == 0)
                     return new List<CompanyCardDto>();
 
-                return await _salesCompanyRepository.GetAll()
+                var query = _salesCompanyRepository.GetAll()
                     .Include(c => c.SalesAreaFk)
                     .Include(c => c.SalesCompanyTypeFk)
-                    .Where(c => c.IsActive && c.SalesCompanyTypeId.HasValue && sectorIds.Contains(c.SalesCompanyTypeId.Value))
-                    .Select(c => new CompanyCardDto
+                    .Where(c => c.IsActive && c.SalesCompanyTypeId.HasValue && sectorIds.Contains(c.SalesCompanyTypeId.Value));
+
+                // Also filter by areas if provided
+                if (areaIds != null && areaIds.Count > 0)
+                {
+                    query = query.Where(c => c.SalesAreaId.HasValue && areaIds.Contains(c.SalesAreaId.Value));
+                }
+
+                return await query.Select(c => new CompanyCardDto
                     {
                         Id = c.Id,
                         Name = c.Name,
@@ -490,11 +499,18 @@ namespace GRC.SalesVisitManager
             if (companyAreaIds.Count == 0)
                 return new List<CompanyCardDto>();
 
-            return await _salesCompanyRepository.GetAll()
+            var areaQuery = _salesCompanyRepository.GetAll()
                 .Include(c => c.SalesAreaFk)
                 .Include(c => c.SalesCompanyTypeFk)
-                .Where(c => c.IsActive && c.SalesAreaId.HasValue && companyAreaIds.Contains(c.SalesAreaId.Value))
-                .Select(c => new CompanyCardDto
+                .Where(c => c.IsActive && c.SalesAreaId.HasValue && companyAreaIds.Contains(c.SalesAreaId.Value));
+
+            // Also filter by sectors if provided
+            if (sectorIds != null && sectorIds.Count > 0)
+            {
+                areaQuery = areaQuery.Where(c => c.SalesCompanyTypeId.HasValue && sectorIds.Contains(c.SalesCompanyTypeId.Value));
+            }
+
+            return await areaQuery.Select(c => new CompanyCardDto
                 {
                     Id = c.Id,
                     Name = c.Name,
@@ -746,6 +762,7 @@ namespace GRC.SalesVisitManager
                 EndDate = plan.EndDate,
                 FilterContext = plan.FilterContext,
                 SalesTeamId = plan.SalesTeamId,
+                UserId = plan.UserId,
                 Items = items
             };
         }

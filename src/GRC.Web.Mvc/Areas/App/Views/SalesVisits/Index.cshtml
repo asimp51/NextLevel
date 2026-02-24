@@ -109,10 +109,6 @@
                 <h1 class="subheader-title">
                      @L("SalesVisits")
                 </h1>
-                <span class="kt-subheader__separator kt-subheader__separator--v"></span>
-                <p class="kt-subheader__desc">
-                    @L("SalesVisitsHeaderInfo")
-                </p>
             </div>
             <div class="div-content d-flex align-items-center" style="gap:10px;">
                 <img src="/Profile/GetProfilePictureByUser?userId=@(Model.CurrentUserId)" alt="" style="width:42px; height:42px; border-radius:50%; object-fit:cover; border:2px solid #341F97;" onerror="this.src='/Common/Images/default-profile-picture.png'" />
@@ -122,7 +118,10 @@
                 </div>
             </div>
             <div class="div-right flex-grow-1 div-content" style="flex-basis: 200px; text-align: right;">
-                <button id="ExportAllSalesDataButton" class="btn btn-success" style="margin-right: 5px;" title="@L("ExportAllSalesData")"><i class="fa fa-file-excel"></i> @L("ExportAllSalesData")</button>
+                @if (IsGranted(AppPermissions.Pages_Administration))
+                {
+                    <button id="ExportAllSalesDataButton" class="btn btn-success" style="margin-right: 5px;" title="@L("ExportAllSalesData")"><i class="fa fa-file-excel"></i> @L("ExportAllSalesData")</button>
+                }
                 @if (IsGranted(AppPermissions.Pages_SalesVisits_Create))
                 {
                     <button id="CreateNewSalesVisitButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewSalesVisit")</button>
@@ -220,11 +219,14 @@
                                 <tr>
                                     <th></th>
                                     <th>@L("SalesCompanyName")</th>
+                                    <th>@L("InterestLevel")</th>
                                     <th>@L("PipelineStatus")</th>
+                                    <th>@L("LastVisitDate")</th>
                                     <th>@L("VisitDate")</th>
                                     <th>@L("VisitType")</th>
                                     <th>@L("SalesPerson")</th>
-                                    <th>@L("Notes")</th>
+                                    <th>@L("Reminders")</th>
+                                    <th>@L("OpenTasks")</th>
                                     <th>@L("Actions")</th>
                                 </tr>
                             </thead>

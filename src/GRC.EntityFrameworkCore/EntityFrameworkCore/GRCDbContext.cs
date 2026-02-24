@@ -67,6 +67,8 @@ namespace GRC.EntityFrameworkCore
 {
     public class GRCDbContext : AbpZeroDbContext<Tenant, Role, User, GRCDbContext>, IAbpPersistedGrantDbContext
     {
+        public virtual DbSet<SalesReminder> SalesReminders { get; set; }
+
         public virtual DbSet<GRC.Inpection.Inspection> Inspections { get; set; }
 
         public virtual DbSet<InspectionLocation> InspectionLocations { get; set; }
@@ -911,10 +913,14 @@ namespace GRC.EntityFrameworkCore
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<GRC.Inpection.Inspection>(i =>
+            modelBuilder.Entity<SalesReminder>(s =>
             {
-                i.HasIndex(e => new { e.TenantId });
+                s.HasIndex(e => new { e.TenantId });
             });
+            modelBuilder.Entity<GRC.Inpection.Inspection>(i =>
+                       {
+                           i.HasIndex(e => new { e.TenantId });
+                       });
             modelBuilder.Entity<InspectionLocation>(i =>
                        {
                            i.HasIndex(e => new { e.TenantId });

@@ -99,6 +99,25 @@
                 },
                 {
                     targets: 2,
+                    data: "interestLevel",
+                    orderable: false,
+                    render: function (level) {
+                        if (level == null) return '';
+                        var map = {
+                            0:   { label: app.localize('NoInterest') + ' (0%)', color: '#dc3545' },
+                            20:  { label: app.localize('LowInterest') + ' (20%)', color: '#fd7e14' },
+                            40:  { label: app.localize('ModerateInterest') + ' (40%)', color: '#ffc107' },
+                            60:  { label: app.localize('HighInterest') + ' (60%)', color: '#20c997' },
+                            80:  { label: app.localize('VeryHighInterest') + ' (80%)', color: '#28a745' },
+                            100: { label: app.localize('Closed') + ' (100%)', color: '#155724' }
+                        };
+                        var info = map[level];
+                        if (!info) return level + '%';
+                        return '<span class="badge1" style="display:inline-block;padding:0.35em 0.65em;font-size:75%;font-weight:700;line-height:1;color:#fff;background:' + info.color + ';border-radius:0.25rem;">' + info.label + '</span>';
+                    }
+                },
+                {
+                    targets: 3,
                     data: "companyPipelineStatus",
                     orderable: false,
                     render: function (status) {
@@ -106,7 +125,18 @@
                     }
                 },
                 {
-                    targets: 3,
+                    targets: 4,
+                    data: "lastVisitDate",
+                    orderable: false,
+                    render: function (date) {
+                        if (date) {
+                            return moment(date).format('L');
+                        }
+                        return '<span class="text-muted" style="font-size:11px;">' + app.localize('NeverVisited') + '</span>';
+                    }
+                },
+                {
+                    targets: 5,
                     data: "salesVisit.visitDate",
                     name: "visitDate",
                     render: function (visitDate) {
@@ -117,7 +147,7 @@
                     }
                 },
                 {
-                    targets: 4,
+                    targets: 6,
                     data: "salesVisit.visitType",
                     name: "visitType",
                     render: function (visitType) {
@@ -137,7 +167,7 @@
                     }
                 },
                 {
-                    targets: 5,
+                    targets: 7,
                     data: null,
                     name: "userName",
                     orderable: false,
@@ -154,38 +184,25 @@
                     }
                 },
                 {
-                    targets: 6,
-                    data: "salesVisit.notes",
-                    name: "notes",
-                    render: function (notes) {
-                        if (!notes) return '';
-                        // Parse JSON notes - show latest, hover shows all
-                        try {
-                            var parsed = JSON.parse(notes);
-                            if (Array.isArray(parsed) && parsed.length > 0) {
-                                var latest = parsed[parsed.length - 1];
-                                var latestText = escapeHtml(latest.text || '');
-                                var shortText = latestText.length > 40 ? latestText.substring(0, 40) + '...' : latestText;
-
-                                // Build full tooltip with all notes
-                                var allNotes = parsed.map(function (n) {
-                                    var dt = n.dateTime ? new Date(n.dateTime).toLocaleString() : '';
-                                    return (n.userName || '') + (dt ? ' (' + dt + ')' : '') + ': ' + (n.text || '');
-                                }).join('\n');
-
-                                return '<span title="' + escapeHtml(allNotes) + '" style="cursor:pointer;">' + shortText + '</span>';
-                            }
-                        } catch (e) { }
-                        // Fallback for plain text
-                        var text = escapeHtml(notes);
-                        if (text.length > 40) {
-                            return '<span title="' + text + '">' + text.substring(0, 40) + '...</span>';
-                        }
-                        return text;
+                    targets: 8,
+                    data: "reminderCount",
+                    orderable: false,
+                    render: function (count) {
+                        if (!count || count === 0) return '';
+                        return '<span class="badge1" style="display:inline-block;padding:0.35em 0.65em;font-size:75%;font-weight:700;line-height:1;color:#fff;background:#ffc107;border-radius:0.25rem;"><i class="fa fa-bell mr-1"></i>' + count + '</span>';
                     }
                 },
                 {
-                    targets: 7,
+                    targets: 9,
+                    data: "openTaskCount",
+                    orderable: false,
+                    render: function (count) {
+                        if (!count || count === 0) return '';
+                        return '<span class="badge1" style="display:inline-block;padding:0.35em 0.65em;font-size:75%;font-weight:700;line-height:1;color:#fff;background:#17a2b8;border-radius:0.25rem;"><i class="fa fa-tasks mr-1"></i>' + count + '</span>';
+                    }
+                },
+                {
+                    targets: 10,
                     data: null,
                     orderable: false,
                     autoWidth: false,
@@ -260,30 +277,20 @@
                 tr.addClass('shown');
 
                 // Load child visits via AJAX
-                var parentId = row.data().salesVisit.id;
-                var companyId = row.data().salesVisit.salesCompanyId;
-                var companyName = row.data().salesCompanyName;
+                var parentData = row.data();
+                var parentId = parentData.salesVisit.id;
+                var companyId = parentData.salesVisit.salesCompanyId;
+                var companyName = parentData.salesCompanyName;
 
                 _salesVisitsService.getChildVisits(parentId).done(function (childVisits) {
-                    row.child(formatChildVisits(parentId, companyId, companyName, childVisits)).show();
+                    row.child(formatChildVisits(parentId, companyId, companyName, childVisits, parentData)).show();
                 }).fail(function () {
                     row.child('<div class="detail-wrapper text-danger"><i class="fa fa-exclamation-triangle"></i> ' + app.localize('ErrorLoadingData') + '</div>').show();
                 });
             }
         });
 
-        function getLatestNoteText(notes) {
-            if (!notes) return '';
-            try {
-                var parsed = JSON.parse(notes);
-                if (Array.isArray(parsed) && parsed.length > 0) {
-                    return parsed[parsed.length - 1].text || '';
-                }
-            } catch (e) { }
-            return notes;
-        }
-
-        function formatChildVisits(parentId, companyId, companyName, childVisits) {
+        function formatChildVisits(parentId, companyId, companyName, childVisits, parentData) {
             var html = '<div class="detail-wrapper">';
             html += '<div class="d-flex justify-content-between align-items-center mb-2">';
             html += '<strong style="color:#341F97;"><i class="fa fa-history mr-1"></i> ' + app.localize('VisitHistory') + ' — ' + escapeHtml(companyName) + '</strong>';
@@ -294,6 +301,16 @@
             }
             html += '</div>';
 
+            // ── Parent visit notes ──
+            var parentNotes = parentData && parentData.salesVisit ? (parentData.salesVisit.notes || '') : '';
+            if (parentNotes) {
+                html += '<div style="background:#fff;border:1px solid #e0d6f7;border-radius:6px;padding:10px 12px;margin-bottom:10px;">';
+                html += '<div style="font-size:11px;color:#6c757d;margin-bottom:4px;"><i class="fa fa-sticky-note mr-1" style="color:#341F97;"></i><strong>' + app.localize('Notes') + '</strong></div>';
+                html += '<div style="font-size:13px;white-space:pre-wrap;word-break:break-word;">' + escapeHtml(parentNotes) + '</div>';
+                html += '</div>';
+            }
+
+            // ── Child visits table ──
             if (childVisits && childVisits.length > 0) {
                 html += '<table class="child-visits-table table table-sm table-bordered mb-0">';
                 html += '<thead><tr>';
@@ -311,11 +328,11 @@
                 };
 
                 childVisits.forEach(function (child) {
-                    var noteText = getLatestNoteText(child.salesVisit.notes);
+                    var noteText = child.salesVisit.notes || '';
                     html += '<tr>';
                     html += '<td>' + (child.salesVisit.visitDate ? moment(child.salesVisit.visitDate).format('L LT') : '') + '</td>';
                     html += '<td>' + (visitTypeMap[child.salesVisit.visitType] || '') + '</td>';
-                    html += '<td>' + escapeHtml(noteText.length > 50 ? noteText.substring(0, 50) + '...' : noteText) + '</td>';
+                    html += '<td>' + escapeHtml(noteText.length > 80 ? noteText.substring(0, 80) + '...' : noteText) + '</td>';
                     html += '<td>';
                     html += '<a href="javascript:;" class="btn btn-sm btn-outline-primary edit-child-visit" data-id="' + child.salesVisit.id + '" title="' + app.localize('Edit') + '">';
                     html += '<i class="far fa-edit"></i></a>';

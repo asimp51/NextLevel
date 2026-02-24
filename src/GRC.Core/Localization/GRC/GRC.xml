@@ -1,6 +1,22 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="GRC.Inpection.Inspection">Inspection</text>
+  <texts>    <text name="SalesReminder">Sales reminder</text>
+    <text name="GRC.SalesVisitManager.SalesReminder">SalesReminder</text>
+    <text name="ReminderType">Reminder type</text>
+    <text name="RecurrenceType">Recurrence type</text>
+    <text name="RecurrenceEndDate">Recurrence end date</text>
+    <text name="SnoozedUntil">Snoozed until</text>
+    <text name="CompletedDate">Completed date</text>
+    <text name="SalesRemindersHeaderInfo">Sales reminders header info</text>
+    <text name="CreateNewSalesReminder">Create new sales reminder</text>
+    <text name="EditSalesReminder">Edit sales reminder</text>
+    <text name="DeleteSalesReminder">Delete sales reminder</text>
+    <text name="SalesReminders">Sales reminders</text>
+    <text name="SalesWeeklyPlanPlanName">Sales weekly plan plan name</text>
+    <text name="RecurrenceEndDateRange">Recurrence end date range</text>
+    <text name="SnoozedUntilRange">Snoozed until range</text>
+    <text name="CompletedDateRange">Completed date range</text>
+    <text name="GRC.Inpection.Inspection">Inspection</text>
     <text name="ChecklistId">Checklist id</text>
     <text name="ExternalUser">External user</text>
     <text name="InternalUser">Internal user</text>
@@ -5410,7 +5426,7 @@
 	<text name="AllAreas">All Areas</text>
 	<text name="ManageAreas">Manage Areas</text>
 	
-	<text name="SalesServices">Sales Services</text>
+	<text name="SalesServices">Services Offered / Discussed</text>
 	<text name="SalesService">Sales Service</text>
 	<text name="CreateNewSalesService">Create New Sales Service</text>
 	<text name="EditSalesService">Edit Sales Service</text>
@@ -5476,7 +5492,16 @@
 	<text name="Average">Average</text>
 	<text name="Poor">Poor</text>
 	<text name="NeedsImprovement">Needs Improvement</text>
-	
+
+	<text name="SetReminder">Set Reminder</text>
+	<text name="NextMeeting">Next Meeting</text>
+	<text name="CallBack">Call Back</text>
+	<text name="Proposal">Proposal</text>
+	<text name="Recurrence">Recurrence</text>
+	<text name="OneTime">One Time</text>
+	<text name="Recurring">Recurring</text>
+	<text name="RouteSummary">Route Summary</text>
+
 	<text name="SelectManager">Select Manager</text>
 	<text name="AllManagers">All Managers</text>
 	<text name="SelectCompany">Select Company</text>
@@ -5570,14 +5595,19 @@
 	<text name="NoVisitFoundForEdit">No visit record found to edit</text>
 	<text name="AddUnplannedVisit">Add Unplanned Visit</text>
 	<text name="UnplannedVisit">Unplanned Visit</text>
+	<text name="Unplanned">Unplanned</text>
 	<text name="UnplannedVisitCount">Unplanned Visit Count</text>
 	<text name="HowManyUnplannedVisits">How many unplanned visits for this day?</text>
 	<text name="SavePlanFirst">Please save the plan first</text>
 	<text name="SavePlanConfirmationMessage">Are you sure you want to save this plan? All visits across all weeks will be saved.</text>
 	<text name="CannotNavigateBeforePlanStart">Cannot navigate before plan start date</text>
+	<text name="CurrentUnplannedCount">Current unplanned count</text>
+	<text name="PleaseEnterAValue">Please enter a value</text>
+	<text name="ValueMustBePositive">Value must be 0 or more</text>
 	<text name="NoTeamMembersFound">No team members found</text>
 	<text name="ErrorLoadingTeamMembers">Error loading team members</text>
 	<text name="BackToPlans">Back to Plans</text>
+	<text name="EditPlan">Edit Plan</text>
 	<text name="Execute">Execute</text>
 	<text name="TeamUser">Team/User</text>
 	<text name="TypeTaskAndPressEnter">Type a task and press Enter</text>
@@ -5597,6 +5627,9 @@
 	<text name="MoveToLostOrDormant">Move to Lost or Dormant?</text>
 	<text name="NoInterestDetected">No interest detected (0%). Choose pipeline status:</text>
 	<text name="BusinessSectors">Business Sectors</text>
+	<text name="CouldNotMeetAnyone">Could not meet anyone</text>
+	<text name="EstimatedValue">Estimated Value</text>
+	<text name="SelectCurrency">Select Currency</text>
 	<text name="ANewCorrectiveAction{0}hasbeenassignedtoyouby{1}">A New Corrective Action {0} has been assigned to you by {1}</text>
 
 	<text name="TheCorrectiveAction{0}yousubmittedhasbeenrejectedbythe{1}">The Corrective Action {0} you submitted has been rejected by the {1}.</text>

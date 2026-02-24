@@ -480,6 +480,9 @@
             <div>
                 @if (IsGranted(AppPermissions.Pages_SalesWeeklyPlans_Create))
                 {
+                    <button id="NewPlanButton" class="btn btn-outline-secondary mr-2">
+                        <i class="fa fa-plus mr-1"></i> @L("NewPlan")
+                    </button>
                     <button id="SaveWeeklyPlanButton" class="btn btn-primary">
                         <i class="fa fa-save mr-1"></i> @L("SavePlan")
                     </button>
@@ -533,7 +536,7 @@
                         <label class="form-label font-weight-bold"><i class="fas fa-filter mr-1 text-muted"></i>@L("PlanBy")</label>
                         <div class="plan-radio-group frame-wrap d-flex flex-wrap">
                             <div class="custom-control custom-radio custom-control-inline">
-                                <input class="custom-control-input" type="radio" name="planByRadio" id="planBySalesPerson" value="person" checked />
+                                <input class="custom-control-input" type="radio" name="planByRadio" id="planBySalesPerson" value="person" />
                                 <label class="custom-control-label" for="planBySalesPerson">@L("PlanBySalesPerson")</label>
                             </div>
                             <div class="custom-control custom-radio custom-control-inline">
@@ -545,7 +548,7 @@
                                 <label class="custom-control-label" for="planByArea">@L("PlanByArea")</label>
                             </div>
                             <div class="custom-control custom-radio custom-control-inline">
-                                <input class="custom-control-input" type="radio" name="planByRadio" id="planByBusinessSector" value="sector" />
+                                <input class="custom-control-input" type="radio" name="planByRadio" id="planByBusinessSector" value="sector" checked />
                                 <label class="custom-control-label" for="planByBusinessSector">@L("PlanByBusinessSector")</label>
                             </div>
                         </div>
@@ -554,17 +557,17 @@
                 <!-- Cascading Dropdowns - Each in separate row -->
                 <div id="filterDropdownsRow">
                     <div class="row mb-2">
-                        <div class="col-md-6" id="filterCol1">
+                        <div class="col-md-12" id="filterCol1">
                             <!-- JS fills: User / Team / Areas / Sectors depending on mode -->
                         </div>
                     </div>
                     <div class="row mb-2">
-                        <div class="col-md-6" id="filterCol2">
+                        <div class="col-md-12" id="filterCol2">
                             <!-- JS fills: Areas / Sectors -->
                         </div>
                     </div>
                     <div class="row mb-2">
-                        <div class="col-md-6" id="filterCol3">
+                        <div class="col-md-12" id="filterCol3">
                             <!-- JS fills: User or Team picker for area/sector modes -->
                         </div>
                     </div>
@@ -613,7 +616,10 @@
         <!-- Company Cards Sidebar -->
         <div class="company-sidebar">
             <div class="sidebar-header">
-                <h6><i class="fa fa-building mr-2"></i>@L("Companies")</h6>
+                <h6 class="d-flex justify-content-between align-items-center">
+                    <span><i class="fa fa-building mr-2"></i>@L("Companies")</span>
+                    <span class="badge1 badge-primary" id="companyCount" style="font-size:12px;">0</span>
+                </h6>
                 <input type="text" id="companySearch" class="sidebar-search" placeholder="@L("SearchCompanies")..." />
             </div>
             <div class="company-list" id="companyCardsList">
@@ -621,9 +627,6 @@
                     <i class="fa fa-filter"></i>
                     @L("SelectFilterToLoadCompanies")
                 </div>
-            </div>
-            <div class="sidebar-footer">
-                <span id="companyCount">0</span> @L("CompaniesLoaded")
             </div>
         </div>
 

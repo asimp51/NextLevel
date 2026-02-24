@@ -131,6 +131,8 @@ namespace GRC
     {
         public static void CreateMappings(IMapperConfigurationExpression configuration)
         {
+            configuration.CreateMap<CreateOrEditSalesReminderDto, SalesReminder>().ReverseMap();
+            configuration.CreateMap<SalesReminderDto, SalesReminder>().ReverseMap();
             configuration.CreateMap<CreateOrEditInspectionDto, GRC.Inpection.Inspection>().ReverseMap();
             configuration.CreateMap<InspectionDto, GRC.Inpection.Inspection>().ReverseMap();
             configuration.CreateMap<CreateOrEditInspectionLocationDto, InspectionLocation>().ReverseMap();

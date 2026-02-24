@@ -2,9 +2,9 @@
 using System.Threading.Tasks;
 using Abp.Application.Services;
 using Abp.Application.Services.Dto;
+using GRC.Inpection.Dtos;
 using GRC.SalesVisitManager.Dtos;
 using GRC.Dto;
-using System.Collections.Generic;
 using System.Collections.Generic;
 
 namespace GRC.SalesVisitManager
@@ -36,6 +36,8 @@ namespace GRC.SalesVisitManager
         Task MarkActionCompleted(MarkActionCompletedInput input);
 
         Task<FileDto> GetSalesDataToExcel();
+
+        Task<List<CurrencyDto>> GetAllCurrenciesForDropdown();
 
     }
 }

@@ -11,6 +11,8 @@
         var _pendingPlanItemId = null;
         var _pendingVisitCard = null;
         var _currentSalesTeamId = null;
+        var _currentPlanId = null;
+        var _currentPlanCreatorId = null;
         var _isViewMode = false;
 
         // ══════════════════════════════════════════
@@ -35,8 +37,8 @@
                 },
                 {
                     targets: 1,
-                    data: 'salesWeeklyPlan.weekStartDate',
-                    name: 'weekStartDate',
+                    data: 'salesWeeklyPlan.startDate',
+                    name: 'startDate',
                     render: function (data) { return data ? moment(data).format('DD MMM YYYY') : '—'; }
                 },
                 {
@@ -85,6 +87,15 @@
                                     enterExecutionMode(data.record, true);
                                 }
                             },
+                            {
+                                text: '<i class="fa fa-edit mr-1"></i>' + app.localize('EditPlan'),
+                                visible: function (data) {
+                                    return data.record.salesWeeklyPlan.userId && data.record.salesWeeklyPlan.userId == abp.session.userId;
+                                },
+                                action: function (data) {
+                                    window.location.href = abp.appPath + 'App/SalesWeeklyPlans?planId=' + data.record.salesWeeklyPlan.id;
+                                }
+                            },
                             {}]
                     }
                 }
@@ -93,7 +104,9 @@
 
         function enterExecutionMode(data, isView) {
             _isViewMode = isView;
-            var weekStart = data.salesWeeklyPlan.weekStartDate;
+            _currentPlanId = data.salesWeeklyPlan.id;
+            _currentPlanCreatorId = data.salesWeeklyPlan.userId;
+            var startDate = data.salesWeeklyPlan.startDate;
             var planName = data.salesWeeklyPlan.planName || '';
             var label = data.teamName || data.userName || '';
 
@@ -104,23 +117,43 @@
             // Hide action buttons in view mode
             if (_isViewMode) {
                 $('#addUnplannedVisitBtn').hide();
+                $('#editPlanBtn').hide();
             } else {
                 $('#addUnplannedVisitBtn').show();
+                // Show Edit Plan button only for the plan creator
+                if (_currentPlanCreatorId && abp.session.userId && _currentPlanCreatorId == abp.session.userId) {
+                    $('#editPlanBtn').show();
+                } else {
+                    $('#editPlanBtn').hide();
+                }
             }
 
-            // Load plan data
-            currentWeekStart = new Date(weekStart);
-            loadPlanForWeek(currentWeekStart);
+            // Load plan data by plan ID
+            if (startDate) {
+                currentWeekStart = new Date(startDate);
+            }
+            loadPlanById(_currentPlanId);
         }
 
         // Back to plans button
         $('#backToPlansBtn').on('click', function () {
             $('#executionSection').hide();
             $('#routeOptimizerPanel').removeClass('active');
+            $('#routeSummaryColumn').hide();
+            $('#checklistColumn').removeClass('col-lg-8').addClass('col-lg-12');
             $('#plansListSection').show();
             _isViewMode = false;
+            _currentPlanId = null;
+            _currentPlanCreatorId = null;
             _weekItems = [];
             _plansTable.ajax.reload();
+        });
+
+        // Edit Plan — navigate to Planning Hub with plan loaded
+        $('#editPlanBtn').on('click', function () {
+            if (_currentPlanId) {
+                window.location.href = abp.appPath + 'App/SalesWeeklyPlans?planId=' + _currentPlanId;
+            }
         });
 
         // ── SalesVisit Modal (for logging visits) ──
@@ -128,6 +161,13 @@
             viewUrl: abp.appPath + 'App/SalesVisits/CreateOrEditModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/SalesVisits/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditSalesVisitModal'
+        });
+
+        // ── SalesReminder Modal (for setting reminders on completed visits) ──
+        var _reminderModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/SalesReminders/CreateOrEditModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/SalesReminders/_CreateOrEditModal.js',
+            modalClass: 'CreateOrEditSalesReminderModal'
         });
 
         // ══════════════════════════════════════════
@@ -139,10 +179,13 @@
             locale: abp.localization.currentLanguage.name === 'ar' ? 'ar' : 'default',
             onChange: function (selectedDates) {
                 if (selectedDates.length > 0) {
-                    currentWeekStart = getMonday(selectedDates[0]);
+                    currentWeekStart = new Date(selectedDates[0]);
+                    currentWeekStart.setHours(0, 0, 0, 0);
                     weekStartPicker.setDate(currentWeekStart, false);
                     updateWeekLabel();
-                    loadPlanForWeek(currentWeekStart);
+                    renderExecutionDayButtons();
+                    var today = moment().format('YYYY-MM-DD');
+                    selectExecutionDay(today);
                 }
             }
         });
@@ -166,40 +209,44 @@
             currentWeekStart.setDate(currentWeekStart.getDate() - 7);
             updateWeekLabel();
             weekStartPicker.setDate(currentWeekStart, false);
-            loadPlanForWeek(currentWeekStart);
+            renderExecutionDayButtons();
+            var today = moment().format('YYYY-MM-DD');
+            selectExecutionDay(today);
         });
 
         $('#nextWeekBtn').on('click', function () {
             currentWeekStart.setDate(currentWeekStart.getDate() + 7);
             updateWeekLabel();
             weekStartPicker.setDate(currentWeekStart, false);
-            loadPlanForWeek(currentWeekStart);
+            renderExecutionDayButtons();
+            var today = moment().format('YYYY-MM-DD');
+            selectExecutionDay(today);
         });
 
         // ══════════════════════════════════════════
         // LOAD PLAN DATA
         // ══════════════════════════════════════════
-        function loadPlanForWeek(weekStartDate) {
-            var dateStr = moment(weekStartDate).format('YYYY-MM-DDTHH:mm:ss') + 'Z';
-            _salesWeeklyPlansService.getPlanByWeekStart(dateStr).done(function (result) {
+        function loadPlanById(planId) {
+            _salesWeeklyPlansService.getPlanById(planId).done(function (result) {
                 if (result && result.items) {
                     _weekItems = result.items;
                     _currentSalesTeamId = result.salesTeamId || null;
-                    if (result.weekStartDate) {
-                        currentWeekStart = new Date(result.weekStartDate);
-                        updateWeekLabel();
-                        weekStartPicker.setDate(currentWeekStart, false);
+                    if (result.startDate) {
+                        currentWeekStart = new Date(result.startDate);
                     }
                 } else {
                     _weekItems = [];
                     _currentSalesTeamId = null;
                 }
+                updateWeekLabel();
+                weekStartPicker.setDate(currentWeekStart, false);
                 renderExecutionDayButtons();
-                // Auto-select today or first day
+                // Auto-select today or first day with visits
                 var today = moment().format('YYYY-MM-DD');
                 selectExecutionDay(today);
             }).fail(function () {
                 _weekItems = [];
+                updateWeekLabel();
                 renderExecutionDayButtons();
                 selectExecutionDay(moment().format('YYYY-MM-DD'));
             });
@@ -267,36 +314,51 @@
                     app.localize('NoVisitsPlanned') +
                     '</div>'
                 );
-                updateExecutionProgress(0, 0);
+                updateExecutionProgress(0, 0, 0, 0);
                 return;
             }
 
-            var completed = 0;
+            var plannedTotal = 0, plannedCompleted = 0, unplannedTotal = 0, unplannedCompleted = 0;
             $.each(items, function (idx, item) {
                 var isCompleted = item.isCompleted || false;
-                if (isCompleted) completed++;
-                var companyName = item.companyName || 'N/A';
+                var isUnplanned = item.isUnplanned || false;
+                if (isUnplanned) { unplannedTotal++; if (isCompleted) unplannedCompleted++; }
+                else { plannedTotal++; if (isCompleted) plannedCompleted++; }
+                var companyName = item.companyName || '';
+                var displayName = isUnplanned
+                    ? (isCompleted && companyName ? companyName : app.localize('UnplannedVisit'))
+                    : (companyName || app.localize('Visit'));
                 var companyId = item.salesCompanyId || item.id;
                 var timeStr = item.plannedTime ? moment(item.plannedTime).format('HH:mm') : '';
                 var notes = item.notes || '';
                 var itemId = item.id || 0;
 
+                var itemClass = 'execution-item';
+                if (isCompleted) itemClass += ' completed';
+                if (isUnplanned && !isCompleted) itemClass += ' unplanned';
+
+                var statusClass = isCompleted ? 'done' : (isUnplanned ? 'unplanned' : 'pending');
+                var statusIcon = isCompleted ? 'fa-check' : (isUnplanned ? 'fa-random' : 'fa-clock');
+
                 $list.append(
-                    '<div class="execution-item' + (isCompleted ? ' completed' : '') + '" data-item-id="' + itemId + '" data-company-id="' + companyId + '">' +
-                    '<div class="exec-status ' + (isCompleted ? 'done' : 'pending') + '">' +
-                    '<i class="fa ' + (isCompleted ? 'fa-check' : 'fa-clock') + '"></i></div>' +
+                    '<div class="' + itemClass + '" data-item-id="' + itemId + '" data-company-id="' + companyId + '">' +
+                    '<div class="exec-status ' + statusClass + '">' +
+                    '<i class="fa ' + statusIcon + '"></i></div>' +
                     '<div class="exec-info">' +
-                    '<div class="exec-company">' + escapeHtml(companyName) + '</div>' +
+                    '<div class="exec-company">' + escapeHtml(displayName) +
+                    (isUnplanned ? ' <span class="badge1 badge-warning" style="font-size:10px;padding:2px 6px;">' + app.localize('Unplanned') + '</span>' : '') +
+                    '</div>' +
                     '<div class="exec-detail">' +
                     (timeStr ? '<i class="fa fa-clock mr-1"></i>' + timeStr + '&nbsp;&nbsp;' : '') +
                     (notes ? '<i class="fa fa-sticky-note mr-1"></i>' + escapeHtml(notes) : '') +
                     '</div></div>' +
                     '<div class="exec-actions d-flex align-items-center">' +
                     (isCompleted
-                        ? '<span class="badge1 badge-success"><i class="fa fa-check mr-1"></i>' + app.localize('Completed') + '</span> '
+                        ? '<span class="badge1 badge-success"><i class="fa fa-check mr-1"></i>' + app.localize('Completed') + '</span>' +
+                          (!_isViewMode ? '<button class="btn btn-sm btn-outline-warning set-reminder-btn ml-2" data-visit-id="' + (item.salesVisitId || 0) + '" data-company-id="' + companyId + '" title="' + app.localize('SetReminder') + '"><i class="fas fa-bell"></i></button>' : '') + ' '
                         : (_isViewMode
                             ? '<span class="badge1 badge-warning"><i class="fa fa-clock mr-1"></i>' + app.localize('Pending') + '</span> '
-                            : '<button class="btn btn-sm btn-primary log-visit-btn mr-2" data-company-id="' + companyId + '" data-date="' + dateStr + '" data-item-id="' + itemId + '">' +
+                            : '<button class="btn btn-sm ' + (isUnplanned ? 'btn-warning' : 'btn-primary') + ' log-visit-btn mr-2" data-company-id="' + companyId + '" data-date="' + dateStr + '" data-item-id="' + itemId + '">' +
                               '<i class="fa fa-pen mr-1"></i>' + app.localize('LogVisit') + '</button> ')) +
                     '<button class="btn btn-sm btn-outline-primary edit-visit-btn ml-1" data-company-id="' + companyId + '" data-date="' + dateStr + '" data-item-id="' + itemId + '" style="display:none;">' +
                     '<i class="fa fa-pen mr-1"></i>' + app.localize('Edit') + '</button>' +
@@ -306,13 +368,21 @@
                 );
             });
 
-            updateExecutionProgress(completed, items.length);
+            updateExecutionProgress(plannedCompleted, plannedTotal, unplannedCompleted, unplannedTotal);
         }
 
-        function updateExecutionProgress(completed, total) {
-            var pct = total > 0 ? Math.round((completed / total) * 100) : 0;
-            $('#executionProgress').css('width', pct + '%');
-            $('#executionProgressText').text(completed + '/' + total + ' ' + app.localize('Completed'));
+        function updateExecutionProgress(plannedDone, plannedTotal, unplannedDone, unplannedTotal) {
+            var total = plannedTotal + unplannedTotal;
+            var plannedPct = total > 0 ? Math.round((plannedDone / total) * 100) : 0;
+            var unplannedPct = total > 0 ? Math.round((unplannedDone / total) * 100) : 0;
+
+            $('#executionProgressPlanned').css('width', plannedPct + '%');
+            $('#executionProgressPlannedText').text(plannedPct > 8 ? plannedDone + '/' + plannedTotal : '');
+            $('#executionProgressUnplanned').css('width', unplannedPct + '%');
+            $('#executionProgressUnplannedText').text(unplannedPct > 8 ? unplannedDone + '/' + unplannedTotal : '');
+
+            $('#plannedCountLabel').html('<i class="fa fa-circle text-success mr-1" style="font-size:8px;"></i>' + app.localize('Planned') + ': ' + plannedDone + '/' + plannedTotal);
+            $('#unplannedCountLabel').html('<i class="fa fa-circle mr-1" style="font-size:8px; color:#ff9800;"></i>' + app.localize('Unplanned') + ': ' + unplannedDone + '/' + unplannedTotal);
         }
 
         function updateExecutionChecklist() {
@@ -328,7 +398,7 @@
             var visitDate = _selectedExecutionDay || moment().format('YYYY-MM-DD');
             _pendingPlanItemId = null;
             _pendingVisitCard = null;
-            _createOrEditVisitModal.open({ visitDate: visitDate });
+            _createOrEditVisitModal.open({ visitDate: visitDate, isUnplanned: true });
         });
 
         // ══════════════════════════════════════════
@@ -390,11 +460,11 @@
                     plannedDate: data.visitDate + 'T00:00:00Z',
                     notes: ''
                 }).done(function () {
-                    loadPlanForWeek(currentWeekStart);
+                    loadPlanById(_currentPlanId);
                 });
             } else {
                 // Fallback: just reload the plan
-                loadPlanForWeek(currentWeekStart);
+                loadPlanById(_currentPlanId);
             }
             _pendingPlanItemId = null;
             _pendingVisitCard = null;
@@ -409,7 +479,12 @@
         var _currentRouteDate = null;
 
         if (typeof L !== 'undefined') {
-            L.Icon.Default.imagePath = abp.appPath + 'lib/leaflet/images/';
+            delete L.Icon.Default.prototype._getIconUrl;
+            L.Icon.Default.mergeOptions({
+                iconRetinaUrl: abp.appPath + 'lib/leaflet/images/marker-icon-2x.png',
+                iconUrl: abp.appPath + 'lib/leaflet/images/marker-icon.png',
+                shadowUrl: abp.appPath + 'lib/leaflet/images/marker-shadow.png'
+            });
         }
 
         // ── Auto-detect location on load ──
@@ -542,10 +617,13 @@
 
         function initRouteMap() {
             if (routeMap) { routeMap.invalidateSize(); return; }
-            routeMap = L.map('routeMap').setView([26.0667, 50.5577], 12);
-            L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/">CARTO</a>',
-                subdomains: 'abcd', maxZoom: 20
+            var isArabic = abp.localization.currentLanguage.name === 'ar';
+            routeMap = L.map('routeMap', { attributionControl: false }).setView([26.0667, 50.5577], 12);
+            var tileUrl = isArabic
+                ? 'https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&hl=ar'
+                : 'https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&hl=en';
+            L.tileLayer(tileUrl, {
+                subdomains: '0123', maxZoom: 20
             }).addTo(routeMap);
         }
 
@@ -555,7 +633,7 @@
             $.each(items, function (i, item) {
                 stops.push({
                     companyId: item.salesCompanyId || item.id,
-                    name: item.companyName || 'N/A',
+                    name: item.companyName || '',
                     time: item.plannedTime ? moment(item.plannedTime).format('HH:mm') : ''
                 });
             });
@@ -731,6 +809,7 @@
             });
             $('#totalDistance').text((totalDistance / 1000).toFixed(1)); $('#totalDuration').text(Math.round(totalDuration / 60));
             $('#totalStops').text(waypoints.length - 2); $('#routeSummary').show(); $('#routeActions').show();
+            showRouteSummaryCard(waypoints, totalDistance / 1000, Math.round(totalDuration / 60));
             notifyManagerRouteOptimized();
         }
 
@@ -742,6 +821,7 @@
             });
             $('#totalDistance').text((route.summary.totalDistance / 1000).toFixed(1)); $('#totalDuration').text(Math.round(route.summary.totalTime / 60));
             $('#totalStops').text(waypoints.length - 2); $('#routeSummary').show(); $('#routeActions').show();
+            showRouteSummaryCard(waypoints, route.summary.totalDistance / 1000, Math.round(route.summary.totalTime / 60));
             notifyManagerRouteOptimized();
         }
 
@@ -786,6 +866,66 @@
         $('#shareWhatsApp').on('click', function () { window.open('https://wa.me/?text=' + encodeURIComponent(buildShareText()), '_blank'); });
         $('#shareEmail').on('click', function () { window.location.href = 'mailto:?subject=' + encodeURIComponent('Sales Visit Route - ' + $('#routeDayLabel').text()) + '&body=' + encodeURIComponent(buildShareText()); });
         $('#openGoogleMaps').on('click', function () { var url = buildGoogleMapsUrl(); if (url) { window.open(url, '_blank'); } });
+
+        // ══════════════════════════════════════════
+        // SET REMINDER ON COMPLETED VISIT
+        // ══════════════════════════════════════════
+        $(document).on('click', '.set-reminder-btn', function (e) {
+            e.stopPropagation();
+            var visitId = $(this).data('visit-id');
+            var companyId = $(this).data('company-id');
+            _reminderModal.open({ salesVisitId: visitId, salesCompanyId: companyId, salesWeeklyPlanId: _currentPlanId });
+        });
+
+        // ══════════════════════════════════════════
+        // ROUTE SUMMARY CARD (side-by-side)
+        // ══════════════════════════════════════════
+        function showRouteSummaryCard(waypoints, totalDistKm, totalDurMin) {
+            // Switch to col-8 / col-4 layout
+            $('#checklistColumn').removeClass('col-lg-12').addClass('col-lg-8');
+            $('#routeSummaryColumn').show();
+
+            // Day label
+            $('#rscDay').text(moment(_currentRouteDate).format('dddd, DD MMM YYYY'));
+
+            // Stats line
+            var stopsCount = waypoints.length - 2; // exclude start and end
+            if (stopsCount < 0) stopsCount = 0;
+            $('#rscStats').html(stopsCount + ' ' + app.localize('Stops') + ' &bull; ' + totalDistKm.toFixed(1) + ' km &bull; ' + totalDurMin + ' min');
+
+            // Stops list
+            var $stops = $('#rscStops');
+            $stops.empty();
+            $.each(waypoints, function (i, wp) {
+                var icon, iconColor;
+                if (wp.isStart) { icon = '\ud83d\udfe2'; iconColor = '#28a745'; }
+                else if (wp.isEnd) { icon = '\ud83d\udd34'; iconColor = '#dc3545'; }
+                else { icon = '\ud83d\udccc'; iconColor = '#341F97'; }
+
+                var label = wp.isStart ? 'Start: ' : (wp.isEnd ? 'End: ' : i + '. ');
+                var timeLabel = wp.time ? ' (' + wp.time + ')' : '';
+
+                $stops.append(
+                    '<div class="rsc-stop-item">' +
+                    '<span class="rsc-stop-icon">' + icon + '</span>' +
+                    '<span>' + label + escapeHtml(wp.name) + timeLabel + '</span>' +
+                    '</div>'
+                );
+            });
+
+            // Total
+            $('#rscTotal').html('<i class="fa fa-road mr-1"></i>' + totalDistKm.toFixed(1) + ' km &nbsp;|&nbsp; <i class="fa fa-clock mr-1"></i>' + totalDurMin + ' min');
+        }
+
+        $('#closeRouteSummary').on('click', function () {
+            $('#routeSummaryColumn').hide();
+            $('#checklistColumn').removeClass('col-lg-8').addClass('col-lg-12');
+        });
+
+        // Route summary card share buttons
+        $('#rscWhatsApp').on('click', function () { window.open('https://wa.me/?text=' + encodeURIComponent(buildShareText()), '_blank'); });
+        $('#rscEmail').on('click', function () { window.location.href = 'mailto:?subject=' + encodeURIComponent('Sales Visit Route - ' + $('#rscDay').text()) + '&body=' + encodeURIComponent(buildShareText()); });
+        $('#rscGMaps').on('click', function () { var url = buildGoogleMapsUrl(); if (url) { window.open(url, '_blank'); } });
 
         // ══════════════════════════════════════════
         // UTILITIES

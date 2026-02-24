@@ -160,10 +160,14 @@
             }
 
             // Center on Bahrain by default
-            dashboardMap = L.map('dashboardMap').setView([26.0667, 50.5577], 11);
+            var isArabic = abp.localization.currentLanguage.name === 'ar';
+            dashboardMap = L.map('dashboardMap', { attributionControl: false }).setView([26.0667, 50.5577], 11);
 
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                attribution: '&copy; OpenStreetMap contributors'
+            var tileUrl = isArabic
+                ? 'https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&hl=ar'
+                : 'https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&hl=en';
+            L.tileLayer(tileUrl, {
+                subdomains: '0123', maxZoom: 20
             }).addTo(dashboardMap);
 
             if (!locations || locations.length === 0) {

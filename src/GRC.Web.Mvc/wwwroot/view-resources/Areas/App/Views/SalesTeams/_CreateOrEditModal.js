@@ -18,7 +18,25 @@
                 placeholder: app.localize('AddMembers'),
                 allowClear: true,
                 width: 'resolve',
-                multiple: true
+                multiple: true,
+                templateResult: function (state) {
+                    if (!state.id) return state.text;
+                    var $item = $('<span class="d-flex align-items-center">' +
+                        '<img src="' + abp.appPath + 'Profile/GetProfilePictureByUser?userId=' + state.id + '" ' +
+                        'style="width:28px;height:28px;border-radius:50%;object-fit:cover;margin-right:8px;" ' +
+                        'onerror="this.src=\'' + abp.appPath + 'Common/Images/default-profile-picture.png\'" />' +
+                        '<span>' + state.text + '</span></span>');
+                    return $item;
+                },
+                templateSelection: function (state) {
+                    if (!state.id) return state.text;
+                    var $item = $('<span class="d-flex align-items-center">' +
+                        '<img src="' + abp.appPath + 'Profile/GetProfilePictureByUser?userId=' + state.id + '" ' +
+                        'style="width:20px;height:20px;border-radius:50%;object-fit:cover;margin-right:5px;" ' +
+                        'onerror="this.src=\'' + abp.appPath + 'Common/Images/default-profile-picture.png\'" />' +
+                        '<span>' + state.text + '</span></span>');
+                    return $item;
+                }
             });
             modal.find('#salesAreaId').select2({
                 placeholder: app.localize('SelectASalesArea'),

@@ -9270,14 +9270,19 @@
 			  <text name="NoVisitFoundForEdit">لم يتم العثور على سجل زيارة للتعديل</text>
 			  <text name="AddUnplannedVisit">إضافة زيارة غير مخططة</text>
 			  <text name="UnplannedVisit">زيارة غير مخططة</text>
+			  <text name="Unplanned">غير مخطط</text>
 			  <text name="UnplannedVisitCount">عدد الزيارات غير المخططة</text>
 			  <text name="HowManyUnplannedVisits">كم عدد الزيارات غير المخططة لهذا اليوم؟</text>
 			  <text name="SavePlanFirst">يرجى حفظ الخطة أولاً</text>
 			  <text name="SavePlanConfirmationMessage">هل أنت متأكد من حفظ هذه الخطة؟ سيتم حفظ جميع الزيارات عبر جميع الأسابيع.</text>
 			  <text name="CannotNavigateBeforePlanStart">لا يمكن التنقل قبل تاريخ بدء الخطة</text>
+			  <text name="CurrentUnplannedCount">العدد الحالي للزيارات غير المخططة</text>
+			  <text name="PleaseEnterAValue">يرجى إدخال قيمة</text>
+			  <text name="ValueMustBePositive">يجب أن تكون القيمة 0 أو أكثر</text>
 			  <text name="NoTeamMembersFound">لم يتم العثور على أعضاء الفريق</text>
 			  <text name="ErrorLoadingTeamMembers">خطأ في تحميل أعضاء الفريق</text>
 			  <text name="BackToPlans">العودة إلى الخطط</text>
+			  <text name="EditPlan">تعديل الخطة</text>
 			  <text name="Execute">تنفيذ</text>
 			  <text name="TeamUser">الفريق/المستخدم</text>
 			  <text name="TypeTaskAndPressEnter">اكتب المهمة واضغط إدخال</text>
@@ -9296,6 +9301,9 @@
 			  <text name="MoveToLostOrDormant">نقل إلى خسارة أو خامل؟</text>
 			  <text name="NoInterestDetected">لم يتم اكتشاف اهتمام (0%). اختر حالة المسار:</text>
 			  <text name="BusinessSectors">القطاعات التجارية</text>
+			  <text name="CouldNotMeetAnyone">لم أتمكن من مقابلة أحد</text>
+			  <text name="EstimatedValue">القيمة التقديرية</text>
+			  <text name="SelectCurrency">اختر العملة</text>
 	          <text name="Objectivetitled">
 		         الهدف بعنوان <b>"{0}"</b> الذي كلفك به "{1}" متأخر الآن بمقدار "{2}" يوم. يرجى ملاحظة أن هذا كان هدف "{3}" بتاريخ استحقاق "{4}". لم يتم إكماله خلال المدة المحددة — يرجى مراجعته وإكماله في أقرب وقت ممكن. يرجى الإبلاغ عن أي مشكلة أو استفسار إلى مُكلِّف الهدف.
 	         </text>
@@ -9447,7 +9455,7 @@
 		<text name="AllAreas">جميع المناطق</text>
 		<text name="ManageAreas">إدارة المناطق</text>
 		<text name="Area">المنطقة</text>
-		<text name="SalesServices">خدمات المبيعات</text>
+		<text name="SalesServices">الخدمات المقدمة / المناقشة</text>
 		<text name="SalesService">خدمة المبيعات</text>
 		<text name="CreateNewSalesService">إنشاء خدمة مبيعات جديدة</text>
 		<text name="EditSalesService">تعديل خدمة المبيعات</text>
@@ -9509,6 +9517,14 @@
 		<text name="Average">متوسط</text>
 		<text name="Poor">ضعيف</text>
 		<text name="NeedsImprovement">يحتاج تحسين</text>
+		<text name="SetReminder">تعيين تذكير</text>
+		<text name="NextMeeting">الاجتماع القادم</text>
+		<text name="CallBack">معاودة الاتصال</text>
+		<text name="Proposal">عرض</text>
+		<text name="Recurrence">التكرار</text>
+		<text name="OneTime">مرة واحدة</text>
+		<text name="Recurring">متكرر</text>
+		<text name="RouteSummary">ملخص المسار</text>
 		<text name="SelectManager">اختر المدير</text>
 		<text name="AllManagers">جميع المديرين</text>
 		<text name="LastModifiedDate">تاريخ آخر تعديل</text>

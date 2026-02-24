@@ -1,0 +1,114 @@
+@using System.Globalization
+@using GRC.Web.Areas.App.Models.Common.Modals
+@using GRC.Web.Areas.App.Models.SalesReminders
+@model CreateOrEditSalesReminderModalViewModel
+
+@await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? L("EditSalesReminder") : L("SetReminder")))
+
+@if (!string.IsNullOrEmpty(Model.SalesCompanyName))
+{
+    <div class="px-3 py-2" style="background:#f0ebff; border-bottom:1px solid #e0d6f5; font-size:13px; color:#333;">
+        <i class="fas fa-building mr-1" style="color:#341F97;"></i>
+        <span style="font-weight:600;">@Model.SalesCompanyName</span>
+    </div>
+}
+
+<div class="modal-body">
+    <form name="SalesReminderInformationsForm" role="form" novalidate class="form-validation">
+
+        @if (Model.IsEditMode)
+        {
+            <input type="hidden" name="id" value="@Model.SalesReminder.Id" />
+        }
+
+        <input type="hidden" name="salesVisitId" value="@Model.SalesReminder.SalesVisitId" />
+        <input type="hidden" name="salesCompanyId" value="@Model.SalesReminder.SalesCompanyId" />
+        <input type="hidden" name="salesWeeklyPlanId" value="@Model.SalesReminder.SalesWeeklyPlanId" />
+        <input type="hidden" name="status" value="@Model.SalesReminder.Status" />
+
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="form-group">
+                    <label for="SalesReminder_ReminderType">
+                        <i class="fas fa-tag mr-1" style="color:#341F97;"></i>@L("ReminderType")
+                    </label>
+                    <select class="form-control" id="SalesReminder_ReminderType" name="reminderType" required>
+                        <option value="1" @(Model.SalesReminder.ReminderType == 1 ? "selected" : "")>@L("FollowUp")</option>
+                        <option value="2" @(Model.SalesReminder.ReminderType == 2 ? "selected" : "")>@L("NextMeeting")</option>
+                        <option value="3" @(Model.SalesReminder.ReminderType == 3 ? "selected" : "")>@L("CallBack")</option>
+                        <option value="4" @(Model.SalesReminder.ReminderType == 4 ? "selected" : "")>@L("Proposal")</option>
+                        <option value="5" @(Model.SalesReminder.ReminderType == 5 ? "selected" : "")>@L("General")</option>
+                    </select>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="form-group">
+                    <label for="SalesReminder_Priority">
+                        <i class="fas fa-bolt mr-1" style="color:#f0ad4e;"></i>@L("Priority")
+                    </label>
+                    <select class="form-control" id="SalesReminder_Priority" name="priority" required>
+                        <option value="1" @(Model.SalesReminder.Priority == 1 ? "selected" : "")>@L("Low")</option>
+                        <option value="2" @(Model.SalesReminder.Priority == 2 ? "selected" : "")>@L("Medium")</option>
+                        <option value="3" @(Model.SalesReminder.Priority == 3 ? "selected" : "")>@L("High")</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="form-group">
+                    <label for="SalesReminder_ReminderDate">
+                        <i class="fas fa-calendar-alt mr-1" style="color:#28a745;"></i>@L("ReminderDate") <span class="text-danger">*</span>
+                    </label>
+                    <input class="form-control date-picker" id="SalesReminder_ReminderDate" type="text" name="reminderDate" value="@Model.SalesReminder.ReminderDate" required />
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="form-group">
+                    <label for="SalesReminder_RecurrenceType">
+                        <i class="fas fa-redo mr-1" style="color:#6f42c1;"></i>@L("Recurrence")
+                    </label>
+                    <select class="form-control" id="SalesReminder_RecurrenceType" name="recurrenceType">
+                        <option value="" @(Model.SalesReminder.RecurrenceType == null ? "selected" : "")>@L("OneTime")</option>
+                        <option value="1" @(Model.SalesReminder.RecurrenceType == 1 ? "selected" : "")>@L("Daily")</option>
+                        <option value="2" @(Model.SalesReminder.RecurrenceType == 2 ? "selected" : "")>@L("Weekly")</option>
+                        <option value="3" @(Model.SalesReminder.RecurrenceType == 3 ? "selected" : "")>@L("Monthly")</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="row" id="recurrenceEndRow" style="display:none;">
+            <div class="col-lg-6">
+                <div class="form-group">
+                    <label for="SalesReminder_RecurrenceEndDate">
+                        <i class="fas fa-calendar-times mr-1" style="color:#dc3545;"></i>@L("RecurrenceEndDate")
+                    </label>
+                    <input class="form-control date-picker" id="SalesReminder_RecurrenceEndDate" type="text" name="recurrenceEndDate" value="@Model.SalesReminder.RecurrenceEndDate" />
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="SalesReminder_Message">
+                <i class="fas fa-comment-alt mr-1" style="color:#17a2b8;"></i>@L("Message")
+            </label>
+            <textarea class="form-control" id="SalesReminder_Message" name="message" rows="3" placeholder="@L("EnterReminderMessage")">@Model.SalesReminder.Message</textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="SalesReminder_Email">
+                <i class="fas fa-envelope mr-1" style="color:#6c757d;"></i>@L("ExternalEmail")
+                <small class="text-muted">(@L("Optional"))</small>
+            </label>
+            <input class="form-control" id="SalesReminder_Email" value="@Model.SalesReminder.Email" type="email" name="email" placeholder="@L("EnterEmailForExternalRecipient")" />
+        </div>
+
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">@L("Cancel")</button>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-bell mr-1"></i>@L("Save")</button>
+        </div>
+
+    </form>
+</div>

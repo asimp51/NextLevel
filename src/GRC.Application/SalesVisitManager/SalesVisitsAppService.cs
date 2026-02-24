@@ -1,4 +1,7 @@
 ﻿using GRC.Authorization.Users;
+using GRC.Common;
+using GRC.Inpection;
+using GRC.Inpection.Dtos;
 using GRC.SalesVisitManager;
 
 using System;
@@ -35,8 +38,10 @@ namespace GRC.SalesVisitManager
         private readonly IRepository<SalesTeam> _salesTeamRepository;
         private readonly IRepository<SalesTeamMember> _salesTeamMemberRepository;
         private readonly IRepository<SalesCompanyType> _salesCompanyTypeRepository;
+        private readonly IRepository<Currency> _currencyRepository;
+        private readonly IRepository<ApplicationReminder> _reminderRepository;
         private readonly ISalesDataExcelExporter _salesDataExcelExporter;
-        public SalesVisitsAppService(IRepository<SalesVisit> salesVisitRepository, IRepository<User, long> lookup_userRepository, IRepository<SalesCompany, int> lookup_salesCompanyRepository, IRepository<SalesArea> salesAreaRepository, IRepository<SalesService> salesServiceRepository, IRepository<SalesVisitService> salesVisitServiceRepository, IRepository<SalesWeeklyPlanItem> salesWeeklyPlanItemRepository, IRepository<SalesTeam> salesTeamRepository, IRepository<SalesTeamMember> salesTeamMemberRepository, IRepository<SalesCompanyType> salesCompanyTypeRepository, ISalesDataExcelExporter salesDataExcelExporter)
+        public SalesVisitsAppService(IRepository<SalesVisit> salesVisitRepository, IRepository<User, long> lookup_userRepository, IRepository<SalesCompany, int> lookup_salesCompanyRepository, IRepository<SalesArea> salesAreaRepository, IRepository<SalesService> salesServiceRepository, IRepository<SalesVisitService> salesVisitServiceRepository, IRepository<SalesWeeklyPlanItem> salesWeeklyPlanItemRepository, IRepository<SalesTeam> salesTeamRepository, IRepository<SalesTeamMember> salesTeamMemberRepository, IRepository<SalesCompanyType> salesCompanyTypeRepository, IRepository<Currency> currencyRepository, IRepository<ApplicationReminder> reminderRepository, ISalesDataExcelExporter salesDataExcelExporter)
         {
             _salesVisitRepository = salesVisitRepository;
             _lookup_userRepository = lookup_userRepository;
@@ -48,6 +53,8 @@ namespace GRC.SalesVisitManager
             _salesTeamRepository = salesTeamRepository;
             _salesTeamMemberRepository = salesTeamMemberRepository;
             _salesCompanyTypeRepository = salesCompanyTypeRepository;
+            _currencyRepository = currencyRepository;
+            _reminderRepository = reminderRepository;
             _salesDataExcelExporter = salesDataExcelExporter;
         }
 
@@ -132,19 +139,54 @@ namespace GRC.SalesVisitManager
                                   o.ParentId,
                                   o.SalesCompanyId,
                                   o.UserId,
-                                  UserName = s1 == null || s1.Name == null ? "" : s1.Name.ToString(),
+                                  UserName = s1 == null || s1.Name == null ? "" : (s1.Name + " " + (s1.Surname ?? "")).Trim(),
                                   SalesCompanyName = s2 == null || s2.Name == null ? "" : s2.Name.ToString(),
                                   ChildCount = allVisits.Count(c => c.ParentId == o.Id),
-                                  CompanyPipelineStatus = s2 == null ? (int?)null : s2.PipelineStatus
+                                  CompanyPipelineStatus = s2 == null ? (int?)null : s2.PipelineStatus,
+                                  InterestLevel = s2 == null ? (int?)null : s2.InterestLevel,
+                                  LastVisitDate = s2 == null ? (DateTime?)null : s2.LastVisitDate
                               };
 
             var totalCount = await filteredSalesVisits.CountAsync();
 
             var dbList = await salesVisits.ToListAsync();
+
+            // Batch load reminder counts for all visit IDs
+            var visitIds = dbList.Select(v => v.Id).ToList();
+            var reminderCounts = await _reminderRepository.GetAll()
+                .Where(r => r.ModuleId == 16 && r.RecordId.HasValue && visitIds.Contains(r.RecordId.Value))
+                .GroupBy(r => r.RecordId.Value)
+                .Select(g => new { VisitId = g.Key, Count = g.Count() })
+                .ToDictionaryAsync(x => x.VisitId, x => x.Count);
+
             var results = new List<GetSalesVisitForViewDto>();
 
             foreach (var o in dbList)
             {
+                // Count open tasks from ActionsJson
+                int openTaskCount = 0;
+                if (!string.IsNullOrEmpty(o.Notes))
+                {
+                    // Notes is now plain text, tasks are in ActionsJson — handled below
+                }
+                // Parse ActionsJson for open task count
+                var actionsJson = await _salesVisitRepository.GetAll()
+                    .Where(v => v.Id == o.Id)
+                    .Select(v => v.ActionsJson)
+                    .FirstOrDefaultAsync();
+                if (!string.IsNullOrEmpty(actionsJson))
+                {
+                    try
+                    {
+                        var actions = JsonConvert.DeserializeObject<System.Collections.Generic.List<dynamic>>(actionsJson);
+                        if (actions != null)
+                        {
+                            openTaskCount = actions.Count(a => (int?)a.type == 1 && ((bool?)a.isCompleted != true));
+                        }
+                    }
+                    catch { }
+                }
+
                 var res = new GetSalesVisitForViewDto()
                 {
                     SalesVisit = new SalesVisitDto
@@ -162,7 +204,11 @@ namespace GRC.SalesVisitManager
                     UserName = o.UserName,
                     SalesCompanyName = o.SalesCompanyName,
                     ChildCount = o.ChildCount,
-                    CompanyPipelineStatus = o.CompanyPipelineStatus
+                    CompanyPipelineStatus = o.CompanyPipelineStatus,
+                    InterestLevel = o.InterestLevel,
+                    LastVisitDate = o.LastVisitDate,
+                    OpenTaskCount = openTaskCount,
+                    ReminderCount = reminderCounts.ContainsKey(o.Id) ? reminderCounts[o.Id] : 0
                 };
 
                 results.Add(res);
@@ -609,6 +655,24 @@ namespace GRC.SalesVisitManager
             };
 
             return _salesDataExcelExporter.ExportAll(data);
+        }
+
+        public async Task<List<CurrencyDto>> GetAllCurrenciesForDropdown()
+        {
+            using (CurrentUnitOfWork.DisableFilter(Abp.Domain.Uow.AbpDataFilters.MayHaveTenant))
+            {
+                return await _currencyRepository.GetAll()
+                    .Select(c => new CurrencyDto
+                    {
+                        Id = c.Id,
+                        Country = c.Country,
+                        CurrencyName = c.CurrencyName,
+                        Code = c.Code,
+                        Symbol = c.Symbol
+                    })
+                    .OrderBy(c => c.Code)
+                    .ToListAsync();
+            }
         }
 
         //public async Task<SalesVisitDto> GetSalesVisit(int id)

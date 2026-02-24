@@ -845,7 +845,7 @@
             getInspections();
             if (data && data.inspectionId) {
                 // Redirect to checklist execution page
-                window.location.href = abp.appPath + 'App/Inspections/ExecuteChecklist?inspectionId=' + data.inspectionId;
+                window.location.href = abp.appPath + 'App/Inspections/ExecuteVisualChecklist?inspectionId=' + data.inspectionId;
             }
         });
 

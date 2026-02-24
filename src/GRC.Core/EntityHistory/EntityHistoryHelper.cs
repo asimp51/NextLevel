@@ -22,7 +22,6 @@ using GRC.CAR;
 using GRC.Inspection;
 using GRC.Inpection;
 
-
 namespace GRC.EntityHistory
 {
     public static class EntityHistoryHelper
@@ -31,6 +30,7 @@ namespace GRC.EntityHistory
 
         public static readonly Type[] HostSideTrackedTypes =
         {
+            typeof(SalesReminder),
             typeof(GRC.Inpection.Inspection),
             typeof(InspectionLocation),
             typeof(InpectionType),
@@ -94,6 +94,7 @@ namespace GRC.EntityHistory
 
         public static readonly Type[] TenantSideTrackedTypes =
         {
+            typeof(SalesReminder),
             typeof(GRC.Inpection.Inspection),
             typeof(InspectionLocation),
             typeof(InpectionType),

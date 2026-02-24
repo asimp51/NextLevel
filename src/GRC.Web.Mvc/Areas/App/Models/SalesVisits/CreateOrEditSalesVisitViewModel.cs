@@ -1,7 +1,7 @@
 ﻿using Abp.Application.Services.Dto;
 using Abp.Extensions;
+using GRC.Inpection.Dtos;
 using GRC.SalesVisitManager.Dtos;
-using System.Collections.Generic;
 using System.Collections.Generic;
 
 namespace GRC.Web.Areas.App.Models.SalesVisits
@@ -25,5 +25,6 @@ namespace GRC.Web.Areas.App.Models.SalesVisits
         public string SelectedServiceIdsJson { get; set; }
         public int? SelectedSalesAreaId { get; set; }
         public int? CurrentCompanyPipelineStatus { get; set; }
+        public List<CurrencyDto> Currencies { get; set; }
     }
 }

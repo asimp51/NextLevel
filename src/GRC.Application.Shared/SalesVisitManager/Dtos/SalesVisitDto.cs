@@ -21,5 +21,11 @@ namespace GRC.SalesVisitManager.Dtos
 
         public string ActionsJson { get; set; }
 
+        public bool CouldNotMeet { get; set; }
+
+        public decimal? EstimatedValue { get; set; }
+
+        public int? Currency { get; set; }
+
     }
 }
