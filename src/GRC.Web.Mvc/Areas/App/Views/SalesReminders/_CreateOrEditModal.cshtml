@@ -1,7 +1,31 @@
 @using System.Globalization
 @using GRC.Web.Areas.App.Models.Common.Modals
 @using GRC.Web.Areas.App.Models.SalesReminders
+@using Microsoft.AspNetCore.Mvc.Rendering
 @model CreateOrEditSalesReminderModalViewModel
+
+@{
+    var reminderTypeList = new SelectList(new[] {
+        new { Value = "1", Text = L("FollowUp") },
+        new { Value = "2", Text = L("NextMeeting") },
+        new { Value = "3", Text = L("CallBack") },
+        new { Value = "4", Text = L("Proposal") },
+        new { Value = "5", Text = L("General") }
+    }, "Value", "Text", Model.SalesReminder.ReminderType.ToString());
+
+    var priorityList = new SelectList(new[] {
+        new { Value = "1", Text = L("Low") },
+        new { Value = "2", Text = L("Medium") },
+        new { Value = "3", Text = L("High") }
+    }, "Value", "Text", Model.SalesReminder.Priority.ToString());
+
+    var recurrenceList = new SelectList(new[] {
+        new { Value = "", Text = L("OneTime") },
+        new { Value = "1", Text = L("Daily") },
+        new { Value = "2", Text = L("Weekly") },
+        new { Value = "3", Text = L("Monthly") }
+    }, "Value", "Text", Model.SalesReminder.RecurrenceType?.ToString() ?? "");
+}
 
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? L("EditSalesReminder") : L("SetReminder")))
 
@@ -32,13 +56,7 @@
                     <label for="SalesReminder_ReminderType">
                         <i class="fas fa-tag mr-1" style="color:#341F97;"></i>@L("ReminderType")
                     </label>
-                    <select class="form-control" id="SalesReminder_ReminderType" name="reminderType" required>
-                        <option value="1" @(Model.SalesReminder.ReminderType == 1 ? "selected" : "")>@L("FollowUp")</option>
-                        <option value="2" @(Model.SalesReminder.ReminderType == 2 ? "selected" : "")>@L("NextMeeting")</option>
-                        <option value="3" @(Model.SalesReminder.ReminderType == 3 ? "selected" : "")>@L("CallBack")</option>
-                        <option value="4" @(Model.SalesReminder.ReminderType == 4 ? "selected" : "")>@L("Proposal")</option>
-                        <option value="5" @(Model.SalesReminder.ReminderType == 5 ? "selected" : "")>@L("General")</option>
-                    </select>
+                    @Html.DropDownList("reminderType", reminderTypeList, new { @class = "form-control", id = "SalesReminder_ReminderType", required = "required" })
                 </div>
             </div>
             <div class="col-lg-6">
@@ -46,11 +64,7 @@
                     <label for="SalesReminder_Priority">
                         <i class="fas fa-bolt mr-1" style="color:#f0ad4e;"></i>@L("Priority")
                     </label>
-                    <select class="form-control" id="SalesReminder_Priority" name="priority" required>
-                        <option value="1" @(Model.SalesReminder.Priority == 1 ? "selected" : "")>@L("Low")</option>
-                        <option value="2" @(Model.SalesReminder.Priority == 2 ? "selected" : "")>@L("Medium")</option>
-                        <option value="3" @(Model.SalesReminder.Priority == 3 ? "selected" : "")>@L("High")</option>
-                    </select>
+                    @Html.DropDownList("priority", priorityList, new { @class = "form-control", id = "SalesReminder_Priority", required = "required" })
                 </div>
             </div>
         </div>
@@ -69,12 +83,7 @@
                     <label for="SalesReminder_RecurrenceType">
                         <i class="fas fa-redo mr-1" style="color:#6f42c1;"></i>@L("Recurrence")
                     </label>
-                    <select class="form-control" id="SalesReminder_RecurrenceType" name="recurrenceType">
-                        <option value="" @(Model.SalesReminder.RecurrenceType == null ? "selected" : "")>@L("OneTime")</option>
-                        <option value="1" @(Model.SalesReminder.RecurrenceType == 1 ? "selected" : "")>@L("Daily")</option>
-                        <option value="2" @(Model.SalesReminder.RecurrenceType == 2 ? "selected" : "")>@L("Weekly")</option>
-                        <option value="3" @(Model.SalesReminder.RecurrenceType == 3 ? "selected" : "")>@L("Monthly")</option>
-                    </select>
+                    @Html.DropDownList("recurrenceType", recurrenceList, new { @class = "form-control", id = "SalesReminder_RecurrenceType" })
                 </div>
             </div>
         </div>
