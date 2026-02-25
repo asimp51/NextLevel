@@ -10577,6 +10577,32 @@
 		<text name="NewLeads">عملاء جدد</text>
 		<text name="Alerts">التنبيهات</text>
 
+		<!-- Sales Landing Page -->
+		<text name="VisitLog">سجل الزيارات</text>
+		<text name="RoutesAndGoals">المسارات والأهداف</text>
+		<text name="VisitExecution">تنفيذ الزيارات</text>
+		<text name="ChecklistsAndLiveTracking">قوائم المراجعة والتتبع المباشر</text>
+		<text name="AnalyticsAndKPIs">التحليلات ومؤشرات الأداء</text>
+		<text name="RealTimeSalesPerformance">أداء المبيعات في الوقت الفعلي</text>
+		<text name="TeamLeadView">عرض قائد الفريق</text>
+		<text name="ApprovalsCoaching">الموافقات والتدريب</text>
+		<text name="OrgAndDirectory">المنظمة والدليل</text>
+		<text name="Preferences">التفضيلات</text>
+		<text name="NoticesBoard">لوحة الإعلانات</text>
+		<text name="FollowUpActionsToday">إجراءات المتابعة - اليوم</text>
+		<text name="AddQuickFollowUp">إضافة متابعة سريعة</text>
+		<text name="DailyStats">إحصائيات اليوم</text>
+		<text name="VisitsDone">زيارات مكتملة</text>
+		<text name="VisitsLeft">متبقية</text>
+		<text name="LastSync">آخر تحديث</text>
+		<text name="NoRecentVisits">لا توجد زيارات حديثة</text>
+		<text name="NoFollowUpsToday">لا توجد متابعات معلقة</text>
+		<text name="ReminderCompleted">تم إكمال التذكير</text>
+		<text name="Plan">خطة</text>
+		<text name="Explore">استكشاف</text>
+		<text name="Manage">إدارة</text>
+		<text name="Pipeline">خط الأنابيب</text>
+
 		<text name="ClosingDate">تاريخ الإغلاق</text>
 		<text name="MOCClosingDate">تاريخ إغلاق MOC</text>
 		<text name="MOCTasksSummary">ملخص مهام MOC</text>

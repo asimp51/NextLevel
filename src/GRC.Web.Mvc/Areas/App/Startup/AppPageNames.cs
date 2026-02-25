@@ -18,6 +18,7 @@
 
             public const string BCRevoveryStrategies = "BCM.BCRevoveryStrategies";
 
+            public const string SalesLandingPage = "SalesVisitManager.LandingPage";
             public const string SalesVisitManager = "Sales Visit Manager";
             public const string SalesVisitManagerDashboard = "SalesVisitManager.Dashboard";
             public const string SalesVisitManagerManagerDashboard = "SalesVisitManager.ManagerDashboard";

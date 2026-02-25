@@ -1,0 +1,168 @@
+@using GRC.Web.Areas.App.Startup
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.SalesLandingPage;
+}
+@section Styles
+{
+    <link rel="stylesheet" href="~/view-resources/Areas/App/Views/SalesVisits/SalesLandingPage.css" />
+}
+@section Scripts
+{
+    <script abp-src="/view-resources/Areas/App/Views/SalesVisits/SalesLandingPage.js" asp-append-version="true"></script>
+}
+
+<div class="kt-content kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
+    <div class="landing-container">
+
+        <!-- ═══════════════════════════════════════════ -->
+        <!-- HEADER ROW                                  -->
+        <!-- ═══════════════════════════════════════════ -->
+        <div class="header-row">
+            <div class="app-title">
+                <i class="fas fa-people-arrows"></i>
+                <h1>@L("SalesVisitManager")</h1>
+            </div>
+            <div class="user-badge">
+                <i class="fas fa-bell" id="reminderBellIcon"></i>
+                <span id="currentUserName"></span>
+                <i class="fas fa-chevron-down" style="font-size:0.7rem;color:#8a9fb0;"></i>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════ -->
+        <!-- MAIN GRID: Left Modules + Right Notice Board -->
+        <!-- ═══════════════════════════════════════════ -->
+        <div class="dashboard-grid">
+
+            <!-- ── LEFT SIDE ── -->
+            <div class="left-modules">
+
+                <!-- ROW 1: Planning Hub / Execution Hub / Visit Log -->
+                <div class="cards-row">
+                    <!-- Planning Hub -->
+                    <a class="card-3" href="javascript:;" data-url="App/SalesWeeklyPlans">
+                        <div class="card-icon"><i class="fas fa-calendar-check"></i></div>
+                        <div class="card-title">@L("PlanningHub")</div>
+                        <div class="card-badge">@L("RoutesAndGoals")</div>
+                        <div class="chip-meta" id="chipPlanningHub">
+                            <i class="far fa-calendar-alt mr-1"></i><span id="planningHubChip">@L("ThisWeek")</span>
+                        </div>
+                        <div class="card-action">@L("Plan") <i class="fas fa-arrow-right"></i></div>
+                    </a>
+
+                    <!-- Execution Hub -->
+                    <a class="card-3" href="javascript:;" data-url="App/SalesWeeklyPlans/ExecutionHub">
+                        <div class="card-icon"><i class="fas fa-bullseye"></i></div>
+                        <div class="card-title">@L("ExecutionHub")</div>
+                        <div class="card-badge">@L("VisitExecution")</div>
+                        <div class="card-desc">@L("ChecklistsAndLiveTracking")</div>
+                        <div class="card-action">@L("Start") <i class="fas fa-arrow-right"></i></div>
+                    </a>
+
+                    <!-- Visit Log (was "Home" pointing to Index) -->
+                    <a class="card-3" href="javascript:;" data-url="App/SalesVisits">
+                        <div class="card-icon"><i class="fas fa-list-alt"></i></div>
+                        <div class="card-title">@L("VisitLog")</div>
+                        <div class="card-badge">@L("AllVisits")</div>
+                        <div class="chip-meta" id="chipVisitLog">
+                            <i class="fas fa-check-circle mr-1"></i><span id="visitLogChip">—</span>
+                        </div>
+                        <div class="card-action">@L("View") <i class="fas fa-arrow-right"></i></div>
+                    </a>
+                </div>
+
+                <!-- ROW 2: Dashboard / Manager Dashboard / Company Hub -->
+                <div class="cards-row">
+                    <!-- Dashboard -->
+                    <a class="card-3" href="javascript:;" data-url="App/SalesVisits/SalesDashboard">
+                        <div class="card-icon"><i class="fas fa-chart-pie"></i></div>
+                        <div class="card-title">@L("Dashboard")</div>
+                        <div class="card-badge">@L("AnalyticsAndKPIs")</div>
+                        <div class="card-desc">@L("RealTimeSalesPerformance")</div>
+                        <div class="card-action">@L("Explore") <i class="fas fa-arrow-right"></i></div>
+                    </a>
+
+                    <!-- Manager Dashboard -->
+                    <a class="card-3" href="javascript:;" data-url="App/SalesVisits/ManagerDashboard">
+                        <div class="card-icon"><i class="fas fa-user-tie"></i></div>
+                        <div class="card-title">@L("ManagerDashboard")</div>
+                        <div class="card-badge">@L("TeamLeadView")</div>
+                        <div class="card-desc">@L("ApprovalsCoaching")</div>
+                        <div class="card-action">@L("Manage") <i class="fas fa-arrow-right"></i></div>
+                    </a>
+
+                    <!-- Company Hub -->
+                    <a class="card-3" href="javascript:;" data-url="App/SalesCompanies">
+                        <div class="card-icon"><i class="fas fa-building"></i></div>
+                        <div class="card-title">@L("CompanyHub")</div>
+                        <div class="card-badge">@L("OrgAndDirectory")</div>
+                        <div class="chip-meta" id="chipCompanyHub">
+                            <i class="fas fa-building mr-1"></i><span id="companyHubChip">—</span>
+                        </div>
+                        <div class="card-action">@L("Open") <i class="fas fa-arrow-right"></i></div>
+                    </a>
+                </div>
+
+                <!-- BOTTOM HUB PILLS -->
+                <div class="bottom-hub-row">
+                    <a class="hub-pill" href="javascript:;" data-url="App/SalesTeams">
+                        <i class="fas fa-users"></i> @L("TeamHub")
+                        <span class="small-chip" id="teamHubChip">@L("Collaboration")</span>
+                    </a>
+                    <a class="hub-pill" href="javascript:;" data-url="App/SalesVisits/Setup">
+                        <i class="fas fa-sliders-h"></i> @L("Setup")
+                        <span class="small-chip">@L("Preferences")</span>
+                    </a>
+                    <a class="hub-pill" href="javascript:;" data-url="App/SalesReminders">
+                        <i class="fas fa-bell"></i> @L("Reminders")
+                        <span class="small-chip" id="remindersChip">—</span>
+                    </a>
+                </div>
+
+                <hr class="landing-divider" />
+                <div class="footer-stats">
+                    <span><i class="far fa-clock" style="color:var(--lp-primary);"></i> <span id="lastSyncLabel">@L("LastSync"): —</span></span>
+                    <span><i class="fas fa-chart-bar" style="color:var(--lp-primary);"></i> <span id="pipelineLabel">—</span></span>
+                </div>
+            </div>
+
+            <!-- ── RIGHT SIDE: NOTICE BOARD ── -->
+            <div class="notice-board">
+                <div class="board-header">
+                    <i class="fas fa-bullhorn"></i>
+                    <h2>@L("NoticesBoard")</h2>
+                </div>
+
+                <!-- Recent Activity (dynamic from recentVisits) -->
+                <div id="noticeItemsContainer">
+                    <div class="text-center py-3 text-muted" id="noticesLoading">
+                        <i class="fas fa-spinner fa-spin mr-1"></i> @L("Loading")...
+                    </div>
+                </div>
+
+                <!-- Follow-up Actions (dynamic from reminders) -->
+                <div class="followup-panel">
+                    <div class="followup-header">
+                        <i class="fas fa-list-check"></i>
+                        <span style="font-weight:700;font-size:1.1rem;">@L("FollowUpActionsToday")</span>
+                    </div>
+                    <div id="followupContainer">
+                        <div class="text-center py-2 text-muted" style="font-size:0.85rem;">
+                            <i class="fas fa-spinner fa-spin mr-1"></i> @L("Loading")...
+                        </div>
+                    </div>
+                    <div class="quick-add" id="quickAddFollowup">
+                        <i class="fas fa-pen"></i> <span>@L("AddQuickFollowUp")...</span>
+                    </div>
+                </div>
+
+                <!-- Daily Stats -->
+                <div class="daily-stat">
+                    <i class="fas fa-sun" style="color:#f4b740;"></i>
+                    <span style="font-weight:600;" id="dailyStatsLabel">@L("DailyStats"): —</span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

@@ -484,22 +484,16 @@ namespace GRC.Web.Areas.App.Startup
                           .AddItem(new MenuItemDefinition(AppPageNames.Common.BusinessImpactSetup, L("Setup"), url: "App/BusinessImpacts/Setup", icon: "fa fa-wrench")))
 
                                        //    SALES VISIT MANAGER
-                                       .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesVisitManager, L("SalesVisitManager"), icon: "fas fa-handshake", featureDependency: new SimpleFeatureDependency(AppFeatures.SalesVisitManager))
-                                           .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesVisits, L("Home"), url: "App/SalesVisits", icon: "fas fa-home"))
-
-                                           .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesVisitManagerDashboard, L("Dashboard"), url: "App/SalesVisits/SalesDashboard", icon: "fas fa-tachometer-alt"))
-
-                                           .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesVisitManagerManagerDashboard, L("ManagerDashboard"), url: "App/SalesVisits/ManagerDashboard", icon: "fas fa-users-cog"))
-
-                                           .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesWeeklyPlans, L("PlanningHub"), url: "App/SalesWeeklyPlans", icon: "fas fa-calendar-week"))
-
-                                           .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesExecutionHub, L("ExecutionHub"), url: "App/SalesWeeklyPlans/ExecutionHub", icon: "fas fa-clipboard-check"))
-
-                                           .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesTeams, L("TeamHub"), url: "App/SalesTeams", icon: "fas fa-users"))
-
-                                           .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesCompanies, L("CompanyHub"), url: "App/SalesCompanies", icon: "fas fa-building"))
-
-                                           .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesVisitManagerSetup, L("Setup"), url: "App/SalesVisits/Setup", icon: "fa fa-wrench"))
+                                       .AddItem(new MenuItemDefinition(AppPageNames.Common.SalesVisitManager, L("SalesVisitManager"), url: "App/SalesVisits/SalesLandingPage", icon: "fas fa-handshake", featureDependency: new SimpleFeatureDependency(AppFeatures.SalesVisitManager))
+                                           //.AddItem(new MenuItemDefinition(AppPageNames.Common.SalesLandingPage, L("Home"), url: "App/SalesVisits/SalesLandingPage", icon: "fas fa-home"))
+                                           //.AddItem(new MenuItemDefinition(AppPageNames.Common.SalesVisits, L("VisitLog"), url: "App/SalesVisits", icon: "fas fa-list-alt"))
+                                           //.AddItem(new MenuItemDefinition(AppPageNames.Common.SalesVisitManagerDashboard, L("Dashboard"), url: "App/SalesVisits/SalesDashboard", icon: "fas fa-tachometer-alt"))
+                                           //.AddItem(new MenuItemDefinition(AppPageNames.Common.SalesVisitManagerManagerDashboard, L("ManagerDashboard"), url: "App/SalesVisits/ManagerDashboard", icon: "fas fa-users-cog"))
+                                           //.AddItem(new MenuItemDefinition(AppPageNames.Common.SalesWeeklyPlans, L("PlanningHub"), url: "App/SalesWeeklyPlans", icon: "fas fa-calendar-week"))
+                                           //.AddItem(new MenuItemDefinition(AppPageNames.Common.SalesExecutionHub, L("ExecutionHub"), url: "App/SalesWeeklyPlans/ExecutionHub", icon: "fas fa-clipboard-check"))
+                                           //.AddItem(new MenuItemDefinition(AppPageNames.Common.SalesTeams, L("TeamHub"), url: "App/SalesTeams", icon: "fas fa-users"))
+                                           //.AddItem(new MenuItemDefinition(AppPageNames.Common.SalesCompanies, L("CompanyHub"), url: "App/SalesCompanies", icon: "fas fa-building"))
+                                           //.AddItem(new MenuItemDefinition(AppPageNames.Common.SalesVisitManagerSetup, L("Setup"), url: "App/SalesVisits/Setup", icon: "fa fa-wrench"))
                                        )
                                        //    .AddItem(new MenuItemDefinition(AppPageNames.Common.AnalyticsTwelves, L("Dashboard"), url: "App/AnalyticsTwelves", icon: "fas fa-analytics", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_AnalyticsTwelves))))
                                        //      .AddItem(new MenuItemDefinition(AppPageNames.Common.AnayticsSetup, L("Setup"), url: "App/AnalyticsTwelves/Setup", icon: "fa fa-wrench")))

@@ -6987,6 +6987,32 @@
 	  <text name="NewLeads">New Leads</text>
 	  <text name="Alerts">Alerts</text>
 
+	  <!-- Sales Landing Page -->
+	  <text name="VisitLog">Visit Log</text>
+	  <text name="RoutesAndGoals">Routes &amp; Goals</text>
+	  <text name="VisitExecution">Visit Execution</text>
+	  <text name="ChecklistsAndLiveTracking">Checklists &amp; live tracking</text>
+	  <text name="AnalyticsAndKPIs">Analytics &amp; KPIs</text>
+	  <text name="RealTimeSalesPerformance">Real-time sales performance</text>
+	  <text name="TeamLeadView">Team Lead View</text>
+	  <text name="ApprovalsCoaching">Approvals, coaching</text>
+	  <text name="OrgAndDirectory">Org &amp; Directory</text>
+	  <text name="Preferences">Preferences</text>
+	  <text name="NoticesBoard">Notices Board</text>
+	  <text name="FollowUpActionsToday">Follow-up actions - today</text>
+	  <text name="AddQuickFollowUp">Add quick follow-up</text>
+	  <text name="DailyStats">Daily stats</text>
+	  <text name="VisitsDone">visits done</text>
+	  <text name="VisitsLeft">left</text>
+	  <text name="LastSync">Last sync</text>
+	  <text name="NoRecentVisits">No recent visits</text>
+	  <text name="NoFollowUpsToday">All caught up! No follow-ups pending</text>
+	  <text name="ReminderCompleted">Reminder completed</text>
+	  <text name="Plan">Plan</text>
+	  <text name="Explore">Explore</text>
+	  <text name="Manage">Manage</text>
+	  <text name="Pipeline">Pipeline</text>
+
 	  <text name="ClosingDate">Closing Date</text>
 	  <text name="MOCClosingDate">MOC Closing Date</text>
 	  <text name="MOCTasksSummary">MOC Tasks Summary</text>

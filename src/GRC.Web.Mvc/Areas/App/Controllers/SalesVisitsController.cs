@@ -145,6 +145,11 @@ namespace GRC.Web.Areas.App.Controllers
             return View();
         }
 
+        public ActionResult SalesLandingPage()
+        {
+            return View();
+        }
+
     }
     
 }

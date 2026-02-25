@@ -358,8 +358,9 @@
                           (!_isViewMode ? '<button class="btn btn-sm btn-outline-warning set-reminder-btn ml-2" data-visit-id="' + (item.salesVisitId || 0) + '" data-company-id="' + companyId + '" title="' + app.localize('SetReminder') + '"><i class="fas fa-bell"></i></button>' : '') + ' '
                         : (_isViewMode
                             ? '<span class="badge1 badge-warning"><i class="fa fa-clock mr-1"></i>' + app.localize('Pending') + '</span> '
-                            : '<button class="btn btn-sm ' + (isUnplanned ? 'btn-warning' : 'btn-primary') + ' log-visit-btn mr-2" data-company-id="' + companyId + '" data-date="' + dateStr + '" data-item-id="' + itemId + '">' +
-                              '<i class="fa fa-pen mr-1"></i>' + app.localize('LogVisit') + '</button> ')) +
+                            : '<button class="btn btn-sm ' + (isUnplanned ? 'btn-warning' : 'btn-primary') + ' log-visit-btn mr-2" data-company-id="' + companyId + '" data-date="' + dateStr + '" data-item-id="' + itemId + '"' + (isUnplanned ? ' data-is-unplanned="true"' : '') + '>' +
+                              '<i class="fa fa-pen mr-1"></i>' + app.localize('LogVisit') + '</button>' +
+                              '<button class="btn btn-sm btn-outline-warning set-reminder-btn ml-1" data-visit-id="' + (item.salesVisitId || 0) + '" data-company-id="' + companyId + '" title="' + app.localize('SetReminder') + '"><i class="fas fa-bell"></i></button> ')) +
                     '<button class="btn btn-sm btn-outline-primary edit-visit-btn ml-1" data-company-id="' + companyId + '" data-date="' + dateStr + '" data-item-id="' + itemId + '" style="display:none;">' +
                     '<i class="fa fa-pen mr-1"></i>' + app.localize('Edit') + '</button>' +
                     '<button class="btn btn-sm btn-outline-secondary optimize-visit-btn ml-1" data-date="' + dateStr + '" title="' + app.localize('OptimizeRoute') + '" style="display:none;">' +
@@ -409,9 +410,14 @@
             var companyId = $(this).data('company-id');
             var visitDate = $(this).data('date');
             var itemId = $(this).data('item-id');
+            var isUnplanned = $(this).data('is-unplanned') === true || $(this).data('is-unplanned') === 'true';
             _pendingPlanItemId = itemId;
             _pendingVisitCard = null;
-            _createOrEditVisitModal.open({ salesCompanyId: companyId, visitDate: visitDate });
+            if (isUnplanned) {
+                _createOrEditVisitModal.open({ visitDate: visitDate, isUnplanned: true });
+            } else {
+                _createOrEditVisitModal.open({ salesCompanyId: companyId, visitDate: visitDate });
+            }
         });
 
         // ══════════════════════════════════════════

@@ -230,59 +230,6 @@
             }
         }
 
-        // ── SalesReminder Modal ──
-        var _reminderModal = new app.ModalManager({
-            viewUrl: abp.appPath + 'App/SalesReminders/CreateOrEditModal',
-            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/SalesReminders/_CreateOrEditModal.js',
-            modalClass: 'CreateOrEditSalesReminderModal'
-        });
-        var _salesRemindersService = abp.services.app.salesReminders;
-
-        function loadVisitReminders() {
-            var visitId = parseInt($('#SalesVisit_Id').val());
-            if (!visitId) {
-                $('#noRemindersMsg').show();
-                $('#visitRemindersTable').hide();
-                $('#remindersBadge').hide();
-                return;
-            }
-            _salesRemindersService.getAll({
-                salesVisitIdFilter: visitId,
-                maxResultCount: 50,
-                skipCount: 0
-            }).done(function (result) {
-                var $tbody = $('#remindersTableBody');
-                $tbody.empty();
-                if (result.items && result.items.length > 0) {
-                    $('#visitRemindersTable').show();
-                    $('#noRemindersMsg').hide();
-                    $('#remindersBadge').text(result.items.length).show();
-                    $('#remindersCollapseBody').addClass('show');
-                    var priorityMap = { 1: { label: app.localize('Low'), cls: 'badge-secondary' }, 2: { label: app.localize('Medium'), cls: 'badge-info' }, 3: { label: app.localize('High'), cls: 'badge-warning' }, 4: { label: app.localize('Critical'), cls: 'badge-danger' } };
-                    var statusMap = { 0: { label: app.localize('Pending'), cls: 'badge-warning' }, 1: { label: app.localize('Completed'), cls: 'badge-success' }, 2: { label: app.localize('Dismissed'), cls: 'badge-secondary' } };
-                    $.each(result.items, function (i, item) {
-                        var r = item.salesReminder;
-                        var p = priorityMap[r.priority] || { label: r.priority, cls: 'badge-secondary' };
-                        var s = statusMap[r.status] || { label: r.status, cls: 'badge-secondary' };
-                        var dateStr = r.reminderDate ? moment(r.reminderDate).format('YYYY-MM-DD HH:mm') : '';
-                        $tbody.append(
-                            '<tr>' +
-                            '<td>' + dateStr + '</td>' +
-                            '<td>' + (r.message || '') + '</td>' +
-                            '<td><span class="badge ' + p.cls + '">' + p.label + '</span></td>' +
-                            '<td><span class="badge ' + s.cls + '">' + s.label + '</span></td>' +
-                            '<td><button type="button" class="btn btn-xs btn-outline-primary edit-reminder-btn" data-id="' + r.id + '" title="' + app.localize('Edit') + '"><i class="fas fa-pencil-alt"></i></button></td>' +
-                            '</tr>'
-                        );
-                    });
-                } else {
-                    $('#visitRemindersTable').hide();
-                    $('#noRemindersMsg').show();
-                    $('#remindersBadge').hide();
-                }
-            });
-        }
-
         this.init = function (modalManager) {
             _modalManager = modalManager;
 
@@ -464,28 +411,6 @@
                     renderTasksList();
                     updateTaskBadge();
                 }
-            });
-
-            // ── Reminders ──
-            loadVisitReminders();
-
-            modal.find('#setReminderBtn').off('click').on('click', function () {
-                var visitId = parseInt($('#SalesVisit_Id').val());
-                if (!visitId) {
-                    abp.message.info(app.localize('SaveVisitFirstToAddReminders'));
-                    return;
-                }
-                var companyId = parseInt($('#salesCompanyId').val()) || null;
-                _reminderModal.open({ salesVisitId: visitId, salesCompanyId: companyId });
-            });
-
-            modal.find('#remindersTableBody').off('click', '.edit-reminder-btn').on('click', '.edit-reminder-btn', function () {
-                var reminderId = $(this).data('id');
-                _reminderModal.open({ id: reminderId });
-            });
-
-            abp.event.on('app.createOrEditSalesReminderModalSaved', function () {
-                loadVisitReminders();
             });
 
         };
