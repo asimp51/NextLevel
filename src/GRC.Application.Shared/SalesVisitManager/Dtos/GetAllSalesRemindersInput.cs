@@ -38,6 +38,8 @@ namespace GRC.SalesVisitManager.Dtos
         public DateTime? MaxCompletedDateFilter { get; set; }
         public DateTime? MinCompletedDateFilter { get; set; }
 
+        public int? SalesVisitIdFilter { get; set; }
+
         public string SalesVisitNotesFilter { get; set; }
 
         public string SalesCompanyNameFilter { get; set; }

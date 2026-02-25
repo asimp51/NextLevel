@@ -71,6 +71,7 @@ namespace GRC.SalesVisitManager
                         .WhereIf(input.MaxSnoozedUntilFilter != null, e => e.SnoozedUntil <= input.MaxSnoozedUntilFilter)
                         .WhereIf(input.MinCompletedDateFilter != null, e => e.CompletedDate >= input.MinCompletedDateFilter)
                         .WhereIf(input.MaxCompletedDateFilter != null, e => e.CompletedDate <= input.MaxCompletedDateFilter)
+                        .WhereIf(input.SalesVisitIdFilter.HasValue, e => e.SalesVisitId == input.SalesVisitIdFilter.Value)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.SalesVisitNotesFilter), e => e.SalesVisitFk != null && e.SalesVisitFk.Notes == input.SalesVisitNotesFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.SalesCompanyNameFilter), e => e.SalesCompanyFk != null && e.SalesCompanyFk.Name == input.SalesCompanyNameFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.SalesWeeklyPlanPlanNameFilter), e => e.SalesWeeklyPlanFk != null && e.SalesWeeklyPlanFk.PlanName == input.SalesWeeklyPlanPlanNameFilter)
