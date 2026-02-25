@@ -2185,6 +2185,11 @@
     opacity: 0.8;
 }
 
+/* Hide AI suggest button on title page */
+.title-page .ai-suggest-btn {
+    display: none !important;
+}
+
 /* AI Suggestions Popup - Centered Draggable Modal */
 .ai-suggestions-overlay {
     position: fixed;
@@ -3312,8 +3317,8 @@
     border-radius: 4px;
 }
 
-/* Questions & Answers Preview */
-.preview-section-title {
+/* Questions & Answers Preview (scoped to report preview to avoid overriding mobile preview) */
+#previewSectionQA .preview-section-title {
     height: 10px;
     background: #6366f1;
     border-radius: 3px;
@@ -3321,19 +3326,19 @@
     margin-bottom: 10px;
 }
 
-.preview-section-title.flagged {
+#previewSectionQA .preview-section-title.flagged {
     background: #ef4444;
 }
 
-.preview-section-title.actions {
+#previewSectionQA .preview-section-title.actions {
     background: #8b5cf6;
 }
 
-.preview-section-title.media {
+#previewSectionQA .preview-section-title.media {
     background: #3b82f6;
 }
 
-.preview-section-title.signatures {
+#previewSectionQA .preview-section-title.signatures {
     background: #1f2937;
 }
 

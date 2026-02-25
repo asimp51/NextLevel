@@ -486,6 +486,7 @@
             // Ensure company & area IDs are explicitly set (dropdowns are hidden in UI)
             if (!salesVisit.salesCompanyId) salesVisit.salesCompanyId = parseInt($('#salesCompanyId').val()) || null;
             if (!salesVisit.areaId) salesVisit.areaId = parseInt($('#areaId').val()) || null;
+            salesVisit.parentId = parseInt($('#ParentId').val()) || null;
 
             // Combine date + time into VisitDate
             var dateVal = $('#SalesVisit_VisitDate').val();

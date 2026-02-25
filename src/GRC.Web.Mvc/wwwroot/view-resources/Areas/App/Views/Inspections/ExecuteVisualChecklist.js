@@ -195,7 +195,9 @@
             // Question header
             var $header = $('<div class="question-header"></div>');
             var $text = $('<div class="question-text"></div>');
-            $text.append('<span class="question-number">Q' + questionNumber + '</span>');
+            if (!isTitleField) {
+                $text.append('<span class="question-number">Q' + questionNumber + '</span>');
+            }
             $text.append(escapeHtml(question.question || ''));
             if (isRequired) {
                 $text.append('<span class="required-indicator">*</span>');
@@ -414,19 +416,29 @@
                     html = '<div class="response-instruction"><i class="fas fa-info-circle mr-2"></i>' + escapeHtml(instructionText) + '</div>';
                     break;
 
-                // Title page fields
+                // Title page fields - pre-filled from inspection metadata
                 case 'site':
+                    var siteVal = (window.inspectionMetadata && window.inspectionMetadata.title) || '';
+                    html = '<input type="text" class="title-field-input form-control" data-question-id="' + questionId + '" value="' + escapeHtml(siteVal) + '" readonly />';
+                    break;
                 case 'person':
+                    html = '<input type="text" class="title-field-input form-control" data-question-id="' + questionId + '" placeholder="' + app.localize('EnterYourAnswer') + '" />';
+                    break;
                 case 'inspectionlocation':
+                    var locVal = (window.inspectionMetadata && window.inspectionMetadata.location) || '';
+                    html = '<input type="text" class="title-field-input form-control" data-question-id="' + questionId + '" value="' + escapeHtml(locVal) + '" readonly />';
+                    break;
                 case 'asset':
+                    html = '<input type="text" class="title-field-input form-control" data-question-id="' + questionId + '" placeholder="' + app.localize('EnterYourAnswer') + '" />';
+                    break;
                 case 'company':
-                    html = '<select class="title-field-input form-control" data-question-id="' + questionId + '">' +
-                        '<option value="">' + app.localize('Select') + '...</option>' +
-                        '</select>';
+                    var deptVal = (window.inspectionMetadata && window.inspectionMetadata.department) || '';
+                    html = '<input type="text" class="title-field-input form-control" data-question-id="' + questionId + '" value="' + escapeHtml(deptVal) + '" readonly />';
                     break;
 
                 case 'inspectiondate':
-                    html = '<div class="response-date"><input type="date" class="title-field-input" data-question-id="' + questionId + '"></div>';
+                    var dateVal = (window.inspectionMetadata && window.inspectionMetadata.date) || '';
+                    html = '<div class="response-date"><input type="date" class="title-field-input" data-question-id="' + questionId + '" value="' + dateVal + '" readonly /></div>';
                     break;
 
                 default:
@@ -754,18 +766,21 @@
 
                             // Upload to Azure Blob
                             uploadImageToBlob(base64Data, questionId, 'media', function (url) {
-                                responses[questionId].media.push({
-                                    name: file.name,
-                                    type: file.type,
-                                    data: url
-                                });
-                                $item.find('.media-uploading-badge').remove();
-                                // Update image src to blob URL
-                                if (isImage) {
-                                    $item.find('.media-thumbnail').attr('src', url);
+                                if (url) {
+                                    responses[questionId].media.push({
+                                        name: file.name,
+                                        type: file.type,
+                                        data: url
+                                    });
+                                    $item.find('.media-uploading-badge').remove();
+                                    if (isImage) {
+                                        $item.find('.media-thumbnail').attr('src', url);
+                                    }
+                                    $card.find('.btn-attach-media').addClass('has-content');
+                                    saveResponse(questionId);
+                                } else {
+                                    $item.remove();
                                 }
-                                $card.find('.btn-attach-media').addClass('has-content');
-                                saveResponse(questionId);
                             });
                         };
                         reader.readAsDataURL(file);
@@ -902,6 +917,7 @@
                     // Upload with files via FormData (through Controller)
                     var formData = new FormData();
                     formData.append('inspectionId', inspectionId);
+                    formData.append('checklistId', checklistId);
                     formData.append('questionId', questionId);
                     formData.append('message', message);
                     formData.append('isExternal', false);
@@ -1168,11 +1184,14 @@
 
                         // Upload to Azure Blob, then store URL
                         uploadImageToBlob(base64Data, questionId, 'photo', function (url) {
-                            responses[questionId] = { value: url, fileName: file.name };
-                            $preview.find('.photo-uploading-badge').remove();
-                            // Update preview src to blob URL
-                            $preview.find('.photo-preview').attr('src', url);
-                            saveResponse(questionId);
+                            if (url) {
+                                responses[questionId] = { value: url, fileName: file.name };
+                                $preview.find('.photo-uploading-badge').remove();
+                                $preview.find('.photo-preview').attr('src', url);
+                                saveResponse(questionId);
+                            } else {
+                                $preview.remove();
+                            }
                         });
                     };
                     reader.readAsDataURL(file);
@@ -1304,6 +1323,7 @@
         }
 
         // Upload image to Azure Blob via controller and return URL via callback
+        var checklistId = parseInt($('#ChecklistId').val()) || 0;
         function uploadImageToBlob(base64Data, questionId, imageType, callback) {
             // Convert base64 data URL to a File/Blob for FormData upload
             var blob, fileName;
@@ -1319,14 +1339,16 @@
                 fileName = (imageType || 'response') + '-' + Date.now() + '.' + ext;
                 blob = new Blob([u8arr], { type: mime });
             } catch (e) {
-                console.warn('Could not convert base64 to blob:', e);
-                if (callback) callback(base64Data);
+                console.error('Could not convert base64 to blob:', e);
+                abp.notify.error(app.localize('ImageUploadFailed'));
+                if (callback) callback(null);
                 return;
             }
 
             var formData = new FormData();
             formData.append('file', blob, fileName);
             formData.append('inspectionId', inspectionId);
+            formData.append('checklistId', checklistId);
             formData.append('questionId', questionId ? questionId.toString() : '');
             formData.append('imageType', imageType || 'response');
 
@@ -1340,13 +1362,15 @@
                     if (result.success && result.url && callback) {
                         callback(result.url);
                     } else {
-                        console.warn('Upload response:', result);
-                        if (callback) callback(base64Data);
+                        console.error('Upload failed:', result);
+                        abp.notify.error(app.localize('ImageUploadFailed'));
+                        if (callback) callback(null);
                     }
                 },
                 error: function (error) {
-                    console.warn('Blob upload failed, keeping base64:', error);
-                    if (callback) callback(base64Data);
+                    console.error('Blob upload failed:', error);
+                    abp.notify.error(app.localize('ImageUploadFailed'));
+                    if (callback) callback(null);
                 }
             });
         }
@@ -1365,7 +1389,11 @@
             // Helper to update question with response
             function updateQuestion(question) {
                 if (responses[question.id]) {
-                    question.answer = responses[question.id].value;
+                    var val = responses[question.id].value;
+                    // Skip pending signatures and base64 data — only save blob URLs
+                    if (val === '__pending_signature__') return;
+                    if (typeof val === 'string' && val.startsWith('data:')) return;
+                    question.answer = val;
                     question.isFlagged = responses[question.id].flagged;
                     question.note = responses[question.id].note;
                     question.media = responses[question.id].media;
@@ -2149,19 +2177,20 @@
                 });
             });
 
-            // Also auto-save signature on stroke end (without validation - stores base64 temporarily)
+            // Mark signature as pending on stroke end (actual upload happens on "Done" click)
             $(document).on('mouseup touchend', '.signature-canvas', function () {
                 var $container = $(this).closest('.response-signature');
                 var canvas = this;
                 if (canvas.signaturePad && !canvas.signaturePad.isEmpty()) {
                     var questionId = $container.data('question-id');
-                    var fullName = $container.find('.signature-fullname').val().trim();
-                    // Temporary base64 until "Done" is clicked for blob upload
-                    responses[questionId] = {
-                        value: canvas.signaturePad.toDataURL(),
-                        fullName: fullName,
-                        type: 'signature'
-                    };
+                    // Mark as pending — do NOT store base64 (will be uploaded on "Done" click)
+                    if (!responses[questionId] || !responses[questionId].value || responses[questionId].value.startsWith('data:')) {
+                        responses[questionId] = {
+                            value: '__pending_signature__',
+                            fullName: $container.find('.signature-fullname').val().trim(),
+                            type: 'signature'
+                        };
+                    }
                 }
             });
 
@@ -2459,18 +2488,22 @@
 
                         // Upload to Azure Blob
                         uploadImageToBlob(base64Data, questionId, 'media', function (url) {
-                            responses[questionId].media.push({
-                                name: file.name,
-                                type: file.type,
-                                data: url
-                            });
-                            $item.find('.media-uploading-badge').remove();
-                            if (isImage) {
-                                $item.find('.media-thumb').attr('src', url);
+                            if (url) {
+                                responses[questionId].media.push({
+                                    name: file.name,
+                                    type: file.type,
+                                    data: url
+                                });
+                                $item.find('.media-uploading-badge').remove();
+                                if (isImage) {
+                                    $item.find('.media-thumb').attr('src', url);
+                                }
+                                $container.closest('.question-card').addClass('answered');
+                                updateProgress();
+                                saveResponse(questionId);
+                            } else {
+                                $item.remove();
                             }
-                            $container.closest('.question-card').addClass('answered');
-                            updateProgress();
-                            saveResponse(questionId);
                         });
                     };
                     reader.readAsDataURL(file);

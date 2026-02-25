@@ -484,7 +484,7 @@ namespace GRC.Inpection
         /// Uploads a response image (photo, media, annotation, signature) to Azure Blob storage.
         /// Returns the blob URL to replace base64 data in the checklist JSON.
         /// </summary>
-        public async Task<string> UploadResponseImage(string base64Data, int inspectionId, string questionId, string imageType)
+        public async Task<string> UploadResponseImage(string base64Data, int inspectionId, int checklistId, string questionId, string imageType)
         {
             if (string.IsNullOrEmpty(base64Data))
                 return string.Empty;
@@ -512,9 +512,9 @@ namespace GRC.Inpection
             else if (contentType.Contains("mp4")) extension = ".mp4";
             else if (contentType.Contains("webm")) extension = ".webm";
 
-            // Build storage path: inspection-responses/{tenantId}/{inspectionId}/{questionId}/{imageType}-{timestamp}.ext
+            // Build storage path: inspection-responses/{inspectionId}/{checklistId}/{questionId}/{imageType}-{timestamp}.ext
             var timestamp = DateTime.UtcNow.Ticks;
-            var blobPath = $"inspection-responses/{AbpSession.TenantId}/{inspectionId}/{questionId}/{imageType}-{timestamp}{extension}";
+            var blobPath = $"inspection-responses/{inspectionId}/{checklistId}/{questionId}/{imageType}-{timestamp}{extension}";
 
             var container = await _blobMethods.SetUpContainer();
 

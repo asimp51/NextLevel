@@ -15,6 +15,7 @@
 
 <!-- Hidden fields for JavaScript -->
 <input type="hidden" id="InspectionId" value="@Model.InspectionId" />
+<input type="hidden" id="ChecklistId" value="@Model.ChecklistId" />
 <input type="hidden" id="CurrentUserId" value="@Model.CurrentUserId" />
 
 <!-- JSON data via script tag to avoid HTML encoding issues -->
@@ -34,9 +35,6 @@
                                 @Model.InspectionTitle
                             </h4>
                             <div class="d-flex flex-wrap gap-2">
-                                <button type="button" id="btnComplete" class="btn btn-success btn-sm">
-                                    <i class="fas fa-check-circle mr-1"></i> @L("CompleteInspection")
-                                </button>
                                 <a href="@Url.Action("Index")" class="btn btn-outline-light btn-sm">
                                     <i class="fas fa-arrow-left mr-1"></i> @L("BackToList")
                                 </a>
@@ -107,6 +105,13 @@
 
                         <button type="button" id="btnNextPage" class="btn btn-primary">
                             @L("Next") <i class="fas fa-chevron-right ml-1"></i>
+                        </button>
+                    </div>
+
+                    <!-- Mark as Complete -->
+                    <div class="text-center py-3" style="border-top: 1px solid #e9ecef;">
+                        <button type="button" id="btnComplete" class="btn btn-success btn-lg px-5">
+                            <i class="fas fa-check-circle mr-2"></i> @L("MarkAsCompleted")
                         </button>
                     </div>
 
@@ -210,6 +215,14 @@
 <!-- Data for JavaScript -->
 <script type="text/javascript">
     window.inspectionVendors = @Html.Raw(Json.Serialize(Model.Vendors));
+    window.inspectionMetadata = {
+        date: '@Model.InspectionDate.ToString("yyyy-MM-dd")',
+        type: '@Html.Raw(Model.InspectionType?.Replace("'", "\\'") ?? "")',
+        location: '@Html.Raw(Model.InspectionLocation?.Replace("'", "\\'") ?? "")',
+        department: '@Html.Raw(Model.Department?.Replace("'", "\\'") ?? "")',
+        checklist: '@Html.Raw(Model.ChecklistName?.Replace("'", "\\'") ?? "")',
+        title: '@Html.Raw(Model.InspectionTitle?.Replace("'", "\\'") ?? "")'
+    };
 </script>
 
 @section Scripts

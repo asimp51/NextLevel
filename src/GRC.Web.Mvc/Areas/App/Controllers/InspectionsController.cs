@@ -639,6 +639,7 @@ namespace GRC.Web.Areas.App.Controllers
             try
             {
                 var inspectionId = int.Parse(Request.Form["inspectionId"]);
+                var checklistId = int.TryParse(Request.Form["checklistId"], out var cid) ? cid : 0;
                 var questionId = Request.Form["questionId"].ToString();
                 var imageType = Request.Form["imageType"].ToString();
                 var file = Request.Form.Files.Count > 0 ? Request.Form.Files[0] : null;
@@ -656,7 +657,7 @@ namespace GRC.Web.Areas.App.Controllers
                     var dataUrl = $"data:{file.ContentType};base64,{base64}";
 
                     var blobUrl = await _inspectionsAppService.UploadResponseImage(
-                        dataUrl, inspectionId, questionId, imageType);
+                        dataUrl, inspectionId, checklistId, questionId, imageType);
 
                     return Json(new { success = true, url = blobUrl });
                 }
@@ -677,6 +678,7 @@ namespace GRC.Web.Areas.App.Controllers
             try
             {
                 var inspectionId = int.Parse(Request.Form["inspectionId"]);
+                var checklistId = int.TryParse(Request.Form["checklistId"], out var cid) ? cid : 0;
                 var questionId = Request.Form["questionId"].ToString();
                 var message = Request.Form["message"].ToString();
                 var isExternal = bool.TryParse(Request.Form["isExternal"], out var ext) && ext;
@@ -706,7 +708,7 @@ namespace GRC.Web.Areas.App.Controllers
                             var dataUrl = $"data:{file.ContentType};base64,{base64}";
 
                             var blobUrl = await _inspectionsAppService.UploadResponseImage(
-                                dataUrl, inspectionId, questionId, "comm-file");
+                                dataUrl, inspectionId, checklistId, questionId, "comm-file");
 
                             fileRefs.Add(new GRC.Inpection.Dtos.CommFileDto
                             {

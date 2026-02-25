@@ -5493,6 +5493,7 @@
 	<text name="Poor">Poor</text>
 	<text name="NeedsImprovement">Needs Improvement</text>
 
+	<text name="ImageUploadFailed">Image upload failed. Please try again.</text>
 	<text name="SetReminder">Set Reminder</text>
 	<text name="NextMeeting">Next Meeting</text>
 	<text name="CallBack">Call Back</text>

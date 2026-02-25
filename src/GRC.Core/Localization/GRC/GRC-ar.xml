@@ -9517,6 +9517,7 @@
 		<text name="Average">متوسط</text>
 		<text name="Poor">ضعيف</text>
 		<text name="NeedsImprovement">يحتاج تحسين</text>
+		<text name="ImageUploadFailed">فشل رفع الصورة. يرجى المحاولة مرة أخرى.</text>
 		<text name="SetReminder">تعيين تذكير</text>
 		<text name="NextMeeting">الاجتماع القادم</text>
 		<text name="CallBack">معاودة الاتصال</text>

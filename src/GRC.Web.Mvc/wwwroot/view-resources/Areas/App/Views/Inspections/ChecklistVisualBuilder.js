@@ -1622,11 +1622,12 @@
                 handleAIGeneratedChecklist(checklistData, name, description);
             });
 
-            // AI Suggest button in section header
+            // AI Suggest button in section header (skip for title page sections)
             $(document).on('click', '.ai-suggest-btn', function (e) {
                 e.preventDefault();
                 e.stopPropagation();
                 var $section = $(this).closest('.checklist-section');
+                if ($section.closest('.title-page').length) return;
                 suggestQuestionsForSection($section);
             });
 
@@ -2080,11 +2081,6 @@
                     // Keep current step active
                     return;
                 }
-            });
-
-            // Bulk edit button
-            $('#bulkEditBtn').on('click', function () {
-                abp.notify.info(app.localize('BulkEditComingSoon') || 'Bulk edit feature coming soon');
             });
 
             // Preview button - Opens fullscreen preview modal
@@ -2718,7 +2714,7 @@
                 $('#reportBuilderContent').hide();
 
                 // Update topbar buttons visibility
-                $('#aiGenerateBtn, #bulkEditBtn, #undoBtn, #redoBtn, #settingsBtn, #previewBtn').show();
+                $('#aiGenerateBtn, #undoBtn, #redoBtn, #settingsBtn, #previewBtn').show();
             } else if (step === 2) {
                 // Show Report Builder content
                 $('.builder-sidebar').hide();
@@ -2728,7 +2724,7 @@
                 $('#reportBuilderContent').show();
 
                 // Hide some topbar buttons
-                $('#aiGenerateBtn, #bulkEditBtn, #undoBtn, #redoBtn, #settingsBtn, #previewBtn').hide();
+                $('#aiGenerateBtn, #undoBtn, #redoBtn, #settingsBtn, #previewBtn').hide();
 
                 // Initialize report builder if not already done
                 initReportBuilder();

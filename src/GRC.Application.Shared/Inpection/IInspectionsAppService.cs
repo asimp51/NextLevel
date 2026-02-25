@@ -264,7 +264,7 @@ namespace GRC.Inpection
         /// Uploads a response image (photo, media, annotation, signature) to Azure Blob storage.
         /// Returns the blob URL to replace base64 data in the checklist JSON.
         /// </summary>
-        Task<string> UploadResponseImage(string base64Data, int inspectionId, string questionId, string imageType);
+        Task<string> UploadResponseImage(string base64Data, int inspectionId, int checklistId, string questionId, string imageType);
 
         #endregion
 

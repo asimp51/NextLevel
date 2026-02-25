@@ -479,10 +479,7 @@
                     <input type="hidden" name="id" value="@Model.SalesVisit.Id" />
                 }
                 <input type="hidden" id="SalesVisit_Id" value="@Model.SalesVisit.Id" />
-                @if (Model.SalesVisit.ParentId.HasValue)
-                {
-                    <input type="hidden" name="parentId" value="@Model.SalesVisit.ParentId" />
-                }
+                <input type="hidden" id="ParentId" name="parentId" value="@(Model.SalesVisit.ParentId)" />
 
                 @* ── Panel 1: Visit Details (expanded) ── *@
                 <div class="col-lg-12">

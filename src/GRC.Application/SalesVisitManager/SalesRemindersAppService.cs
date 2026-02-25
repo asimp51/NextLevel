@@ -167,7 +167,6 @@ namespace GRC.SalesVisitManager
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_SalesReminders_Edit)]
         public async Task<GetSalesReminderForEditOutput> GetSalesReminderForEdit(EntityDto input)
         {
             var salesReminder = await _salesReminderRepository.FirstOrDefaultAsync(input.Id);
@@ -225,7 +224,6 @@ namespace GRC.SalesVisitManager
             }
         }
 
-        [AbpAuthorize(AppPermissions.Pages_SalesReminders_Create)]
         protected virtual async Task Create(CreateOrEditSalesReminderDto input)
         {
             var salesReminder = ObjectMapper.Map<SalesReminder>(input);
@@ -239,7 +237,6 @@ namespace GRC.SalesVisitManager
 
         }
 
-        [AbpAuthorize(AppPermissions.Pages_SalesReminders_Edit)]
         protected virtual async Task Update(CreateOrEditSalesReminderDto input)
         {
             var salesReminder = await _salesReminderRepository.FirstOrDefaultAsync((int)input.Id);

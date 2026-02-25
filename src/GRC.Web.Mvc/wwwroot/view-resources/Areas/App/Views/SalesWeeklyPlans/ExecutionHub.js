@@ -537,27 +537,45 @@
             }).fail(function () { callback(null); });
         }
 
-        // ── Address autocomplete for start/end inputs ──
+        // ── Address/place autocomplete for start/end inputs (Photon API — finds businesses + addresses) ──
         var _acTimer = null;
         function setupAutocomplete(inputId, resultsId) {
-            $('#' + inputId).on('input', function () {
+            var $input = $('#' + inputId);
+
+            $input.on('input', function () {
                 var query = $(this).val().trim();
                 var $results = $('#' + resultsId);
+                // Clear stored coords when user types (they changed the text)
+                $input.removeData('lat').removeData('lng');
                 if (query.length < 3) { $results.hide().empty(); return; }
                 clearTimeout(_acTimer);
                 _acTimer = setTimeout(function () {
                     $.ajax({
-                        url: 'https://nominatim.openstreetmap.org/search',
-                        data: { q: query, format: 'json', limit: 5, countrycodes: 'bh', addressdetails: 1 },
+                        url: 'https://photon.komoot.io/api/',
+                        data: { q: query, limit: 5 },
                         dataType: 'json', timeout: 5000
-                    }).done(function (results) {
+                    }).done(function (data) {
                         $results.empty();
-                        if (results && results.length > 0) {
-                            $.each(results, function (i, r) {
+                        if (data && data.features && data.features.length > 0) {
+                            $.each(data.features, function (i, f) {
+                                var props = f.properties || {};
+                                var coords = f.geometry ? f.geometry.coordinates : null;
+                                var name = props.name || '';
+                                var parts = [];
+                                if (props.street) parts.push(props.street);
+                                if (props.city) parts.push(props.city);
+                                if (props.state) parts.push(props.state);
+                                if (props.country) parts.push(props.country);
+                                var detail = parts.join(', ');
+                                var display = name ? (name + (detail ? ', ' + detail : '')) : detail;
+
                                 $results.append(
-                                    '<div class="ac-item" data-display="' + escapeHtml(r.display_name) + '">' +
+                                    '<div class="ac-item" data-display="' + escapeHtml(display) + '"' +
+                                    (coords ? ' data-lat="' + coords[1] + '" data-lng="' + coords[0] + '"' : '') + '>' +
                                     '<i class="fa fa-map-marker-alt mr-1" style="color:#341F97;"></i> ' +
-                                    escapeHtml(r.display_name) + '</div>'
+                                    '<strong>' + escapeHtml(name) + '</strong>' +
+                                    (detail ? ' <span style="font-size:11px;color:#777;">' + escapeHtml(detail) + '</span>' : '') +
+                                    '</div>'
                                 );
                             });
                             $results.show();
@@ -570,11 +588,17 @@
 
             $(document).on('click', '#' + resultsId + ' .ac-item', function () {
                 var display = $(this).data('display');
-                $('#' + inputId).val(display);
+                var lat = $(this).data('lat');
+                var lng = $(this).data('lng');
+                $input.val(display);
+                // Store coordinates so we skip re-geocoding later
+                if (lat && lng) {
+                    $input.data('lat', lat).data('lng', lng);
+                }
                 $('#' + resultsId).hide().empty();
             });
 
-            $('#' + inputId).on('blur', function () {
+            $input.on('blur', function () {
                 setTimeout(function () { $('#' + resultsId).hide(); }, 200);
             });
         }
@@ -649,10 +673,15 @@
             getCompanyCoordinates(companyIds, function (coordMap) {
                 var waypoints = [];
                 var validStops = [];
-                var startAddress = $('#routeStartPoint').val() || 'Bahrain Bay, Manama';
+                var $startInput = $('#routeStartPoint');
+                var startAddress = $startInput.val() || 'Bahrain Bay, Manama';
                 var returnToStart = $('#returnToStart').is(':checked');
 
-                geocodeAddress(startAddress, function (startLatLng) {
+                // Use stored coords from autocomplete if available, otherwise geocode
+                var storedStartLat = $startInput.data('lat');
+                var storedStartLng = $startInput.data('lng');
+
+                function proceedWithStart(startLatLng) {
                     if (!startLatLng) { startLatLng = [26.0667, 50.5577]; }
                     waypoints.push({ lat: startLatLng[0], lng: startLatLng[1], name: startAddress, isStart: true });
 
@@ -672,18 +701,33 @@
 
                     if (returnToStart) {
                         waypoints.push({ lat: startLatLng[0], lng: startLatLng[1], name: startAddress, isEnd: true });
+                        callOsrmTrip(waypoints);
                     } else {
-                        var endAddress = $('#routeEndPoint').val();
+                        var $endInput = $('#routeEndPoint');
+                        var endAddress = $endInput.val();
                         if (endAddress) {
-                            geocodeAddress(endAddress, function (endLatLng) {
-                                if (endLatLng) { waypoints.push({ lat: endLatLng[0], lng: endLatLng[1], name: endAddress, isEnd: true }); }
+                            var storedEndLat = $endInput.data('lat');
+                            var storedEndLng = $endInput.data('lng');
+                            if (storedEndLat && storedEndLng) {
+                                waypoints.push({ lat: storedEndLat, lng: storedEndLng, name: endAddress, isEnd: true });
                                 callOsrmTrip(waypoints);
-                            });
+                            } else {
+                                geocodeAddress(endAddress, function (endLatLng) {
+                                    if (endLatLng) { waypoints.push({ lat: endLatLng[0], lng: endLatLng[1], name: endAddress, isEnd: true }); }
+                                    callOsrmTrip(waypoints);
+                                });
+                            }
                             return;
                         }
+                        callOsrmTrip(waypoints);
                     }
-                    callOsrmTrip(waypoints);
-                });
+                }
+
+                if (storedStartLat && storedStartLng) {
+                    proceedWithStart([storedStartLat, storedStartLng]);
+                } else {
+                    geocodeAddress(startAddress, proceedWithStart);
+                }
             });
         }
 
@@ -720,13 +764,29 @@
         }
 
         function geocodeAddress(address, callback) {
+            // Try Nominatim first (best for addresses — no country restriction)
             $.ajax({
                 url: 'https://nominatim.openstreetmap.org/search',
-                data: { q: address, format: 'json', limit: 1, countrycodes: 'bh' },
-                dataType: 'json'
+                data: { q: address, format: 'json', limit: 1 },
+                dataType: 'json', timeout: 5000
             }).done(function (results) {
-                if (results && results.length > 0) { callback([parseFloat(results[0].lat), parseFloat(results[0].lon)]); }
-                else { callback(null); }
+                if (results && results.length > 0) {
+                    callback([parseFloat(results[0].lat), parseFloat(results[0].lon)]);
+                } else {
+                    // Fallback: Photon API (better for business/POI names)
+                    $.ajax({
+                        url: 'https://photon.komoot.io/api/',
+                        data: { q: address, limit: 1 },
+                        dataType: 'json', timeout: 5000
+                    }).done(function (data) {
+                        if (data && data.features && data.features.length > 0) {
+                            var coords = data.features[0].geometry.coordinates;
+                            callback([coords[1], coords[0]]); // [lat, lng]
+                        } else {
+                            callback(null);
+                        }
+                    }).fail(function () { callback(null); });
+                }
             }).fail(function () { callback(null); });
         }
 

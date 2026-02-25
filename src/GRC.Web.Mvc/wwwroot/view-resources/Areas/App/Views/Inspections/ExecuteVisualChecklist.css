@@ -257,16 +257,16 @@
 }
 
 .question-card.answered {
-    border-left: 4px solid #10b981;
+    border-left: 4px solid #adb5bd;
 }
 
 .question-card.flagged {
-    border-left: 4px solid #ef4444;
-    background: #fef2f2;
+    border-left: 4px solid #868e96;
+    background: #f8f9fa;
 }
 
 .question-card.required {
-    border-left: 4px solid #f59e0b;
+    border-left: 4px solid #ced4da;
 }
 
 .question-header {
@@ -382,8 +382,8 @@
 .note-panel {
     margin-top: 12px;
     padding: 12px;
-    background: #fffef5;
-    border: 1px solid #ffeeba;
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
     border-radius: 6px;
 }
 
@@ -399,9 +399,9 @@
 }
 
 .note-input:focus {
-    border-color: #ffc107;
+    border-color: #adb5bd;
     outline: none;
-    box-shadow: 0 0 0 3px rgba(255, 193, 7, 0.15);
+    box-shadow: 0 0 0 3px rgba(173, 181, 189, 0.15);
 }
 
 
@@ -1959,17 +1959,17 @@
 /* Question card state borders: flip from left to right */
 [dir="rtl"] .question-card.answered {
     border-left: 1px solid #e5e7eb;
-    border-right: 4px solid #10b981;
+    border-right: 4px solid #adb5bd;
 }
 
 [dir="rtl"] .question-card.flagged {
     border-left: 1px solid #e5e7eb;
-    border-right: 4px solid #ef4444;
+    border-right: 4px solid #868e96;
 }
 
 [dir="rtl"] .question-card.required {
     border-left: 1px solid #e5e7eb;
-    border-right: 4px solid #f59e0b;
+    border-right: 4px solid #ced4da;
 }
 
 /* Standalone question at page level */
