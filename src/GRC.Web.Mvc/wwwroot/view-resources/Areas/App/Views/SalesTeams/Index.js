@@ -108,7 +108,7 @@
                                     return _permissions.edit;
                                 },
                                 action: function (data) {
-                                    _createOrEditModal.open({ id: data.record.salesTeam.id });
+                                    _createOrEditModal.open({ id: data.record.salesTeam.id, isTeam: data.record.salesTeam.isTeam });
                                 }
                             },
                             {
@@ -158,8 +158,12 @@
             $('#AdvacedAuditFiltersArea').slideUp();
         });
 
-        $('#CreateNewSalesTeamButton').click(function () {
-            _createOrEditModal.open();
+        $('#RegisterMemberButton').click(function () {
+            _createOrEditModal.open({ isTeam: false });
+        });
+
+        $('#OrganizeTeamButton').click(function () {
+            _createOrEditModal.open({ isTeam: true });
         });        
 
 		

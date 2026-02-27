@@ -270,6 +270,36 @@ namespace GRC.SalesVisitManager
                 salesVisit.TenantId = (int?)AbpSession.TenantId;
             }
 
+            // Store PipelineStatus per visit
+            if (input.CompanyPipelineStatus.HasValue)
+            {
+                salesVisit.PipelineStatus = input.CompanyPipelineStatus.Value;
+            }
+
+            // Auto-link ParentId: find existing top-level visit for this company
+            if (!salesVisit.ParentId.HasValue && salesVisit.SalesCompanyId.HasValue)
+            {
+                var existingParent = await _salesVisitRepository.GetAll()
+                    .Where(v => v.SalesCompanyId == salesVisit.SalesCompanyId
+                              && v.ParentId == null)
+                    .OrderByDescending(v => v.CreationTime)
+                    .FirstOrDefaultAsync();
+
+                if (existingParent != null)
+                {
+                    // If previous cycle ended in Won(4) or Lost(5), start a NEW cycle (new parent)
+                    if (existingParent.PipelineStatus == 4 || existingParent.PipelineStatus == 5)
+                    {
+                        // Leave ParentId = null → this visit becomes a new parent
+                    }
+                    else
+                    {
+                        // Continue existing cycle as child visit
+                        salesVisit.ParentId = existingParent.Id;
+                    }
+                }
+            }
+
             var visitId = await _salesVisitRepository.InsertAndGetIdAsync(salesVisit);
 
             if (input.ServiceIds != null && input.ServiceIds.Count > 0)
@@ -304,7 +334,7 @@ namespace GRC.SalesVisitManager
                 }
             }
 
-            // Auto-update company PipelineStatus and LastVisitDate
+            // Auto-update company PipelineStatus, InterestLevel, and LastVisitDate
             if (salesVisit.SalesCompanyId.HasValue)
             {
                 var company = await _lookup_salesCompanyRepository.FirstOrDefaultAsync(salesVisit.SalesCompanyId.Value);
@@ -312,14 +342,16 @@ namespace GRC.SalesVisitManager
                 {
                     company.LastVisitDate = salesVisit.VisitDate ?? DateTime.Now;
 
-                    // New Visit on Customer/Won or Lost company → reset to Lead (new cycle)
-                    if (input.VisitType == 1 && (company.PipelineStatus == 4 || company.PipelineStatus == 5))
-                    {
-                        company.PipelineStatus = 1;
-                    }
-                    else if (input.CompanyPipelineStatus.HasValue)
+                    // Sync PipelineStatus to company (keep company in sync with latest visit)
+                    if (input.CompanyPipelineStatus.HasValue)
                     {
                         company.PipelineStatus = input.CompanyPipelineStatus.Value;
+                    }
+
+                    // Sync Outcome → Company.InterestLevel
+                    if (input.Outcome.HasValue)
+                    {
+                        company.InterestLevel = input.Outcome.Value;
                     }
                 }
             }
@@ -330,6 +362,12 @@ namespace GRC.SalesVisitManager
         {
             var salesVisit = await _salesVisitRepository.FirstOrDefaultAsync((int)input.Id);
             ObjectMapper.Map(input, salesVisit);
+
+            // Store PipelineStatus per visit
+            if (input.CompanyPipelineStatus.HasValue)
+            {
+                salesVisit.PipelineStatus = input.CompanyPipelineStatus.Value;
+            }
 
             // Remove existing service links and re-create
             var existingServices = await _salesVisitServiceRepository.GetAll()
@@ -354,16 +392,24 @@ namespace GRC.SalesVisitManager
                 }
             }
 
-            // Auto-update company PipelineStatus and LastVisitDate
+            // Auto-update company PipelineStatus, InterestLevel, and LastVisitDate
             if (input.SalesCompanyId.HasValue)
             {
                 var company = await _lookup_salesCompanyRepository.FirstOrDefaultAsync(input.SalesCompanyId.Value);
                 if (company != null)
                 {
                     company.LastVisitDate = salesVisit.VisitDate ?? DateTime.Now;
+
+                    // Sync PipelineStatus to company
                     if (input.CompanyPipelineStatus.HasValue)
                     {
                         company.PipelineStatus = input.CompanyPipelineStatus.Value;
+                    }
+
+                    // Sync Outcome → Company.InterestLevel
+                    if (input.Outcome.HasValue)
+                    {
+                        company.InterestLevel = input.Outcome.Value;
                     }
                 }
             }

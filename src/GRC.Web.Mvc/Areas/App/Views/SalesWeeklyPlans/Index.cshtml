@@ -478,7 +478,10 @@
                 <a href="@Url.Action("SalesLandingPage", "SalesVisits")" class="btn btn-sm btn-outline-primary mr-2" style="border-radius:20px;" title="@L("Home")"><i class="fas fa-home"></i></a>
                 <h4 class="mb-0" style="color:#341F97; font-weight:700;">@L("PlanningHub")</h4>
             </div>
-            <div>
+            <div class="d-flex align-items-center">
+                <a href="@Url.Action("Index", "SalesVisits")" class="btn btn-sm btn-outline-info mr-2" style="border-radius:20px;" title="@L("VisitLog")">
+                    <i class="fas fa-list-alt mr-1"></i> @L("VisitLog")
+                </a>
                 @if (IsGranted(AppPermissions.Pages_SalesWeeklyPlans_Create))
                 {
                     <button id="NewPlanButton" class="btn btn-outline-secondary mr-2">
@@ -504,13 +507,13 @@
                 <div class="row align-items-end mb-3">
                     <div class="col-md-5">
                         <div class="form-group mb-0">
-                            <label class="font-weight-bold" for="planName"><i class="fas fa-clipboard-list mr-1 text-muted"></i>@L("PlanName")</label>
+                            <label class="font-weight-bold" for="planName"><i class="fas fa-clipboard-list mr-1 text-success"></i>@L("PlanName")</label>
                             <input type="text" id="planName" class="form-control" placeholder="@L("EnterPlanName")" />
                         </div>
                     </div>
                     <div class="col-md-3">
                         <div class="form-group mb-0">
-                            <label class="font-weight-bold" for="weekStartDatePicker"><i class="fas fa-calendar-alt mr-1 text-muted"></i>@L("PlanStartingDate")</label>
+                            <label class="font-weight-bold" for="weekStartDatePicker"><i class="fas fa-calendar-alt mr-1 text-success"></i>@L("PlanStartingDate")</label>
                             <input type="text" id="weekStartDatePicker" class="form-control" placeholder="@L("SelectDate")" readonly />
                         </div>
                     </div>
@@ -534,7 +537,7 @@
                 <!-- Radio Buttons -->
                 <div class="row mb-3">
                     <div class="col-md-12">
-                        <label class="form-label font-weight-bold"><i class="fas fa-filter mr-1 text-muted"></i>@L("PlanBy")</label>
+                        <label class="form-label font-weight-bold"><i class="fas fa-filter mr-1 text-success"></i>@L("PlanBy")</label>
                         <div class="plan-radio-group frame-wrap d-flex flex-wrap">
                             <div class="custom-control custom-radio custom-control-inline">
                                 <input class="custom-control-input" type="radio" name="planByRadio" id="planBySalesPerson" value="person" />
@@ -577,7 +580,7 @@
                 <!-- Team Members Display -->
                 <div id="teamMembersContainer" style="display:none;">
                     <hr class="my-2" />
-                    <label class="font-weight-bold"><i class="fas fa-users mr-1 text-muted"></i>@L("TeamMembers")</label>
+                    <label class="font-weight-bold"><i class="fas fa-users mr-1 text-success"></i>@L("TeamMembers")</label>
                     <div id="teamMembersDisplay" class="d-flex flex-wrap mt-2"></div>
                 </div>
             </div>
@@ -765,7 +768,7 @@
         <!-- User dropdown -->
         <div id="tpl_filterSalesPerson">
             <div class="form-group">
-                <label><i class="fas fa-user-tie mr-1 text-muted"></i>@L("SalesPerson")</label>
+                <label><i class="fas fa-user-tie mr-1 text-success"></i>@L("SalesPerson")</label>
                 <select id="filterSalesPerson" class="form-control">
                     <option value="">@L("SelectSalesPerson")</option>
                     @foreach (var person in Model.SalesPersonsList)
@@ -778,7 +781,7 @@
         <!-- Team dropdown -->
         <div id="tpl_filterSalesTeam">
             <div class="form-group">
-                <label><i class="fas fa-users mr-1 text-muted"></i>@L("SalesTeam")</label>
+                <label><i class="fas fa-users mr-1 text-success"></i>@L("SalesTeam")</label>
                 <select id="filterSalesTeam" class="form-control">
                     <option value="">@L("SelectSalesTeam")</option>
                     @foreach (var team in Model.SalesTeamsList)
@@ -791,7 +794,7 @@
         <!-- Areas multi-select -->
         <div id="tpl_filterSalesAreas">
             <div class="form-group">
-                <label><i class="fas fa-map-marked-alt mr-1 text-muted"></i>@L("SalesAreas")</label>
+                <label><i class="fas fa-map-marked-alt mr-1 text-success"></i>@L("SalesAreas")</label>
                 <select id="filterSalesAreas" class="form-control" multiple="multiple">
                     @foreach (var area in Model.SalesAreaList)
                     {
@@ -803,7 +806,7 @@
         <!-- Sectors multi-select -->
         <div id="tpl_filterBusinessSectors">
             <div class="form-group">
-                <label><i class="fas fa-industry mr-1 text-muted"></i>@L("BusinessSectors")</label>
+                <label><i class="fas fa-industry mr-1 text-success"></i>@L("BusinessSectors")</label>
                 <select id="filterBusinessSectors" class="form-control" multiple="multiple">
                     @foreach (var sector in Model.BusinessSectorList)
                     {

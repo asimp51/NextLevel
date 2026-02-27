@@ -11,5 +11,7 @@ namespace GRC.SalesVisitManager.Dtos
         public int? SalesAreaId { get; set; }
 
         public long? UserId { get; set; }
+
+        public string AreaNames { get; set; }
     }
 }

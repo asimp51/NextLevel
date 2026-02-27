@@ -104,16 +104,16 @@
                     render: function (level) {
                         if (level == null) return '';
                         var map = {
-                            0:   { label: app.localize('NoInterest') + ' (0%)', color: '#dc3545' },
-                            20:  { label: app.localize('LowInterest') + ' (20%)', color: '#fd7e14' },
-                            40:  { label: app.localize('ModerateInterest') + ' (40%)', color: '#ffc107' },
-                            60:  { label: app.localize('HighInterest') + ' (60%)', color: '#20c997' },
-                            80:  { label: app.localize('VeryHighInterest') + ' (80%)', color: '#28a745' },
-                            100: { label: app.localize('Closed') + ' (100%)', color: '#155724' }
+                            0:   { label: app.localize('NoInterest') + ' (0%)', color: '#F5F5F5', textColor: '#333' },
+                            20:  { label: app.localize('LowInterest') + ' (20%)', color: '#E3F2FD', textColor: '#333' },
+                            40:  { label: app.localize('ModerateInterest') + ' (40%)', color: '#90CAF9', textColor: '#fff' },
+                            60:  { label: app.localize('HighInterest') + ' (60%)', color: '#42A5F5', textColor: '#fff' },
+                            80:  { label: app.localize('VeryHighInterest') + ' (80%)', color: '#1976D2', textColor: '#fff' },
+                            100: { label: app.localize('Closed') + ' (100%)', color: '#0D47A1', textColor: '#fff' }
                         };
                         var info = map[level];
                         if (!info) return level + '%';
-                        return '<span class="badge1" style="display:inline-block;padding:0.35em 0.65em;font-size:75%;font-weight:700;line-height:1;color:#fff;background:' + info.color + ';border-radius:0.25rem;">' + info.label + '</span>';
+                        return '<span class="badge1" style="display:inline-block;padding:0.35em 0.65em;font-size:75%;font-weight:700;line-height:1;color:' + info.textColor + ';background:' + info.color + ';border-radius:0.25rem;">' + info.label + '</span>';
                     }
                 },
                 {

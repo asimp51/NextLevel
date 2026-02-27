@@ -9277,6 +9277,9 @@
 			  <text name="SavePlanConfirmationMessage">هل أنت متأكد من حفظ هذه الخطة؟ سيتم حفظ جميع الزيارات عبر جميع الأسابيع.</text>
 			  <text name="CannotNavigateBeforePlanStart">لا يمكن التنقل قبل تاريخ بدء الخطة</text>
 			  <text name="CurrentUnplannedCount">العدد الحالي للزيارات غير المخططة</text>
+			  <text name="UnsavedChanges">تغييرات غير محفوظة</text>
+			  <text name="UnsavedChangesMessage">لديك تغييرات غير محفوظة. هل تريد الحفظ قبل المغادرة؟</text>
+			  <text name="UnsavedChangesWarning">لديك تغييرات غير محفوظة. هل أنت متأكد من المغادرة؟</text>
 			  <text name="PleaseEnterAValue">يرجى إدخال قيمة</text>
 			  <text name="ValueMustBePositive">يجب أن تكون القيمة 0 أو أكثر</text>
 			  <text name="NoTeamMembersFound">لم يتم العثور على أعضاء الفريق</text>
@@ -9288,6 +9291,11 @@
 			  <text name="TypeTaskAndPressEnter">اكتب المهمة واضغط إدخال</text>
 			  <text name="SaveVisitFirstToAddReminders">احفظ الزيارة أولاً لإضافة التذكيرات</text>
 			  <text name="NoRemindersYet">لا توجد تذكيرات بعد</text>
+			  <text name="NoAreaAssigned">لا توجد منطقة مخصصة</text>
+			  <text name="RegisterMember">تسجيل عضو</text>
+			  <text name="OrganizeTeamGroup">تنظيم فريق / مجموعة</text>
+			  <text name="RegisterNewSalesTeamMember">تسجيل عضو فريق مبيعات جديد</text>
+			  <text name="TeamGroupName">اسم الفريق / المجموعة</text>
 			  <text name="TaskCompleted">اكتملت المهمة</text>
 			  <text name="PipelineStatus">حالة المسار</text>
 			  <text name="Lead">عميل محتمل</text>

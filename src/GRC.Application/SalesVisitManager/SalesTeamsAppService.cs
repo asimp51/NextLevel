@@ -234,12 +234,55 @@ namespace GRC.SalesVisitManager
         [AbpAuthorize(AppPermissions.Pages_SalesTeams)]
         public async Task<List<SalesTeamUserLookupTableDto>> GetAllUserForTableDropdown()
         {
-            return await _lookup_userRepository.GetAll()
-                .Select(user => new SalesTeamUserLookupTableDto
+            // Only return users registered as Individual sales persons (IsTeam = false)
+            var individuals = await _salesTeamRepository.GetAll()
+                .Where(t => !t.IsTeam && t.ManagerId.HasValue)
+                .Select(t => new { t.ManagerId, t.Description })
+                .ToListAsync();
+
+            var managerIdToAreas = individuals
+                .Where(t => t.ManagerId.HasValue)
+                .ToDictionary(t => t.ManagerId.Value, t => t.Description ?? "");
+
+            // Resolve all area IDs to names in one query
+            var allAreaIds = managerIdToAreas.Values
+                .SelectMany(d => d.Split(',', System.StringSplitOptions.RemoveEmptyEntries)
+                    .Select(s => { int.TryParse(s.Trim(), out var id); return id; })
+                    .Where(id => id > 0))
+                .Distinct()
+                .ToList();
+
+            var areaNameMap = allAreaIds.Any()
+                ? await _salesAreaRepository.GetAll()
+                    .Where(a => allAreaIds.Contains(a.Id))
+                    .ToDictionaryAsync(a => a.Id, a => a.Name)
+                : new Dictionary<int, string>();
+
+            var managerIds = managerIdToAreas.Keys.ToList();
+
+            var users = await _lookup_userRepository.GetAll()
+                .Where(user => managerIds.Contains(user.Id))
+                .Select(user => new { user.Id, user.Name, user.Surname })
+                .ToListAsync();
+
+            return users.Select(user =>
+            {
+                var areaNames = "";
+                if (managerIdToAreas.TryGetValue(user.Id, out var desc) && !string.IsNullOrWhiteSpace(desc))
+                {
+                    var ids = desc.Split(',', System.StringSplitOptions.RemoveEmptyEntries)
+                        .Select(s => { int.TryParse(s.Trim(), out var id); return id; })
+                        .Where(id => id > 0);
+                    areaNames = string.Join(", ", ids.Select(id => areaNameMap.ContainsKey(id) ? areaNameMap[id] : "").Where(n => n != ""));
+                }
+
+                return new SalesTeamUserLookupTableDto
                 {
                     Id = user.Id,
-                    DisplayName = user == null || user.Name == null ? "" : (user.Name + " " + (user.Surname ?? "")).Trim()
-                }).ToListAsync();
+                    DisplayName = ((user.Name ?? "") + " " + (user.Surname ?? "")).Trim(),
+                    AreaNames = areaNames
+                };
+            }).ToList();
         }
 
     }

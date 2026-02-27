@@ -5,6 +5,7 @@
 
         var _modalManager;
         var _$salesTeamInformationForm = null;
+        var _memberAreaData = {}; // userId → areaNames
 
         var _this = this;
 
@@ -13,7 +14,20 @@
 
             var modal = _modalManager.getModal();
 
-            // Initialize select2 for dropdowns (managerId is now a Syncfusion DropDownTree, handled in cshtml)
+            // Parse member area data from hidden field
+            try {
+                var rawData = modal.find('#MemberAreaDataJson').val();
+                if (rawData) {
+                    var parsed = JSON.parse(rawData);
+                    if (Array.isArray(parsed)) {
+                        parsed.forEach(function (item) {
+                            _memberAreaData[item.id.toString()] = item.areaNames || '';
+                        });
+                    }
+                }
+            } catch (e) { }
+
+            // Initialize select2 for dropdowns
             modal.find('#memberUserIds').select2({
                 placeholder: app.localize('AddMembers'),
                 allowClear: true,
@@ -21,23 +35,27 @@
                 multiple: true,
                 templateResult: function (state) {
                     if (!state.id) return state.text;
+                    var areas = _memberAreaData[state.id] || '';
                     var $item = $('<span class="d-flex align-items-center">' +
                         '<img src="' + abp.appPath + 'Profile/GetProfilePictureByUser?userId=' + state.id + '" ' +
                         'style="width:28px;height:28px;border-radius:50%;object-fit:cover;margin-right:8px;" ' +
                         'onerror="this.src=\'' + abp.appPath + 'Common/Images/default-profile-picture.png\'" />' +
-                        '<span>' + state.text + '</span></span>');
+                        '<div><div>' + state.text + '</div>' +
+                        (areas ? '<small class="text-muted"><i class="fas fa-map-marker-alt mr-1"></i>' + areas + '</small>' : '') +
+                        '</div></span>');
                     return $item;
                 },
                 templateSelection: function (state) {
                     if (!state.id) return state.text;
-                    var $item = $('<span class="d-flex align-items-center">' +
-                        '<img src="' + abp.appPath + 'Profile/GetProfilePictureByUser?userId=' + state.id + '" ' +
-                        'style="width:20px;height:20px;border-radius:50%;object-fit:cover;margin-right:5px;" ' +
-                        'onerror="this.src=\'' + abp.appPath + 'Common/Images/default-profile-picture.png\'" />' +
-                        '<span>' + state.text + '</span></span>');
-                    return $item;
+                    return state.text;
                 }
             });
+
+            // Render member cards on selection change
+            modal.find('#memberUserIds').on('change', function () {
+                renderMemberCards(modal);
+            });
+
             modal.find('#salesAreaId').select2({
                 placeholder: app.localize('SelectASalesArea'),
                 allowClear: true,
@@ -69,12 +87,7 @@
             _$salesTeamInformationForm = modal.find('form[name=SalesTeamInformationsForm]');
             _$salesTeamInformationForm.validate();
 
-            // Radio button toggle logic
-            modal.find('input[name=isTeam]').off('change').on('change', function () {
-                toggleTeamMode(modal);
-            });
-
-            // Initialize visibility based on current state
+            // Initialize visibility based on isTeam mode (set by button click / edit record)
             toggleTeamMode(modal);
 
             // Save button
@@ -83,18 +96,63 @@
             });
         };
 
+        function renderMemberCards(modal) {
+            var $container = modal.find('#memberCardsContainer');
+            $container.empty();
+            var selectedIds = modal.find('#memberUserIds').val() || [];
+
+            if (selectedIds.length === 0) {
+                modal.find('#memberCardsSection').hide();
+                return;
+            }
+
+            modal.find('#memberCardsSection').show();
+
+            selectedIds.forEach(function (userId) {
+                var $option = modal.find('#memberUserIds option[value="' + userId + '"]');
+                var name = $option.text() || '';
+                var areas = _memberAreaData[userId] || '';
+
+                var html =
+                    '<div class="d-flex align-items-center p-2 mb-2" style="background:#f8f9fa; border-radius:8px; border:1px solid #e9ecef;">' +
+                    '<img src="' + abp.appPath + 'Profile/GetProfilePictureByUser?userId=' + userId + '" ' +
+                    'style="width:36px;height:36px;border-radius:50%;object-fit:cover;margin-right:10px;border:2px solid #341F97;" ' +
+                    'onerror="this.src=\'' + abp.appPath + 'Common/Images/default-profile-picture.png\'" />' +
+                    '<div style="flex:1;min-width:0;">' +
+                    '<div style="font-weight:600;font-size:13px;color:#333;">' + $('<span/>').text(name).html() + '</div>' +
+                    (areas ? '<div style="font-size:11px;color:#6c757d;"><i class="fas fa-map-marker-alt mr-1" style="color:#341F97;"></i>' + $('<span/>').text(areas).html() + '</div>' : '<div style="font-size:11px;color:#adb5bd;"><i class="fas fa-map-marker-alt mr-1"></i>' + app.localize('NoAreaAssigned') + '</div>') +
+                    '</div>' +
+                    '<button type="button" class="btn btn-sm btn-link text-danger remove-member-btn p-0 ml-2" data-user-id="' + userId + '" title="' + app.localize('Remove') + '">' +
+                    '<i class="fas fa-times"></i></button>' +
+                    '</div>';
+
+                $container.append(html);
+            });
+
+            // Remove member button handler
+            $container.find('.remove-member-btn').off('click').on('click', function () {
+                var removeId = $(this).data('user-id').toString();
+                var currentIds = modal.find('#memberUserIds').val() || [];
+                var newIds = currentIds.filter(function (id) { return id !== removeId; });
+                modal.find('#memberUserIds').val(newIds).trigger('change');
+            });
+        }
+
         function toggleTeamMode(modal) {
-            var isTeam = modal.find('#radioTeam').is(':checked');
+            var isTeam = modal.find('#IsTeamMode').val() === 'true';
 
             if (isTeam) {
                 modal.find('#nameFieldSection').show();
-                modal.find('#nameLabel').text(app.localize('TeamsName'));
                 modal.find('#teamMembersSection').show();
                 modal.find('#individualSection').hide();
+                modal.find('#salesAreaSection').hide();
+                renderMemberCards(modal);
             } else {
                 modal.find('#nameFieldSection').hide();
                 modal.find('#teamMembersSection').hide();
+                modal.find('#memberCardsSection').hide();
                 modal.find('#individualSection').show();
+                modal.find('#salesAreaSection').show();
             }
         }
 
@@ -106,8 +164,8 @@
             var modal = _modalManager.getModal();
             var salesTeam = _$salesTeamInformationForm.serializeFormToObject();
 
-            // Set isTeam from radio
-            salesTeam.isTeam = modal.find('#radioTeam').is(':checked');
+            // Set isTeam from hidden mode field
+            salesTeam.isTeam = modal.find('#IsTeamMode').val() === 'true';
 
             // Get managerId from DropDownTree
             var dropDownTreeInstance = ej.base.getComponent(document.getElementById('managerId'), 'dropdowntree');

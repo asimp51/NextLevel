@@ -50,7 +50,7 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
         [AbpMvcAuthorize(AppPermissions.Pages_SalesTeams_Create, AppPermissions.Pages_SalesTeams_Edit)]
-        public async Task<PartialViewResult> CreateOrEditModal(int? id)
+        public async Task<PartialViewResult> CreateOrEditModal(int? id, bool? isTeam = null)
         {
             GetSalesTeamForEditOutput getSalesTeamForEditOutput;
 
@@ -62,7 +62,10 @@ namespace GRC.Web.Areas.App.Controllers
             {
                 getSalesTeamForEditOutput = new GetSalesTeamForEditOutput
                 {
-                    SalesTeam = new CreateOrEditSalesTeamDto()
+                    SalesTeam = new CreateOrEditSalesTeamDto
+                    {
+                        IsTeam = isTeam ?? false
+                    }
                 };
             }
 

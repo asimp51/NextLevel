@@ -27,5 +27,7 @@ namespace GRC.SalesVisitManager.Dtos
 
         public int? Currency { get; set; }
 
+        public int? PipelineStatus { get; set; }
+
     }
 }

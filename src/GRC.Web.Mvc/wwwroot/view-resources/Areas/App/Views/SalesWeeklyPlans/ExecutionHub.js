@@ -706,12 +706,14 @@
                     }
 
                     if (returnToStart) {
+                        // Fixed start & end (same point) → OSRM Trip optimizes middle stops
                         waypoints.push({ lat: startLatLng[0], lng: startLatLng[1], name: startAddress, isEnd: true });
                         callOsrmTrip(waypoints);
                     } else {
                         var $endInput = $('#routeEndPoint');
                         var endAddress = $endInput.val();
                         if (endAddress) {
+                            // Fixed start & end → OSRM Trip optimizes middle stops
                             var storedEndLat = $endInput.data('lat');
                             var storedEndLng = $endInput.data('lng');
                             if (storedEndLat && storedEndLng) {
@@ -725,7 +727,9 @@
                             }
                             return;
                         }
-                        callOsrmTrip(waypoints);
+                        // No end point → nearest-neighbor from start, then route in that order
+                        var sorted = nearestNeighborSort(waypoints);
+                        drawDirectRoute(sorted);
                     }
                 }
 
@@ -805,12 +809,71 @@
             $.ajax({ url: osrmUrl, dataType: 'json', timeout: 15000 }).done(function (data) {
                 if (data.code === 'Ok' && data.trips && data.trips.length > 0) {
                     var trip = data.trips[0];
-                    var optimizedOrder = data.waypoints.map(function (wp) { return wp.waypoint_index; });
-                    var orderedWaypoints = optimizedOrder.map(function (idx) { return waypoints[idx]; });
+                    // OSRM waypoints[i].waypoint_index = position of input waypoint i in the optimized trip
+                    // Build orderedWaypoints sorted by trip position (waypoint_index)
+                    var orderedWaypoints = new Array(waypoints.length);
+                    $.each(data.waypoints, function (inputIdx, wp) {
+                        orderedWaypoints[wp.waypoint_index] = waypoints[inputIdx];
+                    });
                     _optimizedWaypoints = orderedWaypoints;
                     displayRoute(orderedWaypoints, trip);
-                } else { drawDirectRoute(waypoints); }
-            }).fail(function () { drawDirectRoute(waypoints); });
+                } else {
+                    // OSRM Trip failed — use nearest-neighbor fallback
+                    var sorted = nearestNeighborSort(waypoints);
+                    drawDirectRoute(sorted);
+                }
+            }).fail(function () {
+                // Network failure — use nearest-neighbor fallback
+                var sorted = nearestNeighborSort(waypoints);
+                drawDirectRoute(sorted);
+            });
+        }
+
+        // Nearest-neighbor sort: starting from first waypoint, always visit the closest unvisited next
+        function nearestNeighborSort(waypoints) {
+            if (waypoints.length <= 2) return waypoints;
+            var start = waypoints[0];
+            var end = waypoints[waypoints.length - 1];
+            var middle = waypoints.slice(1, waypoints.length - 1);
+            var hasEnd = end.isEnd;
+
+            // If no explicit end point, include last item in middle pool
+            if (!hasEnd) {
+                middle = waypoints.slice(1);
+                end = null;
+            }
+
+            var sorted = [start];
+            var remaining = middle.slice();
+            var current = start;
+
+            while (remaining.length > 0) {
+                var nearestIdx = 0;
+                var nearestDist = haversineDistance(current.lat, current.lng, remaining[0].lat, remaining[0].lng);
+                for (var i = 1; i < remaining.length; i++) {
+                    var d = haversineDistance(current.lat, current.lng, remaining[i].lat, remaining[i].lng);
+                    if (d < nearestDist) {
+                        nearestDist = d;
+                        nearestIdx = i;
+                    }
+                }
+                current = remaining.splice(nearestIdx, 1)[0];
+                sorted.push(current);
+            }
+
+            if (hasEnd && end) { sorted.push(end); }
+            return sorted;
+        }
+
+        // Haversine distance in km between two lat/lng points
+        function haversineDistance(lat1, lng1, lat2, lng2) {
+            var R = 6371;
+            var dLat = (lat2 - lat1) * Math.PI / 180;
+            var dLng = (lng2 - lng1) * Math.PI / 180;
+            var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLng / 2) * Math.sin(dLng / 2);
+            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
         }
 
         function drawDirectRoute(waypoints) { _optimizedWaypoints = waypoints; displayRouteWithLRM(waypoints); }

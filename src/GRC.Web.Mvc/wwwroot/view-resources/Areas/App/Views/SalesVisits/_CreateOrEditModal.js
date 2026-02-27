@@ -274,10 +274,28 @@
                 } catch (e) { }
             }
 
+            function formatInterestLevelOption(option) {
+                if (!option.id) return option.text;
+                var $el = $(option.element);
+                var bgColor = $el.data('color') || '#F5F5F5';
+                var textColor = $el.data('text-color') || '#333';
+                return $('<span style="display:inline-flex;align-items:center;"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:' + bgColor + ';border:1px solid #ccc;margin-right:8px;"></span>' + option.text + '</span>');
+            }
+
+            function formatInterestLevelSelection(option) {
+                if (!option.id) return option.text;
+                var $el = $(option.element);
+                var bgColor = $el.data('color') || '#F5F5F5';
+                var textColor = $el.data('text-color') || '#333';
+                return $('<span style="display:inline-block;padding:2px 10px;border-radius:12px;background:' + bgColor + ';color:' + textColor + ';font-size:13px;font-weight:600;">' + option.text + '</span>');
+            }
+
             modal.find('#SalesVisit_Outcome').select2({
-                placeholder: "Select Outcome",
+                placeholder: app.localize('SelectOutcome'),
                 allowClear: true,
-                width: 'resolve'
+                width: 'resolve',
+                templateResult: formatInterestLevelOption,
+                templateSelection: formatInterestLevelSelection
             });
 
             modal.find('#SalesVisit_Currency').select2({
@@ -517,8 +535,9 @@
             $('#SalesVisit_ActionsJson').val(tasks.length > 0 ? JSON.stringify(tasks) : '');
             salesVisit.actionsJson = $('#SalesVisit_ActionsJson').val();
 
-            // Pipeline status
+            // Pipeline status (store per-visit + sync to company)
             salesVisit.companyPipelineStatus = parseInt($('#SalesVisit_PipelineStatus').val()) || null;
+            salesVisit.pipelineStatus = salesVisit.companyPipelineStatus;
 
             // Could not meet
             salesVisit.couldNotMeet = $('#SalesVisit_CouldNotMeet').is(':checked');

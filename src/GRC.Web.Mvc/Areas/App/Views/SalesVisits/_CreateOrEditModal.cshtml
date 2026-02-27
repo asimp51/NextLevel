@@ -460,13 +460,16 @@
          ? Model.SalesArea.FirstOrDefault(a => a.Id == Model.SelectedSalesAreaId.Value)?.Name
          : null;
  }
- <div id="visitContextBar" class="px-3 py-2" style="background:#f0ebff; border-bottom:1px solid #e0d6f5; font-size:13px; color:#333;">
+ @{
+    var isCompanyWise = selectedCompanyName != null;
+}
+<div id="visitContextBar" class="px-3 py-2" style="@(isCompanyWise ? "font-size:16px;" : "background:#f0ebff; border-bottom:1px solid #e0d6f5; font-size:13px;") color:#333;">
      <span id="visitContextCompany" style="font-weight:600;">
          <i class="fas fa-building mr-1" style="color:#341F97;"></i>@(selectedCompanyName ?? "—")
      </span>
      <span class="mx-2" style="color:#bbb;">•</span>
      <span id="visitContextArea">
-         <i class="fas fa-map-marked-alt mr-1 text-muted"></i>@(selectedAreaName ?? "—")
+         <i class="fas fa-map-marked-alt mr-1 text-success"></i>@(selectedAreaName ?? "—")
      </span>
  </div>
  <input type="hidden" id="IsUnplannedVisit" value="@(!Model.SalesVisit.ParentId.HasValue && !Model.SalesVisit.SalesCompanyId.HasValue ? "true" : "false")" />
@@ -496,26 +499,26 @@
                                 <div class="row">
                 <div class="col-lg-3 mt-3">
                     <div class="form-group">
-                        <label for="SalesVisit_VisitDate"><i class="fas fa-calendar-alt mr-1 text-muted"></i>@L("VisitDate")</label>
+                        <label for="SalesVisit_VisitDate"><i class="fas fa-calendar-alt mr-1 text-success"></i>@L("VisitDate")</label>
                         <input class="form-control m-input date-picker" id="SalesVisit_VisitDate" type="text" name="visitDate" value="@(Model.SalesVisit.VisitDate.HasValue ? Model.SalesVisit.VisitDate.Value.ToString("yyyy-MM-dd") : "")" />
                     </div>
                 </div>
                 <div class="col-lg-3 mt-3">
                     <div class="form-group">
-                        <label for="SalesVisit_VisitTime"><i class="fas fa-clock mr-1 text-muted"></i>@L("Time")</label>
+                        <label for="SalesVisit_VisitTime"><i class="fas fa-clock mr-1 text-success"></i>@L("Time")</label>
                         <input class="form-control" id="SalesVisit_VisitTime" type="time" name="visitTime" value="@(Model.SalesVisit.VisitDate.HasValue ? Model.SalesVisit.VisitDate.Value.ToString("HH:mm") : "")" />
                     </div>
                 </div>
                  @* ── Area & Company dropdowns (shown for unplanned, hidden for planned) ── *@
                  <div class="col-lg-6 mt-3" id="areaDropdownWrapper" style="display:none;">
                     <div class="form-group">
-                        <label for="areaId"><i class="fas fa-map-marked-alt mr-1 text-muted"></i>@L("SalesAreas")</label>
+                        <label for="areaId"><i class="fas fa-map-marked-alt mr-1 text-success"></i>@L("SalesAreas")</label>
                         @Html.DropDownList("areaId", new SelectList(Model.SalesArea, "Id", "Name", Model.SelectedSalesAreaId.HasValue ? Model.SelectedSalesAreaId.ToString() : ""), @L("SelectArea"), new { @class = "form-select" })
                     </div>
                 </div>
                  <div class="col-lg-6 mt-3" id="companyDropdownWrapper" style="display:none;">
                     <div class="form-group">
-                        <label for="salesCompanyId"><i class="fas fa-building mr-1 text-muted"></i>@L("SalesCompany")</label>
+                        <label for="salesCompanyId"><i class="fas fa-building mr-1 text-success"></i>@L("SalesCompany")</label>
                         <div class="d-flex" style="gap:4px;">
                             @Html.DropDownList("salesCompanyId", new SelectList(Model.SalesVisitSalesCompanyList, "Id", "DisplayName", Model.SalesVisit.SalesCompanyId.HasValue ? Model.SalesVisit.SalesCompanyId.ToString() : ""), @L("SelectASalesCompany"), new { @class = "form-control", style = "flex:1;" })
                             <button type="button" id="addNewCompanyBtn" class="btn btn-sm btn-outline-primary" title="@L("CreateNewSalesCompany")" style="white-space:nowrap; height:38px;">
@@ -527,7 +530,7 @@
                 @* ── Visit Type ── *@
                 <div class="col-lg-3 mt-3">
                     <div class="form-group">
-                        <label for="SalesVisit_VisitType"><i class="fas fa-tag mr-1 text-muted"></i>@L("VisitType")</label>
+                        <label for="SalesVisit_VisitType"><i class="fas fa-tag mr-1 text-success"></i>@L("VisitType")</label>
                         <select class="form-control" name="visitType" id="SalesVisit_VisitType" required>
                             <option value="">@L("SelectVisitType")</option>
                             @if (Model.SalesVisit.VisitType == 1)
@@ -573,7 +576,7 @@
                     <div class="custom-control custom-checkbox mb-2">
                         <input type="checkbox" class="custom-control-input" id="SalesVisit_CouldNotMeet" name="couldNotMeet" @(Model.SalesVisit.CouldNotMeet ? "checked" : "") />
                         <label class="custom-control-label" for="SalesVisit_CouldNotMeet">
-                            <i class="fas fa-user-slash mr-1 text-muted"></i>@L("CouldNotMeetAnyone")
+                            <i class="fas fa-user-slash mr-1 text-success"></i>@L("CouldNotMeetAnyone")
                         </label>
                     </div>
                 </div>
@@ -583,32 +586,32 @@
                 <div class="row">
                  <div class="col-lg-12 mt-2">
                     <div class="form-group">
-                        <label for="saleserviceId"><i class="fas fa-box-open mr-1 text-muted"></i>@L("SalesServices")</label>
+                        <label for="saleserviceId"><i class="fas fa-box-open mr-1 text-success"></i>@L("SalesServices")</label>
                         @Html.ListBox("saleserviceId", new MultiSelectList(Model.SalesServices, "Id", "Name", Model.SalesVisit.ServiceIds ?? new List<int>()), new { @class = "form-select", multiple = "multiple" })
                     </div>
                     <input type="hidden" id="SelectedServiceIdsJson" value="@Model.SelectedServiceIdsJson" />
                 </div>
                  <div class="col-lg-6 mt-2">
                     <div class="form-group">
-                        <label for="SalesVisit_Outcome"><i class="fas fa-chart-line mr-1 text-muted"></i>@L("Outcome")</label>
+                        <label for="SalesVisit_Outcome"><i class="fas fa-chart-line mr-1 text-success"></i>@L("InterestLevel")</label>
                         <select class="form-select" name="outcome" id="SalesVisit_Outcome">
                             <option value="">@L("SelectOutcome")</option>
                             @foreach (var option in new[] {
-                                                        new { Value = 0, Label = @L("NoInterest") + " (0%)" },
-                                                        new { Value = 20, Label = @L("LowInterest") + " (20%)" },
-                                                        new { Value = 40, Label = @L("ModerateInterest") + " (40%)" },
-                                                        new { Value = 60, Label = @L("HighInterest") + " (60%)" },
-                                                        new { Value = 80, Label = @L("VeryHighInterest") + " (80%)" },
-                                                        new { Value = 100, Label = @L("Closed") + " (100%)" }
+                                                        new { Value = 0, Label = @L("NoInterest") + " (0%)", BgColor = "#F5F5F5", TextColor = "#333" },
+                                                        new { Value = 20, Label = @L("LowInterest") + " (20%)", BgColor = "#E3F2FD", TextColor = "#333" },
+                                                        new { Value = 40, Label = @L("ModerateInterest") + " (40%)", BgColor = "#90CAF9", TextColor = "#fff" },
+                                                        new { Value = 60, Label = @L("HighInterest") + " (60%)", BgColor = "#42A5F5", TextColor = "#fff" },
+                                                        new { Value = 80, Label = @L("VeryHighInterest") + " (80%)", BgColor = "#1976D2", TextColor = "#fff" },
+                                                        new { Value = 100, Label = @L("Closed") + " (100%)", BgColor = "#0D47A1", TextColor = "#fff" }
                                                         })
                             {
                                 if (Model.SalesVisit.Outcome == option.Value)
                                 {
-                                    <option value="@option.Value" selected="selected">@option.Label</option>
+                                    <option value="@option.Value" selected="selected" data-color="@option.BgColor" data-text-color="@option.TextColor">@option.Label</option>
                                 }
                                 else
                                 {
-                                    <option value="@option.Value">@option.Label</option>
+                                    <option value="@option.Value" data-color="@option.BgColor" data-text-color="@option.TextColor">@option.Label</option>
                                 }
                             }
                         </select>
@@ -616,7 +619,7 @@
                 </div>
                 <div class="col-lg-6 mt-2">
                     <div class="form-group">
-                        <label for="SalesVisit_PipelineStatus"><i class="fas fa-funnel-dollar mr-1 text-muted"></i>@L("PipelineStatus")</label>
+                        <label for="SalesVisit_PipelineStatus"><i class="fas fa-funnel-dollar mr-1 text-success"></i>@L("PipelineStatus")</label>
                         @{
                             var pipelineOptions = new[] {
                                 new { Value = 1, Label = L("Lead") },
@@ -636,13 +639,13 @@
                 @* ── Estimated Value + Currency ── *@
                 <div class="col-lg-6 mt-2">
                     <div class="form-group">
-                        <label for="SalesVisit_EstimatedValue"><i class="fas fa-dollar-sign mr-1 text-muted"></i>@L("EstimatedValue")</label>
+                        <label for="SalesVisit_EstimatedValue"><i class="fas fa-dollar-sign mr-1 text-success"></i>@L("EstimatedValue")</label>
                         <input class="form-control" id="SalesVisit_EstimatedValue" type="number" name="estimatedValue" step="0.01" min="0" placeholder="0.00" value="@(Model.SalesVisit.EstimatedValue.HasValue ? Model.SalesVisit.EstimatedValue.Value.ToString("F2", System.Globalization.CultureInfo.InvariantCulture) : "")" />
                     </div>
                 </div>
                 <div class="col-lg-6 mt-2">
                     <div class="form-group">
-                        <label for="SalesVisit_Currency"><i class="fas fa-coins mr-1 text-muted"></i>@L("Currency")</label>
+                        <label for="SalesVisit_Currency"><i class="fas fa-coins mr-1 text-success"></i>@L("Currency")</label>
                         @Html.DropDownList("currency", new SelectList(
                             Model.Currencies.Select(c => new { Value = c.Id, Text = c.Code + " - " + c.CurrencyName }),
                             "Value", "Text", Model.SalesVisit.Currency), @L("SelectCurrency"), new { @class = "form-control", id = "SalesVisit_Currency" })
@@ -654,7 +657,7 @@
                 @* ── Notes (always visible, at end of Visit Details) ── *@
                 <div class="col-lg-12 mt-2">
                     <div class="form-group">
-                        <label for="SalesVisit_Notes"><i class="fas fa-sticky-note mr-1 text-muted"></i>@L("Notes")</label>
+                        <label for="SalesVisit_Notes"><i class="fas fa-sticky-note mr-1 text-success"></i>@L("Notes")</label>
                         <textarea class="form-control" id="SalesVisit_Notes" name="notes" placeholder="@L("Notes")..." rows="3" style="font-size:13px;">@(Model.SalesVisit.Notes ?? "")</textarea>
                     </div>
                 </div>

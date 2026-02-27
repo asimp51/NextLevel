@@ -46,5 +46,7 @@ namespace GRC.SalesVisitManager
 
         public virtual int? Currency { get; set; }
 
+        public virtual int? PipelineStatus { get; set; }
+
     }
 }

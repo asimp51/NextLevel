@@ -19,6 +19,7 @@
         var currentPlanId = null;
         var currentPlanStartDate = null;
         var planItemsCache = {};  // keyed by 'YYYY-MM-DD', value = array of card objects
+        var _hasPendingChanges = false;
 
         // ── SalesVisit Modal (for logging visits from calendar) ──
         var _createOrEditVisitModal = new app.ModalManager({
@@ -245,14 +246,45 @@
             loadTeamMembers(parseInt(teamId));
         });
 
-        // Areas changed → always reload companies
+        // Areas changed → reload companies + filter user/team pickers in area/sector mode
         $(document).on('change', '#filterSalesAreas', function () {
+            if (_isCascading) return;
             loadCompanyCards();
+            var mode = $('input[name="planByRadio"]:checked').val();
+            if (mode === 'area' || mode === 'sector') {
+                filterSubPickersByAreas();
+            }
         });
 
-        // Sectors changed → always reload companies
+        // Sectors changed → populate areas from those sectors, then reload companies
         $(document).on('change', '#filterBusinessSectors', function () {
-            loadCompanyCards();
+            if (_isCascading) return;
+            var mode = $('input[name="planByRadio"]:checked').val();
+            var selectedSectors = $('#filterBusinessSectors').val();
+
+            // In sector mode: auto-populate areas from companies in selected sectors
+            if (mode === 'sector' && selectedSectors && selectedSectors.length > 0) {
+                var sectorIds = selectedSectors.map(function (id) { return parseInt(id); });
+                _salesWeeklyPlansService.getAreasBySectors(sectorIds).done(function (areas) {
+                    var areaIds = areas.map(function (a) { return a.id.toString(); });
+                    _isCascading = true;
+                    $('#filterSalesAreas').val(areaIds).trigger('change');
+                    _isCascading = false;
+                    loadCompanyCards();
+                    filterSubPickersByAreas();
+                });
+            } else if (mode === 'sector' && (!selectedSectors || selectedSectors.length === 0)) {
+                // Cleared sectors → clear areas too
+                _isCascading = true;
+                $('#filterSalesAreas').val(null).trigger('change');
+                _isCascading = false;
+                clearCompanyCards();
+                repopulateSubPickers(salesPersonsData, salesTeamsData);
+                hideTeamMembers();
+            } else {
+                // In other modes (person/team/area), just reload companies
+                loadCompanyCards();
+            }
         });
 
         // ══════════════════════════════════════════
@@ -288,6 +320,128 @@
         function hideTeamMembers() {
             $('#teamMembersContainer').slideUp(200);
             $('#teamMembersDisplay').empty();
+        }
+
+        // ══════════════════════════════════════════
+        // FILTER USER/TEAM SUB-PICKERS BY AREAS
+        // ══════════════════════════════════════════
+        function filterSubPickersByAreas() {
+            var selectedAreas = $('#filterSalesAreas').val();
+            if (!selectedAreas || selectedAreas.length === 0) {
+                // Reset sub-pickers to show all
+                repopulateSubPickers(salesPersonsData, salesTeamsData);
+                hideTeamMembers();
+                return;
+            }
+
+            var areaIds = selectedAreas.map(function (id) { return parseInt(id); });
+            _salesWeeklyPlansService.getSalesTeamsByAreas(areaIds).done(function (teams) {
+                var persons = [];
+                var teamsList = [];
+                $.each(teams, function (i, t) {
+                    if (t.isTeam) {
+                        teamsList.push(t);
+                    } else {
+                        persons.push(t);
+                    }
+                });
+                repopulateSubPickers(persons, teamsList);
+                renderFilteredMemberCards(teams);
+            });
+        }
+
+        function repopulateSubPickers(persons, teams) {
+            // Repopulate sub user dropdown
+            var $userDD = $('#subFilterUser');
+            var currentUserVal = $userDD.val();
+            $userDD.find('option:not(:first)').remove();
+            $.each(persons, function (i, p) {
+                $userDD.append('<option value="' + p.id + '" data-user-id="' + (p.userId || '') + '">' + escapeHtml(p.displayName) + '</option>');
+            });
+            // Restore selection if still valid
+            if (currentUserVal && $userDD.find('option[value="' + currentUserVal + '"]').length) {
+                $userDD.val(currentUserVal);
+            } else {
+                $userDD.val('');
+            }
+            $userDD.trigger('change.select2');
+
+            // Repopulate sub team dropdown
+            var $teamDD = $('#subFilterTeam');
+            var currentTeamVal = $teamDD.val();
+            $teamDD.find('option:not(:first)').remove();
+            $.each(teams, function (i, t) {
+                $teamDD.append('<option value="' + t.id + '">' + escapeHtml(t.displayName) + '</option>');
+            });
+            if (currentTeamVal && $teamDD.find('option[value="' + currentTeamVal + '"]').length) {
+                $teamDD.val(currentTeamVal);
+            } else {
+                $teamDD.val('');
+            }
+            $teamDD.trigger('change.select2');
+
+            // Also repopulate the person dropdown (for person mode cascading from area)
+            var $personDD = $('#filterSalesPerson');
+            var currentPersonVal = $personDD.val();
+            $personDD.find('option:not(:first)').remove();
+            $.each(persons, function (i, p) {
+                $personDD.append('<option value="' + p.id + '" data-user-id="' + (p.userId || '') + '">' + escapeHtml(p.displayName) + '</option>');
+            });
+            if (currentPersonVal && $personDD.find('option[value="' + currentPersonVal + '"]').length) {
+                $personDD.val(currentPersonVal);
+            } else {
+                $personDD.val('');
+            }
+            $personDD.trigger('change.select2');
+
+            // Also repopulate the team dropdown (for team mode)
+            var $filterTeamDD = $('#filterSalesTeam');
+            var currentFilterTeamVal = $filterTeamDD.val();
+            $filterTeamDD.find('option:not(:first)').remove();
+            $.each(teams, function (i, t) {
+                $filterTeamDD.append('<option value="' + t.id + '">' + escapeHtml(t.displayName) + '</option>');
+            });
+            if (currentFilterTeamVal && $filterTeamDD.find('option[value="' + currentFilterTeamVal + '"]').length) {
+                $filterTeamDD.val(currentFilterTeamVal);
+            } else {
+                $filterTeamDD.val('');
+            }
+            $filterTeamDD.trigger('change.select2');
+        }
+
+        function renderFilteredMemberCards(teams) {
+            var $container = $('#teamMembersDisplay');
+            $container.empty();
+
+            if (!teams || teams.length === 0) {
+                hideTeamMembers();
+                return;
+            }
+
+            teams.forEach(function (t) {
+                var imgHtml = '';
+                if (t.userId) {
+                    imgHtml = '<img src="' + abp.appPath + 'Profile/GetProfilePictureByUser?userId=' + t.userId + '" ' +
+                        'style="width:36px;height:36px;border-radius:50%;object-fit:cover;margin-right:10px;border:2px solid ' + (t.isTeam ? '#17a2b8' : '#341F97') + ';" ' +
+                        'onerror="this.outerHTML=\'<i class=\\\'fas fa-user-circle\\\' style=\\\'font-size:36px;color:#adb5bd;margin-right:10px;\\\'></i>\'" />';
+                } else {
+                    imgHtml = '<i class="fas ' + (t.isTeam ? 'fa-users' : 'fa-user-circle') + '" style="font-size:36px;color:' + (t.isTeam ? '#17a2b8' : '#adb5bd') + ';margin-right:10px;"></i>';
+                }
+
+                var badge = t.isTeam
+                    ? '<span class="badge1 badge-info" style="font-size:9px;padding:1px 5px;margin-left:4px;">' + app.localize('Team') + '</span>'
+                    : '';
+
+                var card = '<div class="d-flex align-items-center mr-3 mb-2 p-2" style="background:#f8f9fa;border-radius:8px;min-width:200px;border:1px solid #e9ecef;">' +
+                    imgHtml +
+                    '<div style="flex:1;min-width:0;">' +
+                    '<div style="font-weight:600;font-size:13px;color:#333;">' + escapeHtml(t.displayName) + badge + '</div>' +
+                    (t.areaNames ? '<div style="font-size:11px;color:#6c757d;"><i class="fas fa-map-marker-alt mr-1" style="color:#341F97;"></i>' + escapeHtml(t.areaNames) + '</div>' : '') +
+                    '</div></div>';
+                $container.append(card);
+            });
+
+            $('#teamMembersContainer').slideDown(200);
         }
 
         // ══════════════════════════════════════════
@@ -342,9 +496,9 @@
             _salesWeeklyPlansService.getCompaniesByFilter(input).done(function (companies) {
                 renderCompanyCards(companies);
 
-                // Auto-populate business sectors from loaded companies (person/team mode)
+                // Auto-populate business sectors from loaded companies (person/team/area mode)
                 // Only when sectors dropdown is currently empty
-                if ((mode === 'person' || mode === 'team') && (!$('#filterBusinessSectors').val() || $('#filterBusinessSectors').val().length === 0)) {
+                if ((mode === 'person' || mode === 'team' || mode === 'area') && (!$('#filterBusinessSectors').val() || $('#filterBusinessSectors').val().length === 0)) {
                     var sectorIdSet = {};
                     $.each(companies, function (i, c) {
                         if (c.salesCompanyTypeId) {
@@ -905,6 +1059,7 @@
         // ══════════════════════════════════════════
         function handleCardDrop(evt) {
             var $dropped = $(evt.item);
+            _hasPendingChanges = true;
 
             // If it's already a visit card (moved between days), just update counts
             if ($dropped.hasClass('visit-card')) {
@@ -1031,6 +1186,7 @@
             var companyId = $card.data('company-id');
             var dayIndex = $card.closest('.day-body').data('day-index');
 
+            _hasPendingChanges = true;
             $card.fadeOut(200, function () {
                 $card.remove();
                 updateDayCount(dayIndex);
@@ -1078,6 +1234,8 @@
             $('#unplannedApplyBtn').on('click', function () {
                 var numCount = parseInt($('#unplannedCountInput').val()) || 0;
                 if (numCount < 0) numCount = 0;
+
+                if (numCount !== existingCount) _hasPendingChanges = true;
 
                 if (numCount > existingCount) {
                     var toAdd = numCount - existingCount;
@@ -1141,6 +1299,7 @@
             var startDateStr = $selected.data('start-date');
 
             // Set plan state
+            _hasPendingChanges = false;
             currentPlanId = parseInt(planId);
             $('#planName').val($selected.text().split(' (')[0]);
 
@@ -1170,6 +1329,7 @@
         });
 
         function resetToBlankPlan() {
+            _hasPendingChanges = false;
             currentPlanId = null;
             currentPlanStartDate = null;
             planItemsCache = {};
@@ -1229,6 +1389,8 @@
                     $('#filterSalesPerson').val(ctx.salesTeamId).trigger('change');
                 } else if (ctx.filterType === 'team') {
                     $('#filterSalesTeam').val(ctx.salesTeamId).trigger('change');
+                    // Load team members directly since _isCascading blocks the change handler
+                    loadTeamMembers(parseInt(ctx.salesTeamId));
                 } else {
                     // Area/Sector mode - set sub picker
                     if (ctx.isTeam) {
@@ -1281,6 +1443,7 @@
                         notes: '',
                         items: allItems
                     }).done(function () {
+                        _hasPendingChanges = false;
                         abp.notify.success(app.localize('SavedSuccessfully'));
                         loadSavedPlansList();
                         // Reload to get the plan ID if newly created
@@ -1752,5 +1915,73 @@
             currentPlanId = parseInt(urlPlanId);
             loadPlanForWeek(currentWeekStart);
         }
+
+        // ══════════════════════════════════════════
+        // UNSAVED CHANGES GUARD
+        // ══════════════════════════════════════════
+
+        // Browser back/close/refresh guard
+        $(window).on('beforeunload', function () {
+            if (_hasPendingChanges) {
+                return app.localize('UnsavedChangesWarning');
+            }
+        });
+
+        // In-page link navigation guard (Home button, sidebar links, etc.)
+        $(document).on('click', 'a[href]', function (e) {
+            if (!_hasPendingChanges) return;
+
+            var href = $(this).attr('href');
+            // Skip anchors, javascript: links, and tab links
+            if (!href || href === '#' || href.indexOf('#') === 0 || href.indexOf('javascript:') === 0) return;
+
+            e.preventDefault();
+            var targetUrl = href;
+
+            abp.message.confirm(
+                app.localize('UnsavedChangesMessage'),
+                app.localize('UnsavedChanges'),
+                function (isConfirmed) {
+                    if (isConfirmed) {
+                        // Save first, then navigate
+                        var planName = $('#planName').val();
+                        if (!planName || !planName.trim()) {
+                            abp.message.warn(app.localize('PleaseEnterPlanName'));
+                            return;
+                        }
+                        var allItems = collectAllCacheItems();
+                        if (allItems.length === 0) {
+                            _hasPendingChanges = false;
+                            window.location.href = targetUrl;
+                            return;
+                        }
+                        var earliestDate = allItems.reduce(function (min, item) {
+                            return item.plannedDate < min ? item.plannedDate : min;
+                        }, allItems[0].plannedDate);
+
+                        abp.ui.setBusy();
+                        _salesWeeklyPlansService.saveWeeklyPlanItems({
+                            startDate: earliestDate,
+                            planId: currentPlanId,
+                            planName: planName.trim(),
+                            filterContext: JSON.stringify(buildFilterContext()),
+                            notes: '',
+                            items: allItems
+                        }).done(function () {
+                            _hasPendingChanges = false;
+                            abp.notify.success(app.localize('SavedSuccessfully'));
+                            window.location.href = targetUrl;
+                        }).always(function () {
+                            abp.ui.clearBusy();
+                        });
+                    } else {
+                        // Navigate without saving
+                        _hasPendingChanges = false;
+                        window.location.href = targetUrl;
+                    }
+                }
+            );
+        });
+
     });
 })();

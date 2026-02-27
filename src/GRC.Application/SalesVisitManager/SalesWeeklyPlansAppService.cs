@@ -325,9 +325,26 @@ namespace GRC.SalesVisitManager
             if (areaIds.Count == 0)
                 return new List<SalesAreaDto>();
 
+            // ABP auto-filters IsDeleted, so only non-deleted areas are returned
             return await _salesAreaRepository.GetAll()
                 .Where(a => areaIds.Contains(a.Id))
                 .Select(a => new SalesAreaDto { Id = a.Id, Name = a.Name })
+                .ToListAsync();
+        }
+
+        /// <summary>
+        /// Helper: validates area IDs against live (non-deleted) areas.
+        /// Filters out any IDs referencing soft-deleted SalesAreas.
+        /// </summary>
+        private async Task<List<int>> FilterActiveAreaIds(List<int> areaIds)
+        {
+            if (areaIds == null || areaIds.Count == 0)
+                return new List<int>();
+
+            // _salesAreaRepository.GetAll() auto-filters IsDeleted via ABP
+            return await _salesAreaRepository.GetAll()
+                .Where(a => areaIds.Contains(a.Id))
+                .Select(a => a.Id)
                 .ToListAsync();
         }
 
@@ -336,7 +353,28 @@ namespace GRC.SalesVisitManager
         /// </summary>
         public async Task<List<SalesTeamLookupDto>> GetSalesTeamsByAreas(List<int> areaIds)
         {
+            // Filter out deleted areas from the input
+            var activeAreaIds = await FilterActiveAreaIds(areaIds);
+            if (activeAreaIds.Count == 0)
+                return new List<SalesTeamLookupDto>();
+
             var allTeams = await _salesTeamRepository.GetAll().ToListAsync();
+
+            // Collect all area IDs from all teams to resolve names in one query
+            var allTeamAreaIds = allTeams
+                .Where(t => !string.IsNullOrWhiteSpace(t.Description))
+                .SelectMany(t => t.Description.Split(',', System.StringSplitOptions.RemoveEmptyEntries)
+                    .Select(s => { int.TryParse(s.Trim(), out var id); return id; })
+                    .Where(id => id > 0))
+                .Distinct()
+                .ToList();
+
+            var areaNameMap = allTeamAreaIds.Any()
+                ? await _salesAreaRepository.GetAll()
+                    .Where(a => allTeamAreaIds.Contains(a.Id))
+                    .ToDictionaryAsync(a => a.Id, a => a.Name)
+                : new System.Collections.Generic.Dictionary<int, string>();
+
             var result = new List<SalesTeamLookupDto>();
 
             foreach (var t in allTeams)
@@ -357,16 +395,22 @@ namespace GRC.SalesVisitManager
                 if (teamAreaIds.Count == 0 && t.SalesAreaId.HasValue)
                     teamAreaIds.Add(t.SalesAreaId.Value);
 
-                // Check if any of the team's areas match the filter
-                if (teamAreaIds.Any(id => areaIds.Contains(id)))
+                // Check if any of the team's active areas match the filter
+                if (teamAreaIds.Any(id => activeAreaIds.Contains(id)))
                 {
+                    // Resolve area names
+                    var areaNames = string.Join(", ", teamAreaIds
+                        .Where(id => areaNameMap.ContainsKey(id))
+                        .Select(id => areaNameMap[id]));
+
                     result.Add(new SalesTeamLookupDto
                     {
                         Id = t.Id,
                         DisplayName = t.Name,
                         IsTeam = t.IsTeam,
                         SalesAreaId = t.SalesAreaId,
-                        UserId = t.ManagerId
+                        UserId = t.ManagerId,
+                        AreaNames = areaNames
                     });
                 }
             }
@@ -386,6 +430,7 @@ namespace GRC.SalesVisitManager
                 .Distinct()
                 .ToListAsync();
 
+            // ABP auto-filters IsDeleted, so only active areas are returned
             return await _salesAreaRepository.GetAll()
                 .Where(a => areaIds.Contains(a.Id))
                 .Select(a => new SalesAreaDto { Id = a.Id, Name = a.Name })
@@ -457,10 +502,14 @@ namespace GRC.SalesVisitManager
                 // Fallback to single SalesAreaId
                 if (companyAreaIds.Count == 0 && team.SalesAreaId.HasValue)
                     companyAreaIds.Add(team.SalesAreaId.Value);
+
+                // Filter out deleted areas
+                companyAreaIds = await FilterActiveAreaIds(companyAreaIds);
             }
             else if (filterType == "area")
             {
-                companyAreaIds = areaIds ?? new List<int>();
+                // Filter out deleted areas from the input
+                companyAreaIds = await FilterActiveAreaIds(areaIds);
             }
             else if (filterType == "sector")
             {
@@ -468,15 +517,20 @@ namespace GRC.SalesVisitManager
                 if (sectorIds == null || sectorIds.Count == 0)
                     return new List<CompanyCardDto>();
 
+                // Get active (non-deleted) area IDs to exclude companies in deleted areas
+                var activeAreaIdSet = await _salesAreaRepository.GetAll().Select(a => a.Id).ToListAsync();
+
                 var query = _salesCompanyRepository.GetAll()
                     .Include(c => c.SalesAreaFk)
                     .Include(c => c.SalesCompanyTypeFk)
-                    .Where(c => c.IsActive && c.SalesCompanyTypeId.HasValue && sectorIds.Contains(c.SalesCompanyTypeId.Value));
+                    .Where(c => c.IsActive && c.SalesCompanyTypeId.HasValue && sectorIds.Contains(c.SalesCompanyTypeId.Value))
+                    .Where(c => !c.SalesAreaId.HasValue || activeAreaIdSet.Contains(c.SalesAreaId.Value));
 
                 // Also filter by areas if provided
                 if (areaIds != null && areaIds.Count > 0)
                 {
-                    query = query.Where(c => c.SalesAreaId.HasValue && areaIds.Contains(c.SalesAreaId.Value));
+                    var activeFilterAreaIds = await FilterActiveAreaIds(areaIds);
+                    query = query.Where(c => c.SalesAreaId.HasValue && activeFilterAreaIds.Contains(c.SalesAreaId.Value));
                 }
 
                 return await query.Select(c => new CompanyCardDto

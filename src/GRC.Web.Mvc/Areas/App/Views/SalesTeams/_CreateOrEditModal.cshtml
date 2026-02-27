@@ -5,7 +5,7 @@
 @model CreateOrEditSalesTeamModalViewModel
 @using Abp.Extensions
 
- @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditSalesTeam")) : L("CreateNewSalesTeam")))
+ @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.SalesTeam.IsTeam ? L("OrganizeTeamGroup") : L("RegisterNewSalesTeamMember")))
 
 <div class="modal-body" style="max-height: calc(100vh - 210px); overflow-y: auto;">
         <div id="SalesTeamInformationsTab">
@@ -18,32 +18,23 @@
 
 					<input type="hidden" id="SelectedMemberIdsJson" value="@Model.SelectedMemberIdsJson" />
 					<input type="hidden" id="SalesTeam_Description" name="description" value="@Model.SalesTeam.Description" />
+					<input type="hidden" id="MemberAreaDataJson" value="@Html.Raw(Json.Serialize(Model.SalesTeamUserList))" />
 
 					<div class="row g-3">
-                    <!-- Radio: Individual / Team (disabled in edit mode) -->
-                    <div class="col-md-12 mt-3">
-                        <label class="form-label"><i class="fas fa-layer-group mr-1 text-muted"></i>@L("Type")</label>
-                        <div class="d-flex">
-                            <div class="form-check mr-4">
-                                <input class="form-check-input" type="radio" name="isTeam" id="radioIndividual" value="false" @Html.Raw(!Model.SalesTeam.IsTeam ? "checked" : "") @Html.Raw(Model.IsEditMode ? "disabled" : "") />
-                                <label class="form-check-label" for="radioIndividual">@L("Individual")</label>
-                            </div>
-                            <div class="form-check">
-                                <input class="form-check-input" type="radio" name="isTeam" id="radioTeam" value="true" @Html.Raw(Model.SalesTeam.IsTeam ? "checked" : "") @Html.Raw(Model.IsEditMode ? "disabled" : "") />
-                                <label class="form-check-label" for="radioTeam">@L("Team")</label>
-                            </div>
-                        </div>
-                    </div>
+                    <!-- Hidden radio: mode determined by button click -->
+                    <input type="hidden" id="radioIndividual" name="isTeam" value="false" @Html.Raw(!Model.SalesTeam.IsTeam ? "checked" : "") />
+                    <input type="hidden" id="radioTeam" name="isTeam" value="true" @Html.Raw(Model.SalesTeam.IsTeam ? "checked" : "") />
+                    <input type="hidden" id="IsTeamMode" value="@(Model.SalesTeam.IsTeam ? "true" : "false")" />
 
                     <!-- Name field - only shown for Team mode -->
                     <div class="col-md-12 mt-3" id="nameFieldSection" style="@(!Model.SalesTeam.IsTeam ? "display:none;" : "")">
-                        <label for="SalesTeam_Name" class="form-label" id="nameLabel"><i class="fas fa-users mr-1 text-muted"></i>@L("TeamsName")</label>
+                        <label for="SalesTeam_Name" class="form-label" id="nameLabel"><i class="fas fa-users mr-1 text-success"></i>@L("TeamGroupName")</label>
                         <input type="text" class="form-control" id="SalesTeam_Name" value="@Model.SalesTeam.Name" name="name" />
                     </div>
 
                     <!-- Sales Person dropdown (DropDownTree) - Individual mode -->
                     <div class="col-md-12 mt-3" id="individualSection" style="@(Model.SalesTeam.IsTeam ? "display:none;" : "")">
-                        <label for="managerId" class="form-label"><i class="fas fa-user-tie mr-1 text-muted"></i>@L("SalesPersonsName")*</label>
+                        <label for="managerId" class="form-label"><i class="fas fa-user-tie mr-1 text-success"></i>@L("SalesPersonsName")*</label>
                         <ejs-dropdowntree id="managerId" name="managerId" width="100%" popupHeight="350px" AllowFiltering="true" cssClass="ddt-template" placeholder="@L("SelectAUser")" headerTemplate="@Html.Raw("<div class=\"head\">Employee List</div>")"
                                           itemTemplate="${conditionalTemplate(data)}"
                                           valueTemplate="${valueTemplate(data)}">
@@ -53,15 +44,20 @@
 
                     <!-- Add Members - Team mode -->
                     <div class="col-md-12 mt-3" id="teamMembersSection" style="@(!Model.SalesTeam.IsTeam ? "display:none;" : "")">
-                        <label for="memberUserIds" class="form-label"><i class="fas fa-user-plus mr-1 text-muted"></i>@L("AddMembers")*</label>
+                        <label for="memberUserIds" class="form-label"><i class="fas fa-user-plus mr-1 text-success"></i>@L("AddMembers")*</label>
                         @Html.ListBox("memberUserIds",
                             new MultiSelectList(Model.SalesTeamUserList, "Id", "DisplayName", Model.SalesTeam.MemberUserIds ?? new System.Collections.Generic.List<long>()),
                             new { @class = "form-select", id = "memberUserIds", multiple = "multiple" })
                     </div>
 
-                    <!-- Sales Area (multi-select) -->
-                    <div class="col-md-12 mt-3">
-                        <label for="salesAreaId" class="form-label"><i class="fas fa-map-marked-alt mr-1 text-muted"></i>@L("SalesArea")</label>
+                    <!-- Member Cards - Team mode (rendered by JS) -->
+                    <div class="col-md-12 mt-2" id="memberCardsSection" style="display:none;">
+                        <div id="memberCardsContainer"></div>
+                    </div>
+
+                    <!-- Sales Area (multi-select) - Individual mode only -->
+                    <div class="col-md-12 mt-3" id="salesAreaSection" style="@(Model.SalesTeam.IsTeam ? "display:none;" : "")">
+                        <label for="salesAreaId" class="form-label"><i class="fas fa-map-marked-alt mr-1 text-success"></i>@L("SalesArea")</label>
                         @Html.ListBox("salesAreaId",
                             new MultiSelectList(Model.SalesAreaList, "Id", "DisplayName"),
                             new { @class = "form-select", id = "salesAreaId", multiple = "multiple" })

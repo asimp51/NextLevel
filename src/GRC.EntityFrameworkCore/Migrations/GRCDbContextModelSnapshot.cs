@@ -18609,6 +18609,9 @@ namespace GRC.Migrations
                     b.Property<int?>("ParentId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("PipelineStatus")
+                        .HasColumnType("int");
+
                     b.Property<int?>("SalesCompanyId")
                         .HasColumnType("int");
 

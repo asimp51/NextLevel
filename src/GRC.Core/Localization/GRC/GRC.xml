@@ -5603,6 +5603,9 @@
 	<text name="SavePlanConfirmationMessage">Are you sure you want to save this plan? All visits across all weeks will be saved.</text>
 	<text name="CannotNavigateBeforePlanStart">Cannot navigate before plan start date</text>
 	<text name="CurrentUnplannedCount">Current unplanned count</text>
+	<text name="UnsavedChanges">Unsaved Changes</text>
+	<text name="UnsavedChangesMessage">You have unsaved changes. Do you want to save before leaving?</text>
+	<text name="UnsavedChangesWarning">You have unsaved changes. Are you sure you want to leave?</text>
 	<text name="PleaseEnterAValue">Please enter a value</text>
 	<text name="ValueMustBePositive">Value must be 0 or more</text>
 	<text name="NoTeamMembersFound">No team members found</text>
@@ -5614,6 +5617,11 @@
 	<text name="TypeTaskAndPressEnter">Type a task and press Enter</text>
 	<text name="SaveVisitFirstToAddReminders">Save the visit first to add reminders</text>
 	<text name="NoRemindersYet">No reminders yet</text>
+	<text name="NoAreaAssigned">No area assigned</text>
+	<text name="RegisterMember">Register Member</text>
+	<text name="OrganizeTeamGroup">Organize Team / Group</text>
+	<text name="RegisterNewSalesTeamMember">Register New Sales Team Member</text>
+	<text name="TeamGroupName">Team / Group Name</text>
 	<text name="TaskCompleted">Task Completed</text>
 	<text name="PipelineStatus">Pipeline Status</text>
 	<text name="Lead">Lead</text>
