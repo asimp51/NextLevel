@@ -86,6 +86,31 @@ namespace GRC.Web.Areas.App.Controllers
             return Json(result);
         }
 
+        [HttpPost]
+        [RequestSizeLimit(10485760)]
+        public async Task<JsonResult> ParseImportFile(IFormFile file)
+        {
+            if (file == null || file.Length == 0)
+            {
+                return Json(new ParseImportResultDto { ErrorCount = 1 });
+            }
+
+            byte[] fileBytes;
+            using (var ms = new MemoryStream())
+            {
+                await file.CopyToAsync(ms);
+                fileBytes = ms.ToArray();
+            }
+
+            var result = await _salesCompaniesAppService.ParseImportFile(fileBytes);
+            return Json(result);
+        }
+
+        public PartialViewResult ImportPreviewModal()
+        {
+            return PartialView("_ImportPreviewModal");
+        }
+
         public JsonResult DownloadImportTemplate()
         {
             var file = _salesCompaniesAppService.GetImportTemplate();

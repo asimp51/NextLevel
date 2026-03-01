@@ -341,6 +341,128 @@ namespace GRC.SalesVisitManager
             return result;
         }
 
+        public async Task<Dtos.ParseImportResultDto> ParseImportFile(byte[] fileBytes)
+        {
+            var result = new Dtos.ParseImportResultDto();
+            var importedCompanies = _salesDataExcelImporter.GetCompaniesFromExcel(fileBytes);
+
+            // Get all existing company names for duplicate detection (case-insensitive)
+            var existingNames = await _salesCompanyRepository.GetAll()
+                .Select(c => c.Name.Trim().ToLower())
+                .ToListAsync();
+            var existingNameSet = new HashSet<string>(existingNames);
+
+            int rowIndex = 0;
+            foreach (var dto in importedCompanies)
+            {
+                rowIndex++;
+                var row = new Dtos.ParsedCompanyRowDto
+                {
+                    RowIndex = rowIndex,
+                    Name = dto.Name,
+                    Address = dto.Address,
+                    ContactPerson = dto.ContactPerson,
+                    Designation = dto.Designation,
+                    Phone = dto.Phone,
+                    Email = dto.Email,
+                    WebAddress = dto.WebAddress,
+                    AreaName = dto.AreaName,
+                    TypeName = dto.TypeName
+                };
+
+                if (!string.IsNullOrWhiteSpace(dto.Exception))
+                {
+                    row.Status = "error";
+                    row.ErrorMessage = dto.Exception;
+                    result.ErrorCount++;
+                }
+                else if (string.IsNullOrWhiteSpace(dto.Name))
+                {
+                    row.Status = "error";
+                    row.ErrorMessage = L("Name") + " " + L("IsRequired");
+                    result.ErrorCount++;
+                }
+                else if (existingNameSet.Contains(dto.Name.Trim().ToLower()))
+                {
+                    row.Status = "duplicate";
+                    result.DuplicateCount++;
+                }
+                else
+                {
+                    row.Status = "new";
+                    result.NewCount++;
+                }
+
+                result.Rows.Add(row);
+            }
+
+            return result;
+        }
+
+        [AbpAuthorize(AppPermissions.Pages_SalesCompanies_Create)]
+        public async Task<Dtos.ImportResultDto> ImportValidatedCompanies(Dtos.BulkImportCompaniesInput input)
+        {
+            var result = new Dtos.ImportResultDto();
+
+            if (input?.Companies == null || input.Companies.Count == 0)
+                return result;
+
+            var allAreas = await _lookup_salesAreaRepository.GetAll().ToListAsync();
+            var allTypes = await _lookup_salesCompanyTypeRepository.GetAll().ToListAsync();
+
+            foreach (var dto in input.Companies)
+            {
+                if (string.IsNullOrWhiteSpace(dto.Name))
+                {
+                    result.ErrorCount++;
+                    result.Errors.Add(L("Name") + " " + L("IsRequired"));
+                    continue;
+                }
+
+                try
+                {
+                    int? areaId = null;
+                    if (!string.IsNullOrWhiteSpace(dto.AreaName))
+                    {
+                        var area = allAreas.FirstOrDefault(a =>
+                            string.Equals(a.Name, dto.AreaName.Trim(), StringComparison.OrdinalIgnoreCase));
+                        areaId = area?.Id;
+                    }
+
+                    int? typeId = null;
+                    if (!string.IsNullOrWhiteSpace(dto.TypeName))
+                    {
+                        var type = allTypes.FirstOrDefault(t =>
+                            string.Equals(t.Name, dto.TypeName.Trim(), StringComparison.OrdinalIgnoreCase));
+                        typeId = type?.Id;
+                    }
+
+                    await _salesCompanyRepository.InsertAsync(new SalesCompany
+                    {
+                        Name = dto.Name.Trim(),
+                        Address = dto.Address,
+                        ContactPerson = dto.ContactPerson,
+                        Designation = dto.Designation,
+                        Phone = dto.Phone,
+                        Email = dto.Email,
+                        WebAddress = dto.WebAddress,
+                        IsActive = true,
+                        SalesAreaId = areaId,
+                        SalesCompanyTypeId = typeId
+                    });
+
+                    result.SuccessCount++;
+                }
+                catch (Exception ex)
+                {
+                    result.ErrorCount++;
+                    result.Errors.Add(dto.Name + ": " + ex.Message);
+                }
+            }
+
+            return result;
+        }
+
         public FileDto GetImportTemplate()
         {
             return _salesDataExcelExporter.GetImportTemplate("companies");

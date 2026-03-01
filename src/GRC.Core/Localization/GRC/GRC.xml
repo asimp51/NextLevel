@@ -5378,7 +5378,6 @@
 	<text name="ManageSalesCompanies">Manage Sales Companies</text>
 	<text name="CompanyName">Company Name</text>
 	<text name="ContactPerson">Contact Person</text>
-	<text name="InterestLevel">Interest Level</text>
 	<text name="ConfigureCompanies">Configure companies and prospects</text>
 	<text name="AllCompanies">All Companies</text>
 	<text name="UniqueCompanies">Unique Companies</text>
@@ -5635,6 +5634,17 @@
 	<text name="AutoSuggested">Auto-suggested</text>
 	<text name="MoveToLostOrDormant">Move to Lost or Dormant?</text>
 	<text name="NoInterestDetected">No interest detected (0%). Choose pipeline status:</text>
+	<text name="Prospect">Prospect</text>
+	<text name="QualifiedLead">Qualified Lead</text>
+	<text name="ActiveOpportunity">Active Opportunity</text>
+	<text name="Negotiation">Negotiation</text>
+	<text name="VerbalCommitment">Verbal Commitment</text>
+	<text name="LeadQualification">Lead Qualification</text>
+	<text name="Committed">Committed</text>
+	<text name="Won">Won</text>
+	<text name="InterestLevel">Interest Level</text>
+	<text name="AddService">Add Service</text>
+	<text name="SelectService">Select Service</text>
 	<text name="BusinessSectors">Business Sectors</text>
 	<text name="CouldNotMeetAnyone">Could not meet anyone</text>
 	<text name="EstimatedValue">Estimated Value</text>
@@ -5715,9 +5725,6 @@
 	  <text name="GenerateWithAI">Generate with AI</text>
 	  <text name="SelectSuggestions">Select suggestions to add</text>
 	  <text name="ConfirmDelete">Are you sure you want to delete this item?</text>
-	  <text name="UnsavedChanges">Unsaved Changes</text>
-	  <text name="UnsavedChangesMessage">You have unsaved changes. Would you like to save before leaving?</text>
-	  <text name="UnsavedChangesWarning">You have unsaved changes. Are you sure you want to leave?</text>
 	  <text name="SaveAndLeave">Save &amp; Leave</text>
 	  <text name="LeaveWithoutSaving">Leave Without Saving</text>
 	  <text name="AutoSavedSuccessfully">Your changes have been saved automatically.</text>
@@ -7053,6 +7060,13 @@
 	  <text name="ImportErrors">Import Errors</text>
 	  <text name="SelectFileToImport">Select a file to import</text>
 	  <text name="ImportingData">Importing data...</text>
+	  <text name="ImportPreview">Import Preview</text>
+	  <text name="Duplicates">Duplicates</text>
+	  <text name="Duplicate">Duplicate</text>
+	  <text name="RemoveAllDuplicates">Remove All Duplicates</text>
+	  <text name="NoRecordsToImport">No records to import</text>
+	  <text name="NoRecordsFound">No records found</text>
+	  <text name="Errors">Errors</text>
 
 	  <text name="RouteOptimizedNotification">Route Optimization Notification</text>
 	  <text name="RouteOptimizedByUser">Route optimized by {0}</text>

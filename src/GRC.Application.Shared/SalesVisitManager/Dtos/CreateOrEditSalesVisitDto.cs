@@ -26,6 +26,8 @@ namespace GRC.SalesVisitManager.Dtos
 
         public string ActionsJson { get; set; }
 
+        public string ServicesJson { get; set; }
+
         public int? CompanyPipelineStatus { get; set; }
 
         public bool CouldNotMeet { get; set; }

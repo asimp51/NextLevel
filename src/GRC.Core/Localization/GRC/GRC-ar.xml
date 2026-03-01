@@ -9137,9 +9137,7 @@
 			<text name="GenerateWithAI">إنشاء بالذكاء الاصطناعي</text>
 			<text name="SelectSuggestions">اختر الاقتراحات للإضافة</text>
 			<text name="ConfirmDelete">هل أنت متأكد من حذف هذا العنصر؟</text>
-			<text name="UnsavedChanges">تغييرات غير محفوظة</text>
-			<text name="UnsavedChangesMessage">لديك تغييرات غير محفوظة. هل تريد الحفظ قبل المغادرة؟</text>
-			<text name="UnsavedChangesWarning">لديك تغييرات غير محفوظة. هل أنت متأكد من المغادرة؟</text>
+		
 			<text name="SaveAndLeave">حفظ ومغادرة</text>
 			<text name="LeaveWithoutSaving">مغادرة بدون حفظ</text>
 			<text name="AutoSavedSuccessfully">تم حفظ التغييرات تلقائياً.</text>
@@ -9308,6 +9306,16 @@
 			  <text name="AutoSuggested">مقترح تلقائياً</text>
 			  <text name="MoveToLostOrDormant">نقل إلى خسارة أو خامل؟</text>
 			  <text name="NoInterestDetected">لم يتم اكتشاف اهتمام (0%). اختر حالة المسار:</text>
+			  <text name="Prospect">عميل محتمل</text>
+			  <text name="QualifiedLead">عميل مؤهل</text>
+			  <text name="ActiveOpportunity">فرصة نشطة</text>
+			  <text name="Negotiation">تفاوض</text>
+			  <text name="VerbalCommitment">التزام شفهي</text>
+			  <text name="LeadQualification">تأهيل العميل</text>
+			  <text name="Committed">ملتزم</text>
+			  <text name="Won">فوز</text>
+			  <text name="AddService">إضافة خدمة</text>
+			  <text name="SelectService">اختر خدمة</text>
 			  <text name="BusinessSectors">القطاعات التجارية</text>
 			  <text name="CouldNotMeetAnyone">لم أتمكن من مقابلة أحد</text>
 			  <text name="EstimatedValue">القيمة التقديرية</text>
@@ -10644,6 +10652,13 @@
 		<text name="ImportErrors">أخطاء الاستيراد</text>
 		<text name="SelectFileToImport">اختر ملف للاستيراد</text>
 		<text name="ImportingData">جاري استيراد البيانات...</text>
+		<text name="ImportPreview">معاينة الاستيراد</text>
+		<text name="Duplicates">مكررات</text>
+		<text name="Duplicate">مكرر</text>
+		<text name="RemoveAllDuplicates">إزالة جميع المكررات</text>
+		<text name="NoRecordsToImport">لا توجد سجلات للاستيراد</text>
+		<text name="NoRecordsFound">لا توجد سجلات</text>
+		<text name="Errors">أخطاء</text>
 
 		<text name="RouteOptimizedNotification">إشعار تحسين المسار</text>
 		<text name="RouteOptimizedByUser">تم تحسين المسار بواسطة {0}</text>

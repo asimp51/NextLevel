@@ -260,6 +260,76 @@ namespace GRC.SalesVisitManager
             }
         }
 
+        /// <summary>
+        /// Auto-calculate PipelineStatus from interest level.
+        /// 0(Lost)/100(Won)/null → 1(Prospect), 5 → 2(Qualified Lead),
+        /// 25/50 → 3(Active Opportunity), 75 → 4(Negotiation), 95 → 5(Verbal Commitment)
+        /// </summary>
+        private int GetPipelineStatusFromInterestLevel(int interestLevel)
+        {
+            switch (interestLevel)
+            {
+                case 5: return 2;   // Lead Qualification → Qualified Lead
+                case 25: return 3;  // Low Interest → Active Opportunity
+                case 50: return 3;  // Moderate Interest → Active Opportunity
+                case 75: return 4;  // High Interest → Negotiation
+                case 95: return 5;  // Committed → Verbal Commitment
+                default: return 1;  // Lost(0)/Won(100)/null → Prospect
+            }
+        }
+
+        /// <summary>
+        /// Parse ServicesJson and compute max interest level and auto pipeline status.
+        /// </summary>
+        private void AutoCalcFromServicesJson(SalesVisit salesVisit, string servicesJson)
+        {
+            if (string.IsNullOrEmpty(servicesJson))
+            {
+                salesVisit.PipelineStatus = 1; // Prospect
+                return;
+            }
+
+            try
+            {
+                var services = JsonConvert.DeserializeObject<List<ServiceItemJson>>(servicesJson);
+                if (services == null || services.Count == 0)
+                {
+                    salesVisit.PipelineStatus = 1;
+                    return;
+                }
+
+                // Find max interest level (most advanced in pipeline)
+                int maxInterest = 0;
+                int maxPipeline = 1;
+                decimal totalEstimated = 0;
+
+                foreach (var svc in services)
+                {
+                    var il = svc.InterestLevel ?? 0;
+                    var ps = GetPipelineStatusFromInterestLevel(il);
+                    if (ps > maxPipeline)
+                    {
+                        maxPipeline = ps;
+                        maxInterest = il;
+                    }
+                    else if (ps == maxPipeline && il > maxInterest)
+                    {
+                        maxInterest = il;
+                    }
+                    if (svc.EstimatedValue.HasValue)
+                        totalEstimated += svc.EstimatedValue.Value;
+                }
+
+                salesVisit.Outcome = maxInterest;
+                salesVisit.PipelineStatus = maxPipeline;
+                salesVisit.EstimatedValue = totalEstimated > 0 ? totalEstimated : (decimal?)null;
+            }
+            catch
+            {
+                salesVisit.PipelineStatus = 1;
+            }
+        }
+
         [AbpAuthorize(AppPermissions.Pages_SalesVisits_Create)]
         protected virtual async Task Create(CreateOrEditSalesVisitDto input)
         {
@@ -270,11 +340,8 @@ namespace GRC.SalesVisitManager
                 salesVisit.TenantId = (int?)AbpSession.TenantId;
             }
 
-            // Store PipelineStatus per visit
-            if (input.CompanyPipelineStatus.HasValue)
-            {
-                salesVisit.PipelineStatus = input.CompanyPipelineStatus.Value;
-            }
+            // Auto-calculate PipelineStatus & Outcome from ServicesJson
+            AutoCalcFromServicesJson(salesVisit, input.ServicesJson);
 
             // Auto-link ParentId: find existing top-level visit for this company
             if (!salesVisit.ParentId.HasValue && salesVisit.SalesCompanyId.HasValue)
@@ -287,21 +354,14 @@ namespace GRC.SalesVisitManager
 
                 if (existingParent != null)
                 {
-                    // If previous cycle ended in Won(4) or Lost(5), start a NEW cycle (new parent)
-                    if (existingParent.PipelineStatus == 4 || existingParent.PipelineStatus == 5)
-                    {
-                        // Leave ParentId = null → this visit becomes a new parent
-                    }
-                    else
-                    {
-                        // Continue existing cycle as child visit
-                        salesVisit.ParentId = existingParent.Id;
-                    }
+                    // Continuous history: all subsequent visits are children of the first
+                    salesVisit.ParentId = existingParent.Id;
                 }
             }
 
             var visitId = await _salesVisitRepository.InsertAndGetIdAsync(salesVisit);
 
+            // Also maintain junction table for backward compatibility
             if (input.ServiceIds != null && input.ServiceIds.Count > 0)
             {
                 foreach (var serviceId in input.ServiceIds)
@@ -342,16 +402,16 @@ namespace GRC.SalesVisitManager
                 {
                     company.LastVisitDate = salesVisit.VisitDate ?? DateTime.Now;
 
-                    // Sync PipelineStatus to company (keep company in sync with latest visit)
-                    if (input.CompanyPipelineStatus.HasValue)
+                    // Sync auto-calculated PipelineStatus to company
+                    if (salesVisit.PipelineStatus.HasValue)
                     {
-                        company.PipelineStatus = input.CompanyPipelineStatus.Value;
+                        company.PipelineStatus = salesVisit.PipelineStatus.Value;
                     }
 
-                    // Sync Outcome → Company.InterestLevel
-                    if (input.Outcome.HasValue)
+                    // Sync max Outcome → Company.InterestLevel
+                    if (salesVisit.Outcome.HasValue)
                     {
-                        company.InterestLevel = input.Outcome.Value;
+                        company.InterestLevel = salesVisit.Outcome.Value;
                     }
                 }
             }
@@ -363,11 +423,8 @@ namespace GRC.SalesVisitManager
             var salesVisit = await _salesVisitRepository.FirstOrDefaultAsync((int)input.Id);
             ObjectMapper.Map(input, salesVisit);
 
-            // Store PipelineStatus per visit
-            if (input.CompanyPipelineStatus.HasValue)
-            {
-                salesVisit.PipelineStatus = input.CompanyPipelineStatus.Value;
-            }
+            // Auto-calculate PipelineStatus & Outcome from ServicesJson
+            AutoCalcFromServicesJson(salesVisit, input.ServicesJson);
 
             // Remove existing service links and re-create
             var existingServices = await _salesVisitServiceRepository.GetAll()
@@ -400,16 +457,16 @@ namespace GRC.SalesVisitManager
                 {
                     company.LastVisitDate = salesVisit.VisitDate ?? DateTime.Now;
 
-                    // Sync PipelineStatus to company
-                    if (input.CompanyPipelineStatus.HasValue)
+                    // Sync auto-calculated PipelineStatus to company
+                    if (salesVisit.PipelineStatus.HasValue)
                     {
-                        company.PipelineStatus = input.CompanyPipelineStatus.Value;
+                        company.PipelineStatus = salesVisit.PipelineStatus.Value;
                     }
 
-                    // Sync Outcome → Company.InterestLevel
-                    if (input.Outcome.HasValue)
+                    // Sync max Outcome → Company.InterestLevel
+                    if (salesVisit.Outcome.HasValue)
                     {
-                        company.InterestLevel = input.Outcome.Value;
+                        company.InterestLevel = salesVisit.Outcome.Value;
                     }
                 }
             }

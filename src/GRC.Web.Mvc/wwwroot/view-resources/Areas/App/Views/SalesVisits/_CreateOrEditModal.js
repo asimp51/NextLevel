@@ -177,57 +177,107 @@
             return tasks;
         }
 
-        // ── Pipeline Status Auto-Suggest (Outcome-based) ──
-        // 1=Lead, 2=Qualified, 3=Opportunity, 4=Customer/Won, 5=Lost, 6=Dormant
-        // Allowed options per outcome level (first = system default):
-        //   Unknown     → [1]
-        //   0%          → [5, 6, 1]
-        //   20%         → [1, 6, 5]
-        //   40%         → [2, 6, 5]
-        //   60%         → [3, 6, 5]
-        //   80%         → [3, 6, 5]
-        //   100%        → [4]
-        var _userOverridePipeline = false;
-
-        var _pipelineRules = {
-            '':   { allowed: ['1'], defaultVal: '1' },
-            '0':  { allowed: ['5', '6', '1'], defaultVal: '5' },
-            '20': { allowed: ['1', '6', '5'], defaultVal: '1' },
-            '40': { allowed: ['2', '6', '5'], defaultVal: '2' },
-            '60': { allowed: ['3', '6', '5'], defaultVal: '3' },
-            '80': { allowed: ['3', '6', '5'], defaultVal: '3' },
-            '100':{ allowed: ['4'], defaultVal: '4' }
+        // ── Pipeline Status Auto-Calc from Interest Level ──
+        // Interest → Pipeline: 0/100→1(Prospect), 5→2(Qualified Lead),
+        // 25/50→3(Active Opportunity), 75→4(Negotiation), 95→5(Verbal Commitment)
+        var _pipelineMap = {
+            0: { status: 1, label: app.localize('Prospect'), color: '#6c757d' },
+            5: { status: 2, label: app.localize('QualifiedLead'), color: '#6c757d' },
+            25: { status: 3, label: app.localize('ActiveOpportunity'), color: '#42A5F5' },
+            50: { status: 3, label: app.localize('ActiveOpportunity'), color: '#42A5F5' },
+            75: { status: 4, label: app.localize('Negotiation'), color: '#1976D2' },
+            95: { status: 5, label: app.localize('VerbalCommitment'), color: '#0D47A1' },
+            100: { status: 1, label: app.localize('Prospect'), color: '#6c757d' }
         };
 
-        function applyPipelineRules() {
-            var outcomeVal = $('#SalesVisit_Outcome').val() || '';
-            var rule = _pipelineRules[outcomeVal] || _pipelineRules[''];
-            var $pipeline = $('#SalesVisit_PipelineStatus');
+        var _pipelineLabels = {
+            1: { label: app.localize('Prospect'), color: '#6c757d' },
+            2: { label: app.localize('QualifiedLead'), color: '#6c757d' },
+            3: { label: app.localize('ActiveOpportunity'), color: '#42A5F5' },
+            4: { label: app.localize('Negotiation'), color: '#1976D2' },
+            5: { label: app.localize('VerbalCommitment'), color: '#0D47A1' }
+        };
 
-            // Enable/disable options based on allowed list
-            $pipeline.find('option').each(function () {
-                var val = $(this).val();
-                if (val === '') return; // placeholder always enabled
-                if (rule.allowed.indexOf(val) >= 0) {
-                    $(this).prop('disabled', false);
-                } else {
-                    $(this).prop('disabled', true);
+        function getMaxPipelineFromTable() {
+            var maxPipeline = 1;
+            $('#servicesTableBody .service-row').each(function () {
+                var il = parseInt($(this).find('.svc-interest-dd').val()) || 0;
+                var mapped = _pipelineMap[il];
+                if (mapped && mapped.status > maxPipeline) {
+                    maxPipeline = mapped.status;
                 }
             });
+            return maxPipeline;
+        }
 
-            // Auto-select default if user hasn't manually overridden
-            if (!_userOverridePipeline) {
-                $pipeline.val(rule.defaultVal).trigger('change.select2');
-                $('#pipelineStatusHint').show();
-            } else {
-                // If user's current selection is no longer allowed, reset to default
-                var currentVal = $pipeline.val();
-                if (currentVal && rule.allowed.indexOf(currentVal) < 0) {
-                    $pipeline.val(rule.defaultVal).trigger('change.select2');
-                    $('#pipelineStatusHint').show();
-                    _userOverridePipeline = false;
-                }
+        function updatePipelineTag() {
+            var ps = getMaxPipelineFromTable();
+            var info = _pipelineLabels[ps] || _pipelineLabels[1];
+            var $tag = $('#autoPipelineTag');
+            if ($tag.length) {
+                $tag.text(info.label).css('background', info.color);
             }
+        }
+
+        function addServiceRow(data) {
+            var template = $('#serviceRowTemplate').html();
+            var $row = $(template);
+            if (data) {
+                if (data.serviceId) $row.find('.svc-service-dd').val(data.serviceId);
+                if (data.interestLevel != null) $row.find('.svc-interest-dd').val(data.interestLevel);
+                if (data.estimatedValue != null) $row.find('.svc-estimated').val(data.estimatedValue);
+                if (data.currency) $row.find('.svc-currency-dd').val(data.currency);
+            }
+            $('#servicesTableBody').append($row);
+
+            // Init Select2 on the new row's interest level dropdown
+            $row.find('.svc-interest-dd').select2({
+                minimumResultsForSearch: -1,
+                width: '100%',
+                templateResult: formatInterestLevelOption,
+                templateSelection: formatInterestLevelSelection
+            }).on('change', function () {
+                updatePipelineTag();
+            });
+
+            $row.find('.svc-service-dd').select2({ width: '100%', placeholder: app.localize('SelectService'), allowClear: true });
+            $row.find('.svc-currency-dd').select2({ width: '70px', minimumResultsForSearch: -1 });
+
+            updatePipelineTag();
+        }
+
+        function collectServicesJson() {
+            var services = [];
+            $('#servicesTableBody .service-row').each(function () {
+                var serviceId = parseInt($(this).find('.svc-service-dd').val()) || null;
+                var interestLevel = parseInt($(this).find('.svc-interest-dd').val());
+                var estimatedValue = parseFloat($(this).find('.svc-estimated').val()) || null;
+                var currency = parseInt($(this).find('.svc-currency-dd').val()) || null;
+                if (serviceId) {
+                    services.push({
+                        serviceId: serviceId,
+                        interestLevel: isNaN(interestLevel) ? null : interestLevel,
+                        estimatedValue: estimatedValue,
+                        currency: currency
+                    });
+                }
+            });
+            return services;
+        }
+
+        function formatInterestLevelOption(option) {
+            if (!option.id) return option.text;
+            var $el = $(option.element);
+            var bgColor = $el.data('color') || '#F5F5F5';
+            return $('<span style="display:inline-flex;align-items:center;"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:' + bgColor + ';border:1px solid #ccc;margin-right:6px;"></span>' + option.text + '</span>');
+        }
+
+        function formatInterestLevelSelection(option) {
+            if (!option.id) return option.text;
+            var $el = $(option.element);
+            var bgColor = $el.data('color') || '#F5F5F5';
+            var textColor = $el.data('text-color') || '#333';
+            return $('<span style="display:inline-flex;align-items:center;font-size:11px;"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + bgColor + ';border:1px solid #ccc;margin-right:5px;flex-shrink:0;"></span>' + option.text + '</span>');
         }
 
         this.init = function (modalManager) {
@@ -255,104 +305,44 @@
                 allowClear: true,
                 width: 'resolve'
             });
-            modal.find('#saleserviceId').select2({
-                placeholder: "Select Services",
-                allowClear: true,
-                width: 'resolve',
-                multiple: true
-            });
-
-            // Pre-select services in edit mode
-            var selectedIdsJson = modal.find('#SelectedServiceIdsJson').val();
-            if (selectedIdsJson) {
+            // ── Services Table Init ──
+            // Load existing services from JSON (edit mode)
+            var existingServicesJson = modal.find('#ServicesJsonInput').val();
+            if (existingServicesJson) {
                 try {
-                    var selectedIds = JSON.parse(selectedIdsJson);
-                    if (selectedIds && selectedIds.length > 0) {
-                        var strIds = selectedIds.map(function(id) { return id.toString(); });
-                        modal.find('#saleserviceId').val(strIds).trigger('change');
+                    var existingServices = JSON.parse(existingServicesJson);
+                    if (existingServices && existingServices.length > 0) {
+                        existingServices.forEach(function (svc) {
+                            addServiceRow(svc);
+                        });
                     }
                 } catch (e) { }
             }
-
-            function formatInterestLevelOption(option) {
-                if (!option.id) return option.text;
-                var $el = $(option.element);
-                var bgColor = $el.data('color') || '#F5F5F5';
-                var textColor = $el.data('text-color') || '#333';
-                return $('<span style="display:inline-flex;align-items:center;"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:' + bgColor + ';border:1px solid #ccc;margin-right:8px;"></span>' + option.text + '</span>');
+            // If no existing services, add one empty row
+            if ($('#servicesTableBody .service-row').length === 0) {
+                addServiceRow();
             }
 
-            function formatInterestLevelSelection(option) {
-                if (!option.id) return option.text;
-                var $el = $(option.element);
-                var bgColor = $el.data('color') || '#F5F5F5';
-                var textColor = $el.data('text-color') || '#333';
-                return $('<span style="display:inline-block;padding:2px 10px;border-radius:12px;background:' + bgColor + ';color:' + textColor + ';font-size:13px;font-weight:600;">' + option.text + '</span>');
-            }
-
-            modal.find('#SalesVisit_Outcome').select2({
-                placeholder: app.localize('SelectOutcome'),
-                allowClear: true,
-                width: 'resolve',
-                templateResult: formatInterestLevelOption,
-                templateSelection: formatInterestLevelSelection
+            // Add service row button
+            modal.find('#btnAddServiceRow').off('click').on('click', function () {
+                addServiceRow();
             });
 
-            modal.find('#SalesVisit_Currency').select2({
-                placeholder: app.localize('SelectCurrency'),
-                allowClear: true,
-                width: 'resolve'
+            // Remove service row
+            $(document).off('click', '.btn-remove-svc-row').on('click', '.btn-remove-svc-row', function () {
+                $(this).closest('.service-row').remove();
+                updatePipelineTag();
+                // Always keep at least one row
+                if ($('#servicesTableBody .service-row').length === 0) {
+                    addServiceRow();
+                }
             });
 
-            // Pipeline status icons map
-            var pipelineIcons = {
-                '1': 'fa-user-plus',
-                '2': 'fa-clipboard-check',
-                '3': 'fa-bullseye',
-                '4': 'fa-trophy',
-                '5': 'fa-times-circle',
-                '6': 'fa-moon'
-            };
+            // Init info icon popover
+            modal.find('#interestLevelInfoIcon').popover({ container: 'body' });
 
-            function formatPipelineOption(option) {
-                if (!option.id) return option.text;
-                var icon = pipelineIcons[option.id] || '';
-                if (!icon) return option.text;
-                return $('<span><i class="fas ' + icon + ' mr-1"></i>' + option.text + '</span>');
-            }
-
-            // Pipeline status select2 with icons
-            modal.find('#SalesVisit_PipelineStatus').select2({
-                placeholder: app.localize('SelectPipelineStatus'),
-                allowClear: true,
-                width: 'resolve',
-                templateResult: formatPipelineOption,
-                templateSelection: formatPipelineOption
-            });
-
-            // Auto-suggest pipeline on Outcome change (primary trigger)
-            modal.find('#SalesVisit_Outcome').on('change', function () {
-                _userOverridePipeline = false;
-                applyPipelineRules();
-            });
-
-            // Track user manual override
-            modal.find('#SalesVisit_PipelineStatus').on('select2:select select2:clear', function () {
-                _userOverridePipeline = true;
-                $('#pipelineStatusHint').hide();
-            });
-
-            _userOverridePipeline = false;
-
-            // Apply pipeline rules on initial load (disable non-applicable options)
-            var existingPipeline = modal.find('#SalesVisit_PipelineStatus').val();
-            applyPipelineRules();
-            // In edit mode, restore the saved pipeline value
-            if (existingPipeline && existingPipeline !== '') {
-                modal.find('#SalesVisit_PipelineStatus').val(existingPipeline).trigger('change.select2');
-                _userOverridePipeline = true;
-                $('#pipelineStatusHint').hide();
-            }
+            // Update pipeline tag on initial load
+            updatePipelineTag();
 
             _$salesVisitInformationForm = _modalManager.getModal().find('form[name=SalesVisitInformationsForm]');
             _$salesVisitInformationForm.validate();
@@ -526,26 +516,25 @@
                 salesVisit.visitDate = dateVal + 'T00:00:00';
             }
 
-            // Collect multi-select service IDs
-            var selectedServiceIds = $('#saleserviceId').val();
-            salesVisit.serviceIds = selectedServiceIds ? selectedServiceIds.map(function(id) { return parseInt(id); }) : [];
+            // Collect services table into JSON
+            var servicesArr = collectServicesJson();
+            salesVisit.servicesJson = servicesArr.length > 0 ? JSON.stringify(servicesArr) : '';
+
+            // Extract serviceIds for backward compatibility (junction table)
+            salesVisit.serviceIds = servicesArr.map(function (s) { return s.serviceId; }).filter(function (id) { return id != null; });
 
             // Collect tasks into JSON
             var tasks = collectTasksJson();
             $('#SalesVisit_ActionsJson').val(tasks.length > 0 ? JSON.stringify(tasks) : '');
             salesVisit.actionsJson = $('#SalesVisit_ActionsJson').val();
 
-            // Pipeline status (store per-visit + sync to company)
-            salesVisit.companyPipelineStatus = parseInt($('#SalesVisit_PipelineStatus').val()) || null;
-            salesVisit.pipelineStatus = salesVisit.companyPipelineStatus;
+            // Pipeline status auto-calculated from services (no manual dropdown)
+            var autoPipeline = getMaxPipelineFromTable();
+            salesVisit.companyPipelineStatus = autoPipeline;
+            salesVisit.pipelineStatus = autoPipeline;
 
             // Could not meet
             salesVisit.couldNotMeet = $('#SalesVisit_CouldNotMeet').is(':checked');
-
-            // Estimated value & currency
-            var estVal = $('#SalesVisit_EstimatedValue').val();
-            salesVisit.estimatedValue = estVal ? parseFloat(estVal) : null;
-            salesVisit.currency = parseInt($('#SalesVisit_Currency').val()) || null;
 
 			 _modalManager.setBusy(true);
 			 _salesVisitsService.createOrEdit(

@@ -33,14 +33,9 @@ namespace GRC.SalesVisitManager.Importing
                 dto.Designation = GetCellStringValue(worksheet, row, 3);
                 dto.Phone = GetCellStringValue(worksheet, row, 4);
                 dto.Email = GetCellStringValue(worksheet, row, 5);
-                dto.InterestLevel = GetCellIntValue(worksheet, row, 6);
-                dto.Latitude = GetCellDoubleValue(worksheet, row, 7);
-                dto.Longitude = GetCellDoubleValue(worksheet, row, 8);
-                dto.Notes = GetCellStringValue(worksheet, row, 9);
-                dto.WebAddress = GetCellStringValue(worksheet, row, 10);
-                // Column 11 = IsActive (skip on import, default true)
-                dto.AreaName = GetCellStringValue(worksheet, row, 12);
-                dto.TypeName = GetCellStringValue(worksheet, row, 13);
+                dto.WebAddress = GetCellStringValue(worksheet, row, 6);
+                dto.AreaName = GetCellStringValue(worksheet, row, 7);
+                dto.TypeName = GetCellStringValue(worksheet, row, 8);
 
                 if (string.IsNullOrWhiteSpace(dto.Name))
                 {

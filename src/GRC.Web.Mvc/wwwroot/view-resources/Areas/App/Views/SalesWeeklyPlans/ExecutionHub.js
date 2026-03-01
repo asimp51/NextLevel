@@ -266,15 +266,9 @@
                 var visitCount = getItemsForDate(dateStr).length;
                 var cls = 'execution-day-btn' + (isToday ? ' active' : '') + (visitCount > 0 ? ' has-visits' : '');
                 $btns.append(
-                    '<div class="execution-day-wrapper" style="display:inline-block;position:relative;">' +
                     '<button class="' + cls + '" data-date="' + dateStr + '" data-day-index="' + d + '">' +
                     date.format('ddd') + '<br><small>' + date.format('DD') + '</small>' +
-                    '</button>' +
-                    (visitCount > 0 && !_isViewMode
-                        ? '<button class="btn btn-sm btn-outline-info day-optimize-btn" data-date="' + dateStr + '" title="' + app.localize('OptimizeRoute') + '" style="position:absolute;top:-6px;right:-6px;padding:1px 4px;font-size:10px;border-radius:50%;z-index:2;">' +
-                          '<i class="fa fa-route"></i></button>'
-                        : '') +
-                    '</div>'
+                    '</button>'
                 );
             }
         }
@@ -359,8 +353,7 @@
                         : (_isViewMode
                             ? '<span class="badge1 badge-warning"><i class="fa fa-clock mr-1"></i>' + app.localize('Pending') + '</span> '
                             : '<button class="btn btn-sm ' + (isUnplanned ? 'btn-warning' : 'btn-primary') + ' log-visit-btn mr-2" data-company-id="' + companyId + '" data-date="' + dateStr + '" data-item-id="' + itemId + '"' + (isUnplanned ? ' data-is-unplanned="true"' : '') + '>' +
-                              '<i class="fa fa-pen mr-1"></i>' + app.localize('LogVisit') + '</button>' +
-                              '<button class="btn btn-sm btn-outline-warning set-reminder-btn ml-1" data-visit-id="' + (item.salesVisitId || 0) + '" data-company-id="' + companyId + '" title="' + app.localize('SetReminder') + '"><i class="fas fa-bell"></i></button> ')) +
+                              '<i class="fa fa-pen mr-1"></i>' + app.localize('LogVisit') + '</button> ')) +
                     '<button class="btn btn-sm btn-outline-primary edit-visit-btn ml-1" data-company-id="' + companyId + '" data-date="' + dateStr + '" data-item-id="' + itemId + '" style="display:none;">' +
                     '<i class="fa fa-pen mr-1"></i>' + app.localize('Edit') + '</button>' +
                     '<button class="btn btn-sm btn-outline-secondary optimize-visit-btn ml-1" data-date="' + dateStr + '" title="' + app.localize('OptimizeRoute') + '" style="display:none;">' +
@@ -617,6 +610,13 @@
             e.stopPropagation();
             var dateStr = $(this).data('date');
             openRouteOptimizer(dateStr);
+        });
+
+        // Optimize Route button (header) — uses currently selected day
+        $('#optimizeRouteBtn').on('click', function () {
+            if (_selectedExecutionDay) {
+                openRouteOptimizer(_selectedExecutionDay);
+            }
         });
 
         // Optimize route button on each checklist item (hidden but kept for future use)

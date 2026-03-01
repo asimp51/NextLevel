@@ -18615,6 +18615,9 @@ namespace GRC.Migrations
                     b.Property<int?>("SalesCompanyId")
                         .HasColumnType("int");
 
+                    b.Property<string>("ServicesJson")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int?>("TenantId")
                         .HasColumnType("int");
 

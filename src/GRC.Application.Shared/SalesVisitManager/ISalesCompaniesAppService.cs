@@ -27,6 +27,10 @@ namespace GRC.SalesVisitManager
 
         Task<ImportResultDto> ImportCompaniesFromExcel(byte[] fileBytes);
 
+        Task<ParseImportResultDto> ParseImportFile(byte[] fileBytes);
+
+        Task<ImportResultDto> ImportValidatedCompanies(BulkImportCompaniesInput input);
+
         FileDto GetImportTemplate();
 
     }

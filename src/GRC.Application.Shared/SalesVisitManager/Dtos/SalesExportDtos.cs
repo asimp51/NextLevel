@@ -102,4 +102,41 @@ namespace GRC.SalesVisitManager.Dtos
             Errors = new List<string>();
         }
     }
+
+    public class ParsedCompanyRowDto
+    {
+        public int RowIndex { get; set; }
+        public string Name { get; set; }
+        public string Address { get; set; }
+        public string ContactPerson { get; set; }
+        public string Designation { get; set; }
+        public string Phone { get; set; }
+        public string Email { get; set; }
+        public string WebAddress { get; set; }
+        public string AreaName { get; set; }
+        public string TypeName { get; set; }
+        /// <summary>
+        /// "new", "duplicate", "error"
+        /// </summary>
+        public string Status { get; set; }
+        public string ErrorMessage { get; set; }
+    }
+
+    public class ParseImportResultDto
+    {
+        public int NewCount { get; set; }
+        public int DuplicateCount { get; set; }
+        public int ErrorCount { get; set; }
+        public List<ParsedCompanyRowDto> Rows { get; set; }
+
+        public ParseImportResultDto()
+        {
+            Rows = new List<ParsedCompanyRowDto>();
+        }
+    }
+
+    public class BulkImportCompaniesInput
+    {
+        public List<ParsedCompanyRowDto> Companies { get; set; }
+    }
 }

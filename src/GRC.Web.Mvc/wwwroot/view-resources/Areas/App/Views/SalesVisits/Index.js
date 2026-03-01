@@ -27,16 +27,15 @@
 
         function renderPipelineBadge(status) {
             var map = {
-                1: { label: app.localize('Lead'), color: '#6c757d', icon: 'fa-user-plus' },
-                2: { label: app.localize('Qualified'), color: '#17a2b8', icon: 'fa-clipboard-check' },
-                3: { label: app.localize('Opportunity'), color: '#ffc107', icon: 'fa-bullseye' },
-                4: { label: app.localize('CustomerWon'), color: '#28a745', icon: 'fa-trophy' },
-                5: { label: app.localize('Lost'), color: '#dc3545', icon: 'fa-times-circle' },
-                6: { label: app.localize('Dormant'), color: '#343a40', icon: 'fa-moon' }
+                1: { label: app.localize('Prospect'), color: '#6c757d' },
+                2: { label: app.localize('QualifiedLead'), color: '#6c757d' },
+                3: { label: app.localize('ActiveOpportunity'), color: '#42A5F5' },
+                4: { label: app.localize('Negotiation'), color: '#1976D2' },
+                5: { label: app.localize('VerbalCommitment'), color: '#0D47A1' }
             };
-            if (!status || !map[status]) return '';
+            if (!status || !map[status]) return '<span class="badge1" style="display:inline-block;padding:0.35em 0.65em;font-size:75%;font-weight:700;line-height:1;color:#fff;background:#6c757d;border-radius:1rem;">' + app.localize('Prospect') + '</span>';
             var s = map[status];
-            return '<span class="badge1" style="display:inline-block;padding:0.35em 0.65em;font-size:75%;font-weight:700;line-height:1;color:#fff;background:' + s.color + ';border-radius:0.25rem;"><i class="fas ' + s.icon + ' mr-1"></i>' + s.label + '</span>';
+            return '<span class="badge1" style="display:inline-block;padding:0.35em 0.65em;font-size:75%;font-weight:700;line-height:1;color:#fff;background:' + s.color + ';border-radius:1rem;">' + s.label + '</span>';
         }
 
         // Initialize date pickers
@@ -104,12 +103,13 @@
                     render: function (level) {
                         if (level == null) return '';
                         var map = {
-                            0:   { label: app.localize('NoInterest') + ' (0%)', color: '#F5F5F5', textColor: '#333' },
-                            20:  { label: app.localize('LowInterest') + ' (20%)', color: '#E3F2FD', textColor: '#333' },
-                            40:  { label: app.localize('ModerateInterest') + ' (40%)', color: '#90CAF9', textColor: '#fff' },
-                            60:  { label: app.localize('HighInterest') + ' (60%)', color: '#42A5F5', textColor: '#fff' },
-                            80:  { label: app.localize('VeryHighInterest') + ' (80%)', color: '#1976D2', textColor: '#fff' },
-                            100: { label: app.localize('Closed') + ' (100%)', color: '#0D47A1', textColor: '#fff' }
+                            0:   { label: app.localize('Lost') + ' (0%)', color: '#F5F5F5', textColor: '#333' },
+                            5:   { label: app.localize('LeadQualification') + ' (5%)', color: '#E3F2FD', textColor: '#333' },
+                            25:  { label: app.localize('LowInterest') + ' (25%)', color: '#90CAF9', textColor: '#fff' },
+                            50:  { label: app.localize('ModerateInterest') + ' (50%)', color: '#42A5F5', textColor: '#fff' },
+                            75:  { label: app.localize('HighInterest') + ' (75%)', color: '#1976D2', textColor: '#fff' },
+                            95:  { label: app.localize('Committed') + ' (95%)', color: '#0D47A1', textColor: '#fff' },
+                            100: { label: app.localize('Won') + ' (100%)', color: '#F5F5F5', textColor: '#333' }
                         };
                         var info = map[level];
                         if (!info) return level + '%';

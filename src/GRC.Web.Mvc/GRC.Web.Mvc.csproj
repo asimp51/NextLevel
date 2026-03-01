@@ -1884,6 +1884,7 @@
     <Content Include="Areas\App\Views\SalesAreas\_CreateOrEditModal.cshtml" />
     <Content Include="Areas\App\Views\SalesCompanies\Index.cshtml" />
     <Content Include="Areas\App\Views\SalesCompanies\_CreateOrEditModal.cshtml" />
+    <Content Include="Areas\App\Views\SalesCompanies\_ImportPreviewModal.cshtml" />
     <Content Include="Areas\App\Views\SalesCompanyTypes\Index.cshtml" />
     <Content Include="Areas\App\Views\SalesCompanyTypes\_CreateOrEditModal.cshtml" />
     <Content Include="Areas\App\Views\SalesServices\Index.cshtml" />

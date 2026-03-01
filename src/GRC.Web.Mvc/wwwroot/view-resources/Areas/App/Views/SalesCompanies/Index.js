@@ -22,6 +22,15 @@
             modalClass: 'CreateOrEditSalesCompanyModal'
         });
 
+        var _importPreviewModal = new app.ModalManager({
+            viewUrl: abp.appPath + 'App/SalesCompanies/ImportPreviewModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/SalesCompanies/_ImportPreviewModal.js',
+            modalClass: 'ImportPreviewModal'
+        });
+
+        // Shared data bridge for import preview
+        window._importPreviewData = null;
+
         var _entityTypeHistoryModal = app.modals.EntityTypeHistoryModal.create();
         function entityHistoryIsEnabled() {
             return abp.auth.hasPermission('Pages.Administration.AuditLogs') &&
@@ -203,7 +212,7 @@
 
             abp.ui.setBusy();
             $.ajax({
-                url: abp.appPath + 'App/SalesCompanies/ImportFromExcel',
+                url: abp.appPath + 'App/SalesCompanies/ParseImportFile',
                 type: 'POST',
                 data: formData,
                 processData: false,
@@ -214,21 +223,14 @@
             }).done(function (result) {
                 abp.ui.clearBusy();
 
-                var msg = app.localize('ImportSuccessCount').replace('{0}', result.successCount);
-                if (result.errorCount > 0) {
-                    msg += '\n' + app.localize('ImportErrors') + ': ' + result.errorCount;
-                    if (result.errors && result.errors.length > 0) {
-                        msg += '\n' + result.errors.join('\n');
-                    }
+                if (!result.rows || result.rows.length === 0) {
+                    abp.notify.warn(app.localize('NoRecordsFound'));
+                    return;
                 }
 
-                if (result.errorCount > 0) {
-                    abp.message.warn(msg, app.localize('ImportFromExcel'));
-                } else {
-                    abp.notify.success(msg);
-                }
-
-                getSalesCompanies();
+                // Store data and open preview modal
+                window._importPreviewData = result.rows;
+                _importPreviewModal.open();
             }).fail(function () {
                 abp.ui.clearBusy();
                 abp.notify.error(app.localize('ImportErrors'));
@@ -240,10 +242,15 @@
 
         // Download import template
         $('#DownloadTemplateButton').click(function () {
-            _salesCompaniesService.getSalesCompaniesToExcel()
+            _salesCompaniesService.getImportTemplate()
                 .done(function (result) {
                     app.downloadTempFile(result);
                 });
+        });
+
+        // Refresh table after successful import
+        abp.event.on('app.importCompaniesCompleted', function () {
+            getSalesCompanies();
         });
 
     });

@@ -76,7 +76,7 @@ namespace GRC.SalesVisitManager.Exporting
                     {
                         case "companies":
                             var cs = excelPackage.CreateSheet(L("SalesCompanies"));
-                            AddCompaniesSheet(cs, new List<SalesCompanyExportDto>());
+                            AddSimplifiedCompaniesTemplate(cs);
                             break;
                         case "areas":
                             var ar = excelPackage.CreateSheet(L("SalesAreas"));
@@ -145,6 +145,21 @@ namespace GRC.SalesVisitManager.Exporting
                 _ => _.IsActive ? L("Yes") : L("No"),
                 _ => _.AreaName,
                 _ => _.TypeName
+            );
+        }
+
+        private void AddSimplifiedCompaniesTemplate(NPOI.SS.UserModel.ISheet sheet)
+        {
+            AddHeader(sheet,
+                L("Name"),
+                L("Address"),
+                L("ContactPerson"),
+                L("Designation"),
+                L("Phone"),
+                L("Email"),
+                L("WebAddress"),
+                L("SalesArea"),
+                L("SalesCompanyType")
             );
         }
 

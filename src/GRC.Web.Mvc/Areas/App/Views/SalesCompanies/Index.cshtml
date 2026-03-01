@@ -56,6 +56,7 @@
                 <button id="ExportToExcelButton" class="btn btn-success" style="margin-right: 5px;" title="@L("ExportToExcel")"><i class="fa fa-file-excel"></i> @L("ExportToExcel")</button>
                 @if (IsGranted(AppPermissions.Pages_SalesCompanies_Create))
                 {
+                    <button id="DownloadTemplateButton" class="btn btn-outline-info" style="margin-right: 5px;" title="@L("DownloadTemplate")"><i class="fa fa-download"></i> @L("DownloadTemplate")</button>
                     <button id="ImportFromExcelButton" class="btn btn-warning" style="margin-right: 5px;" title="@L("ImportFromExcel")"><i class="fa fa-upload"></i> @L("ImportFromExcel")</button>
                     <button id="CreateNewSalesCompanyButton" class="btn btn-primary blue"><i class="fa fa-plus"></i> @L("CreateNewSalesCompany")</button>
                 }
