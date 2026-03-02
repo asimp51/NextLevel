@@ -241,7 +241,6 @@
             });
 
             $row.find('.svc-service-dd').select2({ width: '100%', placeholder: app.localize('SelectService'), allowClear: true });
-            $row.find('.svc-currency-dd').select2({ width: '70px', minimumResultsForSearch: -1 });
 
             updatePipelineTag();
         }
@@ -263,6 +262,39 @@
                 }
             });
             return services;
+        }
+
+        // ── Contact Rows ──
+        function addContactRow(data) {
+            var template = $('#contactRowTemplate').html();
+            var $row = $(template);
+            if (data) {
+                if (data.name) $row.find('.contact-name').val(data.name);
+                if (data.designation) $row.find('.contact-designation').val(data.designation);
+                if (data.phone) $row.find('.contact-phone').val(data.phone);
+                if (data.email) $row.find('.contact-email').val(data.email);
+            }
+            $('#contactsTableBody').append($row);
+        }
+
+        function collectContactsJson() {
+            var companyUrl = $.trim($('#CompanyUrlInput').val());
+            var contacts = [];
+            $('#contactsTableBody .contact-row').each(function () {
+                var name = $.trim($(this).find('.contact-name').val());
+                var designation = $.trim($(this).find('.contact-designation').val());
+                var phone = $.trim($(this).find('.contact-phone').val());
+                var email = $.trim($(this).find('.contact-email').val());
+                if (name || designation || phone || email) {
+                    contacts.push({
+                        name: name,
+                        designation: designation,
+                        phone: phone,
+                        email: email
+                    });
+                }
+            });
+            return JSON.stringify({ companyUrl: companyUrl, contacts: contacts });
         }
 
         function formatInterestLevelOption(option) {
@@ -361,10 +393,31 @@
             var companyVal = modal.find('#salesCompanyId').val();
 
             if (isUnplanned) {
-                // Unplanned: show Area & Company dropdowns, hide context bar
+                // Unplanned: show Area & Company dropdowns
                 modal.find('#areaDropdownWrapper').show();
                 modal.find('#companyDropdownWrapper').show();
-                modal.find('#visitContextBar').hide();
+                // Show context bar but with placeholder text until selections are made
+                modal.find('#visitContextBar').show();
+                modal.find('#visitContextCompany').html('<i class="fas fa-building mr-1" style="color:#341F97;"></i><span class="text-muted">—</span>');
+                modal.find('#visitContextArea').html('<i class="fas fa-map-marked-alt mr-1 text-success"></i><span class="text-muted">—</span>');
+
+                // Update context bar when area changes
+                modal.find('#areaId').off('change.context').on('change.context', function () {
+                    var selectedText = $(this).find('option:selected').text() || '—';
+                    if (!$(this).val()) selectedText = '—';
+                    modal.find('#visitContextArea').html('<i class="fas fa-map-marked-alt mr-1 text-success"></i>' + $('<span/>').text(selectedText).html());
+                });
+
+                // Update context bar when company changes
+                modal.find('#salesCompanyId').off('change.context').on('change.context', function () {
+                    var selectedText = $(this).find('option:selected').text() || '—';
+                    if (!$(this).val()) selectedText = '—';
+                    modal.find('#visitContextCompany').html('<i class="fas fa-building mr-1" style="color:#341F97;"></i>' + $('<span/>').text(selectedText).html());
+                });
+
+                // Trigger once if values already set
+                if (modal.find('#areaId').val()) modal.find('#areaId').trigger('change.context');
+                if (modal.find('#salesCompanyId').val()) modal.find('#salesCompanyId').trigger('change.context');
             } else {
                 // Planned: hide dropdowns, show context bar, lock company
                 modal.find('#areaDropdownWrapper').hide();
@@ -418,6 +471,39 @@
                     _taskItems.splice(idx, 1);
                     renderTasksList();
                     updateTaskBadge();
+                }
+            });
+
+            // ── Contacts Init ──
+            var existingContactsJson = modal.find('#ContactsJsonInput').val();
+            if (existingContactsJson) {
+                try {
+                    var parsed = JSON.parse(existingContactsJson);
+                    if (parsed.companyUrl) {
+                        modal.find('#CompanyUrlInput').val(parsed.companyUrl);
+                    }
+                    if (parsed.contacts && parsed.contacts.length > 0) {
+                        parsed.contacts.forEach(function (c) {
+                            addContactRow(c);
+                        });
+                    }
+                } catch (e) { }
+            }
+            // If no existing contacts, add one empty row
+            if ($('#contactsTableBody .contact-row').length === 0) {
+                addContactRow();
+            }
+
+            // Add contact row button
+            modal.find('#btnAddContactRow').off('click').on('click', function () {
+                addContactRow();
+            });
+
+            // Remove contact row
+            $(document).off('click', '.btn-remove-contact-row').on('click', '.btn-remove-contact-row', function () {
+                $(this).closest('.contact-row').remove();
+                if ($('#contactsTableBody .contact-row').length === 0) {
+                    addContactRow();
                 }
             });
 
@@ -535,6 +621,9 @@
 
             // Could not meet
             salesVisit.couldNotMeet = $('#SalesVisit_CouldNotMeet').is(':checked');
+
+            // Collect contacts into JSON
+            salesVisit.contactsJson = collectContactsJson();
 
 			 _modalManager.setBusy(true);
 			 _salesVisitsService.createOrEdit(

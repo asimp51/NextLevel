@@ -31,5 +31,7 @@ namespace GRC.SalesVisitManager.Dtos
 
         public int? PipelineStatus { get; set; }
 
+        public string ContactsJson { get; set; }
+
     }
 }

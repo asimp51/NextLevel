@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Abp.AspNetCore.Mvc.Authorization;
@@ -11,6 +12,7 @@ using GRC.SalesVisitManager.Dtos;
 using GRC.LookUps;
 using Abp.Application.Services.Dto;
 using Abp.Domain.Repositories;
+using Abp.Domain.Uow;
 using Abp.Extensions;
 using Microsoft.EntityFrameworkCore;
 
@@ -57,9 +59,14 @@ namespace GRC.Web.Areas.App.Controllers
                 };
             }
 
-            var countries = await _countryRepository.GetAll()
-                .Select(c => new SalesAreaCountryLookupTableDto { Id = c.Id, DisplayName = c.name })
-                .ToListAsync();
+            List<SalesAreaCountryLookupTableDto> countries;
+            using (CurrentUnitOfWork.DisableFilter(AbpDataFilters.MayHaveTenant))
+            {
+                countries = await _countryRepository.GetAll()
+                    .Select(c => new SalesAreaCountryLookupTableDto { Id = c.Id, DisplayName = c.name })
+                    .OrderBy(c => c.DisplayName)
+                    .ToListAsync();
+            }
 
             var viewModel = new CreateOrEditSalesAreaModalViewModel()
             {

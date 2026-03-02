@@ -9191,6 +9191,8 @@
 			  <text name="BusinessSector">القطاع التجاري</text>
 			  <text name="SelectACountry">اختر دولة</text>
 			  <text name="CompanyWebAddress">الموقع الإلكتروني للشركة</text>
+			  <text name="CompanyURL">رابط الشركة</text>
+			  <text name="AddContact">إضافة جهة اتصال</text>
 			  <text name="TeamsName">اسم الفريق</text>
 			  <text name="SalesPersonsName">اسم مندوب المبيعات</text>
 			  <text name="AddMembers">إضافة أعضاء</text>
@@ -10658,7 +10660,6 @@
 		<text name="RemoveAllDuplicates">إزالة جميع المكررات</text>
 		<text name="NoRecordsToImport">لا توجد سجلات للاستيراد</text>
 		<text name="NoRecordsFound">لا توجد سجلات</text>
-		<text name="Errors">أخطاء</text>
 
 		<text name="RouteOptimizedNotification">إشعار تحسين المسار</text>
 		<text name="RouteOptimizedByUser">تم تحسين المسار بواسطة {0}</text>

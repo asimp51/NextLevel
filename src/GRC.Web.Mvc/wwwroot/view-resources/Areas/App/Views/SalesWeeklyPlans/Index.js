@@ -249,8 +249,20 @@
         // Areas changed → reload companies + filter user/team pickers in area/sector mode
         $(document).on('change', '#filterSalesAreas', function () {
             if (_isCascading) return;
-            loadCompanyCards();
             var mode = $('input[name="planByRadio"]:checked').val();
+            var selectedAreas = $('#filterSalesAreas').val();
+
+            // In area mode: when all areas deselected, clear sectors too and show empty
+            if (mode === 'area' && (!selectedAreas || selectedAreas.length === 0)) {
+                _isCascading = true;
+                $('#filterBusinessSectors').val(null).trigger('change');
+                _isCascading = false;
+                clearCompanyCards();
+                repopulateSubPickers(salesPersonsData, salesTeamsData);
+                return;
+            }
+
+            loadCompanyCards();
             if (mode === 'area' || mode === 'sector') {
                 filterSubPickersByAreas();
             }
@@ -283,7 +295,8 @@
                 hideTeamMembers();
             } else {
                 // In other modes (person/team/area), just reload companies
-                loadCompanyCards();
+                // Pass false to prevent auto-populating sectors back (user manually changed them)
+                loadCompanyCards(false);
             }
         });
 
@@ -447,7 +460,8 @@
         // ══════════════════════════════════════════
         // COMPANY CARDS LOADING
         // ══════════════════════════════════════════
-        function loadCompanyCards() {
+        function loadCompanyCards(autoPopulateSectors) {
+            if (autoPopulateSectors === undefined) autoPopulateSectors = true;
             var mode = $('input[name="planByRadio"]:checked').val();
             var salesTeamId = null;
             var areaIds = [];
@@ -478,8 +492,12 @@
                 sectorIds = selectedSectors.map(function (id) { return parseInt(id); });
             }
 
-            // In area/sector mode, must have at least areas or sectors selected
-            if ((mode === 'area' || mode === 'sector') && areaIds.length === 0 && sectorIds.length === 0) {
+            // In area mode, must have areas selected; in sector mode, must have sectors selected
+            if (mode === 'area' && areaIds.length === 0) {
+                clearCompanyCards();
+                return;
+            }
+            if (mode === 'sector' && sectorIds.length === 0) {
                 clearCompanyCards();
                 return;
             }
@@ -488,17 +506,26 @@
             var filterType = mode;
 
             // Build input - use undefined for empty values so ABP omits them from GET query
+            // In area mode: only send areaIds (sectors are display-only)
+            // In sector mode: only send sectorIds (areas are auto-derived)
             var input = { filterType: filterType };
             if (salesTeamId) { input.salesTeamId = salesTeamId; }
-            if (areaIds.length > 0) { input.areaIds = areaIds; }
-            if (sectorIds.length > 0) { input.sectorIds = sectorIds; }
+            if (mode === 'area') {
+                if (areaIds.length > 0) { input.areaIds = areaIds; }
+            } else if (mode === 'sector') {
+                if (sectorIds.length > 0) { input.sectorIds = sectorIds; }
+            } else {
+                // person/team mode: send both for cross-filtering
+                if (areaIds.length > 0) { input.areaIds = areaIds; }
+                if (sectorIds.length > 0) { input.sectorIds = sectorIds; }
+            }
 
             _salesWeeklyPlansService.getCompaniesByFilter(input).done(function (companies) {
                 renderCompanyCards(companies);
 
                 // Auto-populate business sectors from loaded companies (person/team/area mode)
-                // Only when sectors dropdown is currently empty
-                if ((mode === 'person' || mode === 'team' || mode === 'area') && (!$('#filterBusinessSectors').val() || $('#filterBusinessSectors').val().length === 0)) {
+                // Skip when user manually changed sectors (autoPopulateSectors=false)
+                if (autoPopulateSectors && (mode === 'person' || mode === 'team' || mode === 'area')) {
                     var sectorIdSet = {};
                     $.each(companies, function (i, c) {
                         if (c.salesCompanyTypeId) {
@@ -506,9 +533,13 @@
                         }
                     });
                     var distinctSectorIds = Object.keys(sectorIdSet);
+                    _isCascading = true;
                     if (distinctSectorIds.length > 0) {
-                        $('#filterBusinessSectors').val(distinctSectorIds).trigger('change.select2');
+                        $('#filterBusinessSectors').val(distinctSectorIds).trigger('change');
+                    } else {
+                        $('#filterBusinessSectors').val(null).trigger('change');
                     }
+                    _isCascading = false;
                 }
             });
         }

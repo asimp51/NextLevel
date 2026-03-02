@@ -130,7 +130,7 @@
 					{
 						targets: 4,
 						 data: "salesArea.isActive",
-						 name: "isActive"  ,
+						 name: "isActive", visible: false,
 						render: function (isActive) {
 							if (isActive) {
 								return '<div class="text-center"><i class="fa fa-check kt--font-success" title="True"></i></div>';

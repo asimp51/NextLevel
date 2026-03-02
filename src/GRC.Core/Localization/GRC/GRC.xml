@@ -5518,6 +5518,8 @@
 	<text name="Area">Area</text>
 	<text name="SelectACountry">Select a Country</text>
 	<text name="CompanyWebAddress">Company's Web Address</text>
+	<text name="CompanyURL">Company URL</text>
+	<text name="AddContact">Add Contact</text>
 	<text name="Individual">Individual</text>
 	<text name="TeamsName">Team's Name</text>
 	<text name="SalesPersonsName">Sales Person's Name</text>
@@ -7066,7 +7068,6 @@
 	  <text name="RemoveAllDuplicates">Remove All Duplicates</text>
 	  <text name="NoRecordsToImport">No records to import</text>
 	  <text name="NoRecordsFound">No records found</text>
-	  <text name="Errors">Errors</text>
 
 	  <text name="RouteOptimizedNotification">Route Optimization Notification</text>
 	  <text name="RouteOptimizedByUser">Route optimized by {0}</text>

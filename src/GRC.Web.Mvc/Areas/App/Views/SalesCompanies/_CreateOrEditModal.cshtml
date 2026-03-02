@@ -620,15 +620,8 @@
         <div id="companyMap" style="height:250px;width:100%;border-radius:8px;border:1px solid #dee2e6;"></div>
     </div>
 
-    <div class="col-12 mt-3">
-        <div class="m-checkbox-list mt-3">
-            <label for="SalesCompany_IsActive" class="kt-checkbox">
-                <input id="SalesCompany_IsActive" type="checkbox" name="isActive" value="true" @Html.Raw(Model.SalesCompany.IsActive ? "checked=\"checked\"" : "") />
-                <i class="fas fa-check-circle mr-1 text-success"></i> @L("IsActive")
-                <span></span>
-            </label>
-        </div>
-    </div>
+    @* IsActive hidden for now - always set to true *@
+    <input type="hidden" name="isActive" value="true" />
     
 </div>
                 

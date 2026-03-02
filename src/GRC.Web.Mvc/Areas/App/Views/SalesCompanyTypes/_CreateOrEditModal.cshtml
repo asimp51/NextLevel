@@ -468,13 +468,8 @@
 					
 								<input type="hidden" id="SalesCompanyType_Description" value="@Model.SalesCompanyType.Description" name="description" />
 					
-								<div class="m-checkbox-list">
-									<label for="SalesCompanyType_IsActive" class="kt-checkbox">
-										<input id="SalesCompanyType_IsActive" type="checkbox" name="isActive" value="true" @Html.Raw(Model.SalesCompanyType.IsActive ?"checked=\"checked\"":"") />
-										<i class="fas fa-check-circle mr-1 text-success"></i>@L("IsActive")
-										<span></span>
-									</label>
-								</div>
+								@* IsActive hidden for now - always set to true *@
+								<input type="hidden" name="isActive" value="true" />
 					
                 
 
