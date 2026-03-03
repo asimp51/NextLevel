@@ -10658,7 +10658,7 @@
 		<text name="RemoveAllDuplicates">إزالة جميع المكررات</text>
 		<text name="NoRecordsToImport">لا توجد سجلات للاستيراد</text>
 		<text name="NoRecordsFound">لا توجد سجلات</text>
-		<text name="Errors">أخطاء</text>
+		
 
 		<text name="RouteOptimizedNotification">إشعار تحسين المسار</text>
 		<text name="RouteOptimizedByUser">تم تحسين المسار بواسطة {0}</text>

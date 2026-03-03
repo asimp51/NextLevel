@@ -1,6 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="SalesReminder">Sales reminder</text>
+  <texts>
+    <text name="SalesReminder">Sales reminder</text>
     <text name="GRC.SalesVisitManager.SalesReminder">SalesReminder</text>
     <text name="ReminderType">Reminder type</text>
     <text name="RecurrenceType">Recurrence type</text>
@@ -7066,7 +7067,7 @@
 	  <text name="RemoveAllDuplicates">Remove All Duplicates</text>
 	  <text name="NoRecordsToImport">No records to import</text>
 	  <text name="NoRecordsFound">No records found</text>
-	  <text name="Errors">Errors</text>
+	  
 
 	  <text name="RouteOptimizedNotification">Route Optimization Notification</text>
 	  <text name="RouteOptimizedByUser">Route optimized by {0}</text>
