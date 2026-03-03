@@ -18570,6 +18570,9 @@ namespace GRC.Migrations
                     b.Property<string>("ActionsJson")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("ContactsJson")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool>("CouldNotMeet")
                         .HasColumnType("bit");
 

@@ -495,13 +495,8 @@
                 )
     </div>
     <input type="hidden" id="SalesArea_Description" value="@Model.SalesArea.Description" name="description" />
-    <div class="col-md-12 mt-3">
-        <label for="SalesArea_IsActive" class="kt-checkbox">
-            <input id="SalesArea_IsActive" type="checkbox" name="isActive" value="true" @Html.Raw(Model.SalesArea.IsActive ? "checked=\"checked\"" : "") />
-            <i class="fas fa-check-circle mr-1 text-success"></i>@L("IsActive")
-            <span></span>
-        </label>
-    </div>
+    @* IsActive hidden for now - always set to true *@
+    <input type="hidden" name="isActive" value="true" />
 
 </div>
 

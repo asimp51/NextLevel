@@ -50,5 +50,7 @@ namespace GRC.SalesVisitManager
 
         public virtual int? PipelineStatus { get; set; }
 
+        public virtual string ContactsJson { get; set; }
+
     }
 }

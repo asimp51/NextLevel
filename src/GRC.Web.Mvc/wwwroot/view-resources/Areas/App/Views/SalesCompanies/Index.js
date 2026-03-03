@@ -220,8 +220,11 @@
                 headers: {
                     'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
                 }
-            }).done(function (result) {
+            }).done(function (response) {
                 abp.ui.clearBusy();
+
+                // ABP wraps controller results: { result: { ... }, success: true }
+                var result = response.result || response;
 
                 if (!result.rows || result.rows.length === 0) {
                     abp.notify.warn(app.localize('NoRecordsFound'));

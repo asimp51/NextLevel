@@ -1,7 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>
-    <text name="SalesReminder">Sales reminder</text>
+  <texts>    <text name="SalesReminder">Sales reminder</text>
     <text name="GRC.SalesVisitManager.SalesReminder">SalesReminder</text>
     <text name="ReminderType">Reminder type</text>
     <text name="RecurrenceType">Recurrence type</text>
@@ -5519,6 +5518,8 @@
 	<text name="Area">Area</text>
 	<text name="SelectACountry">Select a Country</text>
 	<text name="CompanyWebAddress">Company's Web Address</text>
+	<text name="CompanyURL">Company URL</text>
+	<text name="AddContact">Add Contact</text>
 	<text name="Individual">Individual</text>
 	<text name="TeamsName">Team's Name</text>
 	<text name="SalesPersonsName">Sales Person's Name</text>

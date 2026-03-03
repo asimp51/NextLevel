@@ -70,8 +70,8 @@ namespace GRC.Web.Areas.App.Controllers
             }
 
             var salesAreas = await _salesAreaRepository.GetAll()
-                .Where(a => a.IsActive)
                 .Select(a => new SalesTeamAreaLookupDto { Id = a.Id, DisplayName = a.Name })
+                .OrderBy(a => a.DisplayName)
                 .ToListAsync();
 
             var selectedMemberIds = new List<long>();

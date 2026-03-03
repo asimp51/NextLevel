@@ -1,6 +1,22 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en-GB">
 	<texts>
+		<text name="SalesReminder">Sales reminder</text>
+		<text name="GRC.SalesVisitManager.SalesReminder">SalesReminder</text>
+		<text name="ReminderType">Reminder type</text>
+		<text name="RecurrenceType">Recurrence type</text>
+		<text name="RecurrenceEndDate">Recurrence end date</text>
+		<text name="SnoozedUntil">Snoozed until</text>
+		<text name="CompletedDate">Completed date</text>
+		<text name="SalesRemindersHeaderInfo">Sales reminders header info</text>
+		<text name="CreateNewSalesReminder">Create new sales reminder</text>
+		<text name="EditSalesReminder">Edit sales reminder</text>
+		<text name="DeleteSalesReminder">Delete sales reminder</text>
+		<text name="SalesReminders">Sales reminders</text>
+		<text name="SalesWeeklyPlanPlanName">Sales weekly plan plan name</text>
+		<text name="RecurrenceEndDateRange">Recurrence end date range</text>
+		<text name="SnoozedUntilRange">Snoozed until range</text>
+		<text name="CompletedDateRange">Completed date range</text>
 		<text name="GRC.Inpection.Inspection">Inspection</text>
 		<text name="ChecklistId">Checklist id</text>
 		<text name="ExternalUser">External user</text>
@@ -5367,7 +5383,6 @@
 		<text name="ManageSalesCompanies">Manage Sales Companies</text>
 		<text name="CompanyName">Company Name</text>
 		<text name="ContactPerson">Contact Person</text>
-		<text name="InterestLevel">Interest Level</text>
 		<text name="ConfigureCompanies">Configure companies and prospects</text>
 		<text name="AllCompanies">All Companies</text>
 		<text name="UniqueCompanies">Unique Companies</text>
@@ -5415,7 +5430,7 @@
 		<text name="AllAreas">All Areas</text>
 		<text name="ManageAreas">Manage Areas</text>
 
-		<text name="SalesServices">Sales Services</text>
+		<text name="SalesServices">Services Offered / Discussed</text>
 		<text name="SalesService">Sales Service</text>
 		<text name="CreateNewSalesService">Create New Sales Service</text>
 		<text name="EditSalesService">Edit Sales Service</text>
@@ -5481,6 +5496,16 @@
 		<text name="Average">Average</text>
 		<text name="Poor">Poor</text>
 		<text name="NeedsImprovement">Needs Improvement</text>
+
+		<text name="ImageUploadFailed">Image upload failed. Please try again.</text>
+		<text name="SetReminder">Set Reminder</text>
+		<text name="NextMeeting">Next Meeting</text>
+		<text name="CallBack">Call Back</text>
+		<text name="Proposal">Proposal</text>
+		<text name="Recurrence">Recurrence</text>
+		<text name="OneTime">One Time</text>
+		<text name="Recurring">Recurring</text>
+		<text name="RouteSummary">Route Summary</text>
 
 		<text name="SelectManager">Select Manager</text>
 		<text name="AllManagers">All Managers</text>
@@ -5575,16 +5600,32 @@
 		<text name="NoVisitFoundForEdit">No visit record found to edit</text>
 		<text name="AddUnplannedVisit">Add Unplanned Visit</text>
 		<text name="UnplannedVisit">Unplanned Visit</text>
+		<text name="Unplanned">Unplanned</text>
 		<text name="UnplannedVisitCount">Unplanned Visit Count</text>
 		<text name="HowManyUnplannedVisits">How many unplanned visits for this day?</text>
 		<text name="SavePlanFirst">Please save the plan first</text>
+		<text name="SavePlanConfirmationMessage">Are you sure you want to save this plan? All visits across all weeks will be saved.</text>
 		<text name="CannotNavigateBeforePlanStart">Cannot navigate before plan start date</text>
+		<text name="CurrentUnplannedCount">Current unplanned count</text>
+		<text name="UnsavedChanges">Unsaved Changes</text>
+		<text name="UnsavedChangesMessage">You have unsaved changes. Do you want to save before leaving?</text>
+		<text name="UnsavedChangesWarning">You have unsaved changes. Are you sure you want to leave?</text>
+		<text name="PleaseEnterAValue">Please enter a value</text>
+		<text name="ValueMustBePositive">Value must be 0 or more</text>
+		<text name="NoTeamMembersFound">No team members found</text>
+		<text name="ErrorLoadingTeamMembers">Error loading team members</text>
 		<text name="BackToPlans">Back to Plans</text>
+		<text name="EditPlan">Edit Plan</text>
 		<text name="Execute">Execute</text>
 		<text name="TeamUser">Team/User</text>
 		<text name="TypeTaskAndPressEnter">Type a task and press Enter</text>
 		<text name="SaveVisitFirstToAddReminders">Save the visit first to add reminders</text>
 		<text name="NoRemindersYet">No reminders yet</text>
+		<text name="NoAreaAssigned">No area assigned</text>
+		<text name="RegisterMember">Register Member</text>
+		<text name="OrganizeTeamGroup">Organize Team / Group</text>
+		<text name="RegisterNewSalesTeamMember">Register New Sales Team Member</text>
+		<text name="TeamGroupName">Team / Group Name</text>
 		<text name="TaskCompleted">Task Completed</text>
 		<text name="PipelineStatus">Pipeline Status</text>
 		<text name="Lead">Lead</text>
@@ -5598,7 +5639,21 @@
 		<text name="AutoSuggested">Auto-suggested</text>
 		<text name="MoveToLostOrDormant">Move to Lost or Dormant?</text>
 		<text name="NoInterestDetected">No interest detected (0%). Choose pipeline status:</text>
+		<text name="Prospect">Prospect</text>
+		<text name="QualifiedLead">Qualified Lead</text>
+		<text name="ActiveOpportunity">Active Opportunity</text>
+		<text name="Negotiation">Negotiation</text>
+		<text name="VerbalCommitment">Verbal Commitment</text>
+		<text name="LeadQualification">Lead Qualification</text>
+		<text name="Committed">Committed</text>
+		<text name="Won">Won</text>
+		<text name="InterestLevel">Interest Level</text>
+		<text name="AddService">Add Service</text>
+		<text name="SelectService">Select Service</text>
 		<text name="BusinessSectors">Business Sectors</text>
+		<text name="CouldNotMeetAnyone">Could not meet anyone</text>
+		<text name="EstimatedValue">Estimated Value</text>
+		<text name="SelectCurrency">Select Currency</text>
 		<text name="ANewCorrectiveAction{0}hasbeenassignedtoyouby{1}">A New Corrective Action {0} has been assigned to you by {1}</text>
 
 		<text name="TheCorrectiveAction{0}yousubmittedhasbeenrejectedbythe{1}">The Corrective Action {0} you submitted has been rejected by the {1}.</text>
@@ -5675,9 +5730,6 @@
 		<text name="GenerateWithAI">Generate with AI</text>
 		<text name="SelectSuggestions">Select suggestions to add</text>
 		<text name="ConfirmDelete">Are you sure you want to delete this item?</text>
-		<text name="UnsavedChanges">Unsaved Changes</text>
-		<text name="UnsavedChangesMessage">You have unsaved changes. Would you like to save before leaving?</text>
-		<text name="UnsavedChangesWarning">You have unsaved changes. Are you sure you want to leave?</text>
 		<text name="SaveAndLeave">Save &amp; Leave</text>
 		<text name="LeaveWithoutSaving">Leave Without Saving</text>
 		<text name="AutoSavedSuccessfully">Your changes have been saved automatically.</text>
@@ -6967,6 +7019,32 @@
 		<text name="NewLeads">New Leads</text>
 		<text name="Alerts">Alerts</text>
 
+		<!-- Sales Landing Page -->
+		<text name="VisitLog">Visit Log</text>
+		<text name="RoutesAndGoals">Routes &amp; Goals</text>
+		<text name="VisitExecution">Visit Execution</text>
+		<text name="ChecklistsAndLiveTracking">Checklists &amp; live tracking</text>
+		<text name="AnalyticsAndKPIs">Analytics &amp; KPIs</text>
+		<text name="RealTimeSalesPerformance">Real-time sales performance</text>
+		<text name="TeamLeadView">Team Lead View</text>
+		<text name="ApprovalsCoaching">Approvals, coaching</text>
+		<text name="OrgAndDirectory">Org &amp; Directory</text>
+		<text name="Preferences">Preferences</text>
+		<text name="NoticesBoard">Notices Board</text>
+		<text name="FollowUpActionsToday">Follow-up actions - today</text>
+		<text name="AddQuickFollowUp">Add quick follow-up</text>
+		<text name="DailyStats">Daily stats</text>
+		<text name="VisitsDone">visits done</text>
+		<text name="VisitsLeft">left</text>
+		<text name="LastSync">Last sync</text>
+		<text name="NoRecentVisits">No recent visits</text>
+		<text name="NoFollowUpsToday">All caught up! No follow-ups pending</text>
+		<text name="ReminderCompleted">Reminder completed</text>
+		<text name="Plan">Plan</text>
+		<text name="Explore">Explore</text>
+		<text name="Manage">Manage</text>
+		<text name="Pipeline">Pipeline</text>
+
 		<text name="ClosingDate">Closing Date</text>
 		<text name="MOCClosingDate">MOC Closing Date</text>
 		<text name="MOCTasksSummary">MOC Tasks Summary</text>
@@ -6999,6 +7077,12 @@
 		<text name="ImportErrors">Import Errors</text>
 		<text name="SelectFileToImport">Select a file to import</text>
 		<text name="ImportingData">Importing data...</text>
+		<text name="ImportPreview">Import Preview</text>
+		<text name="Duplicates">Duplicates</text>
+		<text name="Duplicate">Duplicate</text>
+		<text name="RemoveAllDuplicates">Remove All Duplicates</text>
+		<text name="NoRecordsToImport">No records to import</text>
+		<text name="NoRecordsFound">No records found</text>
 
 		<text name="RouteOptimizedNotification">Route Optimization Notification</text>
 		<text name="RouteOptimizedByUser">Route optimized by {0}</text>

@@ -86,9 +86,9 @@
                     defaultContent: '',
                     render: function (data) {
                         if (data && data.childCount > 0) {
-                            return '<span class="child-count-badge">' + data.childCount + '</span>';
+                            return '<span class="child-count-badge" style="cursor:pointer;"><i class="fa fa-chevron-right mr-1" style="font-size:10px;"></i>' + data.childCount + '</span>';
                         }
-                        return '';
+                        return '<i class="fa fa-chevron-right text-muted" style="font-size:10px;cursor:pointer;opacity:0.4;"></i>';
                     }
                 },
                 {
@@ -266,6 +266,7 @@
             if (row.child.isShown()) {
                 row.child.hide();
                 tr.removeClass('shown');
+                $(this).find('.fa-chevron-down').removeClass('fa-chevron-down').addClass('fa-chevron-right');
             } else {
                 // Close any other open detail row
                 if (dataTable.row('.shown').length) {
@@ -275,6 +276,7 @@
                 // Show loading
                 row.child('<div class="detail-wrapper text-center"><i class="fa fa-spinner fa-spin"></i> ' + app.localize('Loading') + '...</div>').show();
                 tr.addClass('shown');
+                $(this).find('.fa-chevron-right').removeClass('fa-chevron-right').addClass('fa-chevron-down');
 
                 // Load child visits via AJAX
                 var parentData = row.data();

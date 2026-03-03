@@ -354,8 +354,10 @@
                             ? '<span class="badge1 badge-warning"><i class="fa fa-clock mr-1"></i>' + app.localize('Pending') + '</span> '
                             : '<button class="btn btn-sm ' + (isUnplanned ? 'btn-warning' : 'btn-primary') + ' log-visit-btn mr-2" data-company-id="' + companyId + '" data-date="' + dateStr + '" data-item-id="' + itemId + '"' + (isUnplanned ? ' data-is-unplanned="true"' : '') + '>' +
                               '<i class="fa fa-pen mr-1"></i>' + app.localize('LogVisit') + '</button> ')) +
-                    '<button class="btn btn-sm btn-outline-primary edit-visit-btn ml-1" data-company-id="' + companyId + '" data-date="' + dateStr + '" data-item-id="' + itemId + '" style="display:none;">' +
-                    '<i class="fa fa-pen mr-1"></i>' + app.localize('Edit') + '</button>' +
+                    (isCompleted && !_isViewMode
+                        ? '<button class="btn btn-sm btn-outline-primary edit-visit-btn ml-1" data-company-id="' + companyId + '" data-date="' + dateStr + '" data-item-id="' + itemId + '">' +
+                          '<i class="fa fa-pen mr-1"></i>' + app.localize('Edit') + '</button>'
+                        : '') +
                     '<button class="btn btn-sm btn-outline-secondary optimize-visit-btn ml-1" data-date="' + dateStr + '" title="' + app.localize('OptimizeRoute') + '" style="display:none;">' +
                     '<i class="fa fa-route"></i></button>' +
                     '</div></div>'
@@ -441,16 +443,9 @@
         // After saving a visit, mark the plan item as completed or add unplanned visit to plan
         abp.event.on('app.createOrEditSalesVisitModalSaved', function (data) {
             if (_pendingPlanItemId && _pendingPlanItemId > 0) {
-                // Planned visit → mark as completed
+                // Planned visit → mark as completed, then reload plan for fresh data (salesVisitId, etc.)
                 _salesWeeklyPlansService.markItemCompleted({ id: _pendingPlanItemId }).done(function () {
-                    for (var i = 0; i < _weekItems.length; i++) {
-                        if (_weekItems[i].id === _pendingPlanItemId) {
-                            _weekItems[i].isCompleted = true;
-                            break;
-                        }
-                    }
-                    updateExecutionChecklist();
-                    renderExecutionDayButtons();
+                    loadPlanById(_currentPlanId);
                 });
             } else if (data && data.salesCompanyId && data.visitDate) {
                 // Unplanned visit → create a plan item and reload

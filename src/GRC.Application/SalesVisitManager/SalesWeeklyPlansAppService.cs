@@ -505,6 +505,13 @@ namespace GRC.SalesVisitManager
 
                 // Filter out deleted areas
                 companyAreaIds = await FilterActiveAreaIds(companyAreaIds);
+
+                // If frontend sent specific areaIds (user deselected some), narrow down
+                if (areaIds != null && areaIds.Count > 0)
+                {
+                    var activeFilterAreaIds = await FilterActiveAreaIds(areaIds);
+                    companyAreaIds = companyAreaIds.Intersect(activeFilterAreaIds).ToList();
+                }
             }
             else if (filterType == "area")
             {
