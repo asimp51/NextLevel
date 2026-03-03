@@ -55,11 +55,137 @@
                 geocodeAddress();
             });
 
+            // Reset location button (edit mode only)
+            modal.find('#btnResetLocation').off('click').on('click', function () {
+                var origLat = parseFloat(modal.find('#OriginalLatitude').val()) || 0;
+                var origLng = parseFloat(modal.find('#OriginalLongitude').val()) || 0;
+                if (origLat !== 0 && origLng !== 0) {
+                    setMapLocation(origLat, origLng, false);
+                    $(this).hide();
+                    abp.notify.info(app.localize('LocationReset'));
+                }
+            });
+
             // Scan business card button
             modal.find('#btnScanBusinessCard').off('click').on('click', function () {
                 openScannerModal(modal);
             });
+
+            // ── Multiple Contacts ──
+            initContacts(modal);
         };
+
+        // ============ Contacts Management ============
+
+        function initContacts(modal) {
+            var raw = modal.find('#ContactsJsonInput').val();
+            var contacts = [];
+            if (raw) {
+                try { contacts = JSON.parse(raw); } catch (e) { contacts = []; }
+            }
+
+            // Load existing contacts
+            if (contacts.length > 0) {
+                for (var i = 0; i < contacts.length; i++) {
+                    addContactRow(modal, contacts[i]);
+                }
+            } else {
+                // Add one empty row by default
+                addContactRow(modal, null);
+            }
+
+            // Add contact button
+            modal.find('#btnAddContact').off('click').on('click', function () {
+                addContactRow(modal, null);
+            });
+
+            // Remove contact row
+            modal.find('#contactsBody').off('click', '.btn-remove-contact').on('click', '.btn-remove-contact', function () {
+                $(this).closest('tr').remove();
+                // Keep at least one row
+                if (modal.find('#contactsBody tr.contact-row').length === 0) {
+                    addContactRow(modal, null);
+                }
+            });
+        }
+
+        function addContactRow(modal, data) {
+            var tmpl = modal.find('#contactRowTemplate').html();
+            var $row = $(tmpl);
+
+            if (data) {
+                $row.find('.contact-name').val(data.name || '');
+                $row.find('.contact-designation').val(data.designation || '');
+            }
+
+            modal.find('#contactsBody').append($row);
+
+            // Init Select2 tags for phones
+            var $phones = $row.find('.contact-phones');
+            $phones.select2({
+                tags: true,
+                tokenSeparators: [','],
+                placeholder: '+973-1234',
+                allowClear: true,
+                width: '100%',
+                dropdownParent: modal,
+                minimumResultsForSearch: -1
+            });
+            // Pre-populate phone tags
+            if (data && data.phones && data.phones.length > 0) {
+                for (var p = 0; p < data.phones.length; p++) {
+                    var phone = data.phones[p];
+                    if (phone) {
+                        $phones.append(new Option(phone, phone, true, true));
+                    }
+                }
+                $phones.trigger('change');
+            }
+
+            // Init Select2 tags for emails
+            var $emails = $row.find('.contact-emails');
+            $emails.select2({
+                tags: true,
+                tokenSeparators: [',', ' '],
+                placeholder: 'email@example.com',
+                allowClear: true,
+                width: '100%',
+                dropdownParent: modal,
+                minimumResultsForSearch: -1
+            });
+            // Pre-populate email tags
+            if (data && data.emails && data.emails.length > 0) {
+                for (var e = 0; e < data.emails.length; e++) {
+                    var email = data.emails[e];
+                    if (email) {
+                        $emails.append(new Option(email, email, true, true));
+                    }
+                }
+                $emails.trigger('change');
+            }
+        }
+
+        function collectContactsJson(modal) {
+            var contacts = [];
+            modal.find('#contactsBody tr.contact-row').each(function () {
+                var $r = $(this);
+                var name = $.trim($r.find('.contact-name').val());
+                var designation = $.trim($r.find('.contact-designation').val());
+                var phones = $r.find('.contact-phones').val() || [];
+                var emails = $r.find('.contact-emails').val() || [];
+
+                // Only include rows with at least some data
+                if (name || designation || phones.length > 0 || emails.length > 0) {
+                    contacts.push({
+                        name: name,
+                        designation: designation,
+                        phones: phones,
+                        emails: emails
+                    });
+                }
+            });
+            return JSON.stringify(contacts);
+        }
 
 		          $('#OpenSalesAreaLookupTableButton').click(function () {
 
@@ -106,6 +232,7 @@
             var lng = parseFloat(modal.find('#SalesCompany_Longitude').val()) || 0;
             var hasCoords = lat !== 0 && lng !== 0;
             var isArabic = abp.localization.currentLanguage.name === 'ar';
+            var isEditMode = modal.find('input[name=id]').length > 0;
 
             setTimeout(function () {
                 if (_companyMap) {
@@ -129,14 +256,15 @@
                 }).addTo(_companyMap);
 
                 if (hasCoords) {
-                    // Existing company — show saved marker
+                    // Existing/saved coordinates — show saved marker
                     _mapMarker = L.marker([lat, lng], { draggable: true }).addTo(_companyMap);
                     _mapMarker.on('dragend', function (e) {
                         var pos = e.target.getLatLng();
+                        showResetIfChanged(modal, pos.lat, pos.lng);
                         setMapLocation(pos.lat, pos.lng, true);
                     });
-                } else {
-                    // New company — detect current position
+                } else if (!isEditMode) {
+                    // New company only — detect current GPS position
                     if (navigator.geolocation) {
                         navigator.geolocation.getCurrentPosition(function (pos) {
                             setMapLocation(pos.coords.latitude, pos.coords.longitude, true);
@@ -146,14 +274,28 @@
                         }, { timeout: 5000 });
                     }
                 }
+                // Edit mode with no coords: just show default Bahrain map, no GPS detect
 
                 _companyMap.on('click', function (e) {
+                    showResetIfChanged(modal, e.latlng.lat, e.latlng.lng);
                     setMapLocation(e.latlng.lat, e.latlng.lng, true);
                 });
 
                 // Fix map render in modal
                 _companyMap.invalidateSize();
             }, 300);
+        }
+
+        function showResetIfChanged(modal, newLat, newLng) {
+            var origLat = parseFloat(modal.find('#OriginalLatitude').val()) || 0;
+            var origLng = parseFloat(modal.find('#OriginalLongitude').val()) || 0;
+            if (origLat === 0 && origLng === 0) return; // no original coords, nothing to reset
+            var changed = Math.abs(newLat - origLat) > 0.0001 || Math.abs(newLng - origLng) > 0.0001;
+            if (changed) {
+                modal.find('#btnResetLocation').show();
+            } else {
+                modal.find('#btnResetLocation').hide();
+            }
         }
 
         function setMapLocation(lat, lng, reverseGeocode) {
@@ -633,12 +775,30 @@
             var designation = $scannerModal.find('#scan_Designation').val();
             var address = $scannerModal.find('#scan_Address').val();
 
-            if (name) parentModal.find('#SalesCompany_ContactPerson').val(name);
+            // Fill company-level fields
             if (company) parentModal.find('#SalesCompany_Name').val(company);
-            if (phone) parentModal.find('#SalesCompany_Phone').val(phone);
-            if (email) parentModal.find('#SalesCompany_Email').val(email);
-            if (designation) parentModal.find('#SalesCompany_Designation').val(designation);
             if (address) parentModal.find('#SalesCompany_Address').val(address);
+
+            // Add a contact row with scanned person data
+            if (name || phone || email || designation) {
+                var contactData = {
+                    name: name || '',
+                    designation: designation || '',
+                    phones: phone ? phone.split(',').map(function(p) { return $.trim(p); }).filter(Boolean) : [],
+                    emails: email ? email.split(',').map(function(e) { return $.trim(e); }).filter(Boolean) : []
+                };
+                // Check if first row is empty, fill it; otherwise add new row
+                var $firstRow = parentModal.find('#contactsBody tr.contact-row').first();
+                var firstEmpty = $firstRow.length > 0 &&
+                    !$firstRow.find('.contact-name').val() &&
+                    !$firstRow.find('.contact-designation').val() &&
+                    ($firstRow.find('.contact-phones').val() || []).length === 0 &&
+                    ($firstRow.find('.contact-emails').val() || []).length === 0;
+                if (firstEmpty) {
+                    $firstRow.remove();
+                }
+                addContactRow(parentModal, contactData);
+            }
 
             $scannerModal.modal('hide');
             abp.notify.success('Business card data applied to form');
@@ -658,6 +818,7 @@
             }
 
             var salesCompany = _$salesCompanyInformationForm.serializeFormToObject();
+            salesCompany.contactsJson = collectContactsJson(_modalManager.getModal());
 
 			 _modalManager.setBusy(true);
 			 _salesCompaniesService.createOrEdit(

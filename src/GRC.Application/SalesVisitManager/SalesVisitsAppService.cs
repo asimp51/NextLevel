@@ -586,7 +586,7 @@ namespace GRC.SalesVisitManager
             var cutoffDate = DateTime.Now.AddDays(-90);
             var visits = await _salesVisitRepository.GetAll()
                 .Include(v => v.SalesCompanyFk)
-                .Where(v => v.UserId == currentUserId.Value
+                .Where(v => v.CreatorUserId == currentUserId.Value
                     && v.ActionsJson != null && v.ActionsJson != ""
                     && v.VisitDate >= cutoffDate)
                 .ToListAsync();

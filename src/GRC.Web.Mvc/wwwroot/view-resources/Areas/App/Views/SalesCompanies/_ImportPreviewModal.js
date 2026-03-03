@@ -41,7 +41,8 @@
                             email: $tr.data('email'),
                             webAddress: $tr.data('web'),
                             areaName: $tr.data('area'),
-                            typeName: $tr.data('type')
+                            typeName: $tr.data('type'),
+                            contactsJson: $tr.attr('data-contactsjson') || ''
                         });
                     }
                 });
@@ -100,13 +101,29 @@
                     ? '<button class="btn btn-sm btn-outline-danger remove-row-btn" title="' + app.localize('Delete') + '"><i class="fas fa-trash-alt"></i></button>'
                     : '';
 
-                var $tr = $('<tr data-status="' + r.status + '" data-name="' + escapeAttr(r.name) + '" data-address="' + escapeAttr(r.address) + '" data-contact="' + escapeAttr(r.contactPerson) + '" data-designation="' + escapeAttr(r.designation) + '" data-phone="' + escapeAttr(r.phone) + '" data-email="' + escapeAttr(r.email) + '" data-web="' + escapeAttr(r.webAddress) + '" data-area="' + escapeAttr(r.areaName) + '" data-type="' + escapeAttr(r.typeName) + '" style="' + bgColor + '">' +
+                // Build contacts display
+                var contactsDisplay = '';
+                var contacts = r.contacts || [];
+                var contactCount = contacts.length;
+                if (contactCount > 0) {
+                    var tooltipNames = contacts.map(function (c) { return (c.name || '') + (c.phone ? ' (' + c.phone + ')' : ''); }).join('\n');
+                    var badgeColor = contactCount > 1 ? '#17a2b8' : '#6c757d';
+                    contactsDisplay = '<span class="badge" style="background:' + badgeColor + ';color:#fff;font-size:11px;padding:4px 8px;border-radius:10px;cursor:help;" title="' + escapeAttr(tooltipNames) + '"><i class="fas fa-users mr-1"></i>' + contactCount + ' ' + (contactCount === 1 ? app.localize('Contact') : app.localize('Contacts')) + '</span>';
+                    // Show first contact name below badge
+                    if (contacts[0] && contacts[0].name) {
+                        contactsDisplay += '<br><small class="text-muted">' + escapeHtml(contacts[0].name) + '</small>';
+                    }
+                } else if (r.contactPerson) {
+                    contactsDisplay = escapeHtml(r.contactPerson);
+                }
+
+                var contactsJsonAttr = r.contactsJson ? escapeAttr(r.contactsJson) : '';
+
+                var $tr = $('<tr data-status="' + r.status + '" data-name="' + escapeAttr(r.name) + '" data-address="' + escapeAttr(r.address) + '" data-contact="' + escapeAttr(r.contactPerson) + '" data-designation="' + escapeAttr(r.designation) + '" data-phone="' + escapeAttr(r.phone) + '" data-email="' + escapeAttr(r.email) + '" data-web="' + escapeAttr(r.webAddress) + '" data-area="' + escapeAttr(r.areaName) + '" data-type="' + escapeAttr(r.typeName) + '" data-contactsjson="' + contactsJsonAttr + '" style="' + bgColor + '">' +
                     '<td>' + r.rowIndex + '</td>' +
                     '<td><strong>' + escapeHtml(r.name || '') + '</strong></td>' +
                     '<td>' + escapeHtml(r.address || '') + '</td>' +
-                    '<td>' + escapeHtml(r.contactPerson || '') + '</td>' +
-                    '<td>' + escapeHtml(r.phone || '') + '</td>' +
-                    '<td>' + escapeHtml(r.email || '') + '</td>' +
+                    '<td>' + contactsDisplay + '</td>' +
                     '<td>' + escapeHtml(r.webAddress || '') + '</td>' +
                     '<td>' + escapeHtml(r.areaName || '') + '</td>' +
                     '<td>' + escapeHtml(r.typeName || '') + '</td>' +

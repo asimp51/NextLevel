@@ -5520,6 +5520,11 @@
 	<text name="CompanyWebAddress">Company's Web Address</text>
 	<text name="CompanyURL">Company URL</text>
 	<text name="AddContact">Add Contact</text>
+	<text name="CompanyPhone">Company Phone</text>
+	<text name="Contact">Contact</text>
+	<text name="Contacts">Contacts</text>
+	<text name="LocationReset">Location reset to original</text>
+	<text name="MyDashboard">My Dashboard</text>
 	<text name="Individual">Individual</text>
 	<text name="TeamsName">Team's Name</text>
 	<text name="SalesPersonsName">Sales Person's Name</text>

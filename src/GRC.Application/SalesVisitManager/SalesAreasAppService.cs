@@ -58,7 +58,8 @@ namespace GRC.SalesVisitManager
                                  o.Name,
                                  o.Description,
                                  o.IsActive,
-                                 Id = o.Id
+                                 Id = o.Id,
+                                 CountryName = o.CountryFk != null ? o.CountryFk.name : null
                              };
 
             var totalCount = await filteredSalesAreas.CountAsync();
@@ -77,7 +78,8 @@ namespace GRC.SalesVisitManager
                         Description = o.Description,
                         IsActive = o.IsActive,
                         Id = o.Id,
-                    }
+                    },
+                    CountryName = o.CountryName
                 };
 
                 results.Add(res);

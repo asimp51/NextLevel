@@ -475,7 +475,7 @@
      </div>
      <span id="autoPipelineTag" style="display:inline-block;padding:4px 14px;border-radius:16px;background:#6c757d;color:#fff;font-size:13px;font-weight:600;">@L("Prospect")</span>
  </div>
- <input type="hidden" id="IsUnplannedVisit" value="@(!Model.SalesVisit.ParentId.HasValue && !Model.SalesVisit.SalesCompanyId.HasValue ? "true" : "false")" />
+ <input type="hidden" id="IsUnplannedVisit" value="@(!Model.SalesVisit.ParentId.HasValue ? "true" : "false")" />
 
   <div class="modal-body" style="max-height: calc(100vh - 210px); overflow-y: auto;">
         <div id="SalesVisitInformationsTab">

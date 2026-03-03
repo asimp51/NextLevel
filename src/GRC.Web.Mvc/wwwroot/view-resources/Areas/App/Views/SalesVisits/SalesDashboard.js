@@ -47,11 +47,14 @@
                 outcomeChart.destroy();
             }
 
-            var colors = ['#28a745', '#17a2b8', '#ffc107', '#dc3545', '#343a40'];
+            // Blue gradient: Won → No Interest (deep navy → light)
+            var colors = ['#0D47A1', '#1565C0', '#1976D2', '#42A5F5', '#90CAF9', '#E3F2FD', '#F5F5F5'];
             var pieData = [];
             if (outcomeData && outcomeData.length > 0) {
                 for (var i = 0; i < outcomeData.length; i++) {
-                    pieData.push({ name: outcomeData[i].label, y: outcomeData[i].count, color: colors[i % colors.length] });
+                    if (outcomeData[i].count > 0) {
+                        pieData.push({ name: outcomeData[i].label, y: outcomeData[i].count, color: colors[i % colors.length] });
+                    }
                 }
             }
 
@@ -111,19 +114,22 @@
                 var v = visits[i];
                 var dateStr = v.visitDate ? moment(v.visitDate).format('L') : '';
                 var outcome = v.outcome || 0;
-                var badgeClass = 'badge-dark';
-                var outcomeText = 'No Interest';
+                var badgeBg = '#F5F5F5';
+                var badgeText = '#333';
+                var outcomeText = app.localize('NoInterest');
 
-                if (outcome >= 80) { badgeClass = 'badge-success'; outcomeText = 'Excellent'; }
-                else if (outcome >= 60) { badgeClass = 'badge-info'; outcomeText = 'Good'; }
-                else if (outcome >= 40) { badgeClass = 'badge-warning'; outcomeText = 'Average'; }
-                else if (outcome > 0) { badgeClass = 'badge-danger'; outcomeText = 'Poor'; }
+                if (outcome === 100) { badgeBg = '#0D47A1'; badgeText = '#fff'; outcomeText = app.localize('Won'); }
+                else if (outcome >= 95) { badgeBg = '#1565C0'; badgeText = '#fff'; outcomeText = app.localize('Committed'); }
+                else if (outcome >= 75) { badgeBg = '#1976D2'; badgeText = '#fff'; outcomeText = app.localize('HighInterest'); }
+                else if (outcome >= 50) { badgeBg = '#42A5F5'; badgeText = '#fff'; outcomeText = app.localize('ModerateInterest'); }
+                else if (outcome >= 25) { badgeBg = '#90CAF9'; badgeText = '#333'; outcomeText = app.localize('LowInterest'); }
+                else if (outcome > 0) { badgeBg = '#E3F2FD'; badgeText = '#333'; outcomeText = app.localize('LeadQualification'); }
 
                 $body.append(
                     '<tr>' +
                     '<td>' + dateStr + '</td>' +
                     '<td>' + (v.companyName || '') + '</td>' +
-                    '<td><span class="badge ' + badgeClass + '" style="display:inline-block;padding:0.35em 0.65em;font-size:75%;font-weight:700;line-height:1;color:#fff;text-align:center;white-space:nowrap;vertical-align:baseline;border-radius:0.25rem;">' + outcomeText + ' (' + outcome + '%)</span></td>' +
+                    '<td><span style="display:inline-block;padding:0.35em 0.65em;font-size:75%;font-weight:700;line-height:1;color:' + badgeText + ';background:' + badgeBg + ';text-align:center;white-space:nowrap;vertical-align:baseline;border-radius:0.25rem;">' + outcomeText + ' (' + outcome + '%)</span></td>' +
                     '</tr>'
                 );
             }
@@ -179,7 +185,7 @@
                 var loc = locations[i];
                 if (loc.latitude && loc.longitude) {
                     var outcome = loc.outcome || 0;
-                    var color = outcome >= 80 ? '#28a745' : outcome >= 60 ? '#17a2b8' : outcome >= 40 ? '#ffc107' : outcome > 0 ? '#dc3545' : '#6c757d';
+                    var color = outcome === 100 ? '#0D47A1' : outcome >= 95 ? '#1565C0' : outcome >= 75 ? '#1976D2' : outcome >= 50 ? '#42A5F5' : outcome >= 25 ? '#90CAF9' : outcome > 0 ? '#E3F2FD' : '#F5F5F5';
 
                     var marker = L.circleMarker([loc.latitude, loc.longitude], {
                         radius: 8,
