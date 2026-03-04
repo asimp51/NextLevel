@@ -71,19 +71,19 @@
                     </a>
                 </div>
 
-                <!-- ROW 2: Dashboard / Manager Dashboard / Company Hub -->
+                <!-- ROW 2: My Dashboard / Manager Dashboard / Company Hub -->
                 <div class="cards-row">
-                    <!-- Dashboard -->
+                    <!-- My Dashboard -->
                     <a class="card-3" href="javascript:;" data-url="App/SalesVisits/SalesDashboard">
                         <div class="card-icon"><i class="fas fa-chart-pie"></i></div>
-                        <div class="card-title">@L("Dashboard")</div>
+                        <div class="card-title">@L("MyDashboard")</div>
                         <div class="card-badge">@L("AnalyticsAndKPIs")</div>
                         <div class="card-desc">@L("RealTimeSalesPerformance")</div>
                         <div class="card-action">@L("Explore") <i class="fas fa-arrow-right"></i></div>
                     </a>
 
-                    <!-- Manager Dashboard -->
-                    <a class="card-3" href="javascript:;" data-url="App/SalesVisits/ManagerDashboard">
+                    <!-- Manager Dashboard (visible only to managers) -->
+                    <a class="card-3" href="javascript:;" data-url="App/SalesVisits/ManagerDashboard" id="managerDashboardCard" style="display:none;">
                         <div class="card-icon"><i class="fas fa-user-tie"></i></div>
                         <div class="card-title">@L("ManagerDashboard")</div>
                         <div class="card-badge">@L("TeamLeadView")</div>

@@ -10,9 +10,11 @@ using GRC.SalesVisitManager.Dtos;
 using GRC.Web.Areas.App.Models.SalesVisits;
 using GRC.Web.Controllers;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace GRC.Web.Areas.App.Controllers

@@ -51,7 +51,7 @@ namespace GRC.SalesVisitManager
             // Get visits this week for current user
             var visitsThisWeek = await _salesVisitRepository.GetAll()
                 .Include(v => v.SalesCompanyFk)
-                .Where(v => v.UserId == currentUserId &&
+                .Where(v => v.CreatorUserId == currentUserId &&
                             v.VisitDate >= weekStart &&
                             v.VisitDate < weekEnd)
                 .ToListAsync();
@@ -74,16 +74,18 @@ namespace GRC.SalesVisitManager
             // Outcome distribution (all visits for current user in last 30 days)
             var last30Days = now.AddDays(-30);
             var recentVisitsForChart = await _salesVisitRepository.GetAll()
-                .Where(v => v.UserId == currentUserId && v.VisitDate >= last30Days)
+                .Where(v => v.CreatorUserId == currentUserId && v.VisitDate >= last30Days)
                 .ToListAsync();
 
             var outcomeDistribution = new List<OutcomeDistributionDto>
             {
-                new OutcomeDistributionDto { Label = "Excellent (80-100%)", Count = recentVisitsForChart.Count(v => v.Outcome >= 80) },
-                new OutcomeDistributionDto { Label = "Good (60-79%)", Count = recentVisitsForChart.Count(v => v.Outcome >= 60 && v.Outcome < 80) },
-                new OutcomeDistributionDto { Label = "Average (40-59%)", Count = recentVisitsForChart.Count(v => v.Outcome >= 40 && v.Outcome < 60) },
-                new OutcomeDistributionDto { Label = "Poor (1-39%)", Count = recentVisitsForChart.Count(v => v.Outcome > 0 && v.Outcome < 40) },
-                new OutcomeDistributionDto { Label = "No Interest (0%)", Count = recentVisitsForChart.Count(v => v.Outcome == 0 || v.Outcome == null) }
+                new OutcomeDistributionDto { Label = L("Won"), Count = recentVisitsForChart.Count(v => v.Outcome == 100) },
+                new OutcomeDistributionDto { Label = L("Committed"), Count = recentVisitsForChart.Count(v => v.Outcome >= 95 && v.Outcome < 100) },
+                new OutcomeDistributionDto { Label = L("HighInterest"), Count = recentVisitsForChart.Count(v => v.Outcome >= 75 && v.Outcome < 95) },
+                new OutcomeDistributionDto { Label = L("ModerateInterest"), Count = recentVisitsForChart.Count(v => v.Outcome >= 50 && v.Outcome < 75) },
+                new OutcomeDistributionDto { Label = L("LowInterest"), Count = recentVisitsForChart.Count(v => v.Outcome >= 25 && v.Outcome < 50) },
+                new OutcomeDistributionDto { Label = L("LeadQualification"), Count = recentVisitsForChart.Count(v => v.Outcome > 0 && v.Outcome < 25) },
+                new OutcomeDistributionDto { Label = L("NoInterest"), Count = recentVisitsForChart.Count(v => v.Outcome == 0 || v.Outcome == null) }
             };
 
             // Weekly performance (visits per day this week)
@@ -102,7 +104,7 @@ namespace GRC.SalesVisitManager
             // Recent visits (last 10)
             var recentVisits = await _salesVisitRepository.GetAll()
                 .Include(v => v.SalesCompanyFk)
-                .Where(v => v.UserId == currentUserId)
+                .Where(v => v.CreatorUserId == currentUserId)
                 .OrderByDescending(v => v.VisitDate)
                 .Take(10)
                 .Select(v => new RecentVisitDto
@@ -155,11 +157,22 @@ namespace GRC.SalesVisitManager
 
             // All visits this week
             var allVisitsThisWeek = await _salesVisitRepository.GetAll()
-                .Include(v => v.UserFk)
                 .Include(v => v.SalesCompanyFk)
                 .ThenInclude(c => c.SalesAreaFk)
                 .Where(v => v.VisitDate >= weekStart && v.VisitDate < weekEnd)
                 .ToListAsync();
+
+            // Look up creator user names for leaderboard
+            var creatorUserIds = allVisitsThisWeek
+                .Where(v => v.CreatorUserId.HasValue)
+                .Select(v => v.CreatorUserId.Value)
+                .Distinct()
+                .ToList();
+            var creatorUsers = await _userRepository.GetAll()
+                .Where(u => creatorUserIds.Contains(u.Id))
+                .Select(u => new { u.Id, u.Name, u.Surname })
+                .ToListAsync();
+            var userNameMap = creatorUsers.ToDictionary(u => u.Id, u => u.Name + " " + u.Surname);
 
             // Active team members
             var teamMembers = await _salesTeamMemberRepository.GetAll()
@@ -185,17 +198,18 @@ namespace GRC.SalesVisitManager
                 ? (int)Math.Round((double)allVisitsThisWeek.Count / totalWeeklyTarget * 100)
                 : 0;
 
-            // Leaderboard - visits by user
+            // Leaderboard - visits by creator user
             var leaderboard = allVisitsThisWeek
-                .Where(v => v.UserFk != null)
-                .GroupBy(v => new { v.UserId, Name = v.UserFk.Name + " " + v.UserFk.Surname })
+                .Where(v => v.CreatorUserId.HasValue)
+                .GroupBy(v => v.CreatorUserId.Value)
                 .Select(g =>
                 {
-                    var userPlan = weeklyPlans.FirstOrDefault(p => p.UserId == g.Key.UserId);
+                    var userName = userNameMap.ContainsKey(g.Key) ? userNameMap[g.Key] : "User " + g.Key;
+                    var userPlan = weeklyPlans.FirstOrDefault(p => p.UserId == g.Key);
                     var userTarget = (userPlan?.DailyVisitTarget ?? 5) * 5;
                     return new TeamMemberPerformanceDto
                     {
-                        Name = g.Key.Name,
+                        Name = userName,
                         Visits = g.Count(),
                         Target = userTarget,
                         CompletionPercent = userTarget > 0 ? (int)Math.Round((double)g.Count() / userTarget * 100) : 0
@@ -285,7 +299,7 @@ namespace GRC.SalesVisitManager
             // 3. Follow-up on high-interest visits
             var highInterestVisits = await _salesVisitRepository.GetAll()
                 .Include(v => v.SalesCompanyFk)
-                .Where(v => v.UserId == userId &&
+                .Where(v => v.CreatorUserId == userId &&
                             v.Outcome >= 60 &&
                             v.VisitDate >= since &&
                             v.VisitDate < DateTime.Now.AddDays(-7))
@@ -310,7 +324,7 @@ namespace GRC.SalesVisitManager
             var areaStats = await _salesVisitRepository.GetAll()
                 .Include(v => v.SalesCompanyFk)
                 .ThenInclude(c => c.SalesAreaFk)
-                .Where(v => v.UserId == userId && v.VisitDate >= since && v.SalesCompanyFk.SalesAreaFk != null)
+                .Where(v => v.CreatorUserId == userId && v.VisitDate >= since && v.SalesCompanyFk.SalesAreaFk != null)
                 .GroupBy(v => v.SalesCompanyFk.SalesAreaFk.Name)
                 .Select(g => new { Area = g.Key, AvgOutcome = g.Average(v => v.Outcome ?? 0), Count = g.Count() })
                 .OrderByDescending(x => x.AvgOutcome)
@@ -405,6 +419,26 @@ namespace GRC.SalesVisitManager
             }
 
             return alerts;
+        }
+
+        public async Task<bool> IsCurrentUserManager()
+        {
+            var currentUserId = AbpSession.UserId;
+            if (!currentUserId.HasValue) return false;
+
+            var currentUserIdString = currentUserId.Value.ToString();
+
+            var hasSubordinates = await _userRepository.GetAll()
+                .AsNoTracking()
+                .AnyAsync(u =>
+                    u.ManagerId == currentUserId.Value ||
+                    (!string.IsNullOrEmpty(u.ManagerIds) &&
+                        (u.ManagerIds == currentUserIdString ||
+                         u.ManagerIds.StartsWith(currentUserIdString + ",") ||
+                         u.ManagerIds.EndsWith("," + currentUserIdString) ||
+                         u.ManagerIds.Contains("," + currentUserIdString + ","))));
+
+            return hasSubordinates;
         }
     }
 }

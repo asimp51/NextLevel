@@ -66,7 +66,14 @@
                 {
                     targets: 1,
                     data: "areaNames",
-                    name: "description"
+                    name: "description",
+                    render: function (areaNames) {
+                        if (!areaNames) return '';
+                        var areas = areaNames.split(',');
+                        var count = areas.length;
+                        return '<span class="badge1" style="display:inline-block;padding:0.3em 0.6em;font-size:75%;font-weight:700;color:#fff;background:#341F97;border-radius:0.25rem;margin-right:6px;">' + count + '</span>' +
+                            '<span style="font-size:12px;">' + areaNames + '</span>';
+                    }
                 },
                 {
                     targets: 2,

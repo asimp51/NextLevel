@@ -23,6 +23,15 @@
         }
 
         // ══════════════════════════════════════════
+        // MANAGER DASHBOARD VISIBILITY
+        // ══════════════════════════════════════════
+        _salesDashboardService.isCurrentUserManager().done(function (isManager) {
+            if (isManager) {
+                $('#managerDashboardCard').show();
+            }
+        });
+
+        // ══════════════════════════════════════════
         // LOAD DASHBOARD DATA (cards + notices + stats)
         // ══════════════════════════════════════════
         function loadDashboardData() {

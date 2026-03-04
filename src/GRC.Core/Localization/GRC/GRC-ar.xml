@@ -9193,6 +9193,11 @@
 			  <text name="CompanyWebAddress">الموقع الإلكتروني للشركة</text>
 			  <text name="CompanyURL">رابط الشركة</text>
 			  <text name="AddContact">إضافة جهة اتصال</text>
+			  <text name="CompanyPhone">هاتف الشركة</text>
+			  <text name="Contact">جهة اتصال</text>
+			  <text name="Contacts">جهات الاتصال</text>
+			  <text name="LocationReset">تم إعادة الموقع إلى الأصلي</text>
+			  <text name="MyDashboard">لوحة التحكم الخاصة بي</text>
 			  <text name="TeamsName">اسم الفريق</text>
 			  <text name="SalesPersonsName">اسم مندوب المبيعات</text>
 			  <text name="AddMembers">إضافة أعضاء</text>

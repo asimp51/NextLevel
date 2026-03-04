@@ -71,8 +71,9 @@
                 },
                 {
                     targets: 1,
-                    data: "salesArea.description",
-                    name: "description"
+                    data: "countryName",
+                    name: "countryName",
+                    defaultContent: ''
                 }
             ]
         });

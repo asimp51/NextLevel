@@ -13,6 +13,7 @@ using Abp.Application.Services.Dto;
 using GRC.Authorization;
 using Abp.Extensions;
 using Abp.Authorization;
+using Newtonsoft.Json;
 using Microsoft.EntityFrameworkCore;
 using Abp.UI;
 using GRC.Storage;
@@ -256,76 +257,104 @@ namespace GRC.SalesVisitManager
             var allAreas = await _lookup_salesAreaRepository.GetAll().ToListAsync();
             var allTypes = await _lookup_salesCompanyTypeRepository.GetAll().ToListAsync();
 
+            // Separate error rows from valid rows
+            var validRows = new List<ImportSalesCompanyDto>();
             foreach (var dto in importedCompanies)
             {
                 if (!string.IsNullOrWhiteSpace(dto.Exception))
                 {
                     result.ErrorCount++;
                     result.Errors.Add(dto.Exception);
-                    continue;
                 }
-
-                if (string.IsNullOrWhiteSpace(dto.Name))
+                else if (string.IsNullOrWhiteSpace(dto.Name))
                 {
                     result.ErrorCount++;
                     result.Errors.Add(L("Name") + " " + L("IsRequired"));
-                    continue;
                 }
+                else
+                {
+                    validRows.Add(dto);
+                }
+            }
+
+            // Group valid rows by company name (case-insensitive) and merge contacts
+            var grouped = validRows.GroupBy(r => r.Name.Trim().ToLower());
+
+            foreach (var group in grouped)
+            {
+                var first = group.First();
 
                 try
                 {
                     int? areaId = null;
-                    if (!string.IsNullOrWhiteSpace(dto.AreaName))
+                    if (!string.IsNullOrWhiteSpace(first.AreaName))
                     {
                         var area = allAreas.FirstOrDefault(a =>
-                            string.Equals(a.Name, dto.AreaName.Trim(), StringComparison.OrdinalIgnoreCase));
+                            string.Equals(a.Name, first.AreaName.Trim(), StringComparison.OrdinalIgnoreCase));
                         areaId = area?.Id;
                     }
 
                     int? typeId = null;
-                    if (!string.IsNullOrWhiteSpace(dto.TypeName))
+                    if (!string.IsNullOrWhiteSpace(first.TypeName))
                     {
                         var type = allTypes.FirstOrDefault(t =>
-                            string.Equals(t.Name, dto.TypeName.Trim(), StringComparison.OrdinalIgnoreCase));
+                            string.Equals(t.Name, first.TypeName.Trim(), StringComparison.OrdinalIgnoreCase));
                         typeId = type?.Id;
                     }
 
+                    // Build ContactsJson from all rows in this group
+                    var contactsForJson = group
+                        .Where(r => !string.IsNullOrWhiteSpace(r.ContactPerson) || !string.IsNullOrWhiteSpace(r.Phone) || !string.IsNullOrWhiteSpace(r.Email))
+                        .Select(r => new
+                        {
+                            name = r.ContactPerson ?? "",
+                            designation = r.Designation ?? "",
+                            phones = !string.IsNullOrWhiteSpace(r.Phone) ? new[] { r.Phone } : new string[0],
+                            emails = !string.IsNullOrWhiteSpace(r.Email) ? new[] { r.Email } : new string[0]
+                        }).ToList();
+
+                    var contactsJson = contactsForJson.Count > 0 ? JsonConvert.SerializeObject(contactsForJson) : null;
+
                     var existing = await _salesCompanyRepository.GetAll()
-                        .FirstOrDefaultAsync(c => c.Name == dto.Name.Trim());
+                        .FirstOrDefaultAsync(c => c.Name == first.Name.Trim());
 
                     if (existing != null)
                     {
-                        existing.Address = dto.Address;
-                        existing.ContactPerson = dto.ContactPerson;
-                        existing.Designation = dto.Designation;
-                        existing.Phone = dto.Phone;
-                        existing.Email = dto.Email;
-                        existing.InterestLevel = dto.InterestLevel;
-                        existing.Latitude = dto.Latitude;
-                        existing.Longitude = dto.Longitude;
-                        existing.Notes = dto.Notes;
-                        existing.WebAddress = dto.WebAddress;
+                        existing.Address = first.Address;
+                        existing.ContactPerson = first.ContactPerson;
+                        existing.Designation = first.Designation;
+                        existing.Phone = first.Phone;
+                        existing.Email = first.Email;
+                        existing.InterestLevel = first.InterestLevel;
+                        existing.Latitude = first.Latitude;
+                        existing.Longitude = first.Longitude;
+                        existing.Notes = first.Notes;
+                        existing.WebAddress = first.WebAddress;
                         existing.SalesAreaId = areaId;
                         existing.SalesCompanyTypeId = typeId;
+                        existing.ContactsJson = contactsJson;
                     }
                     else
                     {
                         await _salesCompanyRepository.InsertAsync(new SalesCompany
                         {
-                            Name = dto.Name.Trim(),
-                            Address = dto.Address,
-                            ContactPerson = dto.ContactPerson,
-                            Designation = dto.Designation,
-                            Phone = dto.Phone,
-                            Email = dto.Email,
-                            InterestLevel = dto.InterestLevel,
-                            Latitude = dto.Latitude,
-                            Longitude = dto.Longitude,
-                            Notes = dto.Notes,
-                            WebAddress = dto.WebAddress,
+                            TenantId = (int?)AbpSession.TenantId,
+                            CreatorUserId = AbpSession.UserId,
+                            Name = first.Name.Trim(),
+                            Address = first.Address,
+                            ContactPerson = first.ContactPerson,
+                            Designation = first.Designation,
+                            Phone = first.Phone,
+                            Email = first.Email,
+                            InterestLevel = first.InterestLevel,
+                            Latitude = first.Latitude,
+                            Longitude = first.Longitude,
+                            Notes = first.Notes,
+                            WebAddress = first.WebAddress,
                             IsActive = true,
                             SalesAreaId = areaId,
-                            SalesCompanyTypeId = typeId
+                            SalesCompanyTypeId = typeId,
+                            ContactsJson = contactsJson
                         });
                     }
 
@@ -334,7 +363,7 @@ namespace GRC.SalesVisitManager
                 catch (Exception ex)
                 {
                     result.ErrorCount++;
-                    result.Errors.Add(dto.Name + ": " + ex.Message);
+                    result.Errors.Add(first.Name + ": " + ex.Message);
                 }
             }
 
@@ -352,37 +381,88 @@ namespace GRC.SalesVisitManager
                 .ToListAsync();
             var existingNameSet = new HashSet<string>(existingNames);
 
+            // Separate error rows (no name or parse errors) from valid rows
+            var errorRows = new List<Dtos.ParsedCompanyRowDto>();
+            var validRows = new List<ImportSalesCompanyDto>();
             int rowIndex = 0;
+
             foreach (var dto in importedCompanies)
             {
                 rowIndex++;
-                var row = new Dtos.ParsedCompanyRowDto
-                {
-                    RowIndex = rowIndex,
-                    Name = dto.Name,
-                    Address = dto.Address,
-                    ContactPerson = dto.ContactPerson,
-                    Designation = dto.Designation,
-                    Phone = dto.Phone,
-                    Email = dto.Email,
-                    WebAddress = dto.WebAddress,
-                    AreaName = dto.AreaName,
-                    TypeName = dto.TypeName
-                };
-
                 if (!string.IsNullOrWhiteSpace(dto.Exception))
                 {
-                    row.Status = "error";
-                    row.ErrorMessage = dto.Exception;
+                    errorRows.Add(new Dtos.ParsedCompanyRowDto
+                    {
+                        RowIndex = rowIndex,
+                        Name = dto.Name,
+                        Status = "error",
+                        ErrorMessage = dto.Exception
+                    });
                     result.ErrorCount++;
                 }
                 else if (string.IsNullOrWhiteSpace(dto.Name))
                 {
-                    row.Status = "error";
-                    row.ErrorMessage = L("Name") + " " + L("IsRequired");
+                    errorRows.Add(new Dtos.ParsedCompanyRowDto
+                    {
+                        RowIndex = rowIndex,
+                        Name = dto.Name,
+                        Status = "error",
+                        ErrorMessage = L("Name") + " " + L("IsRequired")
+                    });
                     result.ErrorCount++;
                 }
-                else if (existingNameSet.Contains(dto.Name.Trim().ToLower()))
+                else
+                {
+                    validRows.Add(dto);
+                }
+            }
+
+            // Group valid rows by company name (case-insensitive)
+            var grouped = validRows.GroupBy(r => r.Name.Trim().ToLower());
+            int mergedIndex = 0;
+
+            foreach (var group in grouped)
+            {
+                mergedIndex++;
+                var first = group.First();
+
+                // Collect contacts from all rows in this group
+                var contacts = group.Select(r => new Dtos.ImportContactDto
+                {
+                    Name = r.ContactPerson,
+                    Designation = r.Designation,
+                    Phone = r.Phone,
+                    Email = r.Email
+                }).Where(c => !string.IsNullOrWhiteSpace(c.Name) || !string.IsNullOrWhiteSpace(c.Phone) || !string.IsNullOrWhiteSpace(c.Email)).ToList();
+
+                // Build ContactsJson matching the UI format: [{name, designation, phones:[], emails:[]}]
+                var contactsForJson = contacts.Select(c => new
+                {
+                    name = c.Name ?? "",
+                    designation = c.Designation ?? "",
+                    phones = !string.IsNullOrWhiteSpace(c.Phone) ? new[] { c.Phone } : new string[0],
+                    emails = !string.IsNullOrWhiteSpace(c.Email) ? new[] { c.Email } : new string[0]
+                }).ToList();
+
+                var contactsJson = contactsForJson.Count > 0 ? JsonConvert.SerializeObject(contactsForJson) : null;
+
+                var row = new Dtos.ParsedCompanyRowDto
+                {
+                    RowIndex = mergedIndex,
+                    Name = first.Name?.Trim(),
+                    Address = first.Address,
+                    ContactPerson = contacts.FirstOrDefault()?.Name,
+                    Designation = contacts.FirstOrDefault()?.Designation,
+                    Phone = contacts.FirstOrDefault()?.Phone,
+                    Email = contacts.FirstOrDefault()?.Email,
+                    WebAddress = first.WebAddress,
+                    AreaName = first.AreaName,
+                    TypeName = first.TypeName,
+                    Contacts = contacts,
+                    ContactsJson = contactsJson
+                };
+
+                if (existingNameSet.Contains(first.Name.Trim().ToLower()))
                 {
                     row.Status = "duplicate";
                     result.DuplicateCount++;
@@ -395,6 +475,9 @@ namespace GRC.SalesVisitManager
 
                 result.Rows.Add(row);
             }
+
+            // Add error rows at the end
+            result.Rows.AddRange(errorRows);
 
             return result;
         }
@@ -439,6 +522,8 @@ namespace GRC.SalesVisitManager
 
                     await _salesCompanyRepository.InsertAsync(new SalesCompany
                     {
+                        TenantId = (int?)AbpSession.TenantId,
+                        CreatorUserId = AbpSession.UserId,
                         Name = dto.Name.Trim(),
                         Address = dto.Address,
                         ContactPerson = dto.ContactPerson,
@@ -448,7 +533,8 @@ namespace GRC.SalesVisitManager
                         WebAddress = dto.WebAddress,
                         IsActive = true,
                         SalesAreaId = areaId,
-                        SalesCompanyTypeId = typeId
+                        SalesCompanyTypeId = typeId,
+                        ContactsJson = dto.ContactsJson
                     });
 
                     result.SuccessCount++;

@@ -124,8 +124,9 @@
 					},
 					{
 						targets: 3,
-						 data: "salesArea.description",
-						 name: "description"   
+						 data: "countryName",
+						 name: "countryName",
+						 defaultContent: ''
 					},
 					{
 						targets: 4,

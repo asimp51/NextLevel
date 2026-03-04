@@ -39,6 +39,8 @@ namespace GRC.SalesVisitManager
 
         public virtual string WebAddress { get; set; }
 
+        public virtual string ContactsJson { get; set; }
+
         public virtual bool IsActive { get; set; }
 
         public virtual int? PipelineStatus { get; set; }

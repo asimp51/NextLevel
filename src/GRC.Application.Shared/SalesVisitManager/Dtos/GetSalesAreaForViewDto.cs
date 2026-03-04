@@ -4,5 +4,7 @@
     {
         public SalesAreaDto SalesArea { get; set; }
 
+        public string CountryName { get; set; }
+
     }
 }

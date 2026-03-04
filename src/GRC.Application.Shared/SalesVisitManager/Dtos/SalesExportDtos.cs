@@ -103,6 +103,14 @@ namespace GRC.SalesVisitManager.Dtos
         }
     }
 
+    public class ImportContactDto
+    {
+        public string Name { get; set; }
+        public string Designation { get; set; }
+        public string Phone { get; set; }
+        public string Email { get; set; }
+    }
+
     public class ParsedCompanyRowDto
     {
         public int RowIndex { get; set; }
@@ -120,6 +128,8 @@ namespace GRC.SalesVisitManager.Dtos
         /// </summary>
         public string Status { get; set; }
         public string ErrorMessage { get; set; }
+        public List<ImportContactDto> Contacts { get; set; }
+        public string ContactsJson { get; set; }
     }
 
     public class ParseImportResultDto
