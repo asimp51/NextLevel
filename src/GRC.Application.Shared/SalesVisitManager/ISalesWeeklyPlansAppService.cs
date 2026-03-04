@@ -36,7 +36,7 @@ namespace GRC.SalesVisitManager
         Task<List<SavedPlanLookupDto>> GetSavedPlans();
         Task<SavedPlanWithItemsDto> GetPlanByStartDate(DateTime startDate);
         Task<SavedPlanWithItemsDto> GetPlanById(int planId);
-        Task MarkItemCompleted(EntityDto input);
+        Task MarkItemCompleted(MarkItemCompletedInput input);
         Task<List<WeeklyPlanGridItemDto>> AddUnplannedVisitToPlan(AddUnplannedVisitInput input);
 
         Task<List<FollowUpSuggestionDto>> GetFollowUpSuggestionsForWeek(DateTime weekStartDate);

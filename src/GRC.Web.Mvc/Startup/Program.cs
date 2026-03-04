@@ -1,6 +1,7 @@
 ﻿using GRC.Web.Helpers;
 using Microsoft.AspNetCore;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Hosting;
 using System;
 using System.Collections;
 using System.Globalization;
@@ -13,7 +14,7 @@ namespace GRC.Web.Startup
         public static void Main(string[] args)
         {
             CurrentDirectoryHelpers.SetCurrentDirectory();
-         //   SetGregorianCalendarGlobally();
+            //   SetGregorianCalendarGlobally();
 
             CreateWebHostBuilder(args).Build().Run();
         }
@@ -70,7 +71,6 @@ namespace GRC.Web.Startup
         //        Console.WriteLine($"Warning: Could not set Gregorian calendar globally: {ex.Message}");
         //    }
         //}
-
         public static IWebHostBuilder CreateWebHostBuilder(string[] args)
         {
             return WebHost.CreateDefaultBuilder()

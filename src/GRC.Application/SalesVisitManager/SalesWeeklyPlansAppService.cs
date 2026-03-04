@@ -812,7 +812,8 @@ namespace GRC.SalesVisitManager
                     SalesCompanyId = i.SalesCompanyId,
                     SalesWeeklyPlanId = i.SalesWeeklyPlanId,
                     PlanName = plan.PlanName,
-                    IsUnplanned = i.IsUnplanned
+                    IsUnplanned = i.IsUnplanned,
+                    SalesVisitId = i.SalesVisitId
                 }).OrderBy(i => i.PlannedDate).ThenBy(i => i.PlannedTime).ToListAsync();
 
             return new SavedPlanWithItemsDto
@@ -828,10 +829,14 @@ namespace GRC.SalesVisitManager
             };
         }
 
-        public async Task MarkItemCompleted(EntityDto input)
+        public async Task MarkItemCompleted(MarkItemCompletedInput input)
         {
             var item = await _salesWeeklyPlanItemRepository.GetAsync(input.Id);
             item.IsCompleted = true;
+            if (input.SalesVisitId.HasValue)
+            {
+                item.SalesVisitId = input.SalesVisitId.Value;
+            }
             await _salesWeeklyPlanItemRepository.UpdateAsync(item);
         }
 

@@ -705,6 +705,9 @@
                     currentPlanId = result.id;
                     if (result.startDate) {
                         currentPlanStartDate = new Date(result.startDate);
+                        currentWeekStart = getMonday(new Date(result.startDate));
+                        weekStartPicker.setDate(currentWeekStart, false);
+                        updateWeekLabel();
                     }
                     $('#planName').val(result.planName || '');
 

@@ -355,7 +355,7 @@
                             : '<button class="btn btn-sm ' + (isUnplanned ? 'btn-warning' : 'btn-primary') + ' log-visit-btn mr-2" data-company-id="' + companyId + '" data-date="' + dateStr + '" data-item-id="' + itemId + '"' + (isUnplanned ? ' data-is-unplanned="true"' : '') + '>' +
                               '<i class="fa fa-pen mr-1"></i>' + app.localize('LogVisit') + '</button> ')) +
                     (isCompleted && !_isViewMode
-                        ? '<button class="btn btn-sm btn-outline-primary edit-visit-btn ml-1" data-company-id="' + companyId + '" data-date="' + dateStr + '" data-item-id="' + itemId + '">' +
+                        ? '<button class="btn btn-sm btn-outline-primary edit-visit-btn ml-1" data-company-id="' + companyId + '" data-date="' + dateStr + '" data-item-id="' + itemId + '" data-sales-visit-id="' + (item.salesVisitId || 0) + '">' +
                           '<i class="fa fa-pen mr-1"></i>' + app.localize('Edit') + '</button>'
                         : '') +
                     '<button class="btn btn-sm btn-outline-secondary optimize-visit-btn ml-1" data-date="' + dateStr + '" title="' + app.localize('OptimizeRoute') + '" style="display:none;">' +
@@ -423,21 +423,26 @@
             var $btn = $(this);
             var companyId = $btn.data('company-id');
             var dateStr = $btn.data('date');
-            var itemId = $btn.data('item-id');
+            var salesVisitId = parseInt($btn.data('sales-visit-id')) || 0;
             _pendingPlanItemId = null;
             _pendingVisitCard = null;
-            $btn.prop('disabled', true);
 
-            _salesVisitsService.getVisitIdByCompanyAndDate(companyId, dateStr).done(function (visitId) {
-                if (visitId && visitId > 0) {
-                    _createOrEditVisitModal.open({ id: visitId });
-                } else {
-                    // No visit found, open as new with company pre-filled
-                    _createOrEditVisitModal.open({ salesCompanyId: companyId, visitDate: dateStr });
-                }
-            }).always(function () {
-                $btn.prop('disabled', false);
-            });
+            if (salesVisitId > 0) {
+                // Direct open with the linked SalesVisit ID
+                _createOrEditVisitModal.open({ id: salesVisitId });
+            } else {
+                // Fallback: lookup by company + date
+                $btn.prop('disabled', true);
+                _salesVisitsService.getVisitIdByCompanyAndDate(companyId, dateStr).done(function (visitId) {
+                    if (visitId && visitId > 0) {
+                        _createOrEditVisitModal.open({ id: visitId });
+                    } else {
+                        _createOrEditVisitModal.open({ salesCompanyId: companyId, visitDate: dateStr });
+                    }
+                }).always(function () {
+                    $btn.prop('disabled', false);
+                });
+            }
         });
 
         // After saving a visit, mark the plan item as completed or add unplanned visit to plan
@@ -447,9 +452,10 @@
                 _salesWeeklyPlansService.markItemCompleted({ id: _pendingPlanItemId }).done(function () {
                     loadPlanById(_currentPlanId);
                 });
-            } else if (data && data.salesCompanyId && data.visitDate) {
+            } else if (data && data.salesCompanyId && data.visitDate && _currentPlanId) {
                 // Unplanned visit → create a plan item and reload
                 _salesWeeklyPlansService.addUnplannedVisitToPlan({
+                    planId: _currentPlanId,
                     salesCompanyId: data.salesCompanyId,
                     plannedDate: data.visitDate + 'T00:00:00Z',
                     notes: ''

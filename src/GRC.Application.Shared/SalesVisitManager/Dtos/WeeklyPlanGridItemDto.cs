@@ -24,5 +24,7 @@ namespace GRC.SalesVisitManager.Dtos
         public string PlanName { get; set; }
 
         public bool IsUnplanned { get; set; }
+
+        public int? SalesVisitId { get; set; }
     }
 }
