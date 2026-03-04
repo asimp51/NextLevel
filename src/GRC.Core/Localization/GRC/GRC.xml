@@ -1,6 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <localizationDictionary culture="en">
-  <texts>    <text name="SalesReminder">Sales reminder</text>
+  <texts>
+    <text name="SalesReminder">Sales reminder</text>
     <text name="GRC.SalesVisitManager.SalesReminder">SalesReminder</text>
     <text name="ReminderType">Reminder type</text>
     <text name="RecurrenceType">Recurrence type</text>
