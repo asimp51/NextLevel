@@ -10,6 +10,7 @@
         var _selectedExecutionDay = null;
         var _pendingPlanItemId = null;
         var _pendingVisitCard = null;
+        var _isEditingVisit = false;
         var _currentSalesTeamId = null;
         var _currentPlanId = null;
         var _currentPlanCreatorId = null;
@@ -394,6 +395,7 @@
             var visitDate = _selectedExecutionDay || moment().format('YYYY-MM-DD');
             _pendingPlanItemId = null;
             _pendingVisitCard = null;
+            _isEditingVisit = false;
             _createOrEditVisitModal.open({ visitDate: visitDate, isUnplanned: true });
         });
 
@@ -408,6 +410,7 @@
             var isUnplanned = $(this).data('is-unplanned') === true || $(this).data('is-unplanned') === 'true';
             _pendingPlanItemId = itemId;
             _pendingVisitCard = null;
+            _isEditingVisit = false;
             if (isUnplanned) {
                 _createOrEditVisitModal.open({ visitDate: visitDate, isUnplanned: true });
             } else {
@@ -426,6 +429,7 @@
             var salesVisitId = parseInt($btn.data('sales-visit-id')) || 0;
             _pendingPlanItemId = null;
             _pendingVisitCard = null;
+            _isEditingVisit = true;
 
             if (salesVisitId > 0) {
                 // Direct open with the linked SalesVisit ID
@@ -447,19 +451,40 @@
 
         // After saving a visit, mark the plan item as completed or add unplanned visit to plan
         abp.event.on('app.createOrEditSalesVisitModalSaved', function (data) {
-            if (_pendingPlanItemId && _pendingPlanItemId > 0) {
-                // Planned visit → mark as completed, then reload plan for fresh data (salesVisitId, etc.)
-                _salesWeeklyPlansService.markItemCompleted({ id: _pendingPlanItemId }).done(function () {
+            if (_isEditingVisit) {
+                // Editing existing visit → just reload the plan
+                loadPlanById(_currentPlanId);
+            } else if (_pendingPlanItemId && _pendingPlanItemId > 0) {
+                // Planned/unplanned visit → mark as completed with company info, then reload
+                _salesWeeklyPlansService.markItemCompleted({
+                    id: _pendingPlanItemId,
+                    salesCompanyId: (data && data.salesCompanyId > 0) ? data.salesCompanyId : null
+                }).done(function () {
                     loadPlanById(_currentPlanId);
                 });
-            } else if (data && data.salesCompanyId && data.visitDate && _currentPlanId) {
-                // Unplanned visit → create a plan item and reload
+            } else if (data && data.salesCompanyId > 0 && data.visitDate && _currentPlanId) {
+                // Unplanned visit with company → create a plan item and reload
                 _salesWeeklyPlansService.addUnplannedVisitToPlan({
                     planId: _currentPlanId,
                     salesCompanyId: data.salesCompanyId,
                     plannedDate: data.visitDate + 'T00:00:00Z',
                     notes: ''
                 }).done(function () {
+                    loadPlanById(_currentPlanId);
+                }).fail(function () {
+                    // If plan item creation fails, still reload
+                    loadPlanById(_currentPlanId);
+                });
+            } else if (data && data.visitDate && _currentPlanId) {
+                // Unplanned visit without company → still add to plan
+                _salesWeeklyPlansService.addUnplannedVisitToPlan({
+                    planId: _currentPlanId,
+                    salesCompanyId: data.salesCompanyId || null,
+                    plannedDate: data.visitDate + 'T00:00:00Z',
+                    notes: ''
+                }).done(function () {
+                    loadPlanById(_currentPlanId);
+                }).fail(function () {
                     loadPlanById(_currentPlanId);
                 });
             } else {
@@ -468,6 +493,7 @@
             }
             _pendingPlanItemId = null;
             _pendingVisitCard = null;
+            _isEditingVisit = false;
         });
 
         // ══════════════════════════════════════════

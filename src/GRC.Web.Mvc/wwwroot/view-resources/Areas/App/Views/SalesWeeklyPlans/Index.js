@@ -163,6 +163,70 @@
             }
         }
 
+        // Clear validation on plan name input
+        $('#planName').on('input', function () {
+            $(this).removeClass('is-invalid');
+        });
+
+        // ══════════════════════════════════════════
+        // COUNT BADGES & SELECT ALL
+        // ══════════════════════════════════════════
+        function updateCountBadges() {
+            var areaCount = ($('#filterSalesAreas').val() || []).length;
+            var sectorCount = ($('#filterBusinessSectors').val() || []).length;
+
+            if (areaCount > 0) {
+                $('#areasCountBadge').text(areaCount).show();
+            } else {
+                $('#areasCountBadge').hide();
+            }
+
+            if (sectorCount > 0) {
+                $('#sectorsCountBadge').text(sectorCount).show();
+            } else {
+                $('#sectorsCountBadge').hide();
+            }
+        }
+
+        function updateSelectAllLabels() {
+            var $areas = $('#filterSalesAreas');
+            var $sectors = $('#filterBusinessSectors');
+
+            var allAreasSelected = $areas.find('option').length > 0 && ($areas.val() || []).length === $areas.find('option').length;
+            $('#selectAllAreas').text(allAreasSelected ? app.localize('DeselectAll') : app.localize('SelectAll'));
+
+            var allSectorsSelected = $sectors.find('option').length > 0 && ($sectors.val() || []).length === $sectors.find('option').length;
+            $('#selectAllSectors').text(allSectorsSelected ? app.localize('DeselectAll') : app.localize('SelectAll'));
+        }
+
+        $(document).on('click', '#selectAllAreas', function () {
+            var $dd = $('#filterSalesAreas');
+            var allSelected = ($dd.val() || []).length === $dd.find('option').length;
+            if (allSelected) {
+                $dd.val(null).trigger('change');
+            } else {
+                var allVals = $dd.find('option').map(function () { return $(this).val(); }).get();
+                $dd.val(allVals).trigger('change');
+            }
+        });
+
+        $(document).on('click', '#selectAllSectors', function () {
+            var $dd = $('#filterBusinessSectors');
+            var allSelected = ($dd.val() || []).length === $dd.find('option').length;
+            if (allSelected) {
+                $dd.val(null).trigger('change');
+            } else {
+                var allVals = $dd.find('option').map(function () { return $(this).val(); }).get();
+                $dd.val(allVals).trigger('change');
+            }
+        });
+
+        // Update badges on any change
+        $(document).on('change', '#filterSalesAreas, #filterBusinessSectors', function () {
+            updateCountBadges();
+            updateSelectAllLabels();
+        });
+
         // ══════════════════════════════════════════
         // RADIO BUTTON TOGGLE
         // ══════════════════════════════════════════
@@ -184,6 +248,8 @@
             arrangeFilters(mode);
             clearCompanyCards();
             hideTeamMembers();
+            updateCountBadges();
+            updateSelectAllLabels();
         });
 
         // Sub-radio: User vs Team picker in Area/Sector modes
@@ -359,7 +425,10 @@
                     }
                 });
                 repopulateSubPickers(persons, teamsList);
-                renderFilteredMemberCards(teams);
+                var currentMode = $('input[name="planByRadio"]:checked').val();
+                if (currentMode === 'team') {
+                    renderFilteredMemberCards(teams);
+                }
             });
         }
 
@@ -505,20 +574,11 @@
             // Use the selected mode as filter type
             var filterType = mode;
 
-            // Build input - use undefined for empty values so ABP omits them from GET query
-            // In area mode: only send areaIds (sectors are display-only)
-            // In sector mode: only send sectorIds (areas are auto-derived)
+            // Build input - always send both areaIds and sectorIds for independent filtering
             var input = { filterType: filterType };
             if (salesTeamId) { input.salesTeamId = salesTeamId; }
-            if (mode === 'area') {
-                if (areaIds.length > 0) { input.areaIds = areaIds; }
-            } else if (mode === 'sector') {
-                if (sectorIds.length > 0) { input.sectorIds = sectorIds; }
-            } else {
-                // person/team mode: send both for cross-filtering
-                if (areaIds.length > 0) { input.areaIds = areaIds; }
-                if (sectorIds.length > 0) { input.sectorIds = sectorIds; }
-            }
+            if (areaIds.length > 0) { input.areaIds = areaIds; }
+            if (sectorIds.length > 0) { input.sectorIds = sectorIds; }
 
             _salesWeeklyPlansService.getCompaniesByFilter(input).done(function (companies) {
                 renderCompanyCards(companies);
@@ -1446,6 +1506,12 @@
         $('#SaveWeeklyPlanButton').off('click').on('click', function () {
             var planName = $('#planName').val();
             if (!planName || !planName.trim()) {
+                // Expand panel if collapsed so user can see the field
+                var $panel = $('#planSetupBody');
+                if (!$panel.hasClass('show')) {
+                    $panel.collapse('show');
+                }
+                $('#planName').addClass('is-invalid').focus();
                 abp.message.warn(app.localize('PleaseEnterPlanName'));
                 return;
             }
@@ -1980,6 +2046,11 @@
                         // Save first, then navigate
                         var planName = $('#planName').val();
                         if (!planName || !planName.trim()) {
+                            var $panel = $('#planSetupBody');
+                            if (!$panel.hasClass('show')) {
+                                $panel.collapse('show');
+                            }
+                            $('#planName').addClass('is-invalid').focus();
                             abp.message.warn(app.localize('PleaseEnterPlanName'));
                             return;
                         }

@@ -9,8 +9,6 @@
             _modalManager = modalManager;
             var modal = _modalManager.getModal();
 
-            // Make modal wider for table display
-            modal.find('.modal-dialog').addClass('modal-xl');
 
             // Read data from global bridge
             _rows = window._importPreviewData || [];

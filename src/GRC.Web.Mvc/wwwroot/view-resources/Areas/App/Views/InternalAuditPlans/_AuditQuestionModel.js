@@ -41,8 +41,8 @@
                 $('.horizontal-nav .nav-link').removeClass('active');
                 $this.addClass('active');
 
-                // Show target content
-                $('.horizontal-tab-content .tab-pane').removeClass('active');
+                // Show target content (use direct children only to preserve nested clause active states)
+                $('.horizontal-tab-content > .tab-pane').removeClass('active');
                 $(target).addClass('active');
 
                 // Reset to first vertical tab in the new horizontal tab

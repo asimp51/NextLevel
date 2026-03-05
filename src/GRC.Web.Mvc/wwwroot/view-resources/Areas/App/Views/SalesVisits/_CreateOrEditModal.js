@@ -264,6 +264,73 @@
             return services;
         }
 
+        // ── Load Company Contact Details ──
+        function loadCompanyContactDetails(companyId, modal) {
+            if (!companyId) {
+                modal.find('#visitContextWebsite').html('<i class="fas fa-globe mr-1 text-info"></i><span class="text-muted">—</span>');
+                modal.find('#companyContactsSection').hide();
+                modal.find('#companyContactsList').empty();
+                return;
+            }
+            _salesVisitsService.getCompanyContactDetails(parseInt(companyId)).done(function (result) {
+                if (!result) {
+                    modal.find('#visitContextWebsite').html('<i class="fas fa-globe mr-1 text-info"></i><span class="text-muted">—</span>');
+                    modal.find('#companyContactsSection').hide();
+                    modal.find('#companyContactsList').empty();
+                    return;
+                }
+                // Show website in context bar
+                if (result.webAddress) {
+                    modal.find('#visitContextWebsite').html('<i class="fas fa-globe mr-1 text-info"></i><a href="' + (result.webAddress.indexOf('http') === 0 ? '' : 'https://') + $('<span/>').text(result.webAddress).html() + '" target="_blank" style="color:#17a2b8;">' + $('<span/>').text(result.webAddress).html() + '</a>');
+                } else {
+                    modal.find('#visitContextWebsite').html('<i class="fas fa-globe mr-1 text-info"></i><span class="text-muted">—</span>');
+                }
+                // Show company contacts read-only
+                var $list = modal.find('#companyContactsList');
+                $list.empty();
+                var hasContacts = false;
+                // Primary contact from company fields
+                if (result.contactPerson || result.phone || result.email) {
+                    hasContacts = true;
+                    $list.append(
+                        '<div class="d-flex align-items-center p-2 mb-1" style="background:#f0f4ff; border-radius:6px; border-left:3px solid #341F97;">' +
+                        '<i class="fas fa-user-tie mr-2" style="color:#341F97;"></i>' +
+                        '<div style="flex:1;">' +
+                        (result.contactPerson ? '<strong>' + $('<span/>').text(result.contactPerson).html() + '</strong>' : '') +
+                        (result.phone ? ' <span class="ml-2 text-muted"><i class="fas fa-phone-alt mr-1"></i>' + $('<span/>').text(result.phone).html() + '</span>' : '') +
+                        (result.email ? ' <span class="ml-2 text-muted"><i class="fas fa-envelope mr-1"></i>' + $('<span/>').text(result.email).html() + '</span>' : '') +
+                        '</div></div>'
+                    );
+                }
+                // Additional contacts from ContactsJson
+                if (result.contactsJson) {
+                    try {
+                        var contacts = JSON.parse(result.contactsJson);
+                        if (Array.isArray(contacts) && contacts.length > 0) {
+                            hasContacts = true;
+                            contacts.forEach(function (c) {
+                                $list.append(
+                                    '<div class="d-flex align-items-center p-2 mb-1" style="background:#f8f9fa; border-radius:6px; border-left:3px solid #6c757d;">' +
+                                    '<i class="fas fa-user mr-2 text-muted"></i>' +
+                                    '<div style="flex:1;">' +
+                                    (c.name ? '<strong>' + $('<span/>').text(c.name).html() + '</strong>' : '') +
+                                    (c.designation ? ' <span class="badge badge-light ml-1">' + $('<span/>').text(c.designation).html() + '</span>' : '') +
+                                    (c.phone ? ' <span class="ml-2 text-muted"><i class="fas fa-phone-alt mr-1"></i>' + $('<span/>').text(c.phone).html() + '</span>' : '') +
+                                    (c.email ? ' <span class="ml-2 text-muted"><i class="fas fa-envelope mr-1"></i>' + $('<span/>').text(c.email).html() + '</span>' : '') +
+                                    '</div></div>'
+                                );
+                            });
+                        }
+                    } catch (e) { }
+                }
+                if (hasContacts) {
+                    modal.find('#companyContactsSection').show();
+                } else {
+                    modal.find('#companyContactsSection').hide();
+                }
+            });
+        }
+
         // ── Contact Rows ──
         function addContactRow(data) {
             var template = $('#contactRowTemplate').html();
@@ -401,22 +468,51 @@
                 modal.find('#visitContextCompany').html('<i class="fas fa-building mr-1" style="color:#341F97;"></i><span class="text-muted">—</span>');
                 modal.find('#visitContextArea').html('<i class="fas fa-map-marked-alt mr-1 text-success"></i><span class="text-muted">—</span>');
 
-                // Update context bar when area changes
-                modal.find('#areaId').off('change.context').on('change.context', function () {
+                // Clear company options until area is selected
+                if (!modal.find('#areaId').val()) {
+                    modal.find('#salesCompanyId').find('option:not(:first)').remove();
+                    modal.find('#salesCompanyId').trigger('change.select2');
+                }
+
+                // Area change → filter companies by selected area + update context bar
+                modal.find('#areaId').off('change.area').on('change.area', function () {
+                    var areaId = $(this).val();
                     var selectedText = $(this).find('option:selected').text() || '—';
-                    if (!$(this).val()) selectedText = '—';
+                    if (!areaId) selectedText = '—';
                     modal.find('#visitContextArea').html('<i class="fas fa-map-marked-alt mr-1 text-success"></i>' + $('<span/>').text(selectedText).html());
+
+                    // Reset company dropdown
+                    var $companyDd = modal.find('#salesCompanyId');
+                    $companyDd.val(null).trigger('change.context');
+
+                    if (!areaId) {
+                        // No area selected → clear company options
+                        $companyDd.find('option:not(:first)').remove();
+                        $companyDd.trigger('change.select2');
+                        return;
+                    }
+
+                    // Load companies for the selected area
+                    _salesVisitsService.getCompaniesByArea(parseInt(areaId)).done(function (companies) {
+                        $companyDd.find('option:not(:first)').remove();
+                        $.each(companies, function (i, c) {
+                            $companyDd.append('<option value="' + c.id + '">' + c.displayName + '</option>');
+                        });
+                        $companyDd.trigger('change.select2');
+                    });
                 });
 
-                // Update context bar when company changes
+                // Update context bar and load company details when company changes
                 modal.find('#salesCompanyId').off('change.context').on('change.context', function () {
                     var selectedText = $(this).find('option:selected').text() || '—';
-                    if (!$(this).val()) selectedText = '—';
+                    var companyId = $(this).val();
+                    if (!companyId) selectedText = '—';
                     modal.find('#visitContextCompany').html('<i class="fas fa-building mr-1" style="color:#341F97;"></i>' + $('<span/>').text(selectedText).html());
+                    loadCompanyContactDetails(companyId, modal);
                 });
 
                 // Trigger once if values already set
-                if (modal.find('#areaId').val()) modal.find('#areaId').trigger('change.context');
+                if (modal.find('#areaId').val()) modal.find('#areaId').trigger('change.area');
                 if (modal.find('#salesCompanyId').val()) modal.find('#salesCompanyId').trigger('change.context');
             } else {
                 // Planned: hide dropdowns, show context bar, lock company
@@ -426,8 +522,11 @@
                 if (companyVal && companyVal !== '') {
                     modal.find('#salesCompanyId').prop('disabled', true);
                     modal.find('#addNewCompanyBtn').hide();
+                    // Load company details (website + contacts) for pre-selected company
+                    loadCompanyContactDetails(companyVal, modal);
                 }
             }
+
 
             // Initialize tasks from existing JSON
             var existingActions = modal.find('#SalesVisit_ActionsJson').val();
@@ -544,14 +643,18 @@
             _createSalesCompanyModal.open();
         });
 
-        // After new company is saved, reload the company dropdown and select the new one
+        // After new company is saved, reload the company dropdown filtered by area and select the new one
         abp.event.on('app.createOrEditSalesCompanyModalSaved', function () {
-            var _salesVisitsService2 = abp.services.app.salesVisits;
-            _salesVisitsService2.getAllSalesCompanyForTableDropdown().done(function (companies) {
+            var areaId = $('#areaId').val();
+            var loadPromise;
+            if (areaId) {
+                loadPromise = _salesVisitsService.getCompaniesByArea(parseInt(areaId));
+            } else {
+                loadPromise = _salesVisitsService.getAllSalesCompanyForTableDropdown();
+            }
+            loadPromise.done(function (companies) {
                 var $dd = $('#salesCompanyId');
-                var currentVal = $dd.val();
-                $dd.empty();
-                $dd.append('<option value="">' + app.localize('SelectASalesCompany') + '</option>');
+                $dd.find('option:not(:first)').remove();
                 $.each(companies, function (i, c) {
                     $dd.append('<option value="' + c.id + '">' + c.displayName + '</option>');
                 });

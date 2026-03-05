@@ -472,10 +472,14 @@
          <span id="visitContextArea">
              <i class="fas fa-map-marked-alt mr-1 text-success"></i>@(selectedAreaName ?? "—")
          </span>
+         <span class="mx-2" style="color:#bbb;">•</span>
+         <span id="visitContextWebsite">
+             <i class="fas fa-globe mr-1 text-info"></i><span class="text-muted">—</span>
+         </span>
      </div>
      <span id="autoPipelineTag" style="display:inline-block;padding:4px 14px;border-radius:16px;background:#6c757d;color:#fff;font-size:13px;font-weight:600;">@L("Prospect")</span>
  </div>
- <input type="hidden" id="IsUnplannedVisit" value="@(!Model.SalesVisit.ParentId.HasValue ? "true" : "false")" />
+ <input type="hidden" id="IsUnplannedVisit" value="@(!Model.SalesVisit.SalesCompanyId.HasValue ? "true" : "false")" />
 
   <div class="modal-body" style="max-height: calc(100vh - 210px); overflow-y: auto;">
         <div id="SalesVisitInformationsTab">
@@ -668,16 +672,15 @@
                     </div>
                 </div>
 
-                @* ── Company URL ── *@
-                <div class="col-lg-12 mt-2">
-                    <div class="form-group mb-1">
-                        <label for="CompanyUrlInput"><i class="fas fa-globe mr-1 text-success"></i>@L("CompanyURL")</label>
-                        <input type="text" class="form-control form-control-sm" id="CompanyUrlInput" placeholder="https://www.example.com" style="font-size:13px;" />
-                    </div>
+                @* ── Company Contacts (read-only) ── *@
+                <div class="col-lg-12 mt-2" id="companyContactsSection" style="display:none;">
+                    <label class="font-weight-bold" style="font-size:13px;"><i class="fas fa-address-book mr-1 text-success"></i>@L("CompanyContacts")</label>
+                    <div id="companyContactsList" style="font-size:13px; max-height:120px; overflow-y:auto;"></div>
                 </div>
 
-                @* ── Contacts Table ── *@
+                @* ── New Contacts (editable, saved to visit + company) ── *@
                 <div class="col-lg-12 mt-2">
+                    <label class="font-weight-bold" style="font-size:13px;"><i class="fas fa-user-plus mr-1 text-success"></i>@L("AddContact")</label>
                     <table class="table table-sm table-bordered mb-0" id="contactsTable" style="font-size:13px;">
                         <thead style="background:#f8f9fa;">
                             <tr>
@@ -700,6 +703,7 @@
 
                 @* Hidden: serialize contacts JSON *@
                 <input type="hidden" id="ContactsJsonInput" value="@(Model.SalesVisit.ContactsJson ?? "")" />
+                <input type="hidden" id="CompanyUrlInput" value="" />
 
                 <script type="text/template" id="contactRowTemplate">
                     <tr class="contact-row">

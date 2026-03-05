@@ -8,6 +8,7 @@ namespace GRC.SalesVisitManager
     {
         Task<SalesDashboardDto> GetSalesDashboard();
         Task<ManagerDashboardDto> GetManagerDashboard();
+        Task<RepDrillDownDto> GetRepDrillDown(long userId);
         Task<bool> IsCurrentUserManager();
     }
 }

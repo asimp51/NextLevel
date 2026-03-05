@@ -343,22 +343,6 @@ namespace GRC.SalesVisitManager
             // Auto-calculate PipelineStatus & Outcome from ServicesJson
             AutoCalcFromServicesJson(salesVisit, input.ServicesJson);
 
-            // Auto-link ParentId: find existing top-level visit for this company
-            if (!salesVisit.ParentId.HasValue && salesVisit.SalesCompanyId.HasValue)
-            {
-                var existingParent = await _salesVisitRepository.GetAll()
-                    .Where(v => v.SalesCompanyId == salesVisit.SalesCompanyId
-                              && v.ParentId == null)
-                    .OrderByDescending(v => v.CreationTime)
-                    .FirstOrDefaultAsync();
-
-                if (existingParent != null)
-                {
-                    // Continuous history: all subsequent visits are children of the first
-                    salesVisit.ParentId = existingParent.Id;
-                }
-            }
-
             var visitId = await _salesVisitRepository.InsertAndGetIdAsync(salesVisit);
 
             // Also maintain junction table for backward compatibility
@@ -394,7 +378,7 @@ namespace GRC.SalesVisitManager
                 }
             }
 
-            // Auto-update company PipelineStatus, InterestLevel, and LastVisitDate
+            // Auto-update company PipelineStatus, InterestLevel, LastVisitDate, and merge new contacts
             if (salesVisit.SalesCompanyId.HasValue)
             {
                 var company = await _lookup_salesCompanyRepository.FirstOrDefaultAsync(salesVisit.SalesCompanyId.Value);
@@ -412,6 +396,39 @@ namespace GRC.SalesVisitManager
                     if (salesVisit.Outcome.HasValue)
                     {
                         company.InterestLevel = salesVisit.Outcome.Value;
+                    }
+
+                    // Merge new contacts from visit into company contacts
+                    if (!string.IsNullOrEmpty(input.ContactsJson))
+                    {
+                        try
+                        {
+                            var visitContactsData = JsonConvert.DeserializeObject<dynamic>(input.ContactsJson);
+                            var newContacts = visitContactsData?.contacts;
+                            if (newContacts != null && newContacts.Count > 0)
+                            {
+                                // Parse existing company contacts
+                                var companyContacts = new List<dynamic>();
+                                if (!string.IsNullOrEmpty(company.ContactsJson))
+                                {
+                                    try
+                                    {
+                                        var existing = JsonConvert.DeserializeObject<List<dynamic>>(company.ContactsJson);
+                                        if (existing != null) companyContacts = existing;
+                                    }
+                                    catch { }
+                                }
+
+                                // Append new contacts
+                                foreach (var nc in newContacts)
+                                {
+                                    companyContacts.Add(nc);
+                                }
+
+                                company.ContactsJson = JsonConvert.SerializeObject(companyContacts);
+                            }
+                        }
+                        catch { }
                     }
                 }
             }
@@ -498,6 +515,36 @@ namespace GRC.SalesVisitManager
                     DisplayName = salesCompany == null || salesCompany.Name == null ? "" : salesCompany.Name.ToString()
                 }).ToListAsync();
         }
+        public async Task<List<SalesVisitSalesCompanyLookupTableDto>> GetCompaniesByArea(int areaId)
+        {
+            return await _lookup_salesCompanyRepository.GetAll()
+                .Where(c => c.IsActive && c.SalesAreaId == areaId)
+                .Select(c => new SalesVisitSalesCompanyLookupTableDto
+                {
+                    Id = c.Id,
+                    DisplayName = c.Name ?? ""
+                })
+                .OrderBy(c => c.DisplayName)
+                .ToListAsync();
+        }
+
+        public async Task<CompanyContactDetailsDto> GetCompanyContactDetails(int companyId)
+        {
+            var company = await _lookup_salesCompanyRepository.FirstOrDefaultAsync(companyId);
+            if (company == null) return null;
+
+            return new CompanyContactDetailsDto
+            {
+                Id = company.Id,
+                Name = company.Name,
+                WebAddress = company.WebAddress,
+                ContactsJson = company.ContactsJson,
+                ContactPerson = company.ContactPerson,
+                Phone = company.Phone,
+                Email = company.Email
+            };
+        }
+
         public async Task<List<SalesAreaDto>> GetAllSalesAreaForTableDropdown()
         {
             return await _salesAreaRepository.GetAll()

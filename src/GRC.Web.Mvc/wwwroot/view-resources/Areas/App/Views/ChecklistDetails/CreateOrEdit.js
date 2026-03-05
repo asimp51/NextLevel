@@ -777,7 +777,21 @@
                 if ($('.clause-column-header').length === 0) {
                     // Insert after Question header (4th column - Actions, Main Clause, Sub Clause, Question)
                     var $questionHeader = $('#tableHeaderRow th').eq(3);
-                    $('<th class="clause-column-header" style="width: 100px;">' + app.localize('SelectClause') + '</th>').insertAfter($questionHeader);
+                    $('<th class="clause-column-header" style="width: 140px;"><input type="checkbox" id="selectAllClause" style="margin-right:5px;" />' + app.localize('SelectAllClause') + '</th>').insertAfter($questionHeader);
+
+                    // Select All Clause checkbox handler
+                    $(document).off('change', '#selectAllClause').on('change', '#selectAllClause', function() {
+                        var isChecked = $(this).is(':checked');
+                        $('#checklistTableBody .clause-cell').each(function() {
+                            if (isChecked) {
+                                $(this).html('<span class="selected-clause-badge">✓</span>');
+                                $(this).attr('data-selected', 'true');
+                            } else {
+                                $(this).html('');
+                                $(this).attr('data-selected', 'false');
+                            }
+                        });
+                    });
 
                     // Add clause cells to existing rows (insert after Question cell)
                     $('#checklistTableBody tr').each(function() {
@@ -953,6 +967,11 @@
                 $cell.html('<span class="selected-clause-badge">✓</span>');
                 $cell.attr('data-selected', 'true');
             }
+
+            // Sync Select All checkbox
+            var totalCells = $('#checklistTableBody .clause-cell').length;
+            var selectedCells = $('#checklistTableBody .clause-cell[data-selected="true"]').length;
+            $('#selectAllClause').prop('checked', totalCells > 0 && totalCells === selectedCells);
         }
 
         // Show department autocomplete
@@ -1287,12 +1306,12 @@
             // Convert map to array structure
             var clauses = [];
             var mainClauseId = 0;
-            Object.keys(clauseMap).sort().forEach(function(mainClauseKey) {
+            Object.keys(clauseMap).forEach(function(mainClauseKey) {
                 var subClausesMap = clauseMap[mainClauseKey];
                 var subClausesArray = [];
                 var subClauseId = 0;
 
-                Object.keys(subClausesMap).sort().forEach(function(subClauseKey) {
+                Object.keys(subClausesMap).forEach(function(subClauseKey) {
                     subClauseId++;
                     subClausesArray.push({
                         id: subClauseId,

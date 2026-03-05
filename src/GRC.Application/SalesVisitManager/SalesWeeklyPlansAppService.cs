@@ -837,6 +837,10 @@ namespace GRC.SalesVisitManager
             {
                 item.SalesVisitId = input.SalesVisitId.Value;
             }
+            if (input.SalesCompanyId.HasValue && input.SalesCompanyId.Value > 0)
+            {
+                item.SalesCompanyId = input.SalesCompanyId.Value;
+            }
             await _salesWeeklyPlanItemRepository.UpdateAsync(item);
         }
 

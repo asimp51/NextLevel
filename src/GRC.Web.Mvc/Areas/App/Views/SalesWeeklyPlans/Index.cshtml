@@ -507,8 +507,8 @@
                 <div class="row align-items-end mb-3">
                     <div class="col-md-5">
                         <div class="form-group mb-0">
-                            <label class="font-weight-bold" for="planName"><i class="fas fa-clipboard-list mr-1 text-success"></i>@L("PlanName")</label>
-                            <input type="text" id="planName" class="form-control" placeholder="@L("EnterPlanName")" />
+                            <label class="font-weight-bold" for="planName"><i class="fas fa-clipboard-list mr-1 text-success"></i>@L("PlanName") <span class="text-danger">*</span></label>
+                            <input type="text" id="planName" class="form-control" placeholder="@L("EnterPlanName")" required />
                         </div>
                     </div>
                     <div class="col-md-3">
@@ -794,7 +794,10 @@
         <!-- Areas multi-select -->
         <div id="tpl_filterSalesAreas">
             <div class="form-group">
-                <label><i class="fas fa-map-marked-alt mr-1 text-success"></i>@L("SalesAreas")</label>
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <label class="mb-0"><i class="fas fa-map-marked-alt mr-1 text-success"></i>@L("SalesAreas") <span id="areasCountBadge" class="badge" style="background:#341F97;color:#fff;font-size:10px;display:none;"></span></label>
+                    <a href="javascript:;" id="selectAllAreas" style="font-size:11px;color:#341F97;font-weight:600;">@L("SelectAll")</a>
+                </div>
                 <select id="filterSalesAreas" class="form-control" multiple="multiple">
                     @foreach (var area in Model.SalesAreaList)
                     {
@@ -806,7 +809,10 @@
         <!-- Sectors multi-select -->
         <div id="tpl_filterBusinessSectors">
             <div class="form-group">
-                <label><i class="fas fa-industry mr-1 text-success"></i>@L("BusinessSectors")</label>
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <label class="mb-0"><i class="fas fa-industry mr-1 text-success"></i>@L("BusinessSectors") <span id="sectorsCountBadge" class="badge" style="background:#341F97;color:#fff;font-size:10px;display:none;"></span></label>
+                    <a href="javascript:;" id="selectAllSectors" style="font-size:11px;color:#341F97;font-weight:600;">@L("SelectAll")</a>
+                </div>
                 <select id="filterBusinessSectors" class="form-control" multiple="multiple">
                     @foreach (var sector in Model.BusinessSectorList)
                     {

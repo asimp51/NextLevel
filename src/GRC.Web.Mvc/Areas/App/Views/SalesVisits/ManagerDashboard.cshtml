@@ -4,6 +4,9 @@
 }
 @section Scripts
 {
+    <link rel="stylesheet" href="~/lib/leaflet/leaflet.css" />
+    <script src="~/lib/leaflet/leaflet.js"></script>
+    <script src="~/lib/Highcharts-12.4.0/code/modules/heatmap.js"></script>
     @* Highcharts loaded globally in _SmartLayout *@
     <script abp-src="/view-resources/Areas/App/Views/SalesVisits/ManagerDashboard.js" asp-append-version="true"></script>
 }
@@ -12,13 +15,21 @@
     .stat-card:hover { transform: translateY(-5px); box-shadow: 0 8px 20px rgba(0,0,0,0.12); }
     .stat-card .card-body { padding: 1.5rem; }
     .stat-card h2 { font-weight: 700; margin: 0.5rem 0; }
-    .leaderboard-item { padding: 12px 16px; border-bottom: 1px solid #f0f0f0; transition: background 0.2s; }
+    .leaderboard-item { padding: 12px 16px; border-bottom: 1px solid #f0f0f0; transition: background 0.2s; cursor: pointer; }
     .leaderboard-item:hover { background: #f8f9fa; }
     .leaderboard-item:last-child { border-bottom: none; }
     .alert-item { padding: 12px 16px; border-left: 4px solid; margin-bottom: 12px; border-radius: 0 8px 8px 0; }
     .alert-item.alert-warning { border-left-color: #ffc107; background: rgba(255,193,7,0.05); }
     .alert-item.alert-info { border-left-color: #17a2b8; background: rgba(23,162,184,0.05); }
     .alert-item.alert-success { border-left-color: #28a745; background: rgba(40,167,69,0.05); }
+    #teamVisitMap { height: 350px; width: 100%; border-radius: 12px; border: 1px solid #dee2e6; }
+    .drilldown-panel { display: none; background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 12px; padding: 20px; }
+    .company-badge { display: inline-block; padding: 4px 12px; margin: 3px; border-radius: 20px; background: #e3f2fd; color: #1565C0; font-size: 0.85rem; }
+    .overdue-row-danger { background: rgba(220,53,69,0.05); }
+    .overdue-row-warning { background: rgba(255,193,7,0.05); }
+    .map-legend { padding: 8px 12px; background: #f8f9fa; border-radius: 8px; margin-top: 8px; }
+    .map-legend-item { display: inline-flex; align-items: center; margin-right: 12px; font-size: 0.85rem; }
+    .map-legend-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; margin-right: 5px; }
 </style>
 
 <div class="kt-content kt-grid__item kt-grid__item--fluid kt-grid kt-grid--hor">
@@ -33,9 +44,9 @@
     </div>
 
     <div class="@(await GetContainerClass()) kt-grid__item kt-grid__item--fluid">
-        <!-- Stat Cards Row -->
+        <!-- Row 1: Stat Cards -->
         <div class="row mb-4">
-            <div class="col-md-3">
+            <div class="col-md-2">
                 <div class="card stat-card bg-white h-100">
                     <div class="card-body text-center">
                         <h6 class="card-title text-muted">@L("TeamVisits")</h6>
@@ -44,7 +55,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-3">
+            <div class="col-md-2">
                 <div class="card stat-card bg-white h-100">
                     <div class="card-body text-center">
                         <h6 class="card-title text-muted">@L("TargetCompletion")</h6>
@@ -53,7 +64,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-3">
+            <div class="col-md-2">
                 <div class="card stat-card bg-white h-100">
                     <div class="card-body text-center">
                         <h6 class="card-title text-muted">@L("NewLeads")</h6>
@@ -62,7 +73,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-3">
+            <div class="col-md-2">
                 <div class="card stat-card bg-white h-100">
                     <div class="card-body text-center">
                         <h6 class="card-title text-muted">@L("ActiveReps")</h6>
@@ -71,16 +82,58 @@
                     </div>
                 </div>
             </div>
+            <div class="col-md-2">
+                <div class="card stat-card bg-white h-100">
+                    <div class="card-body text-center">
+                        <h6 class="card-title text-muted">@L("PipelineRevenue")</h6>
+                        <h2 class="text-success" id="statPipelineRevenue">0</h2>
+                        <small class="text-muted">@L("ActiveDeals")</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="card stat-card bg-white h-100">
+                    <div class="card-body text-center">
+                        <h6 class="card-title text-muted">@L("OverdueFollowUps")</h6>
+                        <h2 class="text-danger" id="statOverdueCount">0</h2>
+                        <small class="text-muted">@L("CompaniesNeedAttention")</small>
+                    </div>
+                </div>
+            </div>
         </div>
 
-        <!-- Leaderboard + Area Chart Row -->
+        <!-- Row 2: Pipeline Funnel + Outcome Pie -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-header bg-white">
+                        <h6 class="mb-0"><i class="fas fa-filter mr-2"></i>@L("PipelineFunnel")</h6>
+                    </div>
+                    <div class="card-body">
+                        <div id="mgrPipelineFunnelChart"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-header bg-white">
+                        <h6 class="mb-0"><i class="fas fa-chart-pie mr-2"></i>@L("TeamOutcomeDistribution")</h6>
+                    </div>
+                    <div class="card-body">
+                        <div id="mgrOutcomeChart"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 3: Leaderboard + Area Chart -->
         <div class="row mb-4">
             <div class="col-md-6">
                 <div class="card h-100">
                     <div class="card-header bg-white">
                         <h6 class="mb-0"><i class="fas fa-trophy mr-2"></i>@L("TeamLeaderboard")</h6>
                     </div>
-                    <div class="card-body p-0" id="leaderboardContainer">
+                    <div class="card-body p-0" id="leaderboardContainer" style="max-height:400px; overflow-y:auto;">
                         <div class="text-center text-muted py-3">
                             <i class="fas fa-spinner fa-spin"></i> @L("Loading")...
                         </div>
@@ -99,7 +152,126 @@
             </div>
         </div>
 
-        <!-- Alerts + Quick Actions Row -->
+        <!-- Row 3b: Rep Drill-Down Panel (hidden) -->
+        <div class="row mb-4" id="repDrillDownRow" style="display:none;">
+            <div class="col-md-12">
+                <div class="drilldown-panel" id="repDrillDownPanel">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="mb-0" id="ddRepName"><i class="fas fa-user-tie mr-2"></i></h5>
+                        <button class="btn btn-sm btn-outline-secondary" id="closeDrillDown"><i class="fas fa-times"></i></button>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-2 text-center">
+                            <small class="text-muted d-block">@L("TotalVisits")</small>
+                            <h4 id="ddVisits" class="text-primary mb-0">0</h4>
+                        </div>
+                        <div class="col-md-2 text-center">
+                            <small class="text-muted d-block">@L("Completion")</small>
+                            <h4 id="ddCompletion" class="text-success mb-0">0%</h4>
+                        </div>
+                        <div class="col-md-2 text-center">
+                            <small class="text-muted d-block">@L("AvgOutcome")</small>
+                            <h4 id="ddAvgOutcome" class="text-info mb-0">0%</h4>
+                        </div>
+                        <div class="col-md-2 text-center">
+                            <small class="text-muted d-block">@L("EstRevenue")</small>
+                            <h4 id="ddRevenue" class="text-warning mb-0">0</h4>
+                        </div>
+                        <div class="col-md-4">
+                            <div id="ddOutcomeChart" style="height:150px;"></div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-list mr-1"></i>@L("RecentVisits")</h6>
+                            <table class="table table-sm table-hover">
+                                <thead><tr><th>@L("Date")</th><th>@L("Company")</th><th>@L("Outcome")</th></tr></thead>
+                                <tbody id="ddRecentVisitsBody"></tbody>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-building mr-1"></i>@L("CompaniesCovered")</h6>
+                            <div id="ddCompaniesCovered"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 4: Week-over-Week Trend + Team Heatmap -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-header bg-white">
+                        <h6 class="mb-0"><i class="fas fa-chart-line mr-2"></i>@L("WeekOverWeekTrend")</h6>
+                    </div>
+                    <div class="card-body">
+                        <div id="weekOverWeekChart"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-header bg-white">
+                        <h6 class="mb-0"><i class="fas fa-th mr-2"></i>@L("TeamActivityHeatmap")</h6>
+                    </div>
+                    <div class="card-body">
+                        <div id="teamHeatmapChart"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 5: Team Visit Map -->
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header bg-white">
+                        <h6 class="mb-0"><i class="fas fa-map-marked-alt mr-2"></i>@L("TeamVisitMap")</h6>
+                    </div>
+                    <div class="card-body">
+                        <div id="teamVisitMap"></div>
+                        <div id="mapLegend" class="map-legend"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 6: Overdue Follow-ups + Revenue Pipeline -->
+        <div class="row mb-4">
+            <div class="col-md-7">
+                <div class="card h-100">
+                    <div class="card-header bg-white">
+                        <h6 class="mb-0"><i class="fas fa-clock mr-2"></i>@L("OverdueFollowUps")</h6>
+                    </div>
+                    <div class="card-body" style="max-height:350px; overflow-y:auto;">
+                        <table class="table table-sm table-hover" id="overdueTable">
+                            <thead>
+                                <tr>
+                                    <th>@L("Company")</th>
+                                    <th>@L("Area")</th>
+                                    <th>@L("InterestLevel")</th>
+                                    <th>@L("LastVisitDate")</th>
+                                    <th>@L("LastVisitedBy")</th>
+                                </tr>
+                            </thead>
+                            <tbody id="overdueTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-5">
+                <div class="card h-100">
+                    <div class="card-header bg-white">
+                        <h6 class="mb-0"><i class="fas fa-dollar-sign mr-2"></i>@L("RevenuePipeline")</h6>
+                    </div>
+                    <div class="card-body" id="revenuePipelineContainer">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 7: Alerts + Quick Actions (existing) -->
         <div class="row mb-4">
             <div class="col-md-7">
                 <div class="card h-100">

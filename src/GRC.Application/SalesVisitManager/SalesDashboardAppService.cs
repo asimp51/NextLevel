@@ -155,40 +155,107 @@ namespace GRC.SalesVisitManager
             var weekStart = now.Date.AddDays(-(int)now.DayOfWeek);
             var weekEnd = weekStart.AddDays(7);
 
-            // All visits this week
+            var currentUserId = AbpSession.UserId;
+            var currentUserIdString = currentUserId.HasValue ? currentUserId.Value.ToString() : "";
+
+            // Get all sales user IDs from two sources:
+            // 1. IsTeam=true  → users from SalesTeamMember table
+            // 2. IsTeam=false → ManagerId on SalesTeam IS the individual salesperson
+            var teamMemberUserIds = await _salesTeamMemberRepository.GetAll()
+                .Include(tm => tm.SalesTeamFk)
+                .Where(tm => tm.SalesTeamFk != null && tm.SalesTeamFk.IsTeam)
+                .Select(tm => tm.UserId)
+                .Distinct()
+                .ToListAsync();
+
+            var individualUserIds = await _salesTeamRepository.GetAll()
+                .Where(t => !t.IsTeam && t.ManagerId.HasValue)
+                .Select(t => t.ManagerId.Value)
+                .Distinct()
+                .ToListAsync();
+
+            var allSalesUserIds = teamMemberUserIds.Union(individualUserIds).Distinct().ToList();
+
+            // Scope to current manager's people:
+            // Check if current user manages any SalesTeams (IsTeam=true)
+            var managedTeamIds = await _salesTeamRepository.GetAll()
+                .Where(t => t.IsTeam && t.ManagerId == currentUserId)
+                .Select(t => t.Id)
+                .ToListAsync();
+
+            var managedTeamMemberIds = managedTeamIds.Any()
+                ? await _salesTeamMemberRepository.GetAll()
+                    .Where(tm => managedTeamIds.Contains(tm.SalesTeamId))
+                    .Select(tm => tm.UserId)
+                    .Distinct()
+                    .ToListAsync()
+                : new List<long>();
+
+            // Also check subordinates via User.ManagerId/ManagerIds
+            var managerSubordinateIds = await _userRepository.GetAll()
+                .Where(u =>
+                    u.ManagerId == currentUserId.Value ||
+                    (!string.IsNullOrEmpty(u.ManagerIds) &&
+                        (u.ManagerIds == currentUserIdString ||
+                         u.ManagerIds.StartsWith(currentUserIdString + ",") ||
+                         u.ManagerIds.EndsWith("," + currentUserIdString) ||
+                         u.ManagerIds.Contains("," + currentUserIdString + ","))))
+                .Select(u => u.Id)
+                .ToListAsync();
+
+            // Combine team members + subordinates, then intersect with all sales users
+            var myPeopleIds = managedTeamMemberIds.Union(managerSubordinateIds).Distinct().ToList();
+
+            List<long> salesUserIds;
+            if (myPeopleIds.Any())
+            {
+                // Manager view: only my people who are sales users
+                salesUserIds = myPeopleIds.Intersect(allSalesUserIds).ToList();
+                // If none matched (edge case), use myPeopleIds directly
+                if (!salesUserIds.Any())
+                    salesUserIds = myPeopleIds;
+            }
+            else
+            {
+                // Admin/global view: show all sales users
+                salesUserIds = allSalesUserIds;
+            }
+
+            // All visits this week — filtered to sales users only
             var allVisitsThisWeek = await _salesVisitRepository.GetAll()
                 .Include(v => v.SalesCompanyFk)
                 .ThenInclude(c => c.SalesAreaFk)
-                .Where(v => v.VisitDate >= weekStart && v.VisitDate < weekEnd)
+                .Where(v => v.VisitDate >= weekStart && v.VisitDate < weekEnd
+                    && v.CreatorUserId.HasValue && salesUserIds.Contains(v.CreatorUserId.Value))
                 .ToListAsync();
 
-            // Look up creator user names for leaderboard
+            // Look up creator user names
             var creatorUserIds = allVisitsThisWeek
                 .Where(v => v.CreatorUserId.HasValue)
                 .Select(v => v.CreatorUserId.Value)
                 .Distinct()
                 .ToList();
+
+            // Include all sales users in name map (even those with 0 visits this week)
+            var allRelevantUserIds = salesUserIds.Union(creatorUserIds).Distinct().ToList();
+
             var creatorUsers = await _userRepository.GetAll()
-                .Where(u => creatorUserIds.Contains(u.Id))
+                .Where(u => allRelevantUserIds.Contains(u.Id))
                 .Select(u => new { u.Id, u.Name, u.Surname })
                 .ToListAsync();
             var userNameMap = creatorUsers.ToDictionary(u => u.Id, u => u.Name + " " + u.Surname);
 
-            // Active team members
-            var teamMembers = await _salesTeamMemberRepository.GetAll()
-                .Include(tm => tm.UserFk)
-                .ToListAsync();
-
-            var activeReps = teamMembers.Select(tm => tm.UserId).Distinct().Count();
+            var activeReps = salesUserIds.Count;
 
             // New leads this week
             var newLeads = await _salesCompanyRepository.GetAll()
                 .Where(c => c.CreationTime >= weekStart && c.CreationTime < weekEnd)
                 .CountAsync();
 
-            // Weekly plans for target calculation
+            // Weekly plans for target calculation — filtered to sales users
             var weeklyPlans = await _salesWeeklyPlanRepository.GetAll()
-                .Where(p => p.StartDate >= weekStart.AddDays(-1) && p.StartDate <= weekEnd)
+                .Where(p => p.StartDate >= weekStart.AddDays(-1) && p.StartDate <= weekEnd
+                    && p.UserId.HasValue && salesUserIds.Contains(p.UserId.Value))
                 .ToListAsync();
 
             var totalWeeklyTarget = weeklyPlans.Sum(p => (p.DailyVisitTarget ?? 5) * 5);
@@ -198,21 +265,28 @@ namespace GRC.SalesVisitManager
                 ? (int)Math.Round((double)allVisitsThisWeek.Count / totalWeeklyTarget * 100)
                 : 0;
 
-            // Leaderboard - visits by creator user
-            var leaderboard = allVisitsThisWeek
+            // Leaderboard - visits by creator user (include subordinates with 0 visits)
+            var visitsByUser = allVisitsThisWeek
                 .Where(v => v.CreatorUserId.HasValue)
                 .GroupBy(v => v.CreatorUserId.Value)
-                .Select(g =>
+                .ToDictionary(g => g.Key, g => g.Count());
+
+            var leaderboardUserIds = salesUserIds.Union(creatorUserIds).Distinct().ToList();
+
+            var leaderboard = leaderboardUserIds
+                .Select(uid =>
                 {
-                    var userName = userNameMap.ContainsKey(g.Key) ? userNameMap[g.Key] : "User " + g.Key;
-                    var userPlan = weeklyPlans.FirstOrDefault(p => p.UserId == g.Key);
+                    var userName = userNameMap.ContainsKey(uid) ? userNameMap[uid] : "User " + uid;
+                    var userPlan = weeklyPlans.FirstOrDefault(p => p.UserId == uid);
                     var userTarget = (userPlan?.DailyVisitTarget ?? 5) * 5;
+                    var visits = visitsByUser.ContainsKey(uid) ? visitsByUser[uid] : 0;
                     return new TeamMemberPerformanceDto
                     {
+                        UserId = uid,
                         Name = userName,
-                        Visits = g.Count(),
+                        Visits = visits,
                         Target = userTarget,
-                        CompletionPercent = userTarget > 0 ? (int)Math.Round((double)g.Count() / userTarget * 100) : 0
+                        CompletionPercent = userTarget > 0 ? (int)Math.Round((double)visits / userTarget * 100) : 0
                     };
                 })
                 .OrderByDescending(x => x.Visits)
@@ -238,16 +312,290 @@ namespace GRC.SalesVisitManager
             // Pipeline summary
             var pipelineSummary = await GetPipelineSummary();
 
+            // --- NEW: Outcome Distribution (team-wide, last 30 days) ---
+            var last30Days = now.AddDays(-30);
+            var teamRecentVisits = await _salesVisitRepository.GetAll()
+                .Where(v => v.VisitDate >= last30Days
+                    && v.CreatorUserId.HasValue && salesUserIds.Contains(v.CreatorUserId.Value))
+                .ToListAsync();
+
+            var outcomeDistribution = new List<OutcomeDistributionDto>
+            {
+                new OutcomeDistributionDto { Label = L("Won"), Count = teamRecentVisits.Count(v => v.Outcome == 100) },
+                new OutcomeDistributionDto { Label = L("Committed"), Count = teamRecentVisits.Count(v => v.Outcome >= 95 && v.Outcome < 100) },
+                new OutcomeDistributionDto { Label = L("HighInterest"), Count = teamRecentVisits.Count(v => v.Outcome >= 75 && v.Outcome < 95) },
+                new OutcomeDistributionDto { Label = L("ModerateInterest"), Count = teamRecentVisits.Count(v => v.Outcome >= 50 && v.Outcome < 75) },
+                new OutcomeDistributionDto { Label = L("LowInterest"), Count = teamRecentVisits.Count(v => v.Outcome >= 25 && v.Outcome < 50) },
+                new OutcomeDistributionDto { Label = L("LeadQualification"), Count = teamRecentVisits.Count(v => v.Outcome > 0 && v.Outcome < 25) },
+                new OutcomeDistributionDto { Label = L("NoInterest"), Count = teamRecentVisits.Count(v => v.Outcome == 0 || v.Outcome == null) }
+            };
+
+            // --- NEW: Team Visit Locations ---
+            var repColorPalette = new[] { "#341F97", "#E91E63", "#00BCD4", "#FF9800", "#4CAF50", "#9C27B0", "#FF5722", "#3F51B5", "#009688", "#795548" };
+            var repColorMap = new Dictionary<long, string>();
+            var colorIndex = 0;
+            foreach (var uid in creatorUserIds)
+            {
+                repColorMap[uid] = repColorPalette[colorIndex % repColorPalette.Length];
+                colorIndex++;
+            }
+
+            var teamVisitLocations = allVisitsThisWeek
+                .Where(v => v.SalesCompanyFk != null && v.SalesCompanyFk.Latitude.HasValue && v.SalesCompanyFk.Longitude.HasValue && v.CreatorUserId.HasValue)
+                .Select(v => new TeamVisitLocationDto
+                {
+                    CompanyName = v.SalesCompanyFk.Name,
+                    Latitude = v.SalesCompanyFk.Latitude,
+                    Longitude = v.SalesCompanyFk.Longitude,
+                    Outcome = v.Outcome,
+                    VisitDate = v.VisitDate,
+                    CreatorUserId = v.CreatorUserId.Value,
+                    RepName = userNameMap.ContainsKey(v.CreatorUserId.Value) ? userNameMap[v.CreatorUserId.Value] : "User " + v.CreatorUserId,
+                    RepColor = repColorMap.ContainsKey(v.CreatorUserId.Value) ? repColorMap[v.CreatorUserId.Value] : "#999"
+                })
+                .ToList();
+
+            // --- NEW: Week-over-Week Trend ---
+            var lastWeekStart = weekStart.AddDays(-7);
+            var twoWeeksAgoStart = weekStart.AddDays(-14);
+            var threeWeekVisits = await _salesVisitRepository.GetAll()
+                .Where(v => v.VisitDate >= twoWeeksAgoStart && v.VisitDate < weekEnd
+                    && v.CreatorUserId.HasValue && salesUserIds.Contains(v.CreatorUserId.Value))
+                .ToListAsync();
+
+            var weekOverWeekTrend = new List<WeekOverWeekTrendDto>();
+            for (int i = 0; i < 7; i++)
+            {
+                var thisDay = weekStart.AddDays(i).Date;
+                var lastDay = lastWeekStart.AddDays(i).Date;
+                var twoWeeksDay = twoWeeksAgoStart.AddDays(i).Date;
+                weekOverWeekTrend.Add(new WeekOverWeekTrendDto
+                {
+                    DayName = thisDay.ToString("ddd"),
+                    ThisWeek = threeWeekVisits.Count(v => v.VisitDate.HasValue && v.VisitDate.Value.Date == thisDay),
+                    LastWeek = threeWeekVisits.Count(v => v.VisitDate.HasValue && v.VisitDate.Value.Date == lastDay),
+                    TwoWeeksAgo = threeWeekVisits.Count(v => v.VisitDate.HasValue && v.VisitDate.Value.Date == twoWeeksDay)
+                });
+            }
+
+            // --- NEW: Overdue Follow-ups ---
+            var sevenDaysAgo = now.AddDays(-7);
+            var overdueCompanies = await _salesCompanyRepository.GetAll()
+                .Include(c => c.SalesAreaFk)
+                .Where(c => c.IsActive && c.InterestLevel.HasValue && c.InterestLevel >= 75
+                    && (c.LastVisitDate == null || c.LastVisitDate < sevenDaysAgo))
+                .OrderByDescending(c => c.InterestLevel)
+                .Take(20)
+                .ToListAsync();
+
+            var overdueFollowUps = new List<OverdueFollowUpDto>();
+            foreach (var company in overdueCompanies)
+            {
+                var lastVisitor = company.LastVisitDate.HasValue
+                    ? await _salesVisitRepository.GetAll()
+                        .Where(v => v.SalesCompanyFk != null && v.SalesCompanyFk.Id == company.Id)
+                        .OrderByDescending(v => v.VisitDate)
+                        .Select(v => v.CreatorUserId)
+                        .FirstOrDefaultAsync()
+                    : null;
+
+                var visitorName = lastVisitor.HasValue && userNameMap.ContainsKey(lastVisitor.Value)
+                    ? userNameMap[lastVisitor.Value]
+                    : null;
+
+                if (visitorName == null && lastVisitor.HasValue)
+                {
+                    var usr = await _userRepository.GetAll().Where(u => u.Id == lastVisitor.Value).Select(u => new { u.Name, u.Surname }).FirstOrDefaultAsync();
+                    visitorName = usr != null ? usr.Name + " " + usr.Surname : null;
+                }
+
+                overdueFollowUps.Add(new OverdueFollowUpDto
+                {
+                    CompanyId = company.Id,
+                    CompanyName = company.Name,
+                    AreaName = company.SalesAreaFk?.Name,
+                    InterestLevel = company.InterestLevel,
+                    LastVisitDate = company.LastVisitDate,
+                    DaysSinceVisit = company.LastVisitDate.HasValue ? (int)(now - company.LastVisitDate.Value).TotalDays : 9999,
+                    LastVisitedBy = visitorName
+                });
+            }
+
+            // --- NEW: Revenue Pipeline ---
+            var revenueVisits = await _salesVisitRepository.GetAll()
+                .Where(v => v.EstimatedValue.HasValue && v.EstimatedValue > 0 && v.PipelineStatus.HasValue
+                    && v.CreatorUserId.HasValue && salesUserIds.Contains(v.CreatorUserId.Value))
+                .ToListAsync();
+
+            var revenueStatusConfig = new Dictionary<int, (string Label, string Color, string Icon)>
+            {
+                {1, ("Lead", "#6c757d", "fa-user-plus")},
+                {2, ("Qualified", "#17a2b8", "fa-clipboard-check")},
+                {3, ("Opportunity", "#ffc107", "fa-bullseye")},
+                {4, ("Customer / Won", "#28a745", "fa-trophy")},
+                {5, ("Lost", "#dc3545", "fa-times-circle")},
+                {6, ("Dormant", "#343a40", "fa-moon")}
+            };
+
+            var revenuePipeline = revenueVisits
+                .GroupBy(v => v.PipelineStatus.Value)
+                .Select(g =>
+                {
+                    var cfg = revenueStatusConfig.ContainsKey(g.Key) ? revenueStatusConfig[g.Key] : ("Unknown", "#999", "fa-question");
+                    return new RevenuePipelineDto
+                    {
+                        Status = g.Key,
+                        Label = cfg.Item1,
+                        Color = cfg.Item2,
+                        Icon = cfg.Item3,
+                        TotalValue = g.Sum(v => v.EstimatedValue ?? 0),
+                        DealCount = g.Count()
+                    };
+                })
+                .OrderBy(r => r.Status)
+                .ToList();
+
+            var totalPipelineRevenue = revenuePipeline.Sum(r => r.TotalValue);
+
+            // --- NEW: Team Activity Heatmap ---
+            var dayNames = new List<string>();
+            for (int i = 0; i < 7; i++)
+                dayNames.Add(weekStart.AddDays(i).ToString("ddd"));
+
+            // Include all subordinates in heatmap (even those with 0 visits)
+            var heatmapUserIds = salesUserIds.Union(creatorUserIds).Distinct().ToList();
+
+            var heatmapReps = new List<HeatmapRepRow>();
+            foreach (var uid in heatmapUserIds)
+            {
+                var repName = userNameMap.ContainsKey(uid) ? userNameMap[uid] : "User " + uid;
+                var dayCounts = new List<int>();
+                for (int i = 0; i < 7; i++)
+                {
+                    var day = weekStart.AddDays(i).Date;
+                    dayCounts.Add(allVisitsThisWeek.Count(v => v.CreatorUserId == uid && v.VisitDate.HasValue && v.VisitDate.Value.Date == day));
+                }
+                heatmapReps.Add(new HeatmapRepRow { UserId = uid, RepName = repName, DayCounts = dayCounts });
+            }
+
+            var teamActivityHeatmap = new TeamActivityHeatmapDto
+            {
+                Days = dayNames,
+                Reps = heatmapReps
+            };
+
             return new ManagerDashboardDto
             {
                 TotalTeamVisits = allVisitsThisWeek.Count,
                 TeamTargetCompletion = targetCompletion,
                 TotalLeads = newLeads,
                 ActiveSalesReps = activeReps,
+                TotalPipelineRevenue = totalPipelineRevenue,
+                OverdueCount = overdueCompanies.Count,
                 Leaderboard = leaderboard,
                 AreaPerformance = areaPerformance,
                 Alerts = alerts,
-                PipelineSummary = pipelineSummary
+                PipelineSummary = pipelineSummary,
+                OutcomeDistribution = outcomeDistribution,
+                TeamVisitLocations = teamVisitLocations,
+                WeekOverWeekTrend = weekOverWeekTrend,
+                OverdueFollowUps = overdueFollowUps,
+                RevenuePipeline = revenuePipeline,
+                TeamActivityHeatmap = teamActivityHeatmap
+            };
+        }
+
+        public async Task<RepDrillDownDto> GetRepDrillDown(long userId)
+        {
+            var now = DateTime.Now;
+            var weekStart = now.Date.AddDays(-(int)now.DayOfWeek);
+            var weekEnd = weekStart.AddDays(7);
+            var last30Days = now.AddDays(-30);
+
+            // User info
+            var user = await _userRepository.GetAll()
+                .Where(u => u.Id == userId)
+                .Select(u => new { u.Name, u.Surname })
+                .FirstOrDefaultAsync();
+            var userName = user != null ? user.Name + " " + user.Surname : "User " + userId;
+
+            // Role from team member
+            var teamMember = await _salesTeamMemberRepository.GetAll()
+                .Where(tm => tm.UserId == userId)
+                .FirstOrDefaultAsync();
+            var role = teamMember?.Role ?? "";
+
+            // Visits this week
+            var visitsThisWeek = await _salesVisitRepository.GetAll()
+                .Include(v => v.SalesCompanyFk)
+                .Where(v => v.CreatorUserId == userId && v.VisitDate >= weekStart && v.VisitDate < weekEnd)
+                .ToListAsync();
+
+            // Weekly plan target
+            var weeklyPlan = await _salesWeeklyPlanRepository.GetAll()
+                .Where(p => p.UserId == userId && p.StartDate >= weekStart.AddDays(-1) && p.StartDate <= weekEnd)
+                .FirstOrDefaultAsync();
+            var dailyTarget = weeklyPlan?.DailyVisitTarget ?? 5;
+            var weeklyTarget = dailyTarget * 5;
+            var completionPercent = weeklyTarget > 0 ? (int)Math.Round((double)visitsThisWeek.Count / weeklyTarget * 100) : 0;
+
+            // Last 30 days visits
+            var last30DaysVisits = await _salesVisitRepository.GetAll()
+                .Include(v => v.SalesCompanyFk)
+                .Where(v => v.CreatorUserId == userId && v.VisitDate >= last30Days)
+                .OrderByDescending(v => v.VisitDate)
+                .ToListAsync();
+
+            // Outcome distribution
+            var outcomeDistribution = new List<OutcomeDistributionDto>
+            {
+                new OutcomeDistributionDto { Label = L("Won"), Count = last30DaysVisits.Count(v => v.Outcome == 100) },
+                new OutcomeDistributionDto { Label = L("Committed"), Count = last30DaysVisits.Count(v => v.Outcome >= 95 && v.Outcome < 100) },
+                new OutcomeDistributionDto { Label = L("HighInterest"), Count = last30DaysVisits.Count(v => v.Outcome >= 75 && v.Outcome < 95) },
+                new OutcomeDistributionDto { Label = L("ModerateInterest"), Count = last30DaysVisits.Count(v => v.Outcome >= 50 && v.Outcome < 75) },
+                new OutcomeDistributionDto { Label = L("LowInterest"), Count = last30DaysVisits.Count(v => v.Outcome >= 25 && v.Outcome < 50) },
+                new OutcomeDistributionDto { Label = L("LeadQualification"), Count = last30DaysVisits.Count(v => v.Outcome > 0 && v.Outcome < 25) },
+                new OutcomeDistributionDto { Label = L("NoInterest"), Count = last30DaysVisits.Count(v => v.Outcome == 0 || v.Outcome == null) }
+            };
+
+            // Recent 5 visits
+            var recentVisits = last30DaysVisits.Take(5).Select(v => new RecentVisitDto
+            {
+                VisitDate = v.VisitDate,
+                CompanyName = v.SalesCompanyFk?.Name ?? "",
+                Outcome = v.Outcome
+            }).ToList();
+
+            // Companies covered (distinct, top 10)
+            var companiesCovered = last30DaysVisits
+                .Where(v => v.SalesCompanyFk != null)
+                .Select(v => v.SalesCompanyFk.Name)
+                .Distinct()
+                .Take(10)
+                .ToList();
+
+            // Estimated revenue
+            var estimatedRevenue = last30DaysVisits
+                .Where(v => v.EstimatedValue.HasValue)
+                .Sum(v => v.EstimatedValue ?? 0);
+
+            // Average outcome
+            var avgOutcome = last30DaysVisits.Any(v => v.Outcome.HasValue)
+                ? (int)Math.Round(last30DaysVisits.Where(v => v.Outcome.HasValue).Average(v => v.Outcome.Value))
+                : 0;
+
+            return new RepDrillDownDto
+            {
+                UserId = userId,
+                Name = userName,
+                Role = role,
+                VisitsThisWeek = visitsThisWeek.Count,
+                CompletionPercent = completionPercent,
+                AvgOutcome = avgOutcome,
+                EstimatedRevenue = estimatedRevenue,
+                OutcomeDistribution = outcomeDistribution,
+                RecentVisits = recentVisits,
+                CompaniesCovered = companiesCovered
             };
         }
 

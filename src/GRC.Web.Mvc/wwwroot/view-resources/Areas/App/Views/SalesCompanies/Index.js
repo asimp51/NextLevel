@@ -22,7 +22,7 @@
             modalClass: 'CreateOrEditSalesCompanyModal'
         });
 
-        var _importPreviewModal = new app.ModalManager({
+        var _importPreviewModal = new app.FullScreenModalManager({
             viewUrl: abp.appPath + 'App/SalesCompanies/ImportPreviewModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/SalesCompanies/_ImportPreviewModal.js',
             modalClass: 'ImportPreviewModal'

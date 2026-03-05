@@ -212,23 +212,23 @@
                         if (isConfirmed) {
                             autoSaveBeforeLeave(function (success) {
                                 if (success) {
-                                    history.back();
+                                    window.history.back();
                                 }
                             });
                         } else {
                             isDirty = false;
                             initialActivitiesJson = JSON.stringify(activitiesArray);
-                            history.back();
+                            window.history.back();
                         }
                     }
                 );
                 // Push state back to prevent immediate navigation
-                history.pushState(null, null, window.location.href);
+                window.history.pushState(null, null, window.location.href);
             }
         });
 
         // Push initial state for popstate handling
-        history.pushState(null, null, window.location.href);
+        window.history.pushState(null, null, window.location.href);
 
         // Reset dirty flag after successful save
         function resetDirtyState() {

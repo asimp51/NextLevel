@@ -5,5 +5,7 @@ namespace GRC.SalesVisitManager.Dtos
         public int Id { get; set; }
 
         public int? SalesVisitId { get; set; }
+
+        public int? SalesCompanyId { get; set; }
     }
 }

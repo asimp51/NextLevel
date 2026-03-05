@@ -39,8 +39,8 @@
                 $('.horizontal-nav .nav-link').removeClass('active');
                 $this.addClass('active');
 
-                // Show target content
-                $('.horizontal-tab-content .tab-pane').removeClass('active');
+                // Show target content (use direct children only to preserve nested sub-clause active states)
+                $('.horizontal-tab-content > .tab-pane').removeClass('active');
                 $(target).addClass('active');
 
                 // Initialize first sub-clause in the new process
