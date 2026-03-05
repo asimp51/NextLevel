@@ -318,7 +318,7 @@
             var mode = $('input[name="planByRadio"]:checked').val();
             var selectedAreas = $('#filterSalesAreas').val();
 
-            // In area mode: when all areas deselected, clear sectors too and show empty
+            // When all areas deselected in area mode, clear sectors too and show empty
             if (mode === 'area' && (!selectedAreas || selectedAreas.length === 0)) {
                 _isCascading = true;
                 $('#filterBusinessSectors').val(null).trigger('change');
@@ -326,6 +326,15 @@
                 clearCompanyCards();
                 repopulateSubPickers(salesPersonsData, salesTeamsData);
                 return;
+            }
+
+            // Clear stale auto-populated sectors before reloading
+            // so the backend filters only by the user's current area selection
+            // Sectors will be re-populated from the result (autoPopulateSectors=true)
+            if (mode !== 'sector') {
+                _isCascading = true;
+                $('#filterBusinessSectors').val(null).trigger('change');
+                _isCascading = false;
             }
 
             loadCompanyCards();
@@ -343,12 +352,18 @@
             // In sector mode: auto-populate areas from companies in selected sectors
             if (mode === 'sector' && selectedSectors && selectedSectors.length > 0) {
                 var sectorIds = selectedSectors.map(function (id) { return parseInt(id); });
+                // Clear stale areas immediately so loadCompanyCards won't use old area filter
+                _isCascading = true;
+                $('#filterSalesAreas').val(null).trigger('change');
+                _isCascading = false;
+                // Load companies by sector only (no stale area filter)
+                loadCompanyCards(false);
+                // Then auto-populate areas from sector for display
                 _salesWeeklyPlansService.getAreasBySectors(sectorIds).done(function (areas) {
                     var areaIds = areas.map(function (a) { return a.id.toString(); });
                     _isCascading = true;
                     $('#filterSalesAreas').val(areaIds).trigger('change');
                     _isCascading = false;
-                    loadCompanyCards();
                     filterSubPickersByAreas();
                 });
             } else if (mode === 'sector' && (!selectedSectors || selectedSectors.length === 0)) {

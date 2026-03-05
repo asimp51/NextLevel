@@ -330,9 +330,9 @@
 
                 var itemClass = 'execution-item';
                 if (isCompleted) itemClass += ' completed';
-                if (isUnplanned && !isCompleted) itemClass += ' unplanned';
+                if (isUnplanned) itemClass += ' unplanned';
 
-                var statusClass = isCompleted ? 'done' : (isUnplanned ? 'unplanned' : 'pending');
+                var statusClass = isCompleted ? (isUnplanned ? 'unplanned-done' : 'done') : (isUnplanned ? 'unplanned' : 'pending');
                 var statusIcon = isCompleted ? 'fa-check' : (isUnplanned ? 'fa-random' : 'fa-clock');
 
                 $list.append(
