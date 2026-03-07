@@ -9196,6 +9196,7 @@
 			  <text name="AddContact">إضافة جهة اتصال</text>
 			  <text name="CompanyContacts">جهات اتصال الشركة</text>
 			  <text name="NoContacts">لا توجد جهات اتصال</text>
+			  <text name="PreviousVisitsDetails">تفاصيل الزيارات السابقة</text>
 			  <text name="CompanyPhone">هاتف الشركة</text>
 			  <text name="Contact">جهة اتصال</text>
 			  <text name="Contacts">جهات الاتصال</text>
@@ -9284,6 +9285,12 @@
 			  <text name="SavePlanFirst">يرجى حفظ الخطة أولاً</text>
 			  <text name="SavePlanConfirmationMessage">هل أنت متأكد من حفظ هذه الخطة؟ سيتم حفظ جميع الزيارات عبر جميع الأسابيع.</text>
 			  <text name="CannotNavigateBeforePlanStart">لا يمكن التنقل قبل تاريخ بدء الخطة</text>
+			  <text name="CannotNavigatePastPlanEnd">لا يمكن التنقل بعد تاريخ انتهاء الخطة</text>
+			  <text name="PlanDateRange">نطاق تاريخ الخطة</text>
+			  <text name="Till">حتى</text>
+			  <text name="PlanExecutionResponsibility">مسؤولية تنفيذ الخطة</text>
+			  <text name="TargetSalesAreas">مناطق المبيعات المستهدفة</text>
+			  <text name="TargetBusinessSectors">قطاعات الأعمال المستهدفة</text>
 			  <text name="CurrentUnplannedCount">العدد الحالي للزيارات غير المخططة</text>
 			  <text name="UnsavedChanges">تغييرات غير محفوظة</text>
 			  <text name="UnsavedChangesMessage">لديك تغييرات غير محفوظة. هل تريد الحفظ قبل المغادرة؟</text>
@@ -10693,6 +10700,25 @@
 		<text name="DetectMyLocation">تحديد موقعي</text>
 		<text name="LocationDetected">تم تحديد الموقع بنجاح</text>
 		<text name="LocationDetectionFailed">تعذر تحديد الموقع. يرجى إدخال العنوان يدويًا.</text>
+
+		<text name="DailyVisitPerformance">أداء الزيارات اليومية</text>
+		<text name="DailyProgressDashboard">لوحة التقدم اليومي</text>
+		<text name="PlannedVisits">الزيارات المخططة</text>
+		<text name="ConductedVisits">الزيارات المنفذة</text>
+		<text name="OpenTasksFromToday">المهام المفتوحة من اليوم</text>
+		<text name="EstimatedValueToday">القيمة المقدرة (اليوم)</text>
+		<text name="PlanBreakdown">تفصيل الخطة</text>
+		<text name="InterestLevelVisits">مستوى الاهتمام (الزيارات)</text>
+		<text name="EstimatedValueTop">القيمة المقدرة (الأعلى)</text>
+		<text name="CompaniesInterestedPerService">الشركات المهتمة لكل خدمة</text>
+		<text name="VisitedCompanies">الشركات التي تمت زيارتها</text>
+		<text name="PlannedVsActual">المخطط مقابل الفعلي</text>
+		<text name="FromOpportunities">من {0} فرص</text>
+		<text name="Conducted">تم التنفيذ</text>
+		<text name="Unplanned">غير مخطط</text>
+		<text name="NoVisitsOnThisDay">لا توجد زيارات في هذا اليوم</text>
+		<text name="FollowUpsAndQuotations">المتابعات والعروض</text>
+		<text name="OpenTasks">المهام المفتوحة</text>
 
 	</texts>
 </localizationDictionary>

@@ -223,14 +223,12 @@
             var template = $('#serviceRowTemplate').html();
             var $row = $(template);
             if (data) {
-                if (data.serviceId) $row.find('.svc-service-dd').val(data.serviceId);
-                if (data.interestLevel != null) $row.find('.svc-interest-dd').val(data.interestLevel);
                 if (data.estimatedValue != null) $row.find('.svc-estimated').val(data.estimatedValue);
                 if (data.currency) $row.find('.svc-currency-dd').val(data.currency);
             }
             $('#servicesTableBody').append($row);
 
-            // Init Select2 on the new row's interest level dropdown
+            // Init Select2 on dropdowns first, then set values
             $row.find('.svc-interest-dd').select2({
                 minimumResultsForSearch: -1,
                 width: '100%',
@@ -241,6 +239,12 @@
             });
 
             $row.find('.svc-service-dd').select2({ width: '100%', placeholder: app.localize('SelectService'), allowClear: true });
+
+            // Set values after Select2 init so they display correctly
+            if (data) {
+                if (data.serviceId) $row.find('.svc-service-dd').val(data.serviceId).trigger('change.select2');
+                if (data.interestLevel != null) $row.find('.svc-interest-dd').val(String(data.interestLevel)).trigger('change.select2');
+            }
 
             updatePipelineTag();
         }
@@ -264,42 +268,48 @@
             return services;
         }
 
-        // ── Load Company Contact Details ──
+        function escapeHtml(text) {
+            if (!text) return '';
+            return $('<span/>').text(text).html();
+        }
+
+        // ── Load Company Contact Details into table panel ──
         function loadCompanyContactDetails(companyId, modal) {
             if (!companyId) {
                 modal.find('#visitContextWebsite').html('<i class="fas fa-globe mr-1 text-info"></i><span class="text-muted">—</span>');
-                modal.find('#companyContactsSection').hide();
-                modal.find('#companyContactsList').empty();
+                modal.find('#companyContactsTableBody').empty();
+                modal.find('#contactsCountBadge').hide();
+                modal.find('#previousVisitsPanel').hide();
                 return;
             }
             _salesVisitsService.getCompanyContactDetails(parseInt(companyId)).done(function (result) {
                 if (!result) {
                     modal.find('#visitContextWebsite').html('<i class="fas fa-globe mr-1 text-info"></i><span class="text-muted">—</span>');
-                    modal.find('#companyContactsSection').hide();
-                    modal.find('#companyContactsList').empty();
+                    modal.find('#companyContactsTableBody').empty();
+                    modal.find('#contactsCountBadge').hide();
                     return;
                 }
                 // Show website in context bar
                 if (result.webAddress) {
-                    modal.find('#visitContextWebsite').html('<i class="fas fa-globe mr-1 text-info"></i><a href="' + (result.webAddress.indexOf('http') === 0 ? '' : 'https://') + $('<span/>').text(result.webAddress).html() + '" target="_blank" style="color:#17a2b8;">' + $('<span/>').text(result.webAddress).html() + '</a>');
+                    modal.find('#visitContextWebsite').html('<i class="fas fa-globe mr-1 text-info"></i><a href="' + (result.webAddress.indexOf('http') === 0 ? '' : 'https://') + escapeHtml(result.webAddress) + '" target="_blank" style="color:#17a2b8;">' + escapeHtml(result.webAddress) + '</a>');
                 } else {
                     modal.find('#visitContextWebsite').html('<i class="fas fa-globe mr-1 text-info"></i><span class="text-muted">—</span>');
                 }
-                // Show company contacts read-only
-                var $list = modal.find('#companyContactsList');
-                $list.empty();
-                var hasContacts = false;
+                // Show company contacts as read-only rows in the same table
+                var $tbody = modal.find('#companyContactsTableBody');
+                $tbody.empty();
+                var contactCount = 0;
                 // Primary contact from company fields
                 if (result.contactPerson || result.phone || result.email) {
-                    hasContacts = true;
-                    $list.append(
-                        '<div class="d-flex align-items-center p-2 mb-1" style="background:#f0f4ff; border-radius:6px; border-left:3px solid #341F97;">' +
-                        '<i class="fas fa-user-tie mr-2" style="color:#341F97;"></i>' +
-                        '<div style="flex:1;">' +
-                        (result.contactPerson ? '<strong>' + $('<span/>').text(result.contactPerson).html() + '</strong>' : '') +
-                        (result.phone ? ' <span class="ml-2 text-muted"><i class="fas fa-phone-alt mr-1"></i>' + $('<span/>').text(result.phone).html() + '</span>' : '') +
-                        (result.email ? ' <span class="ml-2 text-muted"><i class="fas fa-envelope mr-1"></i>' + $('<span/>').text(result.email).html() + '</span>' : '') +
-                        '</div></div>'
+                    contactCount++;
+                    $tbody.append(
+                        '<tr class="company-contact-row" style="background:#f0f4ff;">' +
+                        '<td>' + escapeHtml(result.contactPerson || '') + '</td>' +
+                        '<td>—</td>' +
+                        '<td>' + escapeHtml(result.phone || '') + '</td>' +
+                        '<td>' + escapeHtml(result.email || '') + '</td>' +
+                        '<td></td>' +
+                        '</tr>'
                     );
                 }
                 // Additional contacts from ContactsJson
@@ -307,27 +317,113 @@
                     try {
                         var contacts = JSON.parse(result.contactsJson);
                         if (Array.isArray(contacts) && contacts.length > 0) {
-                            hasContacts = true;
                             contacts.forEach(function (c) {
-                                $list.append(
-                                    '<div class="d-flex align-items-center p-2 mb-1" style="background:#f8f9fa; border-radius:6px; border-left:3px solid #6c757d;">' +
-                                    '<i class="fas fa-user mr-2 text-muted"></i>' +
-                                    '<div style="flex:1;">' +
-                                    (c.name ? '<strong>' + $('<span/>').text(c.name).html() + '</strong>' : '') +
-                                    (c.designation ? ' <span class="badge badge-light ml-1">' + $('<span/>').text(c.designation).html() + '</span>' : '') +
-                                    (c.phone ? ' <span class="ml-2 text-muted"><i class="fas fa-phone-alt mr-1"></i>' + $('<span/>').text(c.phone).html() + '</span>' : '') +
-                                    (c.email ? ' <span class="ml-2 text-muted"><i class="fas fa-envelope mr-1"></i>' + $('<span/>').text(c.email).html() + '</span>' : '') +
-                                    '</div></div>'
-                                );
+                                if (c.name || c.phone || c.email) {
+                                    contactCount++;
+                                    $tbody.append(
+                                        '<tr class="company-contact-row" style="background:#f8f9fa;">' +
+                                        '<td>' + escapeHtml(c.name || '') + '</td>' +
+                                        '<td>' + escapeHtml(c.designation || '') + '</td>' +
+                                        '<td>' + escapeHtml(c.phone || '') + '</td>' +
+                                        '<td>' + escapeHtml(c.email || '') + '</td>' +
+                                        '<td></td>' +
+                                        '</tr>'
+                                    );
+                                }
                             });
                         }
                     } catch (e) { }
                 }
-                if (hasContacts) {
-                    modal.find('#companyContactsSection').show();
+                if (contactCount > 0) {
+                    modal.find('#contactsCountBadge').text(contactCount).show();
                 } else {
-                    modal.find('#companyContactsSection').hide();
+                    modal.find('#contactsCountBadge').hide();
                 }
+
+                // Pre-populate pipeline tag from company's current status
+                if (result.pipelineStatus) {
+                    var info = _pipelineLabels[result.pipelineStatus] || _pipelineLabels[1];
+                    modal.find('#autoPipelineTag').text(info.label).css('background', info.color);
+                }
+
+                // Pre-populate services from latest visit (only for new visits, not edit mode)
+                var isEditMode = parseInt(modal.find('#SalesVisit_Id').val()) > 0;
+                if (!isEditMode && result.latestServicesJson) {
+                    try {
+                        var latestServices = JSON.parse(result.latestServicesJson);
+                        if (latestServices && latestServices.length > 0 && $('#servicesTableBody .service-row').length <= 1) {
+                            // Clear the default empty row
+                            $('#servicesTableBody').empty();
+                            latestServices.forEach(function (svc) {
+                                addServiceRow(svc);
+                            });
+                            updatePipelineTag();
+                        }
+                    } catch (e) { }
+                }
+            });
+
+            // Also load previous visits for this company
+            loadPreviousVisits(companyId, modal);
+        }
+
+        // ── Load Previous Visits for Company ──
+        function loadPreviousVisits(companyId, modal) {
+            if (!companyId) {
+                modal.find('#previousVisitsPanel').hide();
+                return;
+            }
+            modal.find('#previousVisitsPanel').show();
+            modal.find('#previousVisitsLoading').show();
+            modal.find('#previousVisitsTable').hide();
+            modal.find('#noPreviousVisitsMsg').hide();
+
+            var currentVisitId = parseInt(modal.find('#SalesVisit_Id').val()) || 0;
+
+            _salesVisitsService.getVisitsByCompany(parseInt(companyId)).done(function (visits) {
+                modal.find('#previousVisitsLoading').hide();
+                var $tbody = modal.find('#previousVisitsTableBody');
+                $tbody.empty();
+
+                // Exclude current visit from list
+                var filtered = visits.filter(function (v) { return v.salesVisit.id !== currentVisitId; });
+
+                if (filtered.length > 0) {
+                    var visitTypeMap = {
+                        1: app.localize('NewVisit'),
+                        2: app.localize('FollowUp'),
+                        3: app.localize('Presentation'),
+                        4: app.localize('Closing')
+                    };
+                    var outcomeMap = {
+                        1: app.localize('Won'),
+                        2: app.localize('Interested'),
+                        3: app.localize('Neutral'),
+                        4: app.localize('NotInterested'),
+                        5: app.localize('CouldNotMeet')
+                    };
+
+                    filtered.forEach(function (v) {
+                        var noteText = v.salesVisit.notes || '';
+                        $tbody.append(
+                            '<tr>' +
+                            '<td>' + (v.salesVisit.visitDate ? moment(v.salesVisit.visitDate).format('L LT') : '') + '</td>' +
+                            '<td>' + escapeHtml(v.userName || '') + '</td>' +
+                            '<td>' + (visitTypeMap[v.salesVisit.visitType] || '') + '</td>' +
+                            '<td>' + (outcomeMap[v.salesVisit.outcome] || '') + '</td>' +
+                            '<td>' + escapeHtml(noteText.length > 60 ? noteText.substring(0, 60) + '...' : noteText) + '</td>' +
+                            '</tr>'
+                        );
+                    });
+                    modal.find('#previousVisitsTable').show();
+                    modal.find('#previousVisitsCountBadge').text(filtered.length).show();
+                } else {
+                    modal.find('#noPreviousVisitsMsg').show();
+                    modal.find('#previousVisitsCountBadge').hide();
+                }
+            }).fail(function () {
+                modal.find('#previousVisitsLoading').hide();
+                modal.find('#noPreviousVisitsMsg').show();
             });
         }
 
@@ -389,6 +485,15 @@
                     locale: abp.localization.currentLanguage.name === 'ar' ? 'ar' : 'default'
                 });
             });
+
+            // Init flatpickr time picker for visit time
+            flatpickr(modal.find('#SalesVisit_VisitTime')[0], {
+                enableTime: true,
+                noCalendar: true,
+                dateFormat: 'H:i',
+                time_24hr: true,
+                locale: abp.localization.currentLanguage.name === 'ar' ? 'ar' : 'default'
+            });
             $('#areaId').select2({
                 placeholder: 'Select Area',
                 allowClear: true,
@@ -437,8 +542,25 @@
                 }
             });
 
-            // Init info icon popover
-            modal.find('#interestLevelInfoIcon').popover({ container: 'body' });
+            // Init info icon popover with JS-built content (avoids HTML attribute quote issues)
+            var popoverContent =
+                '<ul style="list-style:none;padding:0;margin:0;font-size:11px;line-height:1.8;">' +
+                '<li><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#F5F5F5;border:1px solid #ccc;margin-right:6px;"></span><b>' + app.localize('Lost') + '/ ' + app.localize('NoInterest') + ' (0%)</b> — Pursuit ended</li>' +
+                '<li><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#E3F2FD;border:1px solid #ccc;margin-right:6px;"></span><b>' + app.localize('LeadQualification') + ' (5%)</b> — Initial contact</li>' +
+                '<li><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#90CAF9;margin-right:6px;"></span><b>' + app.localize('LowInterest') + ' (25%)</b> — Acknowledges need</li>' +
+                '<li><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#42A5F5;margin-right:6px;"></span><b>' + app.localize('ModerateInterest') + ' (50%)</b> — Pain point identified</li>' +
+                '<li><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#1976D2;margin-right:6px;"></span><b>' + app.localize('HighInterest') + ' (75%)</b> — Proposal delivered</li>' +
+                '<li><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#0D47A1;margin-right:6px;"></span><b>' + app.localize('Committed') + ' (95%)</b> — Verbal agreement</li>' +
+                '<li><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#F5F5F5;border:1px solid #ccc;margin-right:6px;"></span><b>' + app.localize('Won') + ' (100%)</b> — Contract signed</li>' +
+                '</ul>';
+            modal.find('#interestLevelInfoIcon').popover({
+                container: 'body',
+                trigger: 'hover',
+                html: true,
+                placement: 'right',
+                title: app.localize('InterestLevel'),
+                content: popoverContent
+            });
 
             // Update pipeline tag on initial load
             updatePipelineTag();

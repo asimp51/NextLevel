@@ -13,6 +13,7 @@
         // ── State ──
         var allDayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
         var currentWeekStart = getMonday(new Date());
+        var currentWeekEnd = (function () { var d = new Date(getMonday(new Date())); d.setDate(d.getDate() + 6); return d; })();
         var companySortable = null;
         var daySortables = [];
         var _isCascading = false;
@@ -31,16 +32,25 @@
         var _pendingVisitCard = null;
         var _selectedExecutionDay = null;
 
-        // ── WeekStartDate Flatpickr ──
+        // ── Plan Date Range (start/end) ──
+        var planRangeStart = new Date(currentWeekStart);
+        var planRangeEnd = (function () { var d = new Date(currentWeekStart); d.setDate(d.getDate() + 6); return d; })();
+
         var weekStartPicker = flatpickr('#weekStartDatePicker', {
+            mode: 'range',
             dateFormat: 'Y-m-d',
-            defaultDate: currentWeekStart,
+            defaultDate: [planRangeStart, planRangeEnd],
             locale: abp.localization.currentLanguage.name === 'ar' ? 'ar' : 'default',
             onChange: function (selectedDates) {
-                if (selectedDates.length > 0) {
+                if (selectedDates.length === 2) {
                     saveGridToCache();
-                    currentWeekStart = new Date(selectedDates[0]);
-                    currentWeekStart.setHours(0, 0, 0, 0);
+                    planRangeStart = new Date(selectedDates[0]);
+                    planRangeStart.setHours(0, 0, 0, 0);
+                    planRangeEnd = new Date(selectedDates[1]);
+                    planRangeEnd.setHours(0, 0, 0, 0);
+                    currentWeekStart = new Date(planRangeStart);
+                    currentWeekEnd = new Date(currentWeekStart);
+                    currentWeekEnd.setDate(currentWeekEnd.getDate() + 6);
                     updateWeekLabel();
                     renderWeeklyGrid(getItemsFromCacheForWeek(currentWeekStart));
                 }
@@ -258,9 +268,34 @@
             if (pick === 'user') {
                 $('#subUserDropdownWrap').show();
                 $('#subTeamDropdownWrap').hide();
+                $('#subFilterTeam').val('').trigger('change');
             } else {
                 $('#subUserDropdownWrap').hide();
                 $('#subTeamDropdownWrap').show();
+                $('#subFilterUser').val('').trigger('change');
+            }
+        });
+
+        // Sub-picker team/user changed in area/sector mode → reload companies
+        $(document).on('change', '#subFilterTeam', function () {
+            if (_isCascading) return;
+            var mode = $('input[name="planByRadio"]:checked').val();
+            if (mode === 'area' || mode === 'sector') {
+                var teamId = $(this).val() ? parseInt($(this).val()) : null;
+                if (teamId) {
+                    loadTeamMembers(teamId);
+                } else {
+                    hideTeamMembers();
+                }
+                loadCompanyCards(false);
+            }
+        });
+
+        $(document).on('change', '#subFilterUser', function () {
+            if (_isCascading) return;
+            var mode = $('input[name="planByRadio"]:checked').val();
+            if (mode === 'area' || mode === 'sector') {
+                loadCompanyCards(false);
             }
         });
 
@@ -318,23 +353,20 @@
             var mode = $('input[name="planByRadio"]:checked').val();
             var selectedAreas = $('#filterSalesAreas').val();
 
-            // When all areas deselected in area mode, clear sectors too and show empty
-            if (mode === 'area' && (!selectedAreas || selectedAreas.length === 0)) {
-                _isCascading = true;
-                $('#filterBusinessSectors').val(null).trigger('change');
-                _isCascading = false;
-                clearCompanyCards();
-                repopulateSubPickers(salesPersonsData, salesTeamsData);
-                return;
-            }
-
-            // Clear stale auto-populated sectors before reloading
-            // so the backend filters only by the user's current area selection
-            // Sectors will be re-populated from the result (autoPopulateSectors=true)
-            if (mode !== 'sector') {
-                _isCascading = true;
-                $('#filterBusinessSectors').val(null).trigger('change');
-                _isCascading = false;
+            if (!selectedAreas || selectedAreas.length === 0) {
+                if (mode === 'area') {
+                    _isCascading = true;
+                    $('#filterBusinessSectors').val(null).trigger('change');
+                    _isCascading = false;
+                    clearCompanyCards();
+                    repopulateSubPickers(salesPersonsData, salesTeamsData);
+                    return;
+                }
+                if (mode === 'person' || mode === 'team') {
+                    // All areas removed → reload with no area restriction (show all team companies)
+                    loadCompanyCards();
+                    return;
+                }
             }
 
             loadCompanyCards();
@@ -349,34 +381,29 @@
             var mode = $('input[name="planByRadio"]:checked').val();
             var selectedSectors = $('#filterBusinessSectors').val();
 
-            // In sector mode: auto-populate areas from companies in selected sectors
-            if (mode === 'sector' && selectedSectors && selectedSectors.length > 0) {
-                var sectorIds = selectedSectors.map(function (id) { return parseInt(id); });
-                // Clear stale areas immediately so loadCompanyCards won't use old area filter
-                _isCascading = true;
-                $('#filterSalesAreas').val(null).trigger('change');
-                _isCascading = false;
-                // Load companies by sector only (no stale area filter)
-                loadCompanyCards(false);
-                // Then auto-populate areas from sector for display
-                _salesWeeklyPlansService.getAreasBySectors(sectorIds).done(function (areas) {
-                    var areaIds = areas.map(function (a) { return a.id.toString(); });
+            if (mode === 'sector') {
+                if (selectedSectors && selectedSectors.length > 0) {
+                    // Load companies by sector, then auto-populate areas for display
+                    loadCompanyCards(false);
+                    var sectorIds = selectedSectors.map(function (id) { return parseInt(id); });
+                    _salesWeeklyPlansService.getAreasBySectors(sectorIds).done(function (areas) {
+                        var areaIds = areas.map(function (a) { return a.id.toString(); });
+                        _isCascading = true;
+                        $('#filterSalesAreas').val(areaIds).trigger('change');
+                        _isCascading = false;
+                        filterSubPickersByAreas();
+                    });
+                } else {
+                    // Cleared all sectors → clear areas too
                     _isCascading = true;
-                    $('#filterSalesAreas').val(areaIds).trigger('change');
+                    $('#filterSalesAreas').val(null).trigger('change');
                     _isCascading = false;
-                    filterSubPickersByAreas();
-                });
-            } else if (mode === 'sector' && (!selectedSectors || selectedSectors.length === 0)) {
-                // Cleared sectors → clear areas too
-                _isCascading = true;
-                $('#filterSalesAreas').val(null).trigger('change');
-                _isCascading = false;
-                clearCompanyCards();
-                repopulateSubPickers(salesPersonsData, salesTeamsData);
-                hideTeamMembers();
+                    clearCompanyCards();
+                    repopulateSubPickers(salesPersonsData, salesTeamsData);
+                    hideTeamMembers();
+                }
             } else {
-                // In other modes (person/team/area), just reload companies
-                // Pass false to prevent auto-populating sectors back (user manually changed them)
+                // In person/team/area modes, just reload companies
                 loadCompanyCards(false);
             }
         });
@@ -556,6 +583,14 @@
                 salesTeamId = $('#filterSalesPerson').val() ? parseInt($('#filterSalesPerson').val()) : null;
             } else if (mode === 'team') {
                 salesTeamId = $('#filterSalesTeam').val() ? parseInt($('#filterSalesTeam').val()) : null;
+            } else if (mode === 'area' || mode === 'sector') {
+                // In area/sector mode, check the sub-picker (optional narrowing by user/team)
+                var subPick = $('input[name="subUserTeamRadio"]:checked').val();
+                if (subPick === 'team') {
+                    salesTeamId = $('#subFilterTeam').val() ? parseInt($('#subFilterTeam').val()) : null;
+                } else if (subPick === 'user') {
+                    salesTeamId = $('#subFilterUser').val() ? parseInt($('#subFilterUser').val()) : null;
+                }
             }
 
             // In person/team mode, must have a person/team selected
@@ -589,11 +624,22 @@
             // Use the selected mode as filter type
             var filterType = mode;
 
-            // Build input - always send both areaIds and sectorIds for independent filtering
+            // Build input — only send the primary filter for each mode
+            // to avoid stale auto-populated values from interfering
             var input = { filterType: filterType };
             if (salesTeamId) { input.salesTeamId = salesTeamId; }
-            if (areaIds.length > 0) { input.areaIds = areaIds; }
-            if (sectorIds.length > 0) { input.sectorIds = sectorIds; }
+
+            if (mode === 'person' || mode === 'team') {
+                // Person/Team: areas narrow the team's assigned areas; sectors narrow further
+                if (areaIds.length > 0) { input.areaIds = areaIds; }
+                if (sectorIds.length > 0) { input.sectorIds = sectorIds; }
+            } else if (mode === 'area') {
+                // Area mode: areas are the primary filter, ignore auto-populated sectors
+                if (areaIds.length > 0) { input.areaIds = areaIds; }
+            } else if (mode === 'sector') {
+                // Sector mode: sectors are the primary filter, ignore auto-populated areas
+                if (sectorIds.length > 0) { input.sectorIds = sectorIds; }
+            }
 
             _salesWeeklyPlansService.getCompaniesByFilter(input).done(function (companies) {
                 renderCompanyCards(companies);
@@ -756,6 +802,12 @@
             return new Date(d.setDate(diff));
         }
 
+        function getRangeDayCount() {
+            var start = new Date(currentWeekStart.getFullYear(), currentWeekStart.getMonth(), currentWeekStart.getDate());
+            var end = new Date(currentWeekEnd.getFullYear(), currentWeekEnd.getMonth(), currentWeekEnd.getDate());
+            return Math.round((end - start) / (1000 * 60 * 60 * 24)) + 1;
+        }
+
         function getWeekDayNames() {
             var names = [];
             for (var i = 0; i < 7; i++) {
@@ -767,10 +819,8 @@
         }
 
         function updateWeekLabel() {
-            var end = new Date(currentWeekStart);
-            end.setDate(end.getDate() + 6);
             var startStr = moment(currentWeekStart).format('MMM DD, YYYY');
-            var endStr = moment(end).format('MMM DD, YYYY');
+            var endStr = moment(currentWeekEnd).format('MMM DD, YYYY');
             $('#weekRangeLabel').text(startStr + '  —  ' + endStr);
         }
 
@@ -780,8 +830,20 @@
                     currentPlanId = result.id;
                     if (result.startDate) {
                         currentPlanStartDate = new Date(result.startDate);
-                        currentWeekStart = getMonday(new Date(result.startDate));
-                        weekStartPicker.setDate(currentWeekStart, false);
+                        planRangeStart = new Date(result.startDate);
+                        planRangeStart.setHours(0, 0, 0, 0);
+                        // Determine plan range end from endDate or items
+                        if (result.endDate) {
+                            planRangeEnd = new Date(result.endDate);
+                            planRangeEnd.setHours(0, 0, 0, 0);
+                        } else {
+                            planRangeEnd = new Date(planRangeStart);
+                            planRangeEnd.setDate(planRangeEnd.getDate() + 6);
+                        }
+                        currentWeekStart = new Date(planRangeStart);
+                        currentWeekEnd = new Date(currentWeekStart);
+                        currentWeekEnd.setDate(currentWeekEnd.getDate() + 6);
+                        weekStartPicker.setDate([planRangeStart, planRangeEnd], false);
                         updateWeekLabel();
                     }
                     $('#planName').val(result.planName || '');
@@ -847,29 +909,35 @@
         // ── Helper: build filter context from current UI state ──
         function buildFilterContext() {
             var mode = $('input[name="planByRadio"]:checked').val();
-            var ctx = { filterType: mode, salesTeamId: null, isTeam: false, areaIds: [], sectorIds: [] };
+            var ctx = { filterType: mode, salesTeamId: null, isTeam: false, areaIds: [], sectorIds: [], areaNames: [], sectorNames: [], userName: '', teamName: '' };
 
             var selAreas = $('#filterSalesAreas').val();
             if (selAreas && selAreas.length > 0) {
                 ctx.areaIds = selAreas.map(function (id) { return parseInt(id); });
+                ctx.areaNames = selAreas.map(function (id) { return $('#filterSalesAreas option[value="' + id + '"]').text(); });
             }
             var selSectors = $('#filterBusinessSectors').val();
             if (selSectors && selSectors.length > 0) {
                 ctx.sectorIds = selSectors.map(function (id) { return parseInt(id); });
+                ctx.sectorNames = selSectors.map(function (id) { return $('#filterBusinessSectors option[value="' + id + '"]').text(); });
             }
 
             if (mode === 'person') {
                 ctx.salesTeamId = $('#filterSalesPerson').val() ? parseInt($('#filterSalesPerson').val()) : null;
+                ctx.userName = $('#filterSalesPerson option:selected').text().trim();
             } else if (mode === 'team') {
                 ctx.salesTeamId = $('#filterSalesTeam').val() ? parseInt($('#filterSalesTeam').val()) : null;
                 ctx.isTeam = true;
+                ctx.teamName = $('#filterSalesTeam option:selected').text().trim();
             } else {
                 var subPick = $('input[name="subUserTeamRadio"]:checked').val();
                 if (subPick === 'team') {
                     ctx.salesTeamId = $('#subFilterTeam').val() ? parseInt($('#subFilterTeam').val()) : null;
                     ctx.isTeam = true;
+                    ctx.teamName = $('#subFilterTeam option:selected').text().trim();
                 } else {
                     ctx.salesTeamId = $('#subFilterUser').val() ? parseInt($('#subFilterUser').val()) : null;
+                    ctx.userName = $('#subFilterUser option:selected').text().trim();
                 }
             }
             return ctx;
@@ -973,27 +1041,31 @@
         function navigateWeek(offsetDays) {
             saveGridToCache();
             currentWeekStart.setDate(currentWeekStart.getDate() + offsetDays);
+            currentWeekEnd = new Date(currentWeekStart);
+            currentWeekEnd.setDate(currentWeekEnd.getDate() + 6);
             updateWeekLabel();
-            weekStartPicker.setDate(currentWeekStart, false);
             renderWeeklyGrid(getItemsFromCacheForWeek(currentWeekStart));
         }
 
         $('#prevWeekBtn').on('click', function () {
-            // Block navigation before plan start date
-            if (currentPlanStartDate) {
-                var planStartDate = new Date(currentPlanStartDate);
-                planStartDate.setHours(0, 0, 0, 0);
-                var currentStart = new Date(currentWeekStart);
-                currentStart.setHours(0, 0, 0, 0);
-                if (currentStart.getTime() <= planStartDate.getTime()) {
-                    abp.message.warn(app.localize('CannotNavigateBeforePlanStart'));
-                    return;
-                }
+            // Block navigation before plan range start
+            var rangeStartMs = new Date(planRangeStart.getFullYear(), planRangeStart.getMonth(), planRangeStart.getDate()).getTime();
+            var currentStartMs = new Date(currentWeekStart.getFullYear(), currentWeekStart.getMonth(), currentWeekStart.getDate()).getTime();
+            if (currentStartMs <= rangeStartMs) {
+                abp.message.warn(app.localize('CannotNavigateBeforePlanStart'));
+                return;
             }
             navigateWeek(-7);
         });
 
         $('#nextWeekBtn').on('click', function () {
+            // Block navigation if current week already shows past the plan range end
+            var currentEndMs = new Date(currentWeekEnd.getFullYear(), currentWeekEnd.getMonth(), currentWeekEnd.getDate()).getTime();
+            var rangeEndMs = new Date(planRangeEnd.getFullYear(), planRangeEnd.getMonth(), planRangeEnd.getDate()).getTime();
+            if (currentEndMs >= rangeEndMs) {
+                abp.message.warn(app.localize('CannotNavigatePastPlanEnd'));
+                return;
+            }
             navigateWeek(7);
         });
 
@@ -1025,33 +1097,39 @@
             }
 
             var weekDayNames = getWeekDayNames();
+            var rangeStartMs = new Date(planRangeStart.getFullYear(), planRangeStart.getMonth(), planRangeStart.getDate()).getTime();
+            var rangeEndMs = new Date(planRangeEnd.getFullYear(), planRangeEnd.getMonth(), planRangeEnd.getDate()).getTime();
+
             for (var d = 0; d < 7; d++) {
                 var colDate = new Date(currentWeekStart);
                 colDate.setDate(colDate.getDate() + d);
+
+                var colDateMs = new Date(colDate.getFullYear(), colDate.getMonth(), colDate.getDate()).getTime();
+                var isOutOfRange = colDateMs < rangeStartMs || colDateMs > rangeEndMs;
 
                 var dateStr = moment(colDate).format('DD MMM');
                 var fullDateStr = moment(colDate).format('YYYY-MM-DD');
                 var isToday = moment(colDate).isSame(moment(), 'day');
                 var count = dayItems[d].length;
 
-                var $col = $('<div class="day-column"></div>');
+                var $col = $('<div class="day-column' + (isOutOfRange ? ' day-locked' : '') + '"></div>');
 
                 $col.append(
-                    '<div class="day-header' + (isToday ? ' today' : '') + '">' +
+                    '<div class="day-header' + (isToday && !isOutOfRange ? ' today' : '') + (isOutOfRange ? ' locked' : '') + '">' +
                     '<span class="day-name">' + weekDayNames[d] + '</span>' +
                     '<span class="day-date">' + dateStr + '</span>' +
-                    '<span class="day-count' + (count === 0 ? ' empty' : '') + '" id="dayCount_' + d + '">' + count + '</span>' +
-                    // Route optimize button hidden - moved to Execution Hub
-                    //'<br/><a href="javascript:;" class="optimize-day-btn" data-day-index="' + d + '" style="font-size:10px; color:#341F97;" title="' + app.localize('OptimizeRoute') + '">' +
-                    //'<i class="fa fa-route"></i></a>' +
+                    (isOutOfRange ? '<span class="day-lock-icon"><i class="fas fa-lock"></i></span>' :
+                    '<span class="day-count' + (count === 0 ? ' empty' : '') + '" id="dayCount_' + d + '">' + count + '</span>') +
                     '</div>'
                 );
 
-                var $body = $('<div class="day-body" id="dayBody_' + d + '" data-day-index="' + d + '" data-date="' + fullDateStr + '"></div>');
+                var $body = $('<div class="day-body' + (isOutOfRange ? ' locked' : '') + '" id="dayBody_' + d + '" data-day-index="' + d + '" data-date="' + fullDateStr + '" data-locked="' + (isOutOfRange ? 'true' : 'false') + '"></div>');
 
-                $.each(dayItems[d], function (idx, item) {
-                    $body.append(createVisitCard(item));
-                });
+                if (!isOutOfRange) {
+                    $.each(dayItems[d], function (idx, item) {
+                        $body.append(createVisitCard(item));
+                    });
+                }
 
                 $col.append($body);
                 $grid.append($col);
@@ -1146,6 +1224,9 @@
             for (var d = 0; d < 7; d++) {
                 var dayEl = document.getElementById('dayBody_' + d);
                 if (!dayEl) continue;
+
+                // Skip locked (out-of-range) days — no drag/drop
+                if ($(dayEl).data('locked') === 'true' || $(dayEl).data('locked') === true) continue;
 
                 var sortable = new Sortable(dayEl, {
                     group: { name: 'companies', pull: true, put: true },
@@ -1412,12 +1493,13 @@
             currentPlanId = parseInt(planId);
             $('#planName').val($selected.text().split(' (')[0]);
 
-            // Set week start from plan's StartDate
+            // Set week start from plan's StartDate (range will be fully restored via loadPlanForWeek)
             if (startDateStr) {
                 currentPlanStartDate = new Date(startDateStr);
-                currentWeekStart = getMonday(currentPlanStartDate);
+                currentWeekStart = new Date(currentPlanStartDate);
+                currentWeekEnd = new Date(currentWeekStart);
+                currentWeekEnd.setDate(currentWeekEnd.getDate() + 6);
                 updateWeekLabel();
-                weekStartPicker.setDate(currentWeekStart, false);
             }
 
             // Restore filter context
@@ -1444,10 +1526,14 @@
             planItemsCache = {};
             $('#planName').val('');
             $('#savedPlansDropdown').val('');
-            currentWeekStart = new Date();
+            currentWeekStart = getMonday(new Date());
             currentWeekStart.setHours(0, 0, 0, 0);
+            currentWeekEnd = new Date(currentWeekStart);
+            currentWeekEnd.setDate(currentWeekEnd.getDate() + 6);
+            planRangeStart = new Date(currentWeekStart);
+            planRangeEnd = new Date(currentWeekEnd);
             updateWeekLabel();
-            weekStartPicker.setDate(currentWeekStart, false);
+            weekStartPicker.setDate([planRangeStart, planRangeEnd], false);
             renderWeeklyGrid([]);
 
             // Reset all filters
@@ -1538,10 +1624,9 @@
                 return;
             }
 
-            // Find the earliest date across all items as the plan StartDate
-            var earliestDate = allItems.reduce(function (min, item) {
-                return item.plannedDate < min ? item.plannedDate : min;
-            }, allItems[0].plannedDate);
+            // Use plan range dates for startDate/endDate
+            var planStartStr = moment(planRangeStart).format('YYYY-MM-DDTHH:mm:ss') + 'Z';
+            var planEndStr = moment(planRangeEnd).format('YYYY-MM-DDTHH:mm:ss') + 'Z';
 
             abp.message.confirm(
                 app.localize('SavePlanConfirmationMessage'),
@@ -1551,18 +1636,17 @@
 
                     abp.ui.setBusy();
                     _salesWeeklyPlansService.saveWeeklyPlanItems({
-                        startDate: earliestDate,
+                        startDate: planStartStr,
+                        endDate: planEndStr,
                         planId: currentPlanId,
                         planName: planName.trim(),
                         filterContext: JSON.stringify(buildFilterContext()),
                         notes: '',
                         items: allItems
                     }).done(function () {
-                        _hasPendingChanges = false;
                         abp.notify.success(app.localize('SavedSuccessfully'));
                         loadSavedPlansList();
-                        // Reload to get the plan ID if newly created
-                        loadPlanForWeek(currentWeekStart);
+                        resetToBlankPlan();
                     }).always(function () {
                         abp.ui.clearBusy();
                     });
@@ -2075,13 +2159,13 @@
                             window.location.href = targetUrl;
                             return;
                         }
-                        var earliestDate = allItems.reduce(function (min, item) {
-                            return item.plannedDate < min ? item.plannedDate : min;
-                        }, allItems[0].plannedDate);
+                        var planStartStr2 = moment(planRangeStart).format('YYYY-MM-DDTHH:mm:ss') + 'Z';
+                        var planEndStr2 = moment(planRangeEnd).format('YYYY-MM-DDTHH:mm:ss') + 'Z';
 
                         abp.ui.setBusy();
                         _salesWeeklyPlansService.saveWeeklyPlanItems({
-                            startDate: earliestDate,
+                            startDate: planStartStr2,
+                            endDate: planEndStr2,
                             planId: currentPlanId,
                             planName: planName.trim(),
                             filterContext: JSON.stringify(buildFilterContext()),

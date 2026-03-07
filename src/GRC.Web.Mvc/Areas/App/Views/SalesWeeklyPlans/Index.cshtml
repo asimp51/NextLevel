@@ -23,6 +23,7 @@
         display: flex;
         gap: 20px;
         min-height: calc(100vh - 250px);
+        align-items: stretch;
     }
 
     /* ── Filter Section ── */
@@ -67,7 +68,6 @@
         box-shadow: 0 2px 8px rgba(0,0,0,0.08);
         display: flex;
         flex-direction: column;
-        max-height: calc(100vh - 300px);
     }
     .sidebar-header {
         padding: 15px;
@@ -164,12 +164,15 @@
     .calendar-area {
         flex: 1;
         min-width: 0;
+        display: flex;
+        flex-direction: column;
     }
     .weekly-grid-container {
         background: white;
         border-radius: 8px;
         box-shadow: 0 2px 8px rgba(0,0,0,0.08);
         overflow: hidden;
+        flex: 1;
     }
     .week-navigation {
         display: flex;
@@ -219,14 +222,49 @@
         display: inline-block;
         background: #341F97;
         color: white;
-        font-size: 10px;
+        font-size: 12px;
         font-weight: 700;
-        padding: 1px 7px;
+        padding: 3px 10px;
         border-radius: 10px;
         margin-top: 3px;
         min-width: 20px;
     }
     .day-header .day-count.empty { background: #dee2e6; color: #6c757d; }
+
+    /* ── Locked (out-of-range) day columns ── */
+    .day-column.day-locked {
+        opacity: 0.45;
+        pointer-events: none;
+        position: relative;
+    }
+    .day-column.day-locked::after {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: repeating-linear-gradient(
+            45deg,
+            transparent,
+            transparent 8px,
+            rgba(0,0,0,0.03) 8px,
+            rgba(0,0,0,0.03) 16px
+        );
+        pointer-events: none;
+        z-index: 1;
+    }
+    .day-header.locked {
+        background: #f0f0f0 !important;
+    }
+    .day-header.locked .day-name { color: #adb5bd; }
+    .day-lock-icon {
+        display: inline-block;
+        margin-top: 3px;
+        color: #adb5bd;
+        font-size: 12px;
+    }
+    .day-body.locked {
+        background: #f8f9fa;
+    }
+
     .day-body {
         flex: 1;
         padding: 6px;
@@ -511,10 +549,10 @@
                             <input type="text" id="planName" class="form-control" placeholder="@L("EnterPlanName")" required />
                         </div>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-4">
                         <div class="form-group mb-0">
-                            <label class="font-weight-bold" for="weekStartDatePicker"><i class="fas fa-calendar-alt mr-1 text-success"></i>@L("PlanStartingDate")</label>
-                            <input type="text" id="weekStartDatePicker" class="form-control" placeholder="@L("SelectDate")" readonly />
+                            <label class="font-weight-bold" for="weekStartDatePicker"><i class="fas fa-calendar-alt mr-1 text-success"></i>@L("PlanDateRange")</label>
+                            <input type="text" id="weekStartDatePicker" class="form-control" placeholder="@L("SelectDateRange")" readonly />
                         </div>
                     </div>
                     <div class="col-md-3" style="display:none;">
@@ -795,7 +833,7 @@
         <div id="tpl_filterSalesAreas">
             <div class="form-group">
                 <div class="d-flex justify-content-between align-items-center mb-1">
-                    <label class="mb-0"><i class="fas fa-map-marked-alt mr-1 text-success"></i>@L("SalesAreas") <span id="areasCountBadge" class="badge" style="background:#341F97;color:#fff;font-size:10px;display:none;"></span></label>
+                    <label class="mb-0"><i class="fas fa-map-marked-alt mr-1 text-success"></i>@L("SalesAreas") <span id="areasCountBadge" class="badge1" style="background:#341F97;color:#fff;font-size:10px;display:none;"></span></label>
                     <a href="javascript:;" id="selectAllAreas" style="font-size:11px;color:#341F97;font-weight:600;">@L("SelectAll")</a>
                 </div>
                 <select id="filterSalesAreas" class="form-control" multiple="multiple">
@@ -810,7 +848,7 @@
         <div id="tpl_filterBusinessSectors">
             <div class="form-group">
                 <div class="d-flex justify-content-between align-items-center mb-1">
-                    <label class="mb-0"><i class="fas fa-industry mr-1 text-success"></i>@L("BusinessSectors") <span id="sectorsCountBadge" class="badge" style="background:#341F97;color:#fff;font-size:10px;display:none;"></span></label>
+                    <label class="mb-0"><i class="fas fa-industry mr-1 text-success"></i>@L("BusinessSectors") <span id="sectorsCountBadge" class="badge1" style="background:#341F97;color:#fff;font-size:10px;display:none;"></span></label>
                     <a href="javascript:;" id="selectAllSectors" style="font-size:11px;color:#341F97;font-weight:600;">@L("SelectAll")</a>
                 </div>
                 <select id="filterBusinessSectors" class="form-control" multiple="multiple">

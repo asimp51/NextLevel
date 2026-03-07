@@ -7,6 +7,8 @@ namespace GRC.SalesVisitManager.Dtos
     {
         public DateTime StartDate { get; set; }
 
+        public DateTime? EndDate { get; set; }
+
         public int? PlanId { get; set; }
 
         public int? SalesTeamId { get; set; }

@@ -22,5 +22,7 @@ namespace GRC.SalesVisitManager.Dtos
 
         public string SalesCompanyNameFilter { get; set; }
 
+        public int? SalesCompanyIdFilter { get; set; }
+
     }
 }

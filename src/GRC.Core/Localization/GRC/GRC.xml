@@ -5523,6 +5523,7 @@
 	<text name="AddContact">Add Contact</text>
 	<text name="CompanyContacts">Company Contacts</text>
 	<text name="NoContacts">No contacts available</text>
+	<text name="PreviousVisitsDetails">Previous Visits Details</text>
 	<text name="CompanyPhone">Company Phone</text>
 	<text name="Contact">Contact</text>
 	<text name="Contacts">Contacts</text>
@@ -5611,6 +5612,12 @@
 	<text name="SavePlanFirst">Please save the plan first</text>
 	<text name="SavePlanConfirmationMessage">Are you sure you want to save this plan? All visits across all weeks will be saved.</text>
 	<text name="CannotNavigateBeforePlanStart">Cannot navigate before plan start date</text>
+	<text name="CannotNavigatePastPlanEnd">Cannot navigate past plan end date</text>
+	<text name="PlanDateRange">Plan Date Range</text>
+	<text name="Till">Till</text>
+	<text name="PlanExecutionResponsibility">Plan Execution Responsibility</text>
+	<text name="TargetSalesAreas">Target Sales Areas</text>
+	<text name="TargetBusinessSectors">Target Business Sectors</text>
 	<text name="CurrentUnplannedCount">Current unplanned count</text>
 	<text name="UnsavedChanges">Unsaved Changes</text>
 	<text name="UnsavedChangesMessage">You have unsaved changes. Do you want to save before leaving?</text>
@@ -7101,6 +7108,25 @@
 	  <text name="DetectMyLocation">Detect My Location</text>
 	  <text name="LocationDetected">Location detected successfully</text>
 	  <text name="LocationDetectionFailed">Could not detect location. Please enter address manually.</text>
+
+	  <text name="DailyVisitPerformance">Daily visit performance</text>
+	  <text name="DailyProgressDashboard">Daily Progress Dashboard</text>
+	  <text name="PlannedVisits">Planned Visits</text>
+	  <text name="ConductedVisits">Conducted Visits</text>
+	  <text name="OpenTasksFromToday">Open Tasks from Today</text>
+	  <text name="EstimatedValueToday">Estimated Value (Today)</text>
+	  <text name="PlanBreakdown">Plan breakdown</text>
+	  <text name="InterestLevelVisits">Interest level (visits)</text>
+	  <text name="EstimatedValueTop">Estimated value (top)</text>
+	  <text name="CompaniesInterestedPerService">Companies interested per service</text>
+	  <text name="VisitedCompanies">Visited companies</text>
+	  <text name="PlannedVsActual">planned vs actual</text>
+	  <text name="FromOpportunities">from {0} opportunities</text>
+	  <text name="Conducted">Conducted</text>
+	  <text name="Unplanned">Unplanned</text>
+	  <text name="NoVisitsOnThisDay">No visits on this day</text>
+	  <text name="FollowUpsAndQuotations">follow-ups, quotations</text>
+	  <text name="OpenTasks">Open tasks</text>
 
   </texts>
 </localizationDictionary>

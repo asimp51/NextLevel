@@ -9,5 +9,7 @@ namespace GRC.SalesVisitManager.Dtos
         public string ContactPerson { get; set; }
         public string Phone { get; set; }
         public string Email { get; set; }
+        public int? PipelineStatus { get; set; }
+        public string LatestServicesJson { get; set; }
     }
 }

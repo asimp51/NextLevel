@@ -102,6 +102,7 @@ namespace GRC.SalesVisitManager
                                        o.Status,
                                        o.Notes,
                                        o.PlanName,
+                                       o.FilterContext,
                                        o.SalesTeamId,
                                        o.UserId,
                                        Id = o.Id,
@@ -130,6 +131,7 @@ namespace GRC.SalesVisitManager
                         Status = o.Status,
                         Notes = o.Notes,
                         PlanName = o.PlanName,
+                        FilterContext = o.FilterContext,
                         SalesTeamId = o.SalesTeamId,
                         UserId = o.UserId,
                         Id = o.Id,
@@ -348,6 +350,26 @@ namespace GRC.SalesVisitManager
                 .ToListAsync();
         }
 
+        private async Task<List<int>> GetTeamAreaIds(int salesTeamId)
+        {
+            var team = await _salesTeamRepository.FirstOrDefaultAsync(salesTeamId);
+            if (team == null) return new List<int>();
+
+            var teamAreaIds = new List<int>();
+            if (!string.IsNullOrWhiteSpace(team.Description))
+            {
+                foreach (var part in team.Description.Split(','))
+                {
+                    if (int.TryParse(part.Trim(), out int areaId))
+                        teamAreaIds.Add(areaId);
+                }
+            }
+            if (teamAreaIds.Count == 0 && team.SalesAreaId.HasValue)
+                teamAreaIds.Add(team.SalesAreaId.Value);
+
+            return await FilterActiveAreaIds(teamAreaIds);
+        }
+
         /// <summary>
         /// Filter (c): Get users/persons assigned to selected areas (supports multi-area via Description)
         /// </summary>
@@ -517,6 +539,13 @@ namespace GRC.SalesVisitManager
             {
                 // Filter out deleted areas from the input
                 companyAreaIds = await FilterActiveAreaIds(areaIds);
+
+                // If a team/user is also selected, narrow areas to that team's areas
+                if (salesTeamId.HasValue)
+                {
+                    var teamAreaIds = await GetTeamAreaIds(salesTeamId.Value);
+                    companyAreaIds = companyAreaIds.Intersect(teamAreaIds).ToList();
+                }
             }
             else if (filterType == "sector")
             {
@@ -533,11 +562,11 @@ namespace GRC.SalesVisitManager
                     .Where(c => c.IsActive && c.SalesCompanyTypeId.HasValue && sectorIds.Contains(c.SalesCompanyTypeId.Value))
                     .Where(c => !c.SalesAreaId.HasValue || activeAreaIdSet.Contains(c.SalesAreaId.Value));
 
-                // Also filter by areas if provided
-                if (areaIds != null && areaIds.Count > 0)
+                // If a team/user is also selected, narrow to that team's areas
+                if (salesTeamId.HasValue)
                 {
-                    var activeFilterAreaIds = await FilterActiveAreaIds(areaIds);
-                    query = query.Where(c => c.SalesAreaId.HasValue && activeFilterAreaIds.Contains(c.SalesAreaId.Value));
+                    var teamAreaIds = await GetTeamAreaIds(salesTeamId.Value);
+                    query = query.Where(c => c.SalesAreaId.HasValue && teamAreaIds.Contains(c.SalesAreaId.Value));
                 }
 
                 return await query.Select(c => new CompanyCardDto
@@ -689,6 +718,7 @@ namespace GRC.SalesVisitManager
                     throw new UserFriendlyException("Plan not found");
 
                 plan.PlanName = input.PlanName ?? plan.PlanName;
+                plan.EndDate = input.EndDate ?? plan.EndDate;
                 plan.FilterContext = input.FilterContext ?? plan.FilterContext;
                 plan.Notes = input.Notes ?? plan.Notes;
                 plan.SalesTeamId = input.SalesTeamId ?? plan.SalesTeamId;
@@ -709,6 +739,7 @@ namespace GRC.SalesVisitManager
                 plan = new SalesWeeklyPlan
                 {
                     StartDate = input.StartDate,
+                    EndDate = input.EndDate,
                     PlanName = input.PlanName,
                     FilterContext = input.FilterContext,
                     UserId = AbpSession.UserId,
@@ -867,7 +898,7 @@ namespace GRC.SalesVisitManager
                     SalesWeeklyPlanId = plan.Id,
                     SalesCompanyId = input.SalesCompanyId,
                     PlannedDate = input.PlannedDate.Date,
-                    IsCompleted = false,
+                    IsCompleted = input.IsCompleted,
                     IsUnplanned = true,
                     Notes = input.Notes,
                     TenantId = AbpSession.TenantId
@@ -879,7 +910,7 @@ namespace GRC.SalesVisitManager
                 {
                     Id = itemId,
                     PlannedDate = newItem.PlannedDate,
-                    IsCompleted = false,
+                    IsCompleted = input.IsCompleted,
                     IsUnplanned = true,
                     Notes = input.Notes,
                     CompanyName = companyName,

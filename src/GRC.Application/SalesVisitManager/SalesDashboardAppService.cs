@@ -8,6 +8,7 @@ using GRC.Authorization;
 using GRC.Authorization.Users;
 using GRC.SalesVisitManager.Dtos;
 using Microsoft.EntityFrameworkCore;
+using Newtonsoft.Json;
 
 namespace GRC.SalesVisitManager
 {
@@ -21,6 +22,8 @@ namespace GRC.SalesVisitManager
         private readonly IRepository<SalesTeamMember> _salesTeamMemberRepository;
         private readonly IRepository<SalesArea> _salesAreaRepository;
         private readonly IRepository<User, long> _userRepository;
+        private readonly IRepository<SalesService> _salesServiceRepository;
+        private readonly IRepository<SalesWeeklyPlanItem> _salesWeeklyPlanItemRepository;
 
         public SalesDashboardAppService(
             IRepository<SalesVisit> salesVisitRepository,
@@ -29,7 +32,9 @@ namespace GRC.SalesVisitManager
             IRepository<SalesTeam> salesTeamRepository,
             IRepository<SalesTeamMember> salesTeamMemberRepository,
             IRepository<SalesArea> salesAreaRepository,
-            IRepository<User, long> userRepository)
+            IRepository<User, long> userRepository,
+            IRepository<SalesService> salesServiceRepository,
+            IRepository<SalesWeeklyPlanItem> salesWeeklyPlanItemRepository)
         {
             _salesVisitRepository = salesVisitRepository;
             _salesCompanyRepository = salesCompanyRepository;
@@ -38,6 +43,8 @@ namespace GRC.SalesVisitManager
             _salesTeamMemberRepository = salesTeamMemberRepository;
             _salesAreaRepository = salesAreaRepository;
             _userRepository = userRepository;
+            _salesServiceRepository = salesServiceRepository;
+            _salesWeeklyPlanItemRepository = salesWeeklyPlanItemRepository;
         }
 
         public async Task<SalesDashboardDto> GetSalesDashboard()
@@ -787,6 +794,208 @@ namespace GRC.SalesVisitManager
                          u.ManagerIds.Contains("," + currentUserIdString + ","))));
 
             return hasSubordinates;
+        }
+
+        public async Task<DailyVisitPerformanceDto> GetDailyVisitPerformance(DateTime date, long? userId)
+        {
+            var targetUserId = userId ?? AbpSession.UserId;
+            var targetDate = date.Date;
+
+            // Get user name
+            var userName = "";
+            if (targetUserId.HasValue)
+            {
+                var user = await _userRepository.FirstOrDefaultAsync(targetUserId.Value);
+                userName = user != null ? $"{user.Name} {user.Surname}" : "";
+            }
+
+            // Get all visits for this date by this user
+            var visits = await _salesVisitRepository.GetAll()
+                .Include(v => v.SalesCompanyFk)
+                .Where(v => v.CreatorUserId == targetUserId &&
+                            v.VisitDate.HasValue &&
+                            v.VisitDate.Value.Date == targetDate)
+                .ToListAsync();
+
+            // Get weekly plan items for this date
+            var planItems = await _salesWeeklyPlanItemRepository.GetAll()
+                .Where(pi => pi.PlannedDate.HasValue &&
+                             pi.PlannedDate.Value.Date == targetDate &&
+                             pi.CreatorUserId == targetUserId &&
+                             !pi.IsUnplanned)
+                .ToListAsync();
+
+            // Get unplanned items for this date
+            var unplannedItems = await _salesWeeklyPlanItemRepository.GetAll()
+                .Where(pi => pi.PlannedDate.HasValue &&
+                             pi.PlannedDate.Value.Date == targetDate &&
+                             pi.CreatorUserId == targetUserId &&
+                             pi.IsUnplanned)
+                .ToListAsync();
+
+            // Week label
+            var weekStart = targetDate.AddDays(-(int)targetDate.DayOfWeek);
+            var weekLabel = $"Week {weekStart:yyMMdd} – {userName} (planned vs actual)";
+
+            // KPI: planned, conducted, open tasks
+            var plannedCount = planItems.Count;
+            var unplannedCount = unplannedItems.Count;
+            var conductedCount = visits.Count;
+
+            // Open tasks from ActionsJson
+            var openTasks = 0;
+            foreach (var v in visits)
+            {
+                if (!string.IsNullOrEmpty(v.ActionsJson))
+                {
+                    try
+                    {
+                        var actions = JsonConvert.DeserializeObject<List<Dictionary<string, object>>>(v.ActionsJson);
+                        if (actions != null)
+                            openTasks += actions.Count(a =>
+                            {
+                                if (a.ContainsKey("isCompleted"))
+                                {
+                                    var val = a["isCompleted"];
+                                    if (val is bool b) return !b;
+                                    return val?.ToString() != "true" && val?.ToString() != "True";
+                                }
+                                return true;
+                            });
+                    }
+                    catch { }
+                }
+            }
+
+            // Estimated value
+            var estimatedValue = visits.Where(v => v.EstimatedValue.HasValue).Sum(v => v.EstimatedValue.Value);
+            var opportunitiesCount = visits.Count(v => v.EstimatedValue.HasValue && v.EstimatedValue.Value > 0);
+
+            // Interest level breakdown
+            var interestLevels = new List<InterestLevelBreakdownDto>
+            {
+                new InterestLevelBreakdownDto { Label = L("LeadQualification"), Count = visits.Count(v => v.Outcome > 0 && v.Outcome < 25), Percentage = 10 },
+                new InterestLevelBreakdownDto { Label = L("LowInterest"), Count = visits.Count(v => v.Outcome >= 25 && v.Outcome < 50), Percentage = 25 },
+                new InterestLevelBreakdownDto { Label = L("ModerateInterest"), Count = visits.Count(v => v.Outcome >= 50 && v.Outcome < 75), Percentage = 50 },
+                new InterestLevelBreakdownDto { Label = L("HighInterest"), Count = visits.Count(v => v.Outcome >= 75 && v.Outcome < 100), Percentage = 75 },
+                new InterestLevelBreakdownDto { Label = L("Won"), Count = visits.Count(v => v.Outcome == 100), Percentage = 100 }
+            };
+
+            // Top company values
+            var topCompanyValues = visits
+                .Where(v => v.SalesCompanyFk != null && v.EstimatedValue.HasValue && v.EstimatedValue.Value > 0)
+                .GroupBy(v => v.SalesCompanyId)
+                .Select(g => new CompanyValueDto
+                {
+                    CompanyName = g.First().SalesCompanyFk?.Name ?? "",
+                    EstimatedValue = g.Sum(v => v.EstimatedValue ?? 0)
+                })
+                .OrderByDescending(c => c.EstimatedValue)
+                .Take(5)
+                .ToList();
+
+            // Service interests: parse ServicesJson from each visit
+            var allServices = await _salesServiceRepository.GetAll().ToListAsync();
+            var serviceCompanyMap = new Dictionary<int, HashSet<int>>(); // serviceId -> set of companyIds
+
+            foreach (var v in visits)
+            {
+                if (string.IsNullOrEmpty(v.ServicesJson) || !v.SalesCompanyId.HasValue) continue;
+                try
+                {
+                    var svcItems = JsonConvert.DeserializeObject<List<ServiceItemJson>>(v.ServicesJson);
+                    if (svcItems == null) continue;
+                    foreach (var svc in svcItems)
+                    {
+                        if (!svc.ServiceId.HasValue) continue;
+                        if (!serviceCompanyMap.ContainsKey(svc.ServiceId.Value))
+                            serviceCompanyMap[svc.ServiceId.Value] = new HashSet<int>();
+                        serviceCompanyMap[svc.ServiceId.Value].Add(v.SalesCompanyId.Value);
+                    }
+                }
+                catch { }
+            }
+
+            var serviceInterests = serviceCompanyMap
+                .Select(kv => new ServiceInterestDto
+                {
+                    ServiceName = allServices.FirstOrDefault(s => s.Id == kv.Key)?.Name ?? $"Service {kv.Key}",
+                    CompanyCount = kv.Value.Count
+                })
+                .OrderByDescending(s => s.CompanyCount)
+                .ToList();
+
+            // Visited companies list
+            var visitedCompanies = new List<DailyVisitedCompanyDto>();
+            var companyGroups = visits.Where(v => v.SalesCompanyFk != null).GroupBy(v => v.SalesCompanyId);
+            foreach (var g in companyGroups)
+            {
+                var company = g.First().SalesCompanyFk;
+                var maxOutcome = g.Max(v => v.Outcome ?? 0);
+                var serviceBadges = new List<string>();
+
+                // Get service names from latest visit's ServicesJson
+                var latestVisit = g.OrderByDescending(v => v.VisitDate).First();
+                if (!string.IsNullOrEmpty(latestVisit.ServicesJson))
+                {
+                    try
+                    {
+                        var svcItems = JsonConvert.DeserializeObject<List<ServiceItemJson>>(latestVisit.ServicesJson);
+                        if (svcItems != null)
+                        {
+                            foreach (var svc in svcItems)
+                            {
+                                if (svc.ServiceId.HasValue)
+                                {
+                                    var svcEntity = allServices.FirstOrDefault(s => s.Id == svc.ServiceId.Value);
+                                    if (svcEntity != null)
+                                    {
+                                        // Use category or short name for badge
+                                        serviceBadges.Add(svcEntity.Category ?? svcEntity.Name);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    catch { }
+                }
+
+                // Interest icon
+                string interestIcon = "fas fa-circle";
+                if (maxOutcome == 100) interestIcon = "fas fa-check-circle";
+                else if (maxOutcome >= 75) interestIcon = "fas fa-arrow-circle-up";
+                else if (maxOutcome >= 50) interestIcon = "fas fa-circle";
+                else if (maxOutcome >= 25) interestIcon = "fas fa-exclamation-triangle";
+
+                visitedCompanies.Add(new DailyVisitedCompanyDto
+                {
+                    CompanyId = company.Id,
+                    CompanyName = company.Name,
+                    ServiceBadges = serviceBadges,
+                    InterestLevel = maxOutcome,
+                    InterestIcon = interestIcon
+                });
+            }
+
+            return new DailyVisitPerformanceDto
+            {
+                Date = targetDate,
+                UserName = userName,
+                WeekLabel = weekLabel,
+                PlannedVisits = plannedCount + unplannedCount,
+                ConductedVisits = conductedCount,
+                OpenTasks = openTasks,
+                EstimatedValueToday = estimatedValue,
+                EstimatedValueCurrency = "SAR",
+                OpportunitiesCount = opportunitiesCount,
+                PlannedCount = plannedCount,
+                UnplannedCount = unplannedCount,
+                ConductedCount = conductedCount,
+                InterestLevels = interestLevels,
+                TopCompanyValues = topCompanyValues,
+                ServiceInterests = serviceInterests,
+                VisitedCompanies = visitedCompanies
+            };
         }
     }
 }

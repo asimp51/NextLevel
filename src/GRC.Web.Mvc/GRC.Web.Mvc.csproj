@@ -1903,6 +1903,7 @@
     <Content Include="Areas\App\Views\SalesVisits\ManagerDashboard.cshtml" />
     <Content Include="Areas\App\Views\SalesVisits\_CreateOrEditModal.cshtml" />
     <Content Include="Areas\App\Views\SalesVisits\SalesLandingPage.cshtml" />
+    <Content Include="Areas\App\Views\SalesVisits\_DailyPerformanceModal.cshtml" />
     <Content Include="Areas\App\Views\SalesReminders\Index.cshtml" />
     <Content Include="Areas\App\Views\SalesReminders\_CreateOrEditModal.cshtml" />
     <Content Include="Areas\App\Views\SalesWeeklyPlanItems\Index.cshtml" />

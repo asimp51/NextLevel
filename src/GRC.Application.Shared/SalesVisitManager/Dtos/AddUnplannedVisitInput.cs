@@ -13,5 +13,7 @@ namespace GRC.SalesVisitManager.Dtos
         public int Count { get; set; }
 
         public string Notes { get; set; }
+
+        public bool IsCompleted { get; set; }
     }
 }

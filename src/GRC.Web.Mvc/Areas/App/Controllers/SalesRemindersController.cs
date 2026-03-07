@@ -20,7 +20,6 @@ namespace GRC.Web.Areas.App.Controllers
         public SalesRemindersController(ISalesRemindersAppService salesRemindersAppService)
         {
             _salesRemindersAppService = salesRemindersAppService;
-
         }
 
         public ActionResult Index()

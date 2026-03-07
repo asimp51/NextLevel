@@ -230,8 +230,7 @@
                                 },
                                 action: function (data) {
                                     _createOrEditModal.open({
-                                        salesCompanyId: data.record.salesVisit.salesCompanyId,
-                                        parentId: data.record.salesVisit.id
+                                        salesCompanyId: data.record.salesVisit.salesCompanyId
                                     });
                                 }
                             },
@@ -270,46 +269,43 @@
                 row.child('<div class="detail-wrapper text-center"><i class="fa fa-spinner fa-spin"></i> ' + app.localize('Loading') + '...</div>').show();
                 tr.addClass('shown');
 
-                // Load child visits via AJAX
+                // Load all visits for this company via AJAX
                 var parentData = row.data();
-                var parentId = parentData.salesVisit.id;
                 var companyId = parentData.salesVisit.salesCompanyId;
                 var companyName = parentData.salesCompanyName;
 
-                _salesVisitsService.getChildVisits(parentId).done(function (childVisits) {
-                    row.child(formatChildVisits(parentId, companyId, companyName, childVisits, parentData)).show();
+                if (!companyId) {
+                    row.child('<div class="detail-wrapper text-muted text-center p-3"><i class="fa fa-info-circle mr-1"></i>' + app.localize('NoChildVisits') + '</div>').show();
+                    return;
+                }
+
+                _salesVisitsService.getVisitsByCompany(companyId).done(function (companyVisits) {
+                    row.child(formatCompanyVisitHistory(companyId, companyName, companyVisits, parentData)).show();
                 }).fail(function () {
                     row.child('<div class="detail-wrapper text-danger"><i class="fa fa-exclamation-triangle"></i> ' + app.localize('ErrorLoadingData') + '</div>').show();
                 });
             }
         });
 
-        function formatChildVisits(parentId, companyId, companyName, childVisits, parentData) {
+        function formatCompanyVisitHistory(companyId, companyName, companyVisits, parentData) {
             var html = '<div class="detail-wrapper">';
             html += '<div class="d-flex justify-content-between align-items-center mb-2">';
             html += '<strong style="color:#341F97;"><i class="fa fa-history mr-1"></i> ' + app.localize('VisitHistory') + ' — ' + escapeHtml(companyName) + '</strong>';
 
             if (_permissions.create) {
-                html += '<button class="btn-log-new" data-parent-id="' + parentId + '" data-company-id="' + companyId + '">' +
+                html += '<button class="btn-log-new" data-company-id="' + companyId + '">' +
                     '<i class="fa fa-plus mr-1"></i>' + app.localize('LogNewVisit') + '</button>';
             }
             html += '</div>';
 
-            // ── Parent visit notes ──
-            var parentNotes = parentData && parentData.salesVisit ? (parentData.salesVisit.notes || '') : '';
-            if (parentNotes) {
-                html += '<div style="background:#fff;border:1px solid #e0d6f7;border-radius:6px;padding:10px 12px;margin-bottom:10px;">';
-                html += '<div style="font-size:11px;color:#6c757d;margin-bottom:4px;"><i class="fa fa-sticky-note mr-1" style="color:#341F97;"></i><strong>' + app.localize('Notes') + '</strong></div>';
-                html += '<div style="font-size:13px;white-space:pre-wrap;word-break:break-word;">' + escapeHtml(parentNotes) + '</div>';
-                html += '</div>';
-            }
-
-            // ── Child visits table ──
-            if (childVisits && childVisits.length > 0) {
+            // ── Company visits table ──
+            if (companyVisits && companyVisits.length > 0) {
                 html += '<table class="child-visits-table table table-sm table-bordered mb-0">';
                 html += '<thead><tr>';
                 html += '<th>' + app.localize('VisitDate') + '</th>';
+                html += '<th>' + app.localize('User') + '</th>';
                 html += '<th>' + app.localize('VisitType') + '</th>';
+                html += '<th>' + app.localize('Outcome') + '</th>';
                 html += '<th>' + app.localize('Notes') + '</th>';
                 html += '<th>' + app.localize('Actions') + '</th>';
                 html += '</tr></thead><tbody>';
@@ -321,14 +317,24 @@
                     4: app.localize('Closing')
                 };
 
-                childVisits.forEach(function (child) {
-                    var noteText = child.salesVisit.notes || '';
+                var outcomeMap = {
+                    1: app.localize('Won'),
+                    2: app.localize('Interested'),
+                    3: app.localize('Neutral'),
+                    4: app.localize('NotInterested'),
+                    5: app.localize('CouldNotMeet')
+                };
+
+                companyVisits.forEach(function (visit) {
+                    var noteText = visit.salesVisit.notes || '';
                     html += '<tr>';
-                    html += '<td>' + (child.salesVisit.visitDate ? moment(child.salesVisit.visitDate).format('L LT') : '') + '</td>';
-                    html += '<td>' + (visitTypeMap[child.salesVisit.visitType] || '') + '</td>';
+                    html += '<td>' + (visit.salesVisit.visitDate ? moment(visit.salesVisit.visitDate).format('L LT') : '') + '</td>';
+                    html += '<td>' + escapeHtml(visit.userName || '') + '</td>';
+                    html += '<td>' + (visitTypeMap[visit.salesVisit.visitType] || '') + '</td>';
+                    html += '<td>' + (outcomeMap[visit.salesVisit.outcome] || '') + '</td>';
                     html += '<td>' + escapeHtml(noteText.length > 80 ? noteText.substring(0, 80) + '...' : noteText) + '</td>';
                     html += '<td>';
-                    html += '<a href="javascript:;" class="btn btn-sm btn-outline-primary edit-child-visit" data-id="' + child.salesVisit.id + '" title="' + app.localize('Edit') + '">';
+                    html += '<a href="javascript:;" class="btn btn-sm btn-outline-primary edit-child-visit" data-id="' + visit.salesVisit.id + '" title="' + app.localize('Edit') + '">';
                     html += '<i class="far fa-edit"></i></a>';
                     html += '</td>';
                     html += '</tr>';
@@ -351,9 +357,8 @@
 
         // Log New Visit from detail row
         $(document).on('click', '.btn-log-new', function () {
-            var parentId = $(this).data('parent-id');
             var companyId = $(this).data('company-id');
-            _createOrEditModal.open({ salesCompanyId: companyId, parentId: parentId });
+            _createOrEditModal.open({ salesCompanyId: companyId });
         });
 
         // Edit child visit from detail row

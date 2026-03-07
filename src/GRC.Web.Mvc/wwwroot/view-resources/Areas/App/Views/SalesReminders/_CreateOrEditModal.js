@@ -15,6 +15,14 @@
             }
         }
 
+        function formatPriority(option) {
+            if (!option.id) return option.text;
+            var $el = $(option.element);
+            var color = $el.data('color');
+            var icon = $el.data('icon');
+            return $('<span><i class="' + icon + ' mr-1" style="color:' + color + ';"></i> ' + option.text + '</span>');
+        }
+
         this.init = function (modalManager) {
             _modalManager = modalManager;
 
@@ -26,6 +34,14 @@
 
             _$salesReminderInformationForm = modal.find('form[name=SalesReminderInformationsForm]');
             _$salesReminderInformationForm.validate();
+
+            // Priority Select2 with color-coded icons
+            modal.find('#SalesReminder_Priority').select2({
+                dropdownParent: modal,
+                minimumResultsForSearch: -1,
+                templateResult: formatPriority,
+                templateSelection: formatPriority
+            });
 
             // Toggle recurrence end date visibility
             toggleRecurrence();

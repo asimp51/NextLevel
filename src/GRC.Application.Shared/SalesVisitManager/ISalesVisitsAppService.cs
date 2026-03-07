@@ -33,6 +33,8 @@ namespace GRC.SalesVisitManager
 
         Task<List<GetSalesVisitForViewDto>> GetChildVisits(int parentId);
 
+        Task<List<GetSalesVisitForViewDto>> GetVisitsByCompany(int companyId);
+
         Task<int?> GetVisitIdByCompanyAndDate(int salesCompanyId, string visitDate);
 
         Task<List<PendingActionItemDto>> GetPendingActions();

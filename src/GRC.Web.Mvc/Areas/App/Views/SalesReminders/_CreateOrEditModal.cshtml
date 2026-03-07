@@ -13,11 +13,7 @@
         new { Value = "5", Text = L("General") }
     }, "Value", "Text", Model.SalesReminder.ReminderType.ToString());
 
-    var priorityList = new SelectList(new[] {
-        new { Value = "1", Text = L("Low") },
-        new { Value = "2", Text = L("Medium") },
-        new { Value = "3", Text = L("High") }
-    }, "Value", "Text", Model.SalesReminder.Priority.ToString());
+    var currentPriority = Model.SalesReminder.Priority?.ToString() ?? "2";
 
     var recurrenceList = new SelectList(new[] {
         new { Value = "", Text = L("OneTime") },
@@ -64,7 +60,12 @@
                     <label for="SalesReminder_Priority">
                         <i class="fas fa-bolt mr-1" style="color:#f0ad4e;"></i>@L("Priority")
                     </label>
-                    @Html.DropDownList("priority", priorityList, new { @class = "form-control", id = "SalesReminder_Priority", required = "required" })
+                    <select class="form-control" id="SalesReminder_Priority" name="priority" required="required">
+                        <option value="1" data-color="#d8d8d8" data-icon="fas fa-flag" @(currentPriority == "1" ? "selected" : "")>@L("Low")</option>
+                        <option value="2" data-color="#6fddff" data-icon="fas fa-flag" @(currentPriority == "2" ? "selected" : "")>@L("Medium")</option>
+                        <option value="3" data-color="#ffcc00" data-icon="fas fa-flag" @(currentPriority == "3" ? "selected" : "")>@L("High")</option>
+                        <option value="4" data-color="#f50000" data-icon="fas fa-flag" @(currentPriority == "4" ? "selected" : "")>@L("Urgent")</option>
+                    </select>
                 </div>
             </div>
         </div>
@@ -111,7 +112,7 @@
                 <i class="fas fa-envelope mr-1" style="color:#6c757d;"></i>@L("ExternalEmail")
                 <small class="text-muted">(@L("Optional"))</small>
             </label>
-            <input class="form-control" id="SalesReminder_Email" value="@Model.SalesReminder.Email" type="email" name="email" placeholder="@L("EnterEmailForExternalRecipient")" />
+            <input class="form-control" id="SalesReminder_Email" value="@Model.SalesReminder.Email" type="text" name="email" placeholder="@L("EnterEmailForExternalRecipient")" />
         </div>
 
         <div class="modal-footer">

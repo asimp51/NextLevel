@@ -16,6 +16,12 @@
         var _currentPlanCreatorId = null;
         var _isViewMode = false;
 
+        var _dailyPerformanceModal = new app.XLModalManager({
+            viewUrl: abp.appPath + 'App/SalesVisits/DailyPerformanceModal',
+            scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/SalesVisits/_DailyPerformanceModal.js',
+            modalClass: 'DailyPerformanceModal'
+        });
+
         // ══════════════════════════════════════════
         // PLANS DATATABLE
         // ══════════════════════════════════════════
@@ -108,12 +114,65 @@
             _currentPlanId = data.salesWeeklyPlan.id;
             _currentPlanCreatorId = data.salesWeeklyPlan.userId;
             var startDate = data.salesWeeklyPlan.startDate;
+            var endDate = data.salesWeeklyPlan.endDate;
             var planName = data.salesWeeklyPlan.planName || '';
             var label = data.teamName || data.userName || '';
 
             $('#plansListSection').hide();
             $('#executionSection').show();
-            $('#executingPlanLabel').text(planName + (label ? ' \u2014 ' + label : ''));
+
+            // ── Populate Plan Info Header ──
+            $('#planInfoTitle').text(planName);
+            $('#planInfoFrom').text(startDate ? moment(startDate).format('dddd DD MMMM, YYYY') : '—');
+            $('#planInfoTill').text(endDate ? moment(endDate).format('dddd DD MMMM, YYYY') : (startDate ? moment(startDate).add(6, 'days').format('dddd DD MMMM, YYYY') : '—'));
+
+            // Responsibility (user with profile pic)
+            var responsibilityName = label || '—';
+            $('#planInfoResponsibility').text(responsibilityName);
+            if (data.salesWeeklyPlan.userId) {
+                var imgUrl = abp.appPath + 'Profile/GetProfilePictureByUser?userId=' + data.salesWeeklyPlan.userId;
+                $('#planInfoUserPhoto').attr('src', imgUrl).show().on('error', function () { $(this).hide(); });
+            } else {
+                $('#planInfoUserPhoto').hide();
+            }
+
+            // Parse filter context for areas/sectors
+            var filterCtx = null;
+            try { filterCtx = data.salesWeeklyPlan.filterContext ? JSON.parse(data.salesWeeklyPlan.filterContext) : null; } catch (e) { }
+
+            if (filterCtx) {
+                // Target Sales Areas
+                if (filterCtx.areaNames && filterCtx.areaNames.length > 0) {
+                    $('#planInfoAreas').text(filterCtx.areaNames.length + ' (' + filterCtx.areaNames.join(', ') + ')');
+                    $('#planInfoAreasRow').show();
+                } else if (filterCtx.areaIds && filterCtx.areaIds.length > 0) {
+                    $('#planInfoAreas').text(filterCtx.areaIds.length + ' area(s)');
+                    $('#planInfoAreasRow').show();
+                } else {
+                    $('#planInfoAreasRow').hide();
+                }
+
+                // Target Business Sectors
+                if (filterCtx.sectorNames && filterCtx.sectorNames.length > 0) {
+                    $('#planInfoSectors').text(filterCtx.sectorNames.length + ' (' + filterCtx.sectorNames.join(', ') + ')');
+                    $('#planInfoSectorsRow').show();
+                } else if (filterCtx.sectorIds && filterCtx.sectorIds.length > 0) {
+                    $('#planInfoSectors').text(filterCtx.sectorIds.length + ' sector(s)');
+                    $('#planInfoSectorsRow').show();
+                } else {
+                    $('#planInfoSectorsRow').hide();
+                }
+
+                // Override responsibility from filterContext if available
+                if (filterCtx.userName && filterCtx.userName.length > 0) {
+                    $('#planInfoResponsibility').text(filterCtx.userName);
+                } else if (filterCtx.teamName && filterCtx.teamName.length > 0) {
+                    $('#planInfoResponsibility').text(filterCtx.teamName);
+                }
+            } else {
+                $('#planInfoAreasRow').hide();
+                $('#planInfoSectorsRow').hide();
+            }
 
             // Hide action buttons in view mode
             if (_isViewMode) {
@@ -267,9 +326,15 @@
                 var visitCount = getItemsForDate(dateStr).length;
                 var cls = 'execution-day-btn' + (isToday ? ' active' : '') + (visitCount > 0 ? ' has-visits' : '');
                 $btns.append(
+                    '<div class="execution-day-wrapper" style="display:inline-block;text-align:center;vertical-align:top;">' +
                     '<button class="' + cls + '" data-date="' + dateStr + '" data-day-index="' + d + '">' +
                     date.format('ddd') + '<br><small>' + date.format('DD') + '</small>' +
-                    '</button>'
+                    (visitCount > 0 ? '<span class="day-visit-dot">\u2022</span>' : '') +
+                    '</button>' +
+                    '<a href="javascript:;" class="btn-daily-performance" data-date="' + dateStr + '" title="' + app.localize('DailyProgressDashboard') + '" style="display:block;font-size:11px;color:#341F97;margin-top:2px;text-decoration:none;">' +
+                    '<i class="fas fa-chart-bar"></i>' +
+                    '</a>' +
+                    '</div>'
                 );
             }
         }
@@ -278,6 +343,13 @@
             $('.execution-day-btn').removeClass('active');
             $(this).addClass('active');
             selectExecutionDay($(this).data('date'));
+        });
+
+        $(document).on('click', '.btn-daily-performance', function (e) {
+            e.stopPropagation();
+            e.preventDefault();
+            var dateStr = $(this).data('date');
+            _dailyPerformanceModal.open({ date: dateStr });
         });
 
         function selectExecutionDay(dateStr) {
@@ -463,25 +535,26 @@
                     loadPlanById(_currentPlanId);
                 });
             } else if (data && data.salesCompanyId > 0 && data.visitDate && _currentPlanId) {
-                // Unplanned visit with company → create a plan item and reload
+                // Unplanned visit with company → create a completed plan item and reload
                 _salesWeeklyPlansService.addUnplannedVisitToPlan({
                     planId: _currentPlanId,
                     salesCompanyId: data.salesCompanyId,
                     plannedDate: data.visitDate + 'T00:00:00Z',
-                    notes: ''
+                    notes: '',
+                    isCompleted: true
                 }).done(function () {
                     loadPlanById(_currentPlanId);
                 }).fail(function () {
-                    // If plan item creation fails, still reload
                     loadPlanById(_currentPlanId);
                 });
             } else if (data && data.visitDate && _currentPlanId) {
-                // Unplanned visit without company → still add to plan
+                // Unplanned visit without company → still add as completed
                 _salesWeeklyPlansService.addUnplannedVisitToPlan({
                     planId: _currentPlanId,
                     salesCompanyId: data.salesCompanyId || null,
                     plannedDate: data.visitDate + 'T00:00:00Z',
-                    notes: ''
+                    notes: '',
+                    isCompleted: true
                 }).done(function () {
                     loadPlanById(_currentPlanId);
                 }).fail(function () {

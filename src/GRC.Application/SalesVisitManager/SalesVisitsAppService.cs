@@ -103,7 +103,6 @@ namespace GRC.SalesVisitManager
             var filteredSalesVisits = _salesVisitRepository.GetAll()
                         .Include(e => e.UserFk)
                         .Include(e => e.SalesCompanyFk)
-                        .Where(e => e.ParentId == null)
                         .WhereIf(visibleUserIds != null, e => e.UserId.HasValue && visibleUserIds.Contains(e.UserId.Value))
                         .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Notes.Contains(input.Filter))
                         .WhereIf(input.MinVisitDateFilter != null, e => e.VisitDate >= input.MinVisitDateFilter)
@@ -114,23 +113,17 @@ namespace GRC.SalesVisitManager
                         .WhereIf(input.MaxOutcomeFilter != null, e => e.Outcome <= input.MaxOutcomeFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.NotesFilter), e => e.Notes == input.NotesFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.UserNameFilter), e => e.UserFk != null && e.UserFk.Name == input.UserNameFilter)
-                        .WhereIf(!string.IsNullOrWhiteSpace(input.SalesCompanyNameFilter), e => e.SalesCompanyFk != null && e.SalesCompanyFk.Name == input.SalesCompanyNameFilter);
+                        .WhereIf(!string.IsNullOrWhiteSpace(input.SalesCompanyNameFilter), e => e.SalesCompanyFk != null && e.SalesCompanyFk.Name == input.SalesCompanyNameFilter)
+                        .WhereIf(input.SalesCompanyIdFilter.HasValue, e => e.SalesCompanyId == input.SalesCompanyIdFilter.Value);
 
-            var pagedAndFilteredSalesVisits = filteredSalesVisits
-                .OrderBy(input.Sorting ?? "id asc")
-                .PageBy(input);
-
-            var allVisits = _salesVisitRepository.GetAll();
-            var salesVisits = from o in pagedAndFilteredSalesVisits
+            // Materialize filtered visits for company-based grouping
+            var allFilteredVisits = await (from o in filteredSalesVisits
                               join o1 in _lookup_userRepository.GetAll() on o.UserId equals o1.Id into j1
                               from s1 in j1.DefaultIfEmpty()
-
                               join o2 in _lookup_salesCompanyRepository.GetAll() on o.SalesCompanyId equals o2.Id into j2
                               from s2 in j2.DefaultIfEmpty()
-
                               select new
                               {
-
                                   o.VisitDate,
                                   o.VisitType,
                                   o.Outcome,
@@ -141,18 +134,41 @@ namespace GRC.SalesVisitManager
                                   o.UserId,
                                   UserName = s1 == null || s1.Name == null ? "" : (s1.Name + " " + (s1.Surname ?? "")).Trim(),
                                   SalesCompanyName = s2 == null || s2.Name == null ? "" : s2.Name.ToString(),
-                                  ChildCount = allVisits.Count(c => c.ParentId == o.Id),
                                   CompanyPipelineStatus = s2 == null ? (int?)null : s2.PipelineStatus,
                                   InterestLevel = s2 == null ? (int?)null : s2.InterestLevel,
                                   LastVisitDate = s2 == null ? (DateTime?)null : s2.LastVisitDate
-                              };
+                              }).ToListAsync();
 
-            var totalCount = await filteredSalesVisits.CountAsync();
+            // Group by company — pick latest visit per company
+            var companyGroups = allFilteredVisits
+                .Where(e => e.SalesCompanyId != null)
+                .GroupBy(e => e.SalesCompanyId)
+                .Select(g => {
+                    var latest = g.OrderByDescending(v => v.VisitDate).First();
+                    return new { Visit = latest, TotalVisitCount = g.Count() };
+                })
+                .ToList();
 
-            var dbList = await salesVisits.ToListAsync();
+            // Visits with no company appear as standalone rows
+            var noCompanyVisits = allFilteredVisits
+                .Where(e => e.SalesCompanyId == null)
+                .Select(v => new { Visit = v, TotalVisitCount = 1 })
+                .ToList();
+
+            var allRows = companyGroups.Concat(noCompanyVisits)
+                .OrderByDescending(r => r.Visit.VisitDate)
+                .ToList();
+
+            var totalCount = allRows.Count;
+
+            // Apply paging
+            var dbList = allRows
+                .Skip(input.SkipCount)
+                .Take(input.MaxResultCount)
+                .ToList();
 
             // Batch load reminder counts for all visit IDs
-            var visitIds = dbList.Select(v => v.Id).ToList();
+            var visitIds = dbList.Select(v => v.Visit.Id).ToList();
             var reminderCounts = await _reminderRepository.GetAll()
                 .Where(r => r.ModuleId == 16 && r.RecordId.HasValue && visitIds.Contains(r.RecordId.Value))
                 .GroupBy(r => r.RecordId.Value)
@@ -163,16 +179,12 @@ namespace GRC.SalesVisitManager
 
             foreach (var o in dbList)
             {
+                var v = o.Visit;
                 // Count open tasks from ActionsJson
                 int openTaskCount = 0;
-                if (!string.IsNullOrEmpty(o.Notes))
-                {
-                    // Notes is now plain text, tasks are in ActionsJson — handled below
-                }
-                // Parse ActionsJson for open task count
                 var actionsJson = await _salesVisitRepository.GetAll()
-                    .Where(v => v.Id == o.Id)
-                    .Select(v => v.ActionsJson)
+                    .Where(sv => sv.Id == v.Id)
+                    .Select(sv => sv.ActionsJson)
                     .FirstOrDefaultAsync();
                 if (!string.IsNullOrEmpty(actionsJson))
                 {
@@ -191,24 +203,23 @@ namespace GRC.SalesVisitManager
                 {
                     SalesVisit = new SalesVisitDto
                     {
-
-                        VisitDate = o.VisitDate,
-                        VisitType = o.VisitType,
-                        Outcome = o.Outcome,
-                        Notes = o.Notes,
-                        Id = o.Id,
-                        ParentId = o.ParentId,
-                        SalesCompanyId = o.SalesCompanyId,
-                        UserId = o.UserId,
+                        VisitDate = v.VisitDate,
+                        VisitType = v.VisitType,
+                        Outcome = v.Outcome,
+                        Notes = v.Notes,
+                        Id = v.Id,
+                        ParentId = v.ParentId,
+                        SalesCompanyId = v.SalesCompanyId,
+                        UserId = v.UserId,
                     },
-                    UserName = o.UserName,
-                    SalesCompanyName = o.SalesCompanyName,
-                    ChildCount = o.ChildCount,
-                    CompanyPipelineStatus = o.CompanyPipelineStatus,
-                    InterestLevel = o.InterestLevel,
-                    LastVisitDate = o.LastVisitDate,
+                    UserName = v.UserName,
+                    SalesCompanyName = v.SalesCompanyName,
+                    ChildCount = o.TotalVisitCount - 1,
+                    CompanyPipelineStatus = v.CompanyPipelineStatus,
+                    InterestLevel = v.InterestLevel,
+                    LastVisitDate = v.LastVisitDate,
                     OpenTaskCount = openTaskCount,
-                    ReminderCount = reminderCounts.ContainsKey(o.Id) ? reminderCounts[o.Id] : 0
+                    ReminderCount = reminderCounts.ContainsKey(v.Id) ? reminderCounts[v.Id] : 0
                 };
 
                 results.Add(res);
@@ -533,6 +544,12 @@ namespace GRC.SalesVisitManager
             var company = await _lookup_salesCompanyRepository.FirstOrDefaultAsync(companyId);
             if (company == null) return null;
 
+            // Get latest visit's ServicesJson for this company
+            var latestVisit = await _salesVisitRepository.GetAll()
+                .Where(v => v.SalesCompanyId == companyId && !string.IsNullOrEmpty(v.ServicesJson))
+                .OrderByDescending(v => v.VisitDate)
+                .FirstOrDefaultAsync();
+
             return new CompanyContactDetailsDto
             {
                 Id = company.Id,
@@ -541,7 +558,9 @@ namespace GRC.SalesVisitManager
                 ContactsJson = company.ContactsJson,
                 ContactPerson = company.ContactPerson,
                 Phone = company.Phone,
-                Email = company.Email
+                Email = company.Email,
+                PipelineStatus = company.PipelineStatus,
+                LatestServicesJson = latestVisit?.ServicesJson
             };
         }
 
@@ -608,6 +627,77 @@ namespace GRC.SalesVisitManager
                 },
                 UserName = o.UserName,
                 SalesCompanyName = o.SalesCompanyName
+            }).ToList();
+        }
+
+        public async Task<List<GetSalesVisitForViewDto>> GetVisitsByCompany(int companyId)
+        {
+            // Role-based visibility
+            List<long> visibleUserIds = null;
+            try
+            {
+                var currentUserId = AbpSession.UserId;
+                bool isAdmin = await PermissionChecker.IsGrantedAsync(AppPermissions.Pages_Administration);
+
+                if (!isAdmin && currentUserId.HasValue)
+                {
+                    var managedTeamIds = await _salesTeamRepository.GetAll()
+                        .Where(t => t.ManagerId == currentUserId.Value)
+                        .Select(t => t.Id)
+                        .ToListAsync();
+
+                    if (managedTeamIds.Any())
+                    {
+                        visibleUserIds = await _salesTeamMemberRepository.GetAll()
+                            .Where(m => managedTeamIds.Contains(m.SalesTeamId))
+                            .Select(m => m.UserId)
+                            .Distinct()
+                            .ToListAsync();
+                        if (!visibleUserIds.Contains(currentUserId.Value))
+                            visibleUserIds.Add(currentUserId.Value);
+                    }
+                    else
+                    {
+                        visibleUserIds = new List<long> { currentUserId.Value };
+                    }
+                }
+            }
+            catch { visibleUserIds = null; }
+
+            var companyVisits = from o in _salesVisitRepository.GetAll()
+                                    .Where(e => e.SalesCompanyId == companyId)
+                                    .WhereIf(visibleUserIds != null, e => e.UserId.HasValue && visibleUserIds.Contains(e.UserId.Value))
+                                join o1 in _lookup_userRepository.GetAll() on o.UserId equals o1.Id into j1
+                                from s1 in j1.DefaultIfEmpty()
+                                orderby o.VisitDate descending
+                                select new
+                                {
+                                    o.VisitDate,
+                                    o.VisitType,
+                                    o.Outcome,
+                                    o.Notes,
+                                    Id = o.Id,
+                                    o.ParentId,
+                                    o.SalesCompanyId,
+                                    o.UserId,
+                                    UserName = s1 == null || s1.Name == null ? "" : (s1.Name + " " + (s1.Surname ?? "")).Trim()
+                                };
+
+            var dbList = await companyVisits.ToListAsync();
+            return dbList.Select(o => new GetSalesVisitForViewDto
+            {
+                SalesVisit = new SalesVisitDto
+                {
+                    VisitDate = o.VisitDate,
+                    VisitType = o.VisitType,
+                    Outcome = o.Outcome,
+                    Notes = o.Notes,
+                    Id = o.Id,
+                    ParentId = o.ParentId,
+                    SalesCompanyId = o.SalesCompanyId,
+                    UserId = o.UserId,
+                },
+                UserName = o.UserName
             }).ToList();
         }
 

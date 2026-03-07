@@ -513,7 +513,7 @@
                 <div class="col-lg-3 mt-3">
                     <div class="form-group">
                         <label for="SalesVisit_VisitTime"><i class="fas fa-clock mr-1 text-success"></i>@L("Time")</label>
-                        <input class="form-control" id="SalesVisit_VisitTime" type="time" name="visitTime" value="@(Model.SalesVisit.VisitDate.HasValue ? Model.SalesVisit.VisitDate.Value.ToString("HH:mm") : "")" />
+                        <input class="form-control" id="SalesVisit_VisitTime" type="text" name="visitTime" value="@(Model.SalesVisit.VisitDate.HasValue ? Model.SalesVisit.VisitDate.Value.ToString("HH:mm") : "")" placeholder="@L("SelectTime")" readonly />
                     </div>
                 </div>
                  @* ── Area & Company dropdowns (shown for unplanned, hidden for planned) ── *@
@@ -602,7 +602,7 @@
                                 </th>
                                 <th style="width:30%;">
                                     <i class="fas fa-chart-line mr-1 text-success"></i>@L("InterestLevel")
-                                    <i class="fas fa-info-circle ml-1 text-primary" id="interestLevelInfoIcon" style="cursor:pointer;" data-toggle="popover" data-trigger="hover" data-html="true" data-placement="right" title="@L("InterestLevel")" data-content="<ul style='list-style:none;padding:0;margin:0;font-size:11px;line-height:1.8;'><li><span style='display:inline-block;width:10px;height:10px;border-radius:50%;background:#F5F5F5;border:1px solid #ccc;margin-right:6px;'></span><b>@L("Lost") (0%)</b> — Pursuit ended</li><li><span style='display:inline-block;width:10px;height:10px;border-radius:50%;background:#E3F2FD;border:1px solid #ccc;margin-right:6px;'></span><b>@L("LeadQualification") (5%)</b> — Initial contact</li><li><span style='display:inline-block;width:10px;height:10px;border-radius:50%;background:#90CAF9;margin-right:6px;'></span><b>@L("LowInterest") (25%)</b> — Acknowledges need</li><li><span style='display:inline-block;width:10px;height:10px;border-radius:50%;background:#42A5F5;margin-right:6px;'></span><b>@L("ModerateInterest") (50%)</b> — Pain point identified</li><li><span style='display:inline-block;width:10px;height:10px;border-radius:50%;background:#1976D2;margin-right:6px;'></span><b>@L("HighInterest") (75%)</b> — Proposal delivered</li><li><span style='display:inline-block;width:10px;height:10px;border-radius:50%;background:#0D47A1;margin-right:6px;'></span><b>@L("Committed") (95%)</b> — Verbal agreement</li><li><span style='display:inline-block;width:10px;height:10px;border-radius:50%;background:#F5F5F5;border:1px solid #ccc;margin-right:6px;'></span><b>@L("Won") (100%)</b> — Contract signed</li></ul>"></i>
+                                    <i class="fas fa-info-circle ml-1 text-primary" id="interestLevelInfoIcon" style="cursor:pointer;" title="@L("InterestLevel")"></i>
                                 </th>
                                 <th style="width:30%;"><i class="fas fa-dollar-sign mr-1 text-success"></i>@L("EstimatedValue")</th>
                                 <th style="width:5%;"></th>
@@ -636,7 +636,7 @@
                         <td>
                             <select class="form-select form-select-sm svc-interest-dd">
                                 <option value="">@L("Select")</option>
-                                <option value="0" data-color="#F5F5F5" data-text-color="#333">@L("Lost") (0%)</option>
+                                <option value="0" data-color="#F5F5F5" data-text-color="#333">@L("Lost")/ @L("NoInterest") (0%)</option>
                                 <option value="5" data-color="#E3F2FD" data-text-color="#333">@L("LeadQualification") (5%)</option>
                                 <option value="25" data-color="#90CAF9" data-text-color="#fff">@L("LowInterest") (25%)</option>
                                 <option value="50" data-color="#42A5F5" data-text-color="#fff">@L("ModerateInterest") (50%)</option>
@@ -672,49 +672,6 @@
                     </div>
                 </div>
 
-                @* ── Company Contacts (read-only) ── *@
-                <div class="col-lg-12 mt-2" id="companyContactsSection" style="display:none;">
-                    <label class="font-weight-bold" style="font-size:13px;"><i class="fas fa-address-book mr-1 text-success"></i>@L("CompanyContacts")</label>
-                    <div id="companyContactsList" style="font-size:13px; max-height:120px; overflow-y:auto;"></div>
-                </div>
-
-                @* ── New Contacts (editable, saved to visit + company) ── *@
-                <div class="col-lg-12 mt-2">
-                    <label class="font-weight-bold" style="font-size:13px;"><i class="fas fa-user-plus mr-1 text-success"></i>@L("AddContact")</label>
-                    <table class="table table-sm table-bordered mb-0" id="contactsTable" style="font-size:13px;">
-                        <thead style="background:#f8f9fa;">
-                            <tr>
-                                <th style="width:25%;"><i class="fas fa-user mr-1 text-success"></i>@L("ContactPerson")</th>
-                                <th style="width:20%;"><i class="fas fa-id-badge mr-1 text-success"></i>@L("Designation")</th>
-                                <th style="width:20%;"><i class="fas fa-phone mr-1 text-success"></i>@L("Phone")</th>
-                                <th style="width:30%;"><i class="fas fa-envelope mr-1 text-success"></i>@L("Email")</th>
-                                <th style="width:5%;"></th>
-                            </tr>
-                        </thead>
-                        <tbody id="contactsTableBody">
-                        </tbody>
-                    </table>
-                    <div class="text-right mt-1">
-                        <button type="button" class="btn btn-sm btn-outline-success" id="btnAddContactRow" title="@L("AddContact")">
-                            <i class="fas fa-plus mr-1" style="font-size:10px;"></i>@L("AddContact")
-                        </button>
-                    </div>
-                </div>
-
-                @* Hidden: serialize contacts JSON *@
-                <input type="hidden" id="ContactsJsonInput" value="@(Model.SalesVisit.ContactsJson ?? "")" />
-                <input type="hidden" id="CompanyUrlInput" value="" />
-
-                <script type="text/template" id="contactRowTemplate">
-                    <tr class="contact-row">
-                        <td><input type="text" class="form-control form-control-sm contact-name" placeholder="@L("Name")" /></td>
-                        <td><input type="text" class="form-control form-control-sm contact-designation" placeholder="@L("Designation")" /></td>
-                        <td><input type="text" class="form-control form-control-sm contact-phone" placeholder="@L("Phone")" /></td>
-                        <td><input type="text" class="form-control form-control-sm contact-email" placeholder="a@example.com, b@example.com" /></td>
-                        <td class="text-center align-middle"><button type="button" class="btn btn-sm btn-outline-danger btn-remove-contact-row p-0" style="width:22px;height:22px;line-height:20px;" title="@L("Remove")"><i class="fas fa-times" style="font-size:10px;"></i></button></td>
-                    </tr>
-                </script>
-
                                 </div>
                             </div>
                         </div>
@@ -748,6 +705,99 @@
                 </div>
 
                 <input type="hidden" id="SalesVisit_ActionsJson" name="actionsJson" value="@Html.Raw(System.Net.WebUtility.HtmlEncode(Model.SalesVisit.ActionsJson ?? ""))" />
+
+                @* ── Panel 3: Company Contact Details (collapsed) ── *@
+                <div class="col-lg-12 mt-3" id="companyContactsPanel">
+                    <div class="card mb-0">
+                        <div class="card-header p-2" style="cursor:pointer; background:#f8f9fa;" data-toggle="collapse" data-target="#companyContactsBody">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <strong><i class="fas fa-address-book mr-1"></i> @L("CompanyContacts")</strong>
+                                <div>
+                                    <span id="contactsCountBadge" class="badge1 badge-info" style="display:none;"></span>
+                                    <i class="fas fa-chevron-down text-muted ml-2" style="font-size:12px;"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="companyContactsBody" class="collapse show">
+                            <div class="card-body px-3 py-2">
+                                <table class="table table-sm table-bordered mb-0" id="contactsTable" style="font-size:13px;">
+                                    <thead style="background:#f8f9fa;">
+                                        <tr>
+                                            <th style="width:25%;"><i class="fas fa-user mr-1 text-success"></i>@L("ContactPerson")</th>
+                                            <th style="width:20%;"><i class="fas fa-id-badge mr-1 text-success"></i>@L("Designation")</th>
+                                            <th style="width:20%;"><i class="fas fa-phone mr-1 text-success"></i>@L("Phone")</th>
+                                            <th style="width:30%;"><i class="fas fa-envelope mr-1 text-success"></i>@L("Email")</th>
+                                            <th style="width:5%;"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="companyContactsTableBody">
+                                        @* Read-only company contacts inserted here by JS *@
+                                    </tbody>
+                                    <tbody id="contactsTableBody">
+                                        @* Editable new contacts inserted here by JS *@
+                                    </tbody>
+                                </table>
+                                <div class="text-right mt-1">
+                                    <button type="button" class="btn btn-sm btn-outline-success" id="btnAddContactRow" title="@L("AddContact")">
+                                        <i class="fas fa-plus mr-1" style="font-size:10px;"></i>@L("AddContact")
+                                    </button>
+                                </div>
+
+                                @* Hidden: serialize contacts JSON *@
+                                <input type="hidden" id="ContactsJsonInput" value="@(Model.SalesVisit.ContactsJson ?? "")" />
+                                <input type="hidden" id="CompanyUrlInput" value="" />
+
+                                <script type="text/template" id="contactRowTemplate">
+                                    <tr class="contact-row">
+                                        <td><input type="text" class="form-control form-control-sm contact-name" placeholder="@L("Name")" /></td>
+                                        <td><input type="text" class="form-control form-control-sm contact-designation" placeholder="@L("Designation")" /></td>
+                                        <td><input type="text" class="form-control form-control-sm contact-phone" placeholder="@L("Phone")" /></td>
+                                        <td><input type="text" class="form-control form-control-sm contact-email" placeholder="a@example.com, b@example.com" /></td>
+                                        <td class="text-center align-middle"><button type="button" class="btn btn-sm btn-outline-danger btn-remove-contact-row p-0" style="width:22px;height:22px;line-height:20px;" title="@L("Remove")"><i class="fas fa-times" style="font-size:10px;"></i></button></td>
+                                    </tr>
+                                </script>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                @* ── Panel 4: Previous Visits Details (collapsed) ── *@
+                <div class="col-lg-12 mt-3" id="previousVisitsPanel" style="display:none;">
+                    <div class="card mb-0">
+                        <div class="card-header p-2" style="cursor:pointer; background:#f8f9fa;" data-toggle="collapse" data-target="#previousVisitsBody">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <strong><i class="fas fa-history mr-1"></i> @L("PreviousVisitsDetails")</strong>
+                                <div>
+                                    <span id="previousVisitsCountBadge" class="badge1 badge-info" style="display:none;"></span>
+                                    <i class="fas fa-chevron-down text-muted ml-2" style="font-size:12px;"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="previousVisitsBody" class="collapse">
+                            <div class="card-body px-3 py-2">
+                                <div id="previousVisitsLoading" class="text-center p-2" style="display:none;">
+                                    <i class="fa fa-spinner fa-spin"></i> @L("Loading")...
+                                </div>
+                                <table class="table table-sm table-bordered mb-0" id="previousVisitsTable" style="font-size:13px; display:none;">
+                                    <thead style="background:#f8f9fa;">
+                                        <tr>
+                                            <th><i class="fas fa-calendar-alt mr-1 text-success"></i>@L("VisitDate")</th>
+                                            <th><i class="fas fa-user mr-1 text-success"></i>@L("User")</th>
+                                            <th><i class="fas fa-tag mr-1 text-success"></i>@L("VisitType")</th>
+                                            <th><i class="fas fa-chart-line mr-1 text-success"></i>@L("Outcome")</th>
+                                            <th><i class="fas fa-sticky-note mr-1 text-success"></i>@L("Notes")</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="previousVisitsTableBody">
+                                    </tbody>
+                                </table>
+                                <div id="noPreviousVisitsMsg" class="text-muted text-center p-2" style="font-size:12px; display:none;">
+                                    <i class="fa fa-info-circle mr-1"></i>@L("NoData")
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
             </div>
 
