@@ -10715,10 +10715,8 @@
 		<text name="PlannedVsActual">المخطط مقابل الفعلي</text>
 		<text name="FromOpportunities">من {0} فرص</text>
 		<text name="Conducted">تم التنفيذ</text>
-		<text name="Unplanned">غير مخطط</text>
 		<text name="NoVisitsOnThisDay">لا توجد زيارات في هذا اليوم</text>
 		<text name="FollowUpsAndQuotations">المتابعات والعروض</text>
-		<text name="OpenTasks">المهام المفتوحة</text>
 
 	</texts>
 </localizationDictionary>

@@ -35,6 +35,16 @@
             _$salesReminderInformationForm = modal.find('form[name=SalesReminderInformationsForm]');
             _$salesReminderInformationForm.validate();
 
+            // Set data attributes for priority color coding
+            var priorityColors = { '1': '#d8d8d8', '2': '#6fddff', '3': '#ffcc00', '4': '#f50000' };
+            modal.find('#SalesReminder_Priority option').each(function () {
+                var val = $(this).val();
+                if (priorityColors[val]) {
+                    $(this).attr('data-color', priorityColors[val]);
+                    $(this).attr('data-icon', 'fas fa-flag');
+                }
+            });
+
             // Priority Select2 with color-coded icons
             modal.find('#SalesReminder_Priority').select2({
                 dropdownParent: modal,
