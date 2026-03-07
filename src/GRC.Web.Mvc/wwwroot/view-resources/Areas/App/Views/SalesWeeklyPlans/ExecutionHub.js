@@ -148,6 +148,19 @@
                 } else if (filterCtx.areaIds && filterCtx.areaIds.length > 0) {
                     $('#planInfoAreas').text(filterCtx.areaIds.length + ' area(s)');
                     $('#planInfoAreasRow').show();
+                    // Resolve area names from IDs
+                    (function (ids) {
+                        _salesWeeklyPlansService.getAllSalesAreaForTableDropdown().done(function (allAreas) {
+                            var names = [];
+                            ids.forEach(function (id) {
+                                var found = allAreas.filter(function (a) { return a.id === id; });
+                                if (found.length > 0) names.push(found[0].name);
+                            });
+                            if (names.length > 0) {
+                                $('#planInfoAreas').text(names.length + ' (' + names.join(', ') + ')');
+                            }
+                        });
+                    })(filterCtx.areaIds);
                 } else {
                     $('#planInfoAreasRow').hide();
                 }
@@ -159,6 +172,19 @@
                 } else if (filterCtx.sectorIds && filterCtx.sectorIds.length > 0) {
                     $('#planInfoSectors').text(filterCtx.sectorIds.length + ' sector(s)');
                     $('#planInfoSectorsRow').show();
+                    // Resolve sector names from IDs
+                    (function (ids) {
+                        _salesWeeklyPlansService.getAllSalesCompanyTypeForTableDropdown().done(function (allSectors) {
+                            var names = [];
+                            ids.forEach(function (id) {
+                                var found = allSectors.filter(function (s) { return s.id === id; });
+                                if (found.length > 0) names.push(found[0].name);
+                            });
+                            if (names.length > 0) {
+                                $('#planInfoSectors').text(names.length + ' (' + names.join(', ') + ')');
+                            }
+                        });
+                    })(filterCtx.sectorIds);
                 } else {
                     $('#planInfoSectorsRow').hide();
                 }

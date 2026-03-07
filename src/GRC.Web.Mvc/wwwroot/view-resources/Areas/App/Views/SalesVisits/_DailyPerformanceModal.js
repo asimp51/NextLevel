@@ -42,7 +42,7 @@
 
         function renderHeader(data, dateStr) {
             var dateObj = moment(dateStr);
-            $('#dvpTitleDate').html('<i class="fas fa-chart-line mr-2"></i>' + app.localize('DailyVisitPerformance') + ' \u00B7 ' + dateObj.format('ddd DD MMM YYYY'));
+            $('#dvpTitleDate').text(app.localize('DailyVisitPerformance') + ' \u00B7 ' + dateObj.format('ddd DD MMM YYYY'));
             $('#dvpWeekLabel').text(data.weekLabel || '');
             $('#dvpVisitedDateLabel').text(dateObj.format('ddd DD MMM'));
         }

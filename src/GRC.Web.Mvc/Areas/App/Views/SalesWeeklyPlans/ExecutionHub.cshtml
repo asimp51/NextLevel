@@ -48,6 +48,13 @@
     }
     .plan-info-row {
         margin-bottom: 4px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .plan-info-row > strong {
+        min-width: 200px;
+        flex-shrink: 0;
     }
 
     /* ── Week Navigation ── */
@@ -331,18 +338,18 @@
                     <div class="plan-info-details mt-2">
                         <div class="plan-info-row" id="planInfoResponsibilityRow">
                             <strong>@L("PlanExecutionResponsibility"):</strong>
-                            <span class="ml-2 d-inline-flex align-items-center">
-                                <img id="planInfoUserPhoto" src="" style="width:32px;height:32px;border-radius:50%;object-fit:cover;margin-right:8px;display:none;" />
+                            <span class="d-inline-flex align-items-center">
+                                <img id="planInfoUserPhoto" src="" style="width:24px;height:24px;border-radius:50%;object-fit:cover;margin-right:6px;display:none;" />
                                 <span id="planInfoResponsibility"></span>
                             </span>
                         </div>
                         <div class="plan-info-row" id="planInfoAreasRow" style="display:none;">
                             <strong>@L("TargetSalesAreas"):</strong>
-                            <span id="planInfoAreas" class="ml-2"></span>
+                            <span id="planInfoAreas"></span>
                         </div>
                         <div class="plan-info-row" id="planInfoSectorsRow" style="display:none;">
                             <strong>@L("TargetBusinessSectors"):</strong>
-                            <span id="planInfoSectors" class="ml-2"></span>
+                            <span id="planInfoSectors"></span>
                         </div>
                     </div>
                 </div>

@@ -817,11 +817,18 @@ namespace GRC.SalesVisitManager
                             v.VisitDate.Value.Date == targetDate)
                 .ToListAsync();
 
+            // Get plan IDs where this user is the assignee or creator
+            var userPlanIds = await _salesWeeklyPlanRepository.GetAll()
+                .Where(p => p.UserId == targetUserId || p.CreatorUserId == targetUserId)
+                .Select(p => p.Id)
+                .ToListAsync();
+
             // Get weekly plan items for this date
             var planItems = await _salesWeeklyPlanItemRepository.GetAll()
                 .Where(pi => pi.PlannedDate.HasValue &&
                              pi.PlannedDate.Value.Date == targetDate &&
-                             pi.CreatorUserId == targetUserId &&
+                             pi.SalesWeeklyPlanId.HasValue &&
+                             userPlanIds.Contains(pi.SalesWeeklyPlanId.Value) &&
                              !pi.IsUnplanned)
                 .ToListAsync();
 
@@ -829,7 +836,8 @@ namespace GRC.SalesVisitManager
             var unplannedItems = await _salesWeeklyPlanItemRepository.GetAll()
                 .Where(pi => pi.PlannedDate.HasValue &&
                              pi.PlannedDate.Value.Date == targetDate &&
-                             pi.CreatorUserId == targetUserId &&
+                             pi.SalesWeeklyPlanId.HasValue &&
+                             userPlanIds.Contains(pi.SalesWeeklyPlanId.Value) &&
                              pi.IsUnplanned)
                 .ToListAsync();
 

@@ -317,21 +317,13 @@
                     4: app.localize('Closing')
                 };
 
-                var outcomeMap = {
-                    1: app.localize('Won'),
-                    2: app.localize('Interested'),
-                    3: app.localize('Neutral'),
-                    4: app.localize('NotInterested'),
-                    5: app.localize('CouldNotMeet')
-                };
-
                 companyVisits.forEach(function (visit) {
                     var noteText = visit.salesVisit.notes || '';
                     html += '<tr>';
                     html += '<td>' + (visit.salesVisit.visitDate ? moment(visit.salesVisit.visitDate).format('L LT') : '') + '</td>';
                     html += '<td>' + escapeHtml(visit.userName || '') + '</td>';
                     html += '<td>' + (visitTypeMap[visit.salesVisit.visitType] || '') + '</td>';
-                    html += '<td>' + (outcomeMap[visit.salesVisit.outcome] || '') + '</td>';
+                    html += '<td>' + renderPipelineBadge(visit.salesVisit.pipelineStatus) + '</td>';
                     html += '<td>' + escapeHtml(noteText.length > 80 ? noteText.substring(0, 80) + '...' : noteText) + '</td>';
                     html += '<td>';
                     html += '<a href="javascript:;" class="btn btn-sm btn-outline-primary edit-child-visit" data-id="' + visit.salesVisit.id + '" title="' + app.localize('Edit') + '">';

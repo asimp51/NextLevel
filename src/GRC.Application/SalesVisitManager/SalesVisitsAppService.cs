@@ -667,7 +667,7 @@ namespace GRC.SalesVisitManager
             var companyVisits = from o in _salesVisitRepository.GetAll()
                                     .Where(e => e.SalesCompanyId == companyId)
                                     .WhereIf(visibleUserIds != null, e => e.UserId.HasValue && visibleUserIds.Contains(e.UserId.Value))
-                                join o1 in _lookup_userRepository.GetAll() on o.UserId equals o1.Id into j1
+                                join o1 in _lookup_userRepository.GetAll() on o.CreatorUserId equals o1.Id into j1
                                 from s1 in j1.DefaultIfEmpty()
                                 orderby o.VisitDate descending
                                 select new
@@ -675,6 +675,7 @@ namespace GRC.SalesVisitManager
                                     o.VisitDate,
                                     o.VisitType,
                                     o.Outcome,
+                                    o.PipelineStatus,
                                     o.Notes,
                                     Id = o.Id,
                                     o.ParentId,
@@ -691,6 +692,7 @@ namespace GRC.SalesVisitManager
                     VisitDate = o.VisitDate,
                     VisitType = o.VisitType,
                     Outcome = o.Outcome,
+                    PipelineStatus = o.PipelineStatus,
                     Notes = o.Notes,
                     Id = o.Id,
                     ParentId = o.ParentId,
