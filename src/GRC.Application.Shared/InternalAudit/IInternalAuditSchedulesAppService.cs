@@ -76,5 +76,20 @@ namespace GRC.InternalAudit
         // Audit Schedule Approval Methods
         Task<GenerateSchedulePdfOutput> SendScheduleForApproval(SendScheduleForApprovalInput input);
         Task<PagedResultDto<AuditScheduleApprovalHistoryDto>> GetApprovalHistory(GetAuditScheduleApprovalHistoryInput input);
+
+        // Audit Intelligent Hub Methods
+        Task<AuditHubFilterDataDto> GetAuditHubFilterData();
+        Task<List<AuditHubListItemDto>> GetAuditHubList(GetAuditHubListInput input);
+        Task<AuditHubSelectionDto> GetAuditHubSelection(int scheduleId);
+        Task<AuditHubTeamDto> GetAuditHubTeam(int scheduleId);
+        Task<AuditHubNonconformitiesDto> GetAuditHubNonconformities(int scheduleId);
+        Task<AuditHubOFIsDto> GetAuditHubOFIs(int scheduleId);
+        Task<AuditHubMaturityDto> GetAuditHubMaturity(int scheduleId);
+        Task<AuditHubSummaryDto> GetAuditHubSummary(int scheduleId);
+        Task<AuditHubStatsDto> GetAuditHubStats(int scheduleId);
+        Task<AuditHubRiskDto> GetAuditHubRisk(int scheduleId);
+        Task<AuditHubRecommendationsDto> GetAuditHubRecommendations(int scheduleId);
+        Task<AuditHubTimelineDto> GetAuditHubTimeline(int scheduleId);
+        Task<AuditHubCompareDto> GetAuditHubCompare(int scheduleId);
     }
 }

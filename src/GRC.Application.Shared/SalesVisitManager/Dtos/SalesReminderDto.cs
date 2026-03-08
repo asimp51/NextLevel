@@ -3,6 +3,16 @@ using Abp.Application.Services.Dto;
 
 namespace GRC.SalesVisitManager.Dtos
 {
+    public class SalesReminderSummaryDto
+    {
+        public int Id { get; set; }
+        public int ReminderType { get; set; }
+        public DateTime ReminderDate { get; set; }
+        public string Message { get; set; }
+        public int Priority { get; set; }
+        public int Status { get; set; }
+    }
+
     public class SalesReminderDto : EntityDto
     {
         public int ReminderType { get; set; }

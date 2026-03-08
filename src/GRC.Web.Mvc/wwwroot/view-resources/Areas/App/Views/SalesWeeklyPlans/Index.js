@@ -23,7 +23,7 @@
         var _hasPendingChanges = false;
 
         // ── SalesVisit Modal (for logging visits from calendar) ──
-        var _createOrEditVisitModal = new app.ModalManager({
+        var _createOrEditVisitModal = new app.XLModalManager({
             viewUrl: abp.appPath + 'App/SalesVisits/CreateOrEditModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/SalesVisits/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditSalesVisitModal'
@@ -909,7 +909,7 @@
         // ── Helper: build filter context from current UI state ──
         function buildFilterContext() {
             var mode = $('input[name="planByRadio"]:checked').val();
-            var ctx = { filterType: mode, salesTeamId: null, isTeam: false, areaIds: [], sectorIds: [], areaNames: [], sectorNames: [], userName: '', teamName: '' };
+            var ctx = { filterType: mode, salesTeamId: null, isTeam: false, userId: null, areaIds: [], sectorIds: [], areaNames: [], sectorNames: [], userName: '', teamName: '', teamMembers: [] };
 
             var selAreas = $('#filterSalesAreas').val();
             if (selAreas && selAreas.length > 0) {
@@ -924,23 +924,46 @@
 
             if (mode === 'person') {
                 ctx.salesTeamId = $('#filterSalesPerson').val() ? parseInt($('#filterSalesPerson').val()) : null;
+                ctx.userId = ctx.salesTeamId; // In person mode, salesTeamId holds the userId
                 ctx.userName = $('#filterSalesPerson option:selected').text().trim();
             } else if (mode === 'team') {
                 ctx.salesTeamId = $('#filterSalesTeam').val() ? parseInt($('#filterSalesTeam').val()) : null;
                 ctx.isTeam = true;
                 ctx.teamName = $('#filterSalesTeam option:selected').text().trim();
+                // Collect team members from the displayed cards
+                ctx.teamMembers = collectTeamMembersFromDisplay();
             } else {
                 var subPick = $('input[name="subUserTeamRadio"]:checked').val();
                 if (subPick === 'team') {
                     ctx.salesTeamId = $('#subFilterTeam').val() ? parseInt($('#subFilterTeam').val()) : null;
                     ctx.isTeam = true;
                     ctx.teamName = $('#subFilterTeam option:selected').text().trim();
+                    ctx.teamMembers = collectTeamMembersFromDisplay();
                 } else {
                     ctx.salesTeamId = $('#subFilterUser').val() ? parseInt($('#subFilterUser').val()) : null;
+                    ctx.userId = ctx.salesTeamId;
                     ctx.userName = $('#subFilterUser option:selected').text().trim();
                 }
             }
             return ctx;
+        }
+
+        function collectTeamMembersFromDisplay() {
+            var members = [];
+            $('#teamMembersDisplay .d-flex').each(function () {
+                var $card = $(this);
+                var imgSrc = $card.find('img').attr('src') || '';
+                var userIdMatch = imgSrc.match(/userId=(\d+)/);
+                var userId = userIdMatch ? parseInt(userIdMatch[1]) : null;
+                var name = $card.find('[style*="font-weight"]').first().text().trim();
+                // Remove "Team" badge text if present
+                var badgeText = $card.find('.badge1').text().trim();
+                if (badgeText) name = name.replace(badgeText, '').trim();
+                if (userId && name) {
+                    members.push({ userId: userId, fullName: name });
+                }
+            });
+            return members;
         }
 
         // ══════════════════════════════════════════

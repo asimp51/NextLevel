@@ -38,4 +38,11 @@ namespace GRC.SalesVisitManager.Dtos
         public int? SalesCompanyTypeId { get; set; }
 
     }
+
+    public class CompanyNameSuggestionDto
+    {
+        public int Id { get; set; }
+        public string Name { get; set; }
+        public string AreaName { get; set; }
+    }
 }

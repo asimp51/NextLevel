@@ -147,9 +147,10 @@ namespace GRC.Web.Areas.App.Controllers
             return View();
         }
 
-        public ActionResult DailyPerformanceModal(string date)
+        public ActionResult DailyPerformanceModal(string date, int? planId)
         {
             ViewBag.SelectedDate = date;
+            ViewBag.PlanId = planId;
             return PartialView("_DailyPerformanceModal");
         }
 

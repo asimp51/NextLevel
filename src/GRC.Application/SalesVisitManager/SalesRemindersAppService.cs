@@ -249,6 +249,25 @@ namespace GRC.SalesVisitManager
         {
             await _salesReminderRepository.DeleteAsync(input.Id);
         }
+
+        public async Task<List<SalesReminderSummaryDto>> GetRemindersByVisitId(int salesVisitId)
+        {
+            var reminders = await _salesReminderRepository.GetAll()
+                .Where(r => r.SalesVisitId == salesVisitId)
+                .OrderByDescending(r => r.ReminderDate)
+                .Select(r => new SalesReminderSummaryDto
+                {
+                    Id = r.Id,
+                    ReminderType = r.ReminderType,
+                    ReminderDate = r.ReminderDate,
+                    Message = r.Message,
+                    Priority = r.Priority,
+                    Status = r.Status
+                })
+                .ToListAsync();
+            return reminders;
+        }
+
         public async Task<List<SalesReminderSalesVisitLookupTableDto>> GetAllSalesVisitForTableDropdown()
         {
             return await _lookup_salesVisitRepository.GetAll()

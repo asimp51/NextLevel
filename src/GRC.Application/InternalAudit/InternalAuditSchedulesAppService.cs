@@ -3028,6 +3028,747 @@ namespace GRC.InternalAudit
 
         #endregion
 
+        #region Audit Intelligent Hub
+
+        /// <summary>
+        /// Get filter dropdown data for the hub sidebar
+        /// </summary>
+        public async Task<AuditHubFilterDataDto> GetAuditHubFilterData()
+        {
+            var schedules = await _internalAuditScheduleRepository.GetAll()
+                .Select(s => new { s.Date })
+                .ToListAsync();
+
+            var years = schedules
+                .Select(s => s.Date.Year)
+                .Distinct()
+                .OrderByDescending(y => y)
+                .Select(y => new AuditHubDropdownItem { Value = y.ToString(), Text = y.ToString() })
+                .ToList();
+
+            var quarters = new List<AuditHubDropdownItem>
+            {
+                new AuditHubDropdownItem { Value = "1", Text = "Q1 (Jan-Mar)" },
+                new AuditHubDropdownItem { Value = "2", Text = "Q2 (Apr-Jun)" },
+                new AuditHubDropdownItem { Value = "3", Text = "Q3 (Jul-Sep)" },
+                new AuditHubDropdownItem { Value = "4", Text = "Q4 (Oct-Dec)" }
+            };
+
+            var departments = await _organizationUnitRepository.GetAll()
+                .Select(d => new AuditHubDepartmentItem { Id = d.Id, DisplayName = d.DisplayName })
+                .OrderBy(d => d.DisplayName)
+                .ToListAsync();
+
+            var auditTypes = await _ltAuditTypeRepository.GetAll()
+                .Select(t => new AuditHubDropdownItem { Value = t.Id.ToString(), Text = t.DefaultAuditTypeName })
+                .OrderBy(t => t.Text)
+                .ToListAsync();
+
+            return new AuditHubFilterDataDto
+            {
+                Years = years,
+                Quarters = quarters,
+                Departments = departments,
+                AuditTypes = auditTypes
+            };
+        }
+
+        /// <summary>
+        /// Get filtered list of audits for the sidebar
+        /// </summary>
+        public async Task<List<AuditHubListItemDto>> GetAuditHubList(GetAuditHubListInput input)
+        {
+            var query = _internalAuditScheduleRepository.GetAll()
+                .Where(s => s.IsArchive == false);
+
+            if (input.Year.HasValue)
+                query = query.Where(s => s.Date.Year == input.Year.Value);
+
+            if (input.Quarter.HasValue)
+            {
+                int startMonth = (input.Quarter.Value - 1) * 3 + 1;
+                int endMonth = startMonth + 2;
+                query = query.Where(s => s.Date.Month >= startMonth && s.Date.Month <= endMonth);
+            }
+
+            if (input.AuditTypeId.HasValue)
+                query = query.Where(s => s.AuditTypeId == input.AuditTypeId.Value);
+
+            if (input.DepartmentId.HasValue)
+            {
+                var scheduleIds = await _internalAuditScheduleDepartmentsRepository.GetAll()
+                    .Where(d => d.OrganizationUnitId == input.DepartmentId.Value)
+                    .Select(d => d.InternalAuditScheduleId)
+                    .ToListAsync();
+                query = query.Where(s => scheduleIds.Contains(s.Id));
+            }
+
+            if (!string.IsNullOrWhiteSpace(input.SearchText))
+            {
+                var search = input.SearchText.Trim().ToLower();
+                query = query.Where(s =>
+                    (s.AuditPurpose != null && s.AuditPurpose.ToLower().Contains(search)) ||
+                    (s.AuditLocation != null && s.AuditLocation.ToLower().Contains(search)) ||
+                    (s.AuditSummary != null && s.AuditSummary.ToLower().Contains(search))
+                );
+            }
+
+            var scheduleList = await query.OrderByDescending(s => s.Date)
+                .Take(50)
+                .ToListAsync();
+
+            var result = new List<AuditHubListItemDto>();
+
+            foreach (var schedule in scheduleList)
+            {
+                var plan = await _internalAuditPlanRepository.GetAll()
+                    .Where(p => p.InternalAuditScheduleId == schedule.Id)
+                    .Select(p => new { p.Id, p.Progress })
+                    .FirstOrDefaultAsync();
+
+                var auditType = await _ltAuditTypeRepository.GetAll()
+                    .Where(t => t.Id == schedule.AuditTypeId)
+                    .Select(t => t.DefaultAuditTypeName)
+                    .FirstOrDefaultAsync();
+
+                var deptIds = await _internalAuditScheduleDepartmentsRepository.GetAll()
+                    .Where(d => d.InternalAuditScheduleId == schedule.Id)
+                    .Select(d => d.OrganizationUnitId)
+                    .ToListAsync();
+                var deptNames = await _organizationUnitRepository.GetAll()
+                    .Where(o => deptIds.Contains(o.Id))
+                    .Select(o => o.DisplayName)
+                    .ToListAsync();
+
+                string leadAuditor = "";
+                if (plan != null)
+                {
+                    var auditorId = await _internalAuditPlanAuditorRepository.GetAll()
+                        .Where(a => a.InternalAuditPlanId == plan.Id)
+                        .Select(a => a.AuditorId)
+                        .FirstOrDefaultAsync();
+                    if (auditorId > 0)
+                        leadAuditor = await _userRepository.GetAll().Where(u => u.Id == auditorId).Select(u => u.FullName).FirstOrDefaultAsync() ?? "";
+                }
+
+                var statusName = schedule.StatusName;
+                if (string.IsNullOrEmpty(statusName))
+                {
+                    if (schedule.IsCancel == true) statusName = "Cancelled";
+                    else if (schedule.IsFinish == true) statusName = "Completed";
+                    else if (schedule.Status.HasValue && schedule.Status.Value > 5) statusName = "Completed";
+                    else statusName = "Active";
+                }
+
+                var iconClass = GetHubAuditIconClass(schedule.AuditTypeId);
+
+                result.Add(new AuditHubListItemDto
+                {
+                    ScheduleId = schedule.Id,
+                    PlanId = plan?.Id,
+                    AuditName = schedule.AuditPurpose ?? "Audit #" + schedule.Id,
+                    AuditCode = "AUD-" + schedule.Id.ToString("D4"),
+                    AuditTypeName = auditType ?? "General",
+                    AuditTypeId = schedule.AuditTypeId,
+                    DepartmentNames = string.Join(", ", deptNames),
+                    StatusName = statusName,
+                    Status = schedule.Status,
+                    Date = schedule.Date,
+                    LeadAuditor = leadAuditor,
+                    IconClass = iconClass,
+                    Progress = plan?.Progress
+                });
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Get selection details for a specific audit
+        /// </summary>
+        public async Task<AuditHubSelectionDto> GetAuditHubSelection(int scheduleId)
+        {
+            var schedule = await _internalAuditScheduleRepository.GetAsync(scheduleId);
+            var plan = await _internalAuditPlanRepository.GetAll()
+                .Where(p => p.InternalAuditScheduleId == scheduleId)
+                .FirstOrDefaultAsync();
+
+            var auditType = await _ltAuditTypeRepository.GetAll()
+                .Where(t => t.Id == schedule.AuditTypeId)
+                .Select(t => t.DefaultAuditTypeName)
+                .FirstOrDefaultAsync();
+
+            var deptIds = await _internalAuditScheduleDepartmentsRepository.GetAll()
+                .Where(d => d.InternalAuditScheduleId == scheduleId)
+                .Select(d => d.OrganizationUnitId)
+                .ToListAsync();
+            var deptNames = await _organizationUnitRepository.GetAll()
+                .Where(o => deptIds.Contains(o.Id))
+                .Select(o => o.DisplayName)
+                .ToListAsync();
+
+            var criteriaIds = await _internalAuditScheduleAuditCriteriasRepository.GetAll()
+                .Where(c => c.InternalAuditScheduleId == scheduleId)
+                .Select(c => c.LTAuditCriteriaId)
+                .ToListAsync();
+            var criteriaNames = await _ltAuditCriteriaRepository.GetAll()
+                .Where(c => criteriaIds.Contains(c.Id))
+                .Select(c => c.AuditCriteriaName)
+                .ToListAsync();
+
+            string leadAuditor = "";
+            if (plan != null)
+            {
+                var auditorId = await _internalAuditPlanAuditorRepository.GetAll()
+                    .Where(a => a.InternalAuditPlanId == plan.Id)
+                    .Select(a => a.AuditorId)
+                    .FirstOrDefaultAsync();
+                if (auditorId > 0)
+                    leadAuditor = await _userRepository.GetAll().Where(u => u.Id == auditorId).Select(u => u.FullName).FirstOrDefaultAsync() ?? "";
+            }
+
+            var statusName = schedule.StatusName;
+            if (string.IsNullOrEmpty(statusName))
+            {
+                if (schedule.IsCancel == true) statusName = "Cancelled";
+                else if (schedule.IsFinish == true) statusName = "Completed";
+                else if (schedule.Status.HasValue && schedule.Status.Value > 5) statusName = "Completed";
+                else statusName = "Active";
+            }
+
+            return new AuditHubSelectionDto
+            {
+                ScheduleId = scheduleId,
+                PlanId = plan?.Id,
+                AuditName = schedule.AuditPurpose ?? "Audit #" + scheduleId,
+                AuditCode = "AUD-" + scheduleId.ToString("D4"),
+                AuditTypeName = auditType ?? "General",
+                DepartmentNames = string.Join(", ", deptNames),
+                StatusName = statusName,
+                Status = schedule.Status,
+                Date = schedule.Date,
+                TentativeDate = schedule.TentativeDate,
+                LeadAuditor = leadAuditor,
+                AuditPurpose = schedule.AuditPurpose,
+                AuditLocation = schedule.AuditLocation,
+                ManDays = plan?.ManDays,
+                StartDate = plan?.StartDate,
+                EndDate = plan?.EndDate,
+                Progress = plan?.Progress,
+                CriteriaNames = string.Join(", ", criteriaNames)
+            };
+        }
+
+        /// <summary>
+        /// Get audit team members
+        /// </summary>
+        public async Task<AuditHubTeamDto> GetAuditHubTeam(int scheduleId)
+        {
+            var schedule = await _internalAuditScheduleRepository.GetAsync(scheduleId);
+            var plan = await _internalAuditPlanRepository.GetAll()
+                .Where(p => p.InternalAuditScheduleId == scheduleId)
+                .FirstOrDefaultAsync();
+
+            var teamMembers = new List<AuditHubTeamMemberDto>();
+            string leadAuditor = "";
+
+            if (plan != null)
+            {
+                var auditorIds = await _internalAuditPlanAuditorRepository.GetAll()
+                    .Where(a => a.InternalAuditPlanId == plan.Id)
+                    .Select(a => a.AuditorId)
+                    .ToListAsync();
+
+                bool isFirst = true;
+                foreach (var auditorId in auditorIds)
+                {
+                    var user = await _userRepository.GetAll()
+                        .Where(u => u.Id == auditorId)
+                        .Select(u => new { u.Id, u.FullName, u.EmailAddress })
+                        .FirstOrDefaultAsync();
+                    if (user != null)
+                    {
+                        var dept = await GetHubUserDepartmentName(user.Id);
+                        var role = isFirst ? "Lead Auditor" : "Auditor";
+                        if (isFirst) leadAuditor = user.FullName;
+
+                        teamMembers.Add(new AuditHubTeamMemberDto
+                        {
+                            UserId = user.Id,
+                            Name = user.FullName,
+                            Role = role,
+                            Department = dept,
+                            Email = user.EmailAddress
+                        });
+                        isFirst = false;
+                    }
+                }
+
+                var teamIds = await _internalAuditPlanAuditTeamRepository.GetAll()
+                    .Where(t => t.InternalAuditPlanId == plan.Id)
+                    .Select(t => t.AuditTeamId)
+                    .ToListAsync();
+
+                foreach (var teamId in teamIds)
+                {
+                    var user = await _userRepository.GetAll()
+                        .Where(u => u.Id == teamId)
+                        .Select(u => new { u.Id, u.FullName, u.EmailAddress })
+                        .FirstOrDefaultAsync();
+                    if (user != null && !teamMembers.Any(m => m.UserId == user.Id))
+                    {
+                        var dept = await GetHubUserDepartmentName(user.Id);
+                        teamMembers.Add(new AuditHubTeamMemberDto
+                        {
+                            UserId = user.Id,
+                            Name = user.FullName,
+                            Role = "Audit Team Member",
+                            Department = dept,
+                            Email = user.EmailAddress
+                        });
+                    }
+                }
+            }
+
+            return new AuditHubTeamDto
+            {
+                AuditName = schedule.AuditPurpose ?? "Audit #" + scheduleId,
+                LeadAuditor = leadAuditor,
+                AuditDate = schedule.Date.ToString("MMM dd, yyyy"),
+                TeamMembers = teamMembers,
+                TotalMembers = teamMembers.Count,
+                AuditorCount = teamMembers.Count(m => m.Role.Contains("Auditor")),
+                TeamCount = teamMembers.Count(m => m.Role == "Audit Team Member")
+            };
+        }
+
+        /// <summary>
+        /// Get nonconformities for a specific audit
+        /// </summary>
+        public async Task<AuditHubNonconformitiesDto> GetAuditHubNonconformities(int scheduleId)
+        {
+            var schedule = await _internalAuditScheduleRepository.GetAsync(scheduleId);
+            var plan = await _internalAuditPlanRepository.GetAll()
+                .Where(p => p.InternalAuditScheduleId == scheduleId)
+                .FirstOrDefaultAsync();
+
+            var findings = new List<AuditHubFindingItemDto>();
+
+            if (plan != null)
+            {
+                var findingEntities = await _auditFindingRepository.GetAll()
+                    .Where(f => f.InternalAuditPlanId == plan.Id)
+                    .ToListAsync();
+
+                foreach (var f in findingEntities)
+                {
+                    var standardName = "";
+                    if (f.Standard.HasValue)
+                        standardName = await _ltAuditCriteriaRepository.GetAll().Where(c => c.Id == f.Standard.Value).Select(c => c.AuditCriteriaName).FirstOrDefaultAsync() ?? "";
+
+                    var deptName = "";
+                    if (f.OrganizationUnitId.HasValue)
+                        deptName = await _organizationUnitRepository.GetAll().Where(o => o.Id == f.OrganizationUnitId.Value).Select(o => o.DisplayName).FirstOrDefaultAsync() ?? "";
+
+                    var processName = "";
+                    if (f.OrganizationProcessId.HasValue)
+                        processName = await _organizationProcessRepository.GetAll().Where(p => p.Id == f.OrganizationProcessId.Value).Select(p => p.OrganizationProcessName).FirstOrDefaultAsync() ?? "";
+
+                    findings.Add(new AuditHubFindingItemDto
+                    {
+                        Id = f.Id,
+                        FindingCode = "NC-" + f.Id.ToString("D3"),
+                        Classification = f.Classification == 1 ? "Major" : f.Classification == 2 ? "Minor" : "Observation",
+                        ClassificationId = f.Classification,
+                        NCStatement = f.NCStatement,
+                        Finding = f.Finding,
+                        Requirement = f.Requirement,
+                        StatusName = f.StatusName ?? GetHubFindingStatusName(f.Status),
+                        Status = f.Status,
+                        Standard = standardName,
+                        Department = deptName,
+                        Process = processName,
+                        Evidence = f.Evidence,
+                        CreationTime = f.CreationTime
+                    });
+                }
+            }
+
+            return new AuditHubNonconformitiesDto
+            {
+                AuditName = schedule.AuditPurpose ?? "Audit #" + scheduleId,
+                TotalFindings = findings.Count,
+                MajorCount = findings.Count(f => f.ClassificationId == 1),
+                MinorCount = findings.Count(f => f.ClassificationId == 2),
+                OpenCount = findings.Count(f => f.Status == 1 || f.Status == null),
+                InProgressCount = findings.Count(f => f.Status == 2),
+                ClosedCount = findings.Count(f => f.Status == 3),
+                Findings = findings
+            };
+        }
+
+        /// <summary>
+        /// Get OFIs (findings with classification = 3 or observation)
+        /// </summary>
+        public async Task<AuditHubOFIsDto> GetAuditHubOFIs(int scheduleId)
+        {
+            var schedule = await _internalAuditScheduleRepository.GetAsync(scheduleId);
+            var plan = await _internalAuditPlanRepository.GetAll()
+                .Where(p => p.InternalAuditScheduleId == scheduleId)
+                .FirstOrDefaultAsync();
+
+            var ofis = new List<AuditHubOFIItemDto>();
+            if (plan != null)
+            {
+                var ofiFindings = await _auditFindingRepository.GetAll()
+                    .Where(f => f.InternalAuditPlanId == plan.Id && (f.Classification == 3 || f.Classification == null))
+                    .ToListAsync();
+
+                foreach (var f in ofiFindings)
+                {
+                    var deptName = f.OrganizationUnitId.HasValue
+                        ? await _organizationUnitRepository.GetAll().Where(o => o.Id == f.OrganizationUnitId.Value).Select(o => o.DisplayName).FirstOrDefaultAsync() ?? ""
+                        : "";
+                    var processName = f.OrganizationProcessId.HasValue
+                        ? await _organizationProcessRepository.GetAll().Where(p => p.Id == f.OrganizationProcessId.Value).Select(p => p.OrganizationProcessName).FirstOrDefaultAsync() ?? ""
+                        : "";
+
+                    ofis.Add(new AuditHubOFIItemDto
+                    {
+                        Id = f.Id,
+                        Description = f.Finding ?? f.NCStatement ?? "OFI #" + f.Id,
+                        Department = deptName,
+                        Process = processName,
+                        StatusName = f.StatusName ?? GetHubFindingStatusName(f.Status),
+                        Status = f.Status,
+                        CreationTime = f.CreationTime
+                    });
+                }
+            }
+
+            return new AuditHubOFIsDto
+            {
+                AuditName = schedule.AuditPurpose ?? "Audit #" + scheduleId,
+                TotalOFIs = ofis.Count,
+                OFIs = ofis
+            };
+        }
+
+        /// <summary>
+        /// Get maturity matrix from checklist compliance
+        /// </summary>
+        public async Task<AuditHubMaturityDto> GetAuditHubMaturity(int scheduleId)
+        {
+            var schedule = await _internalAuditScheduleRepository.GetAsync(scheduleId);
+            var plan = await _internalAuditPlanRepository.GetAll()
+                .Where(p => p.InternalAuditScheduleId == scheduleId).FirstOrDefaultAsync();
+
+            var areas = new List<MaturityAreaDto>();
+            int totalQuestions = 0, answeredQuestions = 0;
+
+            if (plan != null)
+            {
+                var checklist = await _internalAuditPlanChecklistRepository.GetAll()
+                    .Where(c => c.InternalAuditPlanId == plan.Id).FirstOrDefaultAsync();
+
+                if (checklist != null && !string.IsNullOrEmpty(checklist.JsonData))
+                {
+                    try
+                    {
+                        var jsonData = JsonConvert.DeserializeObject<dynamic>(checklist.JsonData);
+                        if (jsonData?.clauses != null)
+                        {
+                            foreach (var clause in jsonData.clauses)
+                            {
+                                string clauseTitle = clause.title?.ToString() ?? "Section";
+                                int compliant = 0, nonCompliant = 0, notApplicable = 0, notAudited = 0;
+
+                                if (clause.subClauses != null)
+                                {
+                                    foreach (var subClause in clause.subClauses)
+                                    {
+                                        if (subClause.questions != null)
+                                        {
+                                            foreach (var q in subClause.questions)
+                                            {
+                                                totalQuestions++;
+                                                int? findingId = q.findingId != null ? (int?)Convert.ToInt32(q.findingId.ToString()) : null;
+                                                if (findingId == 1) { compliant++; answeredQuestions++; }
+                                                else if (findingId == 2) { nonCompliant++; answeredQuestions++; }
+                                                else if (findingId == 4) { notApplicable++; answeredQuestions++; }
+                                                else if (findingId == 3) { notAudited++; answeredQuestions++; }
+                                                else { notAudited++; }
+                                            }
+                                        }
+                                    }
+                                }
+
+                                int applicableTotal = compliant + nonCompliant;
+                                double compPercent = applicableTotal > 0 ? Math.Round((double)compliant / applicableTotal * 100, 1) : 0;
+                                int maturityLevel = compPercent >= 90 ? 5 : compPercent >= 75 ? 4 : compPercent >= 50 ? 3 : compPercent >= 25 ? 2 : 1;
+
+                                areas.Add(new MaturityAreaDto
+                                {
+                                    AreaName = clauseTitle,
+                                    TotalQuestions = compliant + nonCompliant + notApplicable + notAudited,
+                                    CompliantCount = compliant,
+                                    NonCompliantCount = nonCompliant,
+                                    NotApplicableCount = notApplicable,
+                                    NotAuditedCount = notAudited,
+                                    CompliancePercent = compPercent,
+                                    MaturityLevel = maturityLevel
+                                });
+                            }
+                        }
+                    }
+                    catch { /* JSON parsing failed */ }
+                }
+            }
+
+            int overallApplicable = areas.Sum(a => a.CompliantCount + a.NonCompliantCount);
+            double overallScore = overallApplicable > 0 ? Math.Round((double)areas.Sum(a => a.CompliantCount) / overallApplicable * 5, 1) : 0;
+
+            return new AuditHubMaturityDto
+            {
+                AuditName = schedule.AuditPurpose ?? "Audit #" + scheduleId,
+                OverallScore = overallScore,
+                TotalQuestions = totalQuestions,
+                AnsweredQuestions = answeredQuestions,
+                Areas = areas
+            };
+        }
+
+        /// <summary>
+        /// Get comprehensive audit summary
+        /// </summary>
+        public async Task<AuditHubSummaryDto> GetAuditHubSummary(int scheduleId)
+        {
+            var schedule = await _internalAuditScheduleRepository.GetAsync(scheduleId);
+            var plan = await _internalAuditPlanRepository.GetAll().Where(p => p.InternalAuditScheduleId == scheduleId).FirstOrDefaultAsync();
+            var auditType = await _ltAuditTypeRepository.GetAll().Where(t => t.Id == schedule.AuditTypeId).Select(t => t.DefaultAuditTypeName).FirstOrDefaultAsync();
+
+            var deptIds = await _internalAuditScheduleDepartmentsRepository.GetAll().Where(d => d.InternalAuditScheduleId == scheduleId).Select(d => d.OrganizationUnitId).ToListAsync();
+            var deptNames = await _organizationUnitRepository.GetAll().Where(o => deptIds.Contains(o.Id)).Select(o => o.DisplayName).ToListAsync();
+            var criteriaIds = await _internalAuditScheduleAuditCriteriasRepository.GetAll().Where(c => c.InternalAuditScheduleId == scheduleId).Select(c => c.LTAuditCriteriaId).ToListAsync();
+            var criteriaNames = await _ltAuditCriteriaRepository.GetAll().Where(c => criteriaIds.Contains(c.Id)).Select(c => c.AuditCriteriaName).ToListAsync();
+
+            string leadAuditor = "";
+            if (plan != null)
+            {
+                var auditorId = await _internalAuditPlanAuditorRepository.GetAll().Where(a => a.InternalAuditPlanId == plan.Id).Select(a => a.AuditorId).FirstOrDefaultAsync();
+                if (auditorId > 0) leadAuditor = await _userRepository.GetAll().Where(u => u.Id == auditorId).Select(u => u.FullName).FirstOrDefaultAsync() ?? "";
+            }
+
+            int totalFindings = 0, majorFindings = 0, minorFindings = 0, openFindings = 0, closedFindings = 0;
+            if (plan != null)
+            {
+                var findings = await _auditFindingRepository.GetAll().Where(f => f.InternalAuditPlanId == plan.Id).ToListAsync();
+                totalFindings = findings.Count;
+                majorFindings = findings.Count(f => f.Classification == 1);
+                minorFindings = findings.Count(f => f.Classification == 2);
+                openFindings = findings.Count(f => f.Status == 1 || f.Status == null);
+                closedFindings = findings.Count(f => f.Status == 3);
+            }
+
+            var maturity = await GetAuditHubMaturity(scheduleId);
+            var statusName = schedule.StatusName;
+            if (string.IsNullOrEmpty(statusName))
+            {
+                if (schedule.IsCancel == true) statusName = "Cancelled";
+                else if (schedule.IsFinish == true) statusName = "Completed";
+                else if (schedule.Status.HasValue && schedule.Status.Value > 5) statusName = "Completed";
+                else statusName = "Active";
+            }
+
+            return new AuditHubSummaryDto
+            {
+                AuditName = schedule.AuditPurpose ?? "Audit #" + scheduleId,
+                AuditPurpose = schedule.AuditPurpose, AuditObjective = schedule.Objective, AuditSummary = schedule.AuditSummary, Observation = schedule.Observation,
+                AuditType = auditType ?? "General", LeadAuditor = leadAuditor,
+                DepartmentNames = string.Join(", ", deptNames), CriteriaNames = string.Join(", ", criteriaNames),
+                Date = schedule.Date, StartDate = plan?.StartDate, EndDate = plan?.EndDate, ManDays = plan?.ManDays, StatusName = statusName, Progress = plan?.Progress,
+                TotalFindings = totalFindings, MajorFindings = majorFindings, MinorFindings = minorFindings, OpenFindings = openFindings, ClosedFindings = closedFindings,
+                TotalQuestions = maturity.TotalQuestions,
+                CompliantCount = maturity.Areas.Sum(a => a.CompliantCount), NonCompliantCount = maturity.Areas.Sum(a => a.NonCompliantCount),
+                NotApplicableCount = maturity.Areas.Sum(a => a.NotApplicableCount), NotAuditedCount = maturity.Areas.Sum(a => a.NotAuditedCount),
+                CompliancePercent = maturity.TotalQuestions > 0 ? Math.Round((double)maturity.Areas.Sum(a => a.CompliantCount) / Math.Max(1, maturity.Areas.Sum(a => a.CompliantCount + a.NonCompliantCount)) * 100, 1) : 0
+            };
+        }
+
+        /// <summary>
+        /// Get statistical analysis
+        /// </summary>
+        public async Task<AuditHubStatsDto> GetAuditHubStats(int scheduleId)
+        {
+            var schedule = await _internalAuditScheduleRepository.GetAsync(scheduleId);
+            var plan = await _internalAuditPlanRepository.GetAll().Where(p => p.InternalAuditScheduleId == scheduleId).FirstOrDefaultAsync();
+
+            int totalFindings = 0, majorF = 0, minorF = 0, openF = 0, closedF = 0, inProgressF = 0, teamSize = 0;
+            if (plan != null)
+            {
+                var findings = await _auditFindingRepository.GetAll().Where(f => f.InternalAuditPlanId == plan.Id).ToListAsync();
+                totalFindings = findings.Count; majorF = findings.Count(f => f.Classification == 1); minorF = findings.Count(f => f.Classification == 2);
+                openF = findings.Count(f => f.Status == 1 || f.Status == null); closedF = findings.Count(f => f.Status == 3); inProgressF = findings.Count(f => f.Status == 2);
+                teamSize = await _internalAuditPlanAuditorRepository.GetAll().Where(a => a.InternalAuditPlanId == plan.Id).CountAsync()
+                         + await _internalAuditPlanAuditTeamRepository.GetAll().Where(t => t.InternalAuditPlanId == plan.Id).CountAsync();
+            }
+
+            var maturity = await GetAuditHubMaturity(scheduleId);
+
+            return new AuditHubStatsDto
+            {
+                AuditName = schedule.AuditPurpose ?? "Audit #" + scheduleId,
+                TotalFindings = totalFindings, MajorFindings = majorF, MinorFindings = minorF,
+                OpenFindings = openF, ClosedFindings = closedF, InProgressFindings = inProgressF,
+                TotalQuestions = maturity.TotalQuestions, AnsweredQuestions = maturity.AnsweredQuestions,
+                CompliantCount = maturity.Areas.Sum(a => a.CompliantCount), NonCompliantCount = maturity.Areas.Sum(a => a.NonCompliantCount),
+                NotApplicableCount = maturity.Areas.Sum(a => a.NotApplicableCount), NotAuditedCount = maturity.Areas.Sum(a => a.NotAuditedCount),
+                CompliancePercent = maturity.OverallScore > 0 ? Math.Round(maturity.OverallScore / 5 * 100, 1) : 0,
+                TotalActivities = plan?.TotalActivities ?? 0, ManDays = plan?.ManDays, TeamSize = teamSize, Progress = plan?.Progress
+            };
+        }
+
+        /// <summary>
+        /// Get risk assessment based on findings distribution
+        /// </summary>
+        public async Task<AuditHubRiskDto> GetAuditHubRisk(int scheduleId)
+        {
+            var ncs = await GetAuditHubNonconformities(scheduleId);
+            var riskAreas = ncs.Findings
+                .GroupBy(f => string.IsNullOrEmpty(f.Department) ? "General" : f.Department)
+                .Select(g => new AuditRiskAreaDto
+                {
+                    AreaName = g.Key, MajorCount = g.Count(f => f.ClassificationId == 1), MinorCount = g.Count(f => f.ClassificationId == 2),
+                    RiskLevel = g.Any(f => f.ClassificationId == 1) ? "High" : g.Any(f => f.ClassificationId == 2) ? "Medium" : "Low"
+                }).OrderByDescending(r => r.MajorCount).ThenByDescending(r => r.MinorCount).ToList();
+
+            string overallRisk = ncs.MajorCount > 2 ? "High" : ncs.MajorCount > 0 ? "Medium-High" : ncs.MinorCount > 3 ? "Medium" : "Low";
+
+            return new AuditHubRiskDto { AuditName = ncs.AuditName, TotalFindings = ncs.TotalFindings, MajorFindings = ncs.MajorCount, MinorFindings = ncs.MinorCount, OverallRiskLevel = overallRisk, RiskAreas = riskAreas };
+        }
+
+        /// <summary>
+        /// Get recommendations from open findings
+        /// </summary>
+        public async Task<AuditHubRecommendationsDto> GetAuditHubRecommendations(int scheduleId)
+        {
+            var schedule = await _internalAuditScheduleRepository.GetAsync(scheduleId);
+            var ncs = await GetAuditHubNonconformities(scheduleId);
+            return new AuditHubRecommendationsDto
+            {
+                AuditName = ncs.AuditName, AuditSummary = schedule.AuditSummary, Observation = schedule.Observation,
+                TotalFindings = ncs.TotalFindings, OpenFindings = ncs.OpenCount,
+                OpenFindingsList = ncs.Findings.Where(f => f.Status == 1 || f.Status == null).ToList()
+            };
+        }
+
+        /// <summary>
+        /// Get timeline with activities and milestones
+        /// </summary>
+        public async Task<AuditHubTimelineDto> GetAuditHubTimeline(int scheduleId)
+        {
+            var schedule = await _internalAuditScheduleRepository.GetAsync(scheduleId);
+            var plan = await _internalAuditPlanRepository.GetAll().Where(p => p.InternalAuditScheduleId == scheduleId).FirstOrDefaultAsync();
+            var items = new List<AuditTimelineItemDto>();
+
+            items.Add(new AuditTimelineItemDto { Date = schedule.CreationTime, Title = L("AuditScheduled"), Description = schedule.AuditPurpose ?? "", Type = "schedule", IconClass = "fas fa-calendar-plus", StatusClass = "info" });
+            items.Add(new AuditTimelineItemDto { Date = schedule.Date, Title = L("AuditDate"), Description = L("ScheduledAuditDate"), Type = "schedule", IconClass = "fas fa-calendar-check", StatusClass = "primary" });
+
+            if (plan != null)
+            {
+                items.Add(new AuditTimelineItemDto { Date = plan.StartDate, Title = L("AuditPlanStarted"), Description = $"{plan.ManDays} " + L("ManDays"), Type = "plan", IconClass = "fas fa-play-circle", StatusClass = "success" });
+                items.Add(new AuditTimelineItemDto { Date = plan.EndDate, Title = L("AuditPlanEndDate"), Description = L("TargetCompletionDate"), Type = "plan", IconClass = "fas fa-flag-checkered", StatusClass = plan.Progress >= 100 ? "success" : "warning" });
+
+                var activities = await _internalAuditPlanRepository.GetAll()
+                    .Where(p => p.Id == plan.Id).SelectMany(p => p.InternalAuditActivities)
+                    .OrderBy(a => a.DayDate).ThenBy(a => a.StartTime).ToListAsync();
+
+                foreach (var activity in activities)
+                {
+                    items.Add(new AuditTimelineItemDto
+                    {
+                        Date = activity.DayDate, Title = activity.Description ?? L("AuditActivity"),
+                        Description = $"{activity.StartTime:hh\\:mm} - {activity.EndTime:hh\\:mm}" + (activity.IsFinished == true ? " (" + L("Completed") + ")" : ""),
+                        Type = "activity", IconClass = "fas fa-tasks", StatusClass = activity.IsFinished == true ? "success" : "secondary"
+                    });
+                }
+
+                var findings = await _auditFindingRepository.GetAll().Where(f => f.InternalAuditPlanId == plan.Id).OrderBy(f => f.CreationTime).ToListAsync();
+                foreach (var finding in findings)
+                {
+                    items.Add(new AuditTimelineItemDto
+                    {
+                        Date = finding.CreationTime,
+                        Title = (finding.Classification == 1 ? "Major" : finding.Classification == 2 ? "Minor" : "Observation") + " Finding",
+                        Description = finding.NCStatement ?? finding.Finding ?? "",
+                        Type = "finding", IconClass = finding.Classification == 1 ? "fas fa-exclamation-circle" : "fas fa-exclamation-triangle",
+                        StatusClass = finding.Classification == 1 ? "danger" : "warning"
+                    });
+                }
+            }
+
+            return new AuditHubTimelineDto { AuditName = schedule.AuditPurpose ?? "Audit #" + scheduleId, TimelineItems = items.OrderBy(i => i.Date).ToList() };
+        }
+
+        /// <summary>
+        /// Compare audits of the same type
+        /// </summary>
+        public async Task<AuditHubCompareDto> GetAuditHubCompare(int scheduleId)
+        {
+            var currentSchedule = await _internalAuditScheduleRepository.GetAsync(scheduleId);
+            var relatedSchedules = await _internalAuditScheduleRepository.GetAll()
+                .Where(s => s.AuditTypeId == currentSchedule.AuditTypeId && s.IsArchive == false)
+                .OrderByDescending(s => s.Date).Take(10).ToListAsync();
+
+            var audits = new List<AuditCompareItemDto>();
+            foreach (var s in relatedSchedules)
+            {
+                var plan = await _internalAuditPlanRepository.GetAll().Where(p => p.InternalAuditScheduleId == s.Id).FirstOrDefaultAsync();
+                var auditType = await _ltAuditTypeRepository.GetAll().Where(t => t.Id == s.AuditTypeId).Select(t => t.DefaultAuditTypeName).FirstOrDefaultAsync();
+                int totalF = 0, majorF = 0, minorF = 0, teamSize = 0;
+                if (plan != null)
+                {
+                    var findings = await _auditFindingRepository.GetAll().Where(f => f.InternalAuditPlanId == plan.Id).ToListAsync();
+                    totalF = findings.Count; majorF = findings.Count(f => f.Classification == 1); minorF = findings.Count(f => f.Classification == 2);
+                    teamSize = await _internalAuditPlanAuditorRepository.GetAll().Where(a => a.InternalAuditPlanId == plan.Id).CountAsync()
+                             + await _internalAuditPlanAuditTeamRepository.GetAll().Where(t => t.InternalAuditPlanId == plan.Id).CountAsync();
+                }
+                var statusName = s.StatusName ?? (s.IsCancel == true ? "Cancelled" : s.IsFinish == true ? "Completed" : "Active");
+
+                audits.Add(new AuditCompareItemDto
+                {
+                    ScheduleId = s.Id, AuditName = s.AuditPurpose ?? "Audit #" + s.Id, Date = s.Date,
+                    AuditType = auditType ?? "General", StatusName = statusName,
+                    TotalFindings = totalF, MajorFindings = majorF, MinorFindings = minorF,
+                    ManDays = plan?.ManDays, TeamSize = teamSize
+                });
+            }
+
+            return new AuditHubCompareDto { Audits = audits };
+        }
+
+        // Hub helper methods
+        private string GetHubAuditIconClass(int auditTypeId)
+        {
+            return auditTypeId switch { 1 => "fas fa-clipboard-check", 2 => "fas fa-cogs", 3 => "fas fa-chart-line", 4 => "fas fa-truck", 5 => "fas fa-handshake", 6 => "fas fa-server", _ => "fas fa-search" };
+        }
+
+        private string GetHubFindingStatusName(int? status)
+        {
+            return status switch { 1 => "Open", 2 => "In Progress", 3 => "Closed", _ => "Open" };
+        }
+
+        private async Task<string> GetHubUserDepartmentName(long userId)
+        {
+            var orgUnit = await _organizationUnitRepository.GetAll()
+                .Join(_userRepository.GetAll().Where(u => u.Id == userId).SelectMany(u => u.OrganizationUnits),
+                    ou => ou.Id, uou => uou.OrganizationUnitId, (ou, uou) => ou.DisplayName)
+                .FirstOrDefaultAsync();
+            return orgUnit ?? "";
+        }
+
+        #endregion
+
     }
 
 }

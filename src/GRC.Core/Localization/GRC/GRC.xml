@@ -5378,6 +5378,7 @@
 	<text name="ExportSalesCompanies">Export Sales Companies</text>
 	<text name="ManageSalesCompanies">Manage Sales Companies</text>
 	<text name="CompanyName">Company Name</text>
+	<text name="CompanyAlreadyExists">Similar company already exists</text>
 	<text name="ContactPerson">Contact Person</text>
 	<text name="ConfigureCompanies">Configure companies and prospects</text>
 	<text name="AllCompanies">All Companies</text>
@@ -5633,6 +5634,8 @@
 	<text name="TypeTaskAndPressEnter">Type a task and press Enter</text>
 	<text name="SaveVisitFirstToAddReminders">Save the visit first to add reminders</text>
 	<text name="NoRemindersYet">No reminders yet</text>
+	<text name="AddReminder">Add Reminder</text>
+	<text name="Urgent">Urgent</text>
 	<text name="NoAreaAssigned">No area assigned</text>
 	<text name="RegisterMember">Register Member</text>
 	<text name="OrganizeTeamGroup">Organize Team / Group</text>
@@ -7125,6 +7128,44 @@
 	  <text name="Conducted">Conducted</text>
 	  <text name="NoVisitsOnThisDay">No visits on this day</text>
 	  <text name="FollowUpsAndQuotations">follow-ups, quotations</text>
+
+	  <!-- Audit Intelligent Hub -->
+	  <text name="AuditIntelligentHub">Audit Intelligent Hub</text>
+	  <text name="IntelligentInternalAuditModule">Intelligent Internal Audit Module</text>
+	  <text name="NoAuditSelected">No Audit Selected</text>
+	  <text name="SelectAuditFromSidebar">Select an audit from the sidebar to begin analysis</text>
+	  <text name="FilterAudits">Filter Audits</text>
+	  <text name="AllYears">All Years</text>
+	  <text name="AllQuarters">All Quarters</text>
+	  <text name="AllDepartments">All Departments</text>
+	  <text name="AvailableAudits">Available Audits</text>
+	  <text name="CurrentSelection">Current Selection</text>
+	  <text name="AuditAnalysisCenter">Audit Analysis Center</text>
+	  <text name="SelectAuditAndAnalysisOption">Select an audit and choose an analysis option from the Intelligent Hub</text>
+	  <text name="AIAnalysisResults">AI Analysis Results</text>
+	  <text name="ClearResults">Clear Results</text>
+	  <text name="WelcomeToAuditCenter">Welcome to the Audit Center!</text>
+	  <text name="SelectAuditFromSidebarThenChooseOption">Select an audit from the sidebar and then choose an analysis option from the Intelligent Hub on the right.</text>
+	  <text name="AIPoweredAuditAnalysisTools">AI-powered audit analysis tools. Select an audit first, then click any option below.</text>
+	  <text name="IdentifyTeamMembers">Identify team members and roles</text>
+	  <text name="ListAllFindings">List all audit findings</text>
+	  <text name="OpportunitiesForImprovement">Opportunities for improvement</text>
+	  <text name="ProcessMaturityAssessment">Audit process maturity assessment</text>
+	  <text name="ExecutiveSummaryReport">Executive summary report</text>
+	  <text name="StatisticalAnalysis">Statistical analysis</text>
+	  <text name="RiskRatingAndAnalysis">Risk rating and analysis</text>
+	  <text name="ManagementRecommendations">Management recommendations</text>
+	  <text name="CompleteAuditTimeline">Complete audit timeline</text>
+	  <text name="CompareWithPreviousAudits">Compare with previous audits</text>
+	  <text name="SelectAuditFromLeftPanel">Select an audit from the left panel</text>
+	  <text name="ClickAnalysisOptionAbove">Click any analysis option above</text>
+	  <text name="ViewResultsInMainPanel">View results in the main panel</text>
+	  <text name="AuditScheduled">Audit Scheduled</text>
+	  <text name="ScheduledAuditDate">Scheduled audit date</text>
+	  <text name="AuditPlanStarted">Audit Plan Started</text>
+	  <text name="AuditPlanEndDate">Audit Plan End Date</text>
+	  <text name="TargetCompletionDate">Target completion date</text>
+	  <text name="AuditActivity">Audit Activity</text>
 
   </texts>
 </localizationDictionary>

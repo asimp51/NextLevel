@@ -4,6 +4,7 @@
 
 <div class="modal-body" style="padding:0;">
     <input type="hidden" id="selectedDate" value="@ViewBag.SelectedDate" />
+    <input type="hidden" id="selectedPlanId" value="@ViewBag.PlanId" />
 
     <style>
         .dvp-header { background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); padding: 16px 24px; border-bottom: 1px solid #dee2e6; }
@@ -83,8 +84,8 @@
             </div>
             <div class="col-md-3 col-6 mb-2">
                 <div class="dvp-stat-card">
-                    <div class="dvp-stat-icon"><i class="fas fa-dollar-sign mr-1"></i> @L("EstimatedValueToday")</div>
-                    <div class="dvp-stat-value teal" id="dvpEstimatedValue">$0</div>
+                    <div class="dvp-stat-icon"><i class="fas fa-coins mr-1"></i> @L("EstimatedValueToday")</div>
+                    <div class="dvp-stat-value teal" id="dvpEstimatedValue">0</div>
                     <div class="dvp-stat-desc" id="dvpEstimatedDesc"></div>
                 </div>
             </div>

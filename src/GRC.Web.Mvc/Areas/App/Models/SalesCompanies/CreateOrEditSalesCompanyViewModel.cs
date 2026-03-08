@@ -18,6 +18,14 @@ namespace GRC.Web.Areas.App.Models.SalesCompanies
 
         public List<SalesCompanySalesCompanyTypeLookupTableDto> SalesCompanySalesCompanyTypeList { get; set; }
 
+        public List<SalesCompanyCountryLookupDto> CountryList { get; set; }
+
         public bool IsEditMode => SalesCompany.Id.HasValue;
+    }
+
+    public class SalesCompanyCountryLookupDto
+    {
+        public int Id { get; set; }
+        public string DisplayName { get; set; }
     }
 }

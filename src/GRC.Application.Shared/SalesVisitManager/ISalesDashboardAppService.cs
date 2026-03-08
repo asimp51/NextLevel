@@ -11,6 +11,6 @@ namespace GRC.SalesVisitManager
         Task<ManagerDashboardDto> GetManagerDashboard();
         Task<RepDrillDownDto> GetRepDrillDown(long userId);
         Task<bool> IsCurrentUserManager();
-        Task<DailyVisitPerformanceDto> GetDailyVisitPerformance(DateTime date, long? userId);
+        Task<DailyVisitPerformanceDto> GetDailyVisitPerformance(DateTime date, int? planId);
     }
 }

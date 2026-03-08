@@ -6,6 +6,18 @@
 @using Abp.Extensions
 
  @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.SalesTeam.IsTeam ? L("OrganizeTeamGroup") : L("RegisterNewSalesTeamMember")))
+<script>
+$(function(){
+    var $hdr = $('.modal-header:last');
+    $hdr.find('.close').before('<div class="panel-toolbar mt-1" style="position:absolute;right:40px;top:8px;"><button id="toggle_fullscreen" class="btn btn-panel bg-transparent fs-xl w-auto h-auto rounded-0" data-toggle="tooltip" title="Fullscreen"><i class="fal fa-expand"></i></button></div>');
+    $('#toggle_fullscreen').click(function(e){
+        e.preventDefault();
+        var p = $(this).closest('.modal-dialog');
+        if(p.hasClass('modal-xl')){ p.removeClass('modal-xl').addClass('modal-fullscreen'); }
+        else { p.removeClass('modal-fullscreen').addClass('modal-xl'); }
+    });
+});
+</script>
 
 <div class="modal-body" style="max-height: calc(100vh - 210px); overflow-y: auto;">
         <div id="SalesTeamInformationsTab">
@@ -19,6 +31,7 @@
 					<input type="hidden" id="SelectedMemberIdsJson" value="@Model.SelectedMemberIdsJson" />
 					<input type="hidden" id="SalesTeam_Description" name="description" value="@Model.SalesTeam.Description" />
 					<input type="hidden" id="MemberAreaDataJson" value="@Html.Raw(Json.Serialize(Model.SalesTeamUserList))" />
+					<input type="hidden" id="SalesAreaDataJson" value="@Html.Raw(Json.Serialize(Model.SalesAreaList))" />
 
 					<div class="row g-3">
                     <!-- Hidden radio: mode determined by button click -->
@@ -53,6 +66,15 @@
                     <!-- Member Cards - Team mode (rendered by JS) -->
                     <div class="col-md-12 mt-2" id="memberCardsSection" style="display:none;">
                         <div id="memberCardsContainer"></div>
+                    </div>
+
+                    <!-- Country filter - Individual mode only -->
+                    <div class="col-md-12 mt-3" id="countryFilterSection" style="@(Model.SalesTeam.IsTeam ? "display:none;" : "")">
+                        <label for="countryFilter" class="form-label"><i class="fas fa-globe mr-1 text-primary"></i>@L("Country")</label>
+                        @Html.DropDownList("countryFilter",
+                            new SelectList(Model.CountryList, "Id", "DisplayName"),
+                            L("All"),
+                            new { @class = "form-select", id = "countryFilter" })
                     </div>
 
                     <!-- Sales Area (multi-select) - Individual mode only -->

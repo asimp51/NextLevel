@@ -16,7 +16,7 @@
             'delete': abp.auth.hasPermission('Pages.SalesWeeklyPlanItems.Delete')
         };
 
-         var _createOrEditModal = new app.ModalManager({
+         var _createOrEditModal = new app.XLModalManager({
                     viewUrl: abp.appPath + 'App/SalesWeeklyPlanItems/CreateOrEditModal',
                     scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/SalesWeeklyPlanItems/_CreateOrEditModal.js',
                     modalClass: 'CreateOrEditSalesWeeklyPlanItemModal'

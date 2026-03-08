@@ -16,6 +16,8 @@ namespace GRC.Web.Areas.App.Models.SalesTeams
 
         public List<SalesTeamAreaLookupDto> SalesAreaList { get; set; }
 
+        public List<SalesTeamCountryLookupDto> CountryList { get; set; }
+
         public string SelectedMemberIdsJson { get; set; }
 
         public IEnumerable<Employee> Manager { get; set; }
@@ -24,6 +26,14 @@ namespace GRC.Web.Areas.App.Models.SalesTeams
     }
 
     public class SalesTeamAreaLookupDto
+    {
+        public int Id { get; set; }
+        public string DisplayName { get; set; }
+        public int? CountryId { get; set; }
+        public string CountryName { get; set; }
+    }
+
+    public class SalesTeamCountryLookupDto
     {
         public int Id { get; set; }
         public string DisplayName { get; set; }

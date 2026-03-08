@@ -5,6 +5,18 @@
 @model CreateOrEditSalesVisitServiceModalViewModel
 @using Abp.Extensions
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditSalesVisitService")) : L("CreateNewSalesVisitService")))
+<script>
+$(function(){
+    var $hdr = $('.modal-header:last');
+    $hdr.find('.close').before('<div class="panel-toolbar mt-1" style="position:absolute;right:40px;top:8px;"><button id="toggle_fullscreen" class="btn btn-panel bg-transparent fs-xl w-auto h-auto rounded-0" data-toggle="tooltip" title="Fullscreen"><i class="fal fa-expand"></i></button></div>');
+    $('#toggle_fullscreen').click(function(e){
+        e.preventDefault();
+        var p = $(this).closest('.modal-dialog');
+        if(p.hasClass('modal-xl')){ p.removeClass('modal-xl').addClass('modal-fullscreen'); }
+        else { p.removeClass('modal-fullscreen').addClass('modal-xl'); }
+    });
+});
+</script>
 
 <div class="modal-body">
         <div id="SalesVisitServiceInformationsTab">

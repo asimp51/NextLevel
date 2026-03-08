@@ -693,6 +693,8 @@ namespace GRC.Web.Areas.App.Startup
 
                          .AddItem(new MenuItemDefinition(AppPageNames.Common.InternalAuditSchedulesDashboard, L("Dashboard"), url: "App/InternalAuditSchedules/Dashboard", icon: "fas fa-tachometer-alt", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InternalAuditSchedules)))
 
+                         .AddItem(new MenuItemDefinition("AuditIntelligentHub", L("AuditIntelligentHub"), url: "App/InternalAuditSchedules/IntelligentHub", icon: "fas fa-brain", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InternalAuditSchedules)))
+
                          .AddItem(new MenuItemDefinition(AppPageNames.Application.AuditSetup, L("Setup"), url: "App/InternalAuditSchedules/Setup", icon: "fa fa-wrench")))
 
                           //   .AddItem(new MenuItemDefinition(AppPageNames.Common.InternalAuditPlans, L("InternalAuditPlans"), url: "App/InternalAuditPlans", icon: "flaticon-more", permissionDependency: new SimplePermissionDependency(AppPermissions.Pages_InternalAuditPlans))))

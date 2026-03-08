@@ -3,6 +3,7 @@
 
         var _salesWeeklyPlansService = abp.services.app.salesWeeklyPlans;
         var _salesVisitsService = abp.services.app.salesVisits;
+        var _salesRemindersService = abp.services.app.salesReminders;
 
         // ── State ──
         var currentWeekStart = getMonday(new Date());
@@ -109,6 +110,21 @@
             ]
         });
 
+        function renderTeamMembersInHeader(members) {
+            var $container = $('#planInfoTeamMembers');
+            $container.empty();
+            members.forEach(function (m) {
+                var imgUrl = abp.appPath + 'Profile/GetProfilePictureByUser?userId=' + m.userId;
+                var card = '<div class="d-inline-flex align-items-center mr-2 mb-1 px-2 py-1" style="background:#f8f9fa;border-radius:16px;border:1px solid #e9ecef;">' +
+                    '<img src="' + imgUrl + '" style="width:22px;height:22px;border-radius:50%;object-fit:cover;margin-right:6px;border:1px solid #dee2e6;" ' +
+                    'onerror="this.outerHTML=\'<i class=\\\'fas fa-user-circle\\\' style=\\\'font-size:22px;color:#adb5bd;margin-right:6px;\\\'></i>\'" />' +
+                    '<span style="font-size:12px;font-weight:500;">' + $('<span/>').text(m.fullName).html() + '</span>' +
+                    '</div>';
+                $container.append(card);
+            });
+            $container.show();
+        }
+
         function enterExecutionMode(data, isView) {
             _isViewMode = isView;
             _currentPlanId = data.salesWeeklyPlan.id;
@@ -126,19 +142,47 @@
             $('#planInfoFrom').text(startDate ? moment(startDate).format('dddd DD MMMM, YYYY') : '—');
             $('#planInfoTill').text(endDate ? moment(endDate).format('dddd DD MMMM, YYYY') : (startDate ? moment(startDate).add(6, 'days').format('dddd DD MMMM, YYYY') : '—'));
 
-            // Responsibility (user with profile pic)
-            var responsibilityName = label || '—';
-            $('#planInfoResponsibility').text(responsibilityName);
-            if (data.salesWeeklyPlan.userId) {
-                var imgUrl = abp.appPath + 'Profile/GetProfilePictureByUser?userId=' + data.salesWeeklyPlan.userId;
-                $('#planInfoUserPhoto').attr('src', imgUrl).show().on('error', function () { $(this).hide(); });
-            } else {
-                $('#planInfoUserPhoto').hide();
-            }
-
-            // Parse filter context for areas/sectors
+            // Parse filter context first (needed for responsibility display)
             var filterCtx = null;
             try { filterCtx = data.salesWeeklyPlan.filterContext ? JSON.parse(data.salesWeeklyPlan.filterContext) : null; } catch (e) { }
+
+            // Responsibility (user or team with profile pics)
+            var responsibilityName = label || '—';
+            $('#planInfoResponsibility').text(responsibilityName);
+            $('#planInfoUserPhoto').hide();
+            $('#planInfoTeamMembers').hide().empty();
+
+            if (filterCtx) {
+                if (filterCtx.userName && filterCtx.userName.length > 0) {
+                    // Person mode — show single user with photo
+                    $('#planInfoResponsibility').text(filterCtx.userName);
+                    var personId = filterCtx.userId || filterCtx.salesTeamId;
+                    if (personId) {
+                        var userImgUrl = abp.appPath + 'Profile/GetProfilePictureByUser?userId=' + personId;
+                        $('#planInfoUserPhoto').attr('src', userImgUrl).show().on('error', function () { $(this).hide(); });
+                    }
+                } else if (filterCtx.teamName && filterCtx.teamName.length > 0) {
+                    // Team mode — show team name and member cards
+                    $('#planInfoResponsibility').text(filterCtx.teamName);
+                    $('#planInfoUserPhoto').hide();
+
+                    if (filterCtx.teamMembers && filterCtx.teamMembers.length > 0) {
+                        renderTeamMembersInHeader(filterCtx.teamMembers);
+                    } else if (filterCtx.salesTeamId) {
+                        // Fallback: load team members from backend if not stored in context
+                        _salesWeeklyPlansService.getTeamMembers(filterCtx.salesTeamId).done(function (members) {
+                            if (members && members.length > 0) {
+                                var mapped = members.map(function (m) { return { userId: m.id, fullName: m.displayName }; });
+                                renderTeamMembersInHeader(mapped);
+                            }
+                        });
+                    }
+                }
+            } else if (data.salesWeeklyPlan.userId) {
+                // No filterContext — use plan's userId
+                var imgUrl = abp.appPath + 'Profile/GetProfilePictureByUser?userId=' + data.salesWeeklyPlan.userId;
+                $('#planInfoUserPhoto').attr('src', imgUrl).show().on('error', function () { $(this).hide(); });
+            }
 
             if (filterCtx) {
                 // Target Sales Areas
@@ -188,13 +232,6 @@
                 } else {
                     $('#planInfoSectorsRow').hide();
                 }
-
-                // Override responsibility from filterContext if available
-                if (filterCtx.userName && filterCtx.userName.length > 0) {
-                    $('#planInfoResponsibility').text(filterCtx.userName);
-                } else if (filterCtx.teamName && filterCtx.teamName.length > 0) {
-                    $('#planInfoResponsibility').text(filterCtx.teamName);
-                }
             } else {
                 $('#planInfoAreasRow').hide();
                 $('#planInfoSectorsRow').hide();
@@ -243,14 +280,14 @@
         });
 
         // ── SalesVisit Modal (for logging visits) ──
-        var _createOrEditVisitModal = new app.ModalManager({
+        var _createOrEditVisitModal = new app.XLModalManager({
             viewUrl: abp.appPath + 'App/SalesVisits/CreateOrEditModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/SalesVisits/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditSalesVisitModal'
         });
 
         // ── SalesReminder Modal (for setting reminders on completed visits) ──
-        var _reminderModal = new app.ModalManager({
+        var _reminderModal = new app.XLModalManager({
             viewUrl: abp.appPath + 'App/SalesReminders/CreateOrEditModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/SalesReminders/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditSalesReminderModal'
@@ -312,7 +349,8 @@
         // ══════════════════════════════════════════
         // LOAD PLAN DATA
         // ══════════════════════════════════════════
-        function loadPlanById(planId) {
+        function loadPlanById(planId, preserveDate) {
+            var dateToSelect = preserveDate && _selectedExecutionDay ? _selectedExecutionDay : null;
             _salesWeeklyPlansService.getPlanById(planId).done(function (result) {
                 if (result && result.items) {
                     _weekItems = result.items;
@@ -327,14 +365,14 @@
                 updateWeekLabel();
                 weekStartPicker.setDate(currentWeekStart, false);
                 renderExecutionDayButtons();
-                // Auto-select today or first day with visits
-                var today = moment().format('YYYY-MM-DD');
-                selectExecutionDay(today);
+                // Preserve selected date on refresh, otherwise default to today
+                var day = dateToSelect || moment().format('YYYY-MM-DD');
+                selectExecutionDay(day);
             }).fail(function () {
                 _weekItems = [];
                 updateWeekLabel();
                 renderExecutionDayButtons();
-                selectExecutionDay(moment().format('YYYY-MM-DD'));
+                selectExecutionDay(dateToSelect || moment().format('YYYY-MM-DD'));
             });
         }
 
@@ -375,7 +413,7 @@
             e.stopPropagation();
             e.preventDefault();
             var dateStr = $(this).data('date');
-            _dailyPerformanceModal.open({ date: dateStr });
+            _dailyPerformanceModal.open({ date: dateStr, planId: _currentPlanId || '' });
         });
 
         function selectExecutionDay(dateStr) {
@@ -550,15 +588,15 @@
         // After saving a visit, mark the plan item as completed or add unplanned visit to plan
         abp.event.on('app.createOrEditSalesVisitModalSaved', function (data) {
             if (_isEditingVisit) {
-                // Editing existing visit → just reload the plan
-                loadPlanById(_currentPlanId);
+                // Editing existing visit → just reload the plan, stay on same date
+                loadPlanById(_currentPlanId, true);
             } else if (_pendingPlanItemId && _pendingPlanItemId > 0) {
                 // Planned/unplanned visit → mark as completed with company info, then reload
                 _salesWeeklyPlansService.markItemCompleted({
                     id: _pendingPlanItemId,
                     salesCompanyId: (data && data.salesCompanyId > 0) ? data.salesCompanyId : null
                 }).done(function () {
-                    loadPlanById(_currentPlanId);
+                    loadPlanById(_currentPlanId, true);
                 });
             } else if (data && data.salesCompanyId > 0 && data.visitDate && _currentPlanId) {
                 // Unplanned visit with company → create a completed plan item and reload
@@ -569,9 +607,9 @@
                     notes: '',
                     isCompleted: true
                 }).done(function () {
-                    loadPlanById(_currentPlanId);
+                    loadPlanById(_currentPlanId, true);
                 }).fail(function () {
-                    loadPlanById(_currentPlanId);
+                    loadPlanById(_currentPlanId, true);
                 });
             } else if (data && data.visitDate && _currentPlanId) {
                 // Unplanned visit without company → still add as completed
@@ -582,13 +620,13 @@
                     notes: '',
                     isCompleted: true
                 }).done(function () {
-                    loadPlanById(_currentPlanId);
+                    loadPlanById(_currentPlanId, true);
                 }).fail(function () {
-                    loadPlanById(_currentPlanId);
+                    loadPlanById(_currentPlanId, true);
                 });
             } else {
                 // Fallback: just reload the plan
-                loadPlanById(_currentPlanId);
+                loadPlanById(_currentPlanId, true);
             }
             _pendingPlanItemId = null;
             _pendingVisitCard = null;
@@ -1125,11 +1163,118 @@
         // ══════════════════════════════════════════
         // SET REMINDER ON COMPLETED VISIT
         // ══════════════════════════════════════════
+        var _reminderTypeMap = { 1: app.localize('FollowUp'), 2: app.localize('NextMeeting'), 3: app.localize('CallBack'), 4: app.localize('Proposal'), 5: app.localize('General') };
+        var _reminderTypeIcons = { 1: 'fa-phone-alt', 2: 'fa-calendar-check', 3: 'fa-phone', 4: 'fa-file-invoice', 5: 'fa-bell' };
+        var _priorityMap = {
+            1: { label: app.localize('Low'), cls: 'badge-secondary' },
+            2: { label: app.localize('Medium'), cls: 'badge-info' },
+            3: { label: app.localize('High'), cls: 'badge-warning' },
+            4: { label: app.localize('Urgent'), cls: 'badge-danger' }
+        };
+
+        function buildReminderPopoverHtml(reminders, visitId, companyId) {
+            var html = '<div class="reminder-popover">';
+            html += '<div class="reminder-popover-header">';
+            html += '<strong>' + app.localize('Reminders') + ' (' + reminders.length + ')</strong>';
+            html += '<button class="btn btn-sm btn-primary add-reminder-btn" data-visit-id="' + visitId + '" data-company-id="' + companyId + '"><i class="fas fa-plus mr-1"></i>' + app.localize('AddReminder') + '</button>';
+            html += '</div>';
+            html += '<div class="reminder-popover-list">';
+            for (var i = 0; i < reminders.length; i++) {
+                var r = reminders[i];
+                var typeLabel = _reminderTypeMap[r.reminderType] || app.localize('General');
+                var typeIcon = _reminderTypeIcons[r.reminderType] || 'fa-bell';
+                var priority = _priorityMap[r.priority] || _priorityMap[1];
+                var dateStr = moment(r.reminderDate).format('DD MMM YYYY');
+                var msg = r.message ? (r.message.length > 40 ? r.message.substring(0, 40) + '...' : r.message) : '';
+                html += '<div class="reminder-popover-item">';
+                html += '<div class="reminder-type-icon"><i class="fas ' + typeIcon + '" style="color:#341F97;"></i></div>';
+                html += '<div class="reminder-info" style="flex:1;min-width:0;">';
+                html += '<div><strong>' + typeLabel + '</strong> <span class="badge ' + priority.cls + '">' + priority.label + '</span></div>';
+                html += '<div class="text-muted small">' + dateStr + '</div>';
+                if (msg) html += '<div class="text-muted small text-truncate">' + msg + '</div>';
+                html += '</div>';
+                html += '<button class="btn btn-sm btn-link edit-reminder-btn p-0" data-id="' + r.id + '" title="Edit"><i class="fas fa-pen"></i></button>';
+                html += '</div>';
+            }
+            html += '</div></div>';
+            return html;
+        }
+
+        function showReminderPopover($btn, visitId, companyId) {
+            // Close any existing popovers
+            $('.set-reminder-btn').not($btn).popover('dispose');
+
+            _salesRemindersService.getRemindersByVisitId(visitId).done(function (reminders) {
+                if (!reminders || reminders.length === 0) {
+                    // No reminders — open create modal directly
+                    _reminderModal.open({ salesVisitId: visitId, salesCompanyId: companyId, salesWeeklyPlanId: _currentPlanId });
+                    return;
+                }
+
+                var content = buildReminderPopoverHtml(reminders, visitId, companyId);
+
+                $btn.popover('dispose');
+                $btn.popover({
+                    html: true,
+                    content: content,
+                    placement: 'left',
+                    trigger: 'manual',
+                    container: 'body',
+                    template: '<div class="popover reminder-popover-container" role="tooltip"><div class="arrow"></div><div class="popover-body p-0"></div></div>'
+                });
+                $btn.popover('show');
+
+                // Update badge
+                $btn.find('.reminder-badge').remove();
+                $btn.append('<span class="badge badge-danger reminder-badge">' + reminders.length + '</span>');
+            });
+        }
+
         $(document).on('click', '.set-reminder-btn', function (e) {
+            e.stopPropagation();
+            var $btn = $(this);
+            var visitId = $btn.data('visit-id');
+            var companyId = $btn.data('company-id');
+
+            // Toggle popover if already open
+            if ($btn.data('bs.popover') && $btn.attr('aria-describedby')) {
+                $btn.popover('dispose');
+                return;
+            }
+
+            showReminderPopover($btn, visitId, companyId);
+        });
+
+        // Close popover when clicking outside
+        $(document).on('click', function (e) {
+            if (!$(e.target).closest('.popover, .set-reminder-btn').length) {
+                $('.set-reminder-btn').popover('dispose');
+            }
+        });
+
+        // Edit reminder from popover
+        $(document).on('click', '.edit-reminder-btn', function (e) {
+            e.stopPropagation();
+            var reminderId = $(this).data('id');
+            $('.set-reminder-btn').popover('dispose');
+            _reminderModal.open({ id: reminderId });
+        });
+
+        // Add new reminder from popover
+        $(document).on('click', '.add-reminder-btn', function (e) {
             e.stopPropagation();
             var visitId = $(this).data('visit-id');
             var companyId = $(this).data('company-id');
+            $('.set-reminder-btn').popover('dispose');
             _reminderModal.open({ salesVisitId: visitId, salesCompanyId: companyId, salesWeeklyPlanId: _currentPlanId });
+        });
+
+        // Refresh popover after modal save
+        abp.event.on('app.createOrEditSalesReminderModalSaved', function () {
+            // Refresh the execution checklist to update badge counts
+            if (_selectedExecutionDay) {
+                renderExecutionChecklist(_selectedExecutionDay);
+            }
         });
 
         // ══════════════════════════════════════════

@@ -11,7 +11,7 @@
             'delete': abp.auth.hasPermission('Pages.SalesAreas.Delete')
         };
 
-        var _createOrEditSalesAreaModal = new app.ModalManager({
+        var _createOrEditSalesAreaModal = new app.XLModalManager({
             viewUrl: abp.appPath + 'App/SalesAreas/CreateOrEditModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/SalesAreas/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditSalesAreaModal'
@@ -117,7 +117,7 @@
             'delete': abp.auth.hasPermission('Pages.SalesServices.Delete')
         };
 
-        var _createOrEditSalesServiceModal = new app.ModalManager({
+        var _createOrEditSalesServiceModal = new app.XLModalManager({
             viewUrl: abp.appPath + 'App/SalesServices/CreateOrEditModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/SalesServices/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditSalesServiceModal'
@@ -227,7 +227,7 @@
             'delete': abp.auth.hasPermission('Pages.SalesCompanyTypes.Delete')
         };
 
-        var _createOrEditSalesCompanyTypeModal = new app.ModalManager({
+        var _createOrEditSalesCompanyTypeModal = new app.XLModalManager({
             viewUrl: abp.appPath + 'App/SalesCompanyTypes/CreateOrEditModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/SalesCompanyTypes/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditSalesCompanyTypeModal'

@@ -207,6 +207,159 @@ namespace GRC.Web.Areas.App.Controllers
 			return View(workingMode);
 		}
 
+		#region Audit Intelligent Hub
+
+		public async Task<ActionResult> IntelligentHub()
+		{
+			return View();
+		}
+
+		[HttpGet]
+		public async Task<JsonResult> GetAuditHubFilterData()
+		{
+			try
+			{
+				var result = await _internalAuditSchedulesAppService.GetAuditHubFilterData();
+				return Json(new { success = true, data = result });
+			}
+			catch (Exception ex) { return Json(new { success = false, message = ex.Message }); }
+		}
+
+		[HttpGet]
+		public async Task<JsonResult> GetAuditHubList(int? year, int? quarter, long? departmentId, int? auditTypeId, string searchText)
+		{
+			try
+			{
+				var input = new GetAuditHubListInput { Year = year, Quarter = quarter, DepartmentId = departmentId, AuditTypeId = auditTypeId, SearchText = searchText };
+				var result = await _internalAuditSchedulesAppService.GetAuditHubList(input);
+				return Json(new { success = true, data = result });
+			}
+			catch (Exception ex) { return Json(new { success = false, message = ex.Message }); }
+		}
+
+		[HttpGet]
+		public async Task<JsonResult> GetAuditHubSelection(int scheduleId)
+		{
+			try
+			{
+				var result = await _internalAuditSchedulesAppService.GetAuditHubSelection(scheduleId);
+				return Json(new { success = true, data = result });
+			}
+			catch (Exception ex) { return Json(new { success = false, message = ex.Message }); }
+		}
+
+		[HttpGet]
+		public async Task<JsonResult> GetAuditHubTeam(int scheduleId)
+		{
+			try
+			{
+				var result = await _internalAuditSchedulesAppService.GetAuditHubTeam(scheduleId);
+				return Json(new { success = true, data = result });
+			}
+			catch (Exception ex) { return Json(new { success = false, message = ex.Message }); }
+		}
+
+		[HttpGet]
+		public async Task<JsonResult> GetAuditHubNonconformities(int scheduleId)
+		{
+			try
+			{
+				var result = await _internalAuditSchedulesAppService.GetAuditHubNonconformities(scheduleId);
+				return Json(new { success = true, data = result });
+			}
+			catch (Exception ex) { return Json(new { success = false, message = ex.Message }); }
+		}
+
+		[HttpGet]
+		public async Task<JsonResult> GetAuditHubOFIs(int scheduleId)
+		{
+			try
+			{
+				var result = await _internalAuditSchedulesAppService.GetAuditHubOFIs(scheduleId);
+				return Json(new { success = true, data = result });
+			}
+			catch (Exception ex) { return Json(new { success = false, message = ex.Message }); }
+		}
+
+		[HttpGet]
+		public async Task<JsonResult> GetAuditHubMaturity(int scheduleId)
+		{
+			try
+			{
+				var result = await _internalAuditSchedulesAppService.GetAuditHubMaturity(scheduleId);
+				return Json(new { success = true, data = result });
+			}
+			catch (Exception ex) { return Json(new { success = false, message = ex.Message }); }
+		}
+
+		[HttpGet]
+		public async Task<JsonResult> GetAuditHubSummary(int scheduleId)
+		{
+			try
+			{
+				var result = await _internalAuditSchedulesAppService.GetAuditHubSummary(scheduleId);
+				return Json(new { success = true, data = result });
+			}
+			catch (Exception ex) { return Json(new { success = false, message = ex.Message }); }
+		}
+
+		[HttpGet]
+		public async Task<JsonResult> GetAuditHubStats(int scheduleId)
+		{
+			try
+			{
+				var result = await _internalAuditSchedulesAppService.GetAuditHubStats(scheduleId);
+				return Json(new { success = true, data = result });
+			}
+			catch (Exception ex) { return Json(new { success = false, message = ex.Message }); }
+		}
+
+		[HttpGet]
+		public async Task<JsonResult> GetAuditHubRisk(int scheduleId)
+		{
+			try
+			{
+				var result = await _internalAuditSchedulesAppService.GetAuditHubRisk(scheduleId);
+				return Json(new { success = true, data = result });
+			}
+			catch (Exception ex) { return Json(new { success = false, message = ex.Message }); }
+		}
+
+		[HttpGet]
+		public async Task<JsonResult> GetAuditHubRecommendations(int scheduleId)
+		{
+			try
+			{
+				var result = await _internalAuditSchedulesAppService.GetAuditHubRecommendations(scheduleId);
+				return Json(new { success = true, data = result });
+			}
+			catch (Exception ex) { return Json(new { success = false, message = ex.Message }); }
+		}
+
+		[HttpGet]
+		public async Task<JsonResult> GetAuditHubTimeline(int scheduleId)
+		{
+			try
+			{
+				var result = await _internalAuditSchedulesAppService.GetAuditHubTimeline(scheduleId);
+				return Json(new { success = true, data = result });
+			}
+			catch (Exception ex) { return Json(new { success = false, message = ex.Message }); }
+		}
+
+		[HttpGet]
+		public async Task<JsonResult> GetAuditHubCompare(int scheduleId)
+		{
+			try
+			{
+				var result = await _internalAuditSchedulesAppService.GetAuditHubCompare(scheduleId);
+				return Json(new { success = true, data = result });
+			}
+			catch (Exception ex) { return Json(new { success = false, message = ex.Message }); }
+		}
+
+		#endregion
+
 		[AbpMvcAuthorize(AppPermissions.Pages_InternalAuditSchedules_Create, AppPermissions.Pages_InternalAuditSchedules_Edit)]
 		public async Task<ActionResult> CreateOrEdit(int? id)
 		{

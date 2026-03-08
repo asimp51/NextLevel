@@ -6,11 +6,11 @@
         var _modalManager;
         var _$salesTeamMemberInformationForm = null;
 
-		        var _SalesTeamMemberuserLookupTableModal = new app.ModalManager({
+		        var _SalesTeamMemberuserLookupTableModal = new app.XLModalManager({
             viewUrl: abp.appPath + 'App/SalesTeamMembers/UserLookupTableModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/SalesTeamMembers/_SalesTeamMemberUserLookupTableModal.js',
             modalClass: 'UserLookupTableModal'
-        });        var _SalesTeamMembersalesTeamLookupTableModal = new app.ModalManager({
+        });        var _SalesTeamMembersalesTeamLookupTableModal = new app.XLModalManager({
             viewUrl: abp.appPath + 'App/SalesTeamMembers/SalesTeamLookupTableModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/SalesTeamMembers/_SalesTeamMemberSalesTeamLookupTableModal.js',
             modalClass: 'SalesTeamLookupTableModal'

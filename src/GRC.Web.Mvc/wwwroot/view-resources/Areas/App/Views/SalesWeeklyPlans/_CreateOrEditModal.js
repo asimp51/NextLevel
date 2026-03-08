@@ -6,7 +6,7 @@
         var _modalManager;
         var _$salesWeeklyPlanInformationForm = null;
 
-        var _SalesWeeklyPlanuserLookupTableModal = new app.ModalManager({
+        var _SalesWeeklyPlanuserLookupTableModal = new app.XLModalManager({
             viewUrl: abp.appPath + 'App/SalesWeeklyPlans/UserLookupTableModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/SalesWeeklyPlans/_SalesWeeklyPlanUserLookupTableModal.js',
             modalClass: 'UserLookupTableModal'

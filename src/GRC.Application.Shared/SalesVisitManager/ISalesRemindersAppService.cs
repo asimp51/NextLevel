@@ -33,5 +33,7 @@ namespace GRC.SalesVisitManager
 
         Task<List<SalesReminderSalesTeamLookupTableDto>> GetAllSalesTeamForTableDropdown();
 
+        Task<List<SalesReminderSummaryDto>> GetRemindersByVisitId(int salesVisitId);
+
     }
 }

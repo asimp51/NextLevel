@@ -33,5 +33,7 @@ namespace GRC.SalesVisitManager
 
         FileDto GetImportTemplate();
 
+        Task<List<CompanyNameSuggestionDto>> GetCompanyNameSuggestions(string filter);
+
     }
 }

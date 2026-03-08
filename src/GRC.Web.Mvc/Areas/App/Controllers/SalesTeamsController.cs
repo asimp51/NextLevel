@@ -70,9 +70,24 @@ namespace GRC.Web.Areas.App.Controllers
             }
 
             var salesAreas = await _salesAreaRepository.GetAll()
-                .Select(a => new SalesTeamAreaLookupDto { Id = a.Id, DisplayName = a.Name })
+                .Include(a => a.CountryFk)
+                .Select(a => new SalesTeamAreaLookupDto
+                {
+                    Id = a.Id,
+                    DisplayName = a.Name,
+                    CountryId = a.CountryId,
+                    CountryName = a.CountryFk != null ? a.CountryFk.name : null
+                })
                 .OrderBy(a => a.DisplayName)
                 .ToListAsync();
+
+            var countries = salesAreas
+                .Where(a => a.CountryId.HasValue && a.CountryName != null)
+                .Select(a => new SalesTeamCountryLookupDto { Id = a.CountryId.Value, DisplayName = a.CountryName })
+                .GroupBy(c => c.Id)
+                .Select(g => g.First())
+                .OrderBy(c => c.DisplayName)
+                .ToList();
 
             var selectedMemberIds = new List<long>();
             if (id.HasValue)
@@ -89,6 +104,7 @@ namespace GRC.Web.Areas.App.Controllers
                 UserName = getSalesTeamForEditOutput.UserName,
                 SalesTeamUserList = await _salesTeamsAppService.GetAllUserForTableDropdown(),
                 SalesAreaList = salesAreas,
+                CountryList = countries,
                 SelectedMemberIdsJson = JsonConvert.SerializeObject(selectedMemberIds),
                 Manager = await _tblTeamsAppService.UserListWithDepartment(),
             };

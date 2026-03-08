@@ -15,7 +15,7 @@
             'delete': abp.auth.hasPermission('Pages.SalesTeams.Delete')
         };
 
-         var _createOrEditModal = new app.ModalManager({
+         var _createOrEditModal = new app.XLModalManager({
                     viewUrl: abp.appPath + 'App/SalesTeams/CreateOrEditModal',
                     scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/SalesTeams/_CreateOrEditModal.js',
                     modalClass: 'CreateOrEditSalesTeamModal'

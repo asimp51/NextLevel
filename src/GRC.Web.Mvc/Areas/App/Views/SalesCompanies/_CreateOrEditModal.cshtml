@@ -457,6 +457,18 @@
 
 
  @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? (L("EditSalesCompany")) : L("CreateNewSalesCompany")))
+<script>
+$(function(){
+    var $hdr = $('.modal-header:last');
+    $hdr.find('.close').before('<div class="panel-toolbar mt-1" style="position:absolute;right:40px;top:8px;"><button id="toggle_fullscreen" class="btn btn-panel bg-transparent fs-xl w-auto h-auto rounded-0" data-toggle="tooltip" title="Fullscreen"><i class="fal fa-expand"></i></button></div>');
+    $('#toggle_fullscreen').click(function(e){
+        e.preventDefault();
+        var p = $(this).closest('.modal-dialog');
+        if(p.hasClass('modal-xl')){ p.removeClass('modal-xl').addClass('modal-fullscreen'); }
+        else { p.removeClass('modal-fullscreen').addClass('modal-xl'); }
+    });
+});
+</script>
 
 <div class="modal-body" style="max-height: calc(100vh - 210px); overflow-y: auto;">
         <div id="SalesCompanyInformationsTab">
@@ -551,6 +563,14 @@
     <div class="col-md-6 mt-3">
         <label for="SalesCompany_Name" class="form-label"><i class="fas fa-building mr-1 text-success"></i> @L("CompanyName")</label>
         <input type="text" class="form-control" id="SalesCompany_Name" value="@Model.SalesCompany.Name" name="name" required />
+    </div>
+    <input type="hidden" id="SalesAreaDataJson" value="@Html.Raw(Json.Serialize(Model.SalesCompanySalesAreaList))" />
+    <div class="col-md-6 mt-3">
+        <label for="countryFilter" class="form-label"><i class="fas fa-globe mr-1 text-primary"></i> @L("Country")</label>
+        @Html.DropDownList("countryFilter",
+            new SelectList(Model.CountryList, "Id", "DisplayName"),
+            L("All"),
+            new { @class = "form-select", id = "countryFilter" })
     </div>
     <div class="col-md-6 mt-3">
         <label for="salesAreaId" class="form-label"><i class="fas fa-map-marked-alt mr-1 text-success"></i> @L("SalesArea")*</label>

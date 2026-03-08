@@ -1407,6 +1407,7 @@
     <Content Include="Areas\App\Views\InternalAuditSchedules\Components\BySubClause\Default.cshtml" />
     <Content Include="Areas\App\Views\InternalAuditSchedules\CreateOrEdit.cshtml" />
     <Content Include="Areas\App\Views\InternalAuditSchedules\Dashboard.cshtml" />
+    <Content Include="Areas\App\Views\InternalAuditSchedules\IntelligentHub.cshtml" />
     <Content Include="Areas\App\Views\InternalAuditSchedules\GetAllAuditReport.cshtml" />
     <Content Include="Areas\App\Views\InternalAuditSchedules\Index.cshtml" />
     <Content Include="Areas\App\Views\InternalAuditSchedules\Report.cshtml" />

@@ -6,6 +6,7 @@
         var _modalManager;
         var _$salesTeamInformationForm = null;
         var _memberAreaData = {}; // userId → areaNames
+        var _allAreaData = []; // full area list with countryId for filtering
 
         var _this = this;
 
@@ -56,11 +57,43 @@
                 renderMemberCards(modal);
             });
 
+            // Parse area data for country filtering
+            try {
+                var rawAreaData = modal.find('#SalesAreaDataJson').val();
+                if (rawAreaData) {
+                    _allAreaData = JSON.parse(rawAreaData);
+                }
+            } catch (e) { }
+
             modal.find('#salesAreaId').select2({
                 placeholder: app.localize('SelectASalesArea'),
                 allowClear: true,
                 width: 'resolve',
                 multiple: true
+            });
+
+            // Country filter change handler
+            modal.find('#countryFilter').on('change', function () {
+                var selectedCountryId = $(this).val();
+                var $areaSelect = modal.find('#salesAreaId');
+                var currentSelectedAreas = $areaSelect.val() || [];
+
+                // Clear and rebuild area options
+                $areaSelect.empty();
+
+                var filteredAreas = _allAreaData;
+                if (selectedCountryId) {
+                    filteredAreas = _allAreaData.filter(function (a) {
+                        return a.countryId && a.countryId.toString() === selectedCountryId;
+                    });
+                }
+
+                filteredAreas.forEach(function (area) {
+                    var option = new Option(area.displayName, area.id.toString(), false, currentSelectedAreas.indexOf(area.id.toString()) > -1);
+                    $areaSelect.append(option);
+                });
+
+                $areaSelect.trigger('change');
             });
 
             // Pre-select members in edit mode
@@ -146,6 +179,7 @@
                 modal.find('#teamMembersSection').show();
                 modal.find('#individualSection').hide();
                 modal.find('#salesAreaSection').hide();
+                modal.find('#countryFilterSection').hide();
                 renderMemberCards(modal);
             } else {
                 modal.find('#nameFieldSection').hide();
@@ -153,6 +187,7 @@
                 modal.find('#memberCardsSection').hide();
                 modal.find('#individualSection').show();
                 modal.find('#salesAreaSection').show();
+                modal.find('#countryFilterSection').show();
             }
         }
 

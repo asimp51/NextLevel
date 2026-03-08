@@ -16,7 +16,7 @@
             'delete': abp.auth.hasPermission('Pages.SalesReminders.Delete')
         };
 
-         var _createOrEditModal = new app.ModalManager({
+         var _createOrEditModal = new app.XLModalManager({
                     viewUrl: abp.appPath + 'App/SalesReminders/CreateOrEditModal',
                     scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/SalesReminders/_CreateOrEditModal.js',
                     modalClass: 'CreateOrEditSalesReminderModal'

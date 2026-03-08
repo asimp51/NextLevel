@@ -203,10 +203,13 @@ namespace GRC.SalesVisitManager
         public async Task<List<SalesCompanySalesAreaLookupTableDto>> GetAllSalesAreaForTableDropdown()
         {
             return await _lookup_salesAreaRepository.GetAll()
+                .Include(a => a.CountryFk)
                 .Select(salesArea => new SalesCompanySalesAreaLookupTableDto
                 {
                     Id = salesArea.Id,
-                    DisplayName = salesArea == null || salesArea.Name == null ? "" : salesArea.Name.ToString()
+                    DisplayName = salesArea == null || salesArea.Name == null ? "" : salesArea.Name.ToString(),
+                    CountryId = salesArea.CountryId,
+                    CountryName = salesArea.CountryFk != null ? salesArea.CountryFk.name : null
                 }).ToListAsync();
         }
 
@@ -552,6 +555,25 @@ namespace GRC.SalesVisitManager
         public FileDto GetImportTemplate()
         {
             return _salesDataExcelExporter.GetImportTemplate("companies");
+        }
+
+        public async Task<List<CompanyNameSuggestionDto>> GetCompanyNameSuggestions(string filter)
+        {
+            if (string.IsNullOrWhiteSpace(filter) || filter.Length < 2)
+                return new List<CompanyNameSuggestionDto>();
+
+            return await _salesCompanyRepository.GetAll()
+                .Include(c => c.SalesAreaFk)
+                .Where(c => c.Name.Contains(filter))
+                .OrderBy(c => c.Name)
+                .Take(10)
+                .Select(c => new CompanyNameSuggestionDto
+                {
+                    Id = c.Id,
+                    Name = c.Name,
+                    AreaName = c.SalesAreaFk != null ? c.SalesAreaFk.Name : null
+                })
+                .ToListAsync();
         }
 
     }

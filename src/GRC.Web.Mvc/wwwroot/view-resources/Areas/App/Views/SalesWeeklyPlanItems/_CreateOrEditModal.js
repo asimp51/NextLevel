@@ -6,15 +6,15 @@
         var _modalManager;
         var _$salesWeeklyPlanItemInformationForm = null;
 
-		        var _SalesWeeklyPlanItemsalesVisitLookupTableModal = new app.ModalManager({
+		        var _SalesWeeklyPlanItemsalesVisitLookupTableModal = new app.XLModalManager({
             viewUrl: abp.appPath + 'App/SalesWeeklyPlanItems/SalesVisitLookupTableModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/SalesWeeklyPlanItems/_SalesWeeklyPlanItemSalesVisitLookupTableModal.js',
             modalClass: 'SalesVisitLookupTableModal'
-        });        var _SalesWeeklyPlanItemsalesWeeklyPlanLookupTableModal = new app.ModalManager({
+        });        var _SalesWeeklyPlanItemsalesWeeklyPlanLookupTableModal = new app.XLModalManager({
             viewUrl: abp.appPath + 'App/SalesWeeklyPlanItems/SalesWeeklyPlanLookupTableModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/SalesWeeklyPlanItems/_SalesWeeklyPlanItemSalesWeeklyPlanLookupTableModal.js',
             modalClass: 'SalesWeeklyPlanLookupTableModal'
-        });        var _SalesWeeklyPlanItemsalesCompanyLookupTableModal = new app.ModalManager({
+        });        var _SalesWeeklyPlanItemsalesCompanyLookupTableModal = new app.XLModalManager({
             viewUrl: abp.appPath + 'App/SalesWeeklyPlanItems/SalesCompanyLookupTableModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/SalesWeeklyPlanItems/_SalesWeeklyPlanItemSalesCompanyLookupTableModal.js',
             modalClass: 'SalesCompanyLookupTableModal'

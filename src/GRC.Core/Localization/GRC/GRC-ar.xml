@@ -9306,6 +9306,8 @@
 			  <text name="TypeTaskAndPressEnter">اكتب المهمة واضغط إدخال</text>
 			  <text name="SaveVisitFirstToAddReminders">احفظ الزيارة أولاً لإضافة التذكيرات</text>
 			  <text name="NoRemindersYet">لا توجد تذكيرات بعد</text>
+			  <text name="AddReminder">إضافة تذكير</text>
+			  <text name="Urgent">عاجل</text>
 			  <text name="NoAreaAssigned">لا توجد منطقة مخصصة</text>
 			  <text name="RegisterMember">تسجيل عضو</text>
 			  <text name="OrganizeTeamGroup">تنظيم فريق / مجموعة</text>
@@ -10027,6 +10029,7 @@
 		<text name="Reject">رفض</text>-->
 		<text name="TrainingCircle">دائرة التدريب</text>
 		<text name="CompanyName">اسم الشركة</text>
+		<text name="CompanyAlreadyExists">شركة مشابهة موجودة بالفعل</text>
 		<text name="CompanyNameAuDIT">اسم الشركة:</text>
 		<text name="AuditType">نوع التدقيق:</text>
 		<text name="AuditStandardsCriteria">معيار/معايير التدقيق / المعايير:</text>
@@ -10717,6 +10720,44 @@
 		<text name="Conducted">تم التنفيذ</text>
 		<text name="NoVisitsOnThisDay">لا توجد زيارات في هذا اليوم</text>
 		<text name="FollowUpsAndQuotations">المتابعات والعروض</text>
+
+		<!-- Audit Intelligent Hub -->
+		<text name="AuditIntelligentHub">مركز التدقيق الذكي</text>
+		<text name="IntelligentInternalAuditModule">وحدة التدقيق الداخلي الذكية</text>
+		<text name="NoAuditSelected">لم يتم اختيار تدقيق</text>
+		<text name="SelectAuditFromSidebar">اختر تدقيقاً من الشريط الجانبي لبدء التحليل</text>
+		<text name="FilterAudits">تصفية التدقيقات</text>
+		<text name="AllYears">جميع السنوات</text>
+		<text name="AllQuarters">جميع الأرباع</text>
+		<text name="AllDepartments">جميع الأقسام</text>
+		<text name="AvailableAudits">التدقيقات المتاحة</text>
+		<text name="CurrentSelection">الاختيار الحالي</text>
+		<text name="AuditAnalysisCenter">مركز تحليل التدقيق</text>
+		<text name="SelectAuditAndAnalysisOption">اختر تدقيقاً ثم اختر خيار التحليل من المركز الذكي</text>
+		<text name="AIAnalysisResults">نتائج التحليل الذكي</text>
+		<text name="ClearResults">مسح النتائج</text>
+		<text name="WelcomeToAuditCenter">مرحباً بكم في مركز التدقيق!</text>
+		<text name="SelectAuditFromSidebarThenChooseOption">اختر تدقيقاً من الشريط الجانبي ثم اختر خيار التحليل من المركز الذكي على اليمين.</text>
+		<text name="AIPoweredAuditAnalysisTools">أدوات تحليل التدقيق المدعومة بالذكاء الاصطناعي. اختر تدقيقاً أولاً ثم انقر على أي خيار أدناه.</text>
+		<text name="IdentifyTeamMembers">تحديد أعضاء الفريق وأدوارهم</text>
+		<text name="ListAllFindings">عرض جميع نتائج التدقيق</text>
+		<text name="OpportunitiesForImprovement">فرص التحسين</text>
+		<text name="ProcessMaturityAssessment">تقييم نضج عملية التدقيق</text>
+		<text name="ExecutiveSummaryReport">تقرير الملخص التنفيذي</text>
+		<text name="StatisticalAnalysis">التحليل الإحصائي</text>
+		<text name="RiskRatingAndAnalysis">تقييم وتحليل المخاطر</text>
+		<text name="ManagementRecommendations">توصيات الإدارة</text>
+		<text name="CompleteAuditTimeline">الجدول الزمني الكامل للتدقيق</text>
+		<text name="CompareWithPreviousAudits">المقارنة مع التدقيقات السابقة</text>
+		<text name="SelectAuditFromLeftPanel">اختر تدقيقاً من اللوحة اليسرى</text>
+		<text name="ClickAnalysisOptionAbove">انقر على أي خيار تحليل أعلاه</text>
+		<text name="ViewResultsInMainPanel">عرض النتائج في اللوحة الرئيسية</text>
+		<text name="AuditScheduled">تم جدولة التدقيق</text>
+		<text name="ScheduledAuditDate">تاريخ التدقيق المجدول</text>
+		<text name="AuditPlanStarted">بدأت خطة التدقيق</text>
+		<text name="AuditPlanEndDate">تاريخ انتهاء خطة التدقيق</text>
+		<text name="TargetCompletionDate">تاريخ الإنجاز المستهدف</text>
+		<text name="AuditActivity">نشاط التدقيق</text>
 
 	</texts>
 </localizationDictionary>

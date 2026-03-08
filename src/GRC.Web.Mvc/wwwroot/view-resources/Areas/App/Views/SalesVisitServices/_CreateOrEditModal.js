@@ -6,11 +6,11 @@
         var _modalManager;
         var _$salesVisitServiceInformationForm = null;
 
-		        var _SalesVisitServicesalesVisitLookupTableModal = new app.ModalManager({
+		        var _SalesVisitServicesalesVisitLookupTableModal = new app.XLModalManager({
             viewUrl: abp.appPath + 'App/SalesVisitServices/SalesVisitLookupTableModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/SalesVisitServices/_SalesVisitServiceSalesVisitLookupTableModal.js',
             modalClass: 'SalesVisitLookupTableModal'
-        });        var _SalesVisitServicesalesServiceLookupTableModal = new app.ModalManager({
+        });        var _SalesVisitServicesalesServiceLookupTableModal = new app.XLModalManager({
             viewUrl: abp.appPath + 'App/SalesVisitServices/SalesServiceLookupTableModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/SalesVisitServices/_SalesVisitServiceSalesServiceLookupTableModal.js',
             modalClass: 'SalesServiceLookupTableModal'

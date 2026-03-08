@@ -796,50 +796,50 @@ namespace GRC.SalesVisitManager
             return hasSubordinates;
         }
 
-        public async Task<DailyVisitPerformanceDto> GetDailyVisitPerformance(DateTime date, long? userId)
+        public async Task<DailyVisitPerformanceDto> GetDailyVisitPerformance(DateTime date, int? planId)
         {
-            var targetUserId = userId ?? AbpSession.UserId;
             var targetDate = date.Date;
 
-            // Get user name
+            // Resolve user from plan
+            long? targetUserId = null;
             var userName = "";
+            if (planId.HasValue)
+            {
+                var plan = await _salesWeeklyPlanRepository.FirstOrDefaultAsync(planId.Value);
+                if (plan != null)
+                {
+                    targetUserId = plan.UserId ?? plan.CreatorUserId;
+                }
+            }
+            if (!targetUserId.HasValue)
+            {
+                targetUserId = AbpSession.UserId;
+            }
             if (targetUserId.HasValue)
             {
                 var user = await _userRepository.FirstOrDefaultAsync(targetUserId.Value);
                 userName = user != null ? $"{user.Name} {user.Surname}" : "";
             }
 
-            // Get all visits for this date by this user
+            // Get all visits for this date linked to this plan's items or by this user
             var visits = await _salesVisitRepository.GetAll()
                 .Include(v => v.SalesCompanyFk)
-                .Where(v => v.CreatorUserId == targetUserId &&
-                            v.VisitDate.HasValue &&
-                            v.VisitDate.Value.Date == targetDate)
+                .Where(v => v.VisitDate.HasValue &&
+                            v.VisitDate.Value.Date == targetDate &&
+                            (v.UserId == targetUserId || v.CreatorUserId == targetUserId))
                 .ToListAsync();
 
-            // Get plan IDs where this user is the assignee or creator
-            var userPlanIds = await _salesWeeklyPlanRepository.GetAll()
-                .Where(p => p.UserId == targetUserId || p.CreatorUserId == targetUserId)
-                .Select(p => p.Id)
-                .ToListAsync();
-
-            // Get weekly plan items for this date
-            var planItems = await _salesWeeklyPlanItemRepository.GetAll()
+            // Get weekly plan items for this date from the specific plan
+            var planItemQuery = _salesWeeklyPlanItemRepository.GetAll()
                 .Where(pi => pi.PlannedDate.HasValue &&
-                             pi.PlannedDate.Value.Date == targetDate &&
-                             pi.SalesWeeklyPlanId.HasValue &&
-                             userPlanIds.Contains(pi.SalesWeeklyPlanId.Value) &&
-                             !pi.IsUnplanned)
-                .ToListAsync();
+                             pi.PlannedDate.Value.Date == targetDate);
+            if (planId.HasValue)
+            {
+                planItemQuery = planItemQuery.Where(pi => pi.SalesWeeklyPlanId == planId.Value);
+            }
 
-            // Get unplanned items for this date
-            var unplannedItems = await _salesWeeklyPlanItemRepository.GetAll()
-                .Where(pi => pi.PlannedDate.HasValue &&
-                             pi.PlannedDate.Value.Date == targetDate &&
-                             pi.SalesWeeklyPlanId.HasValue &&
-                             userPlanIds.Contains(pi.SalesWeeklyPlanId.Value) &&
-                             pi.IsUnplanned)
-                .ToListAsync();
+            var planItems = await planItemQuery.Where(pi => !pi.IsUnplanned).ToListAsync();
+            var unplannedItems = await planItemQuery.Where(pi => pi.IsUnplanned).ToListAsync();
 
             // Week label
             var weekStart = targetDate.AddDays(-(int)targetDate.DayOfWeek);

@@ -12,9 +12,11 @@
             _modalManager = modalManager;
             var modal = _modalManager.getModal();
             var dateStr = modal.find('#selectedDate').val();
+            var planIdStr = modal.find('#selectedPlanId').val();
+            var planId = planIdStr ? parseInt(planIdStr) : null;
 
             if (dateStr) {
-                loadDailyPerformance(dateStr);
+                loadDailyPerformance(dateStr, planId);
             }
 
             // Export handlers
@@ -23,10 +25,9 @@
             modal.find('#dvpPdf').on('click', exportPdf);
         };
 
-        function loadDailyPerformance(dateStr) {
+        function loadDailyPerformance(dateStr, planId) {
             _modalManager.setBusy(true);
-            _salesDashboardService.getDailyVisitPerformance(dateStr, null)
-                .done(function (data) {
+            _salesDashboardService.getDailyVisitPerformance(dateStr, planId).done(function (data) {
                     renderHeader(data, dateStr);
                     renderKpiCards(data);
                     renderPlanBreakdown(data);
@@ -34,8 +35,7 @@
                     renderTopValues(data.topCompanyValues);
                     renderServiceInterests(data.serviceInterests);
                     renderVisitedCompanies(data);
-                })
-                .always(function () {
+                }).always(function () {
                     _modalManager.setBusy(false);
                 });
         }
@@ -61,10 +61,8 @@
             $('#dvpOpenTasks').text(data.openTasks);
 
             // Estimated value
-            var valStr = '$' + numberWithCommas(data.estimatedValueToday);
-            if (data.estimatedValueCurrency && data.estimatedValueCurrency !== 'USD') {
-                valStr += ' \u00B7 ' + numberWithCommas(Math.round(data.estimatedValueToday * 3.75)) + ' ' + data.estimatedValueCurrency;
-            }
+            var currency = data.estimatedValueCurrency || 'SAR';
+            var valStr = numberWithCommas(data.estimatedValueToday) + ' ' + currency;
             $('#dvpEstimatedValue').text(valStr);
             $('#dvpEstimatedDesc').text(app.localize('FromOpportunities').replace('{0}', data.opportunitiesCount));
 

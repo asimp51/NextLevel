@@ -32,6 +32,7 @@ namespace GRC.SalesVisitManager
         {
 
             var filteredSalesAreas = _salesAreaRepository.GetAll()
+                        .Include(e => e.CountryFk)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.Filter), e => false || e.Name.Contains(input.Filter) || e.Description.Contains(input.Filter))
                         .WhereIf(!string.IsNullOrWhiteSpace(input.NameFilter), e => e.Name == input.NameFilter)
                         .WhereIf(!string.IsNullOrWhiteSpace(input.DescriptionFilter), e => e.Description == input.DescriptionFilter)

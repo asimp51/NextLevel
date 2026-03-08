@@ -8,16 +8,16 @@
         var _notesLog = []; // JSON notes array
         var _actionsLog = []; // JSON actions array
 
-		        var _SalesVisituserLookupTableModal = new app.ModalManager({
+		        var _SalesVisituserLookupTableModal = new app.XLModalManager({
             viewUrl: abp.appPath + 'App/SalesVisits/UserLookupTableModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/SalesVisits/_SalesVisitUserLookupTableModal.js',
             modalClass: 'UserLookupTableModal'
-        });        var _SalesVisitsalesCompanyLookupTableModal = new app.ModalManager({
+        });        var _SalesVisitsalesCompanyLookupTableModal = new app.XLModalManager({
             viewUrl: abp.appPath + 'App/SalesVisits/SalesCompanyLookupTableModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/SalesVisits/_SalesVisitSalesCompanyLookupTableModal.js',
             modalClass: 'SalesCompanyLookupTableModal'
         });
-        var _createSalesCompanyModal = new app.ModalManager({
+        var _createSalesCompanyModal = new app.XLModalManager({
             viewUrl: abp.appPath + 'App/SalesCompanies/CreateOrEditModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/SalesCompanies/_CreateOrEditModal.js',
             modalClass: 'CreateOrEditSalesCompanyModal'
@@ -486,14 +486,6 @@
                 });
             });
 
-            // Init flatpickr time picker for visit time
-            flatpickr(modal.find('#SalesVisit_VisitTime')[0], {
-                enableTime: true,
-                noCalendar: true,
-                dateFormat: 'H:i',
-                time_24hr: true,
-                locale: abp.localization.currentLanguage.name === 'ar' ? 'ar' : 'default'
-            });
             $('#areaId').select2({
                 placeholder: 'Select Area',
                 allowClear: true,

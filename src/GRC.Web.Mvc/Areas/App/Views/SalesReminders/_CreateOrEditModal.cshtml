@@ -29,6 +29,18 @@
 }
 
 @await Html.PartialAsync("~/Areas/App/Views/Common/Modals/_ModalHeader.cshtml", new ModalHeaderViewModel(Model.IsEditMode ? L("EditSalesReminder") : L("SetReminder")))
+<script>
+$(function(){
+    var $hdr = $('.modal-header:last');
+    $hdr.find('.close').before('<div class="panel-toolbar mt-1" style="position:absolute;right:40px;top:8px;"><button id="toggle_fullscreen" class="btn btn-panel bg-transparent fs-xl w-auto h-auto rounded-0" data-toggle="tooltip" title="Fullscreen"><i class="fal fa-expand"></i></button></div>');
+    $('#toggle_fullscreen').click(function(e){
+        e.preventDefault();
+        var p = $(this).closest('.modal-dialog');
+        if(p.hasClass('modal-xl')){ p.removeClass('modal-xl').addClass('modal-fullscreen'); }
+        else { p.removeClass('modal-fullscreen').addClass('modal-xl'); }
+    });
+});
+</script>
 
 @if (!string.IsNullOrEmpty(Model.SalesCompanyName))
 {
@@ -76,7 +88,7 @@
                     <label for="SalesReminder_ReminderDate">
                         <i class="fas fa-calendar-alt mr-1" style="color:#28a745;"></i>@L("ReminderDate") <span class="text-danger">*</span>
                     </label>
-                    <input class="form-control date-picker" id="SalesReminder_ReminderDate" type="text" name="reminderDate" value="@Model.SalesReminder.ReminderDate" required />
+                    <input class="form-control date-picker" id="SalesReminder_ReminderDate" type="text" name="reminderDate" value="@Model.SalesReminder.ReminderDate.ToString("yyyy-MM-dd")" required />
                 </div>
             </div>
             <div class="col-lg-6">
@@ -117,7 +129,7 @@
 
         <div class="modal-footer">
             <button type="button" class="btn btn-secondary" data-dismiss="modal">@L("Cancel")</button>
-            <button type="submit" class="btn btn-primary"><i class="fas fa-bell mr-1"></i>@L("Save")</button>
+            <button type="button" class="btn btn-primary save-button"><i class="fas fa-bell mr-1"></i>@L("Save")</button>
         </div>
 
     </form>

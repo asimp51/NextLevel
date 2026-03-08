@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using Abp.AspNetCore.Mvc.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -53,14 +54,24 @@ namespace GRC.Web.Areas.App.Controllers
                 getSalesCompanyForEditOutput.SalesCompany.LastVisitDate = DateTime.Now;
             }
 
+            var salesAreaList = await _salesCompaniesAppService.GetAllSalesAreaForTableDropdown();
+
+            var countries = salesAreaList
+                .Where(a => a.CountryId.HasValue && a.CountryName != null)
+                .Select(a => new SalesCompanyCountryLookupDto { Id = a.CountryId.Value, DisplayName = a.CountryName })
+                .GroupBy(c => c.Id)
+                .Select(g => g.First())
+                .OrderBy(c => c.DisplayName)
+                .ToList();
+
             var viewModel = new CreateOrEditSalesCompanyModalViewModel()
             {
                 SalesCompany = getSalesCompanyForEditOutput.SalesCompany,
                 SalesAreaName = getSalesCompanyForEditOutput.SalesAreaName,
                 SalesCompanyTypeName = getSalesCompanyForEditOutput.SalesCompanyTypeName,
-                SalesCompanySalesAreaList = await _salesCompaniesAppService.GetAllSalesAreaForTableDropdown(),
+                SalesCompanySalesAreaList = salesAreaList,
                 SalesCompanySalesCompanyTypeList = await _salesCompaniesAppService.GetAllSalesCompanyTypeForTableDropdown(),
-
+                CountryList = countries,
             };
 
             return PartialView("_CreateOrEditModal", viewModel);

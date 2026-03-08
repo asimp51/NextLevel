@@ -872,6 +872,22 @@ namespace GRC.SalesVisitManager
             {
                 item.SalesCompanyId = input.SalesCompanyId.Value;
             }
+
+            // Auto-find visit ID if not already linked
+            if (!item.SalesVisitId.HasValue && item.SalesCompanyId.HasValue && item.PlannedDate.HasValue)
+            {
+                var visitDate = item.PlannedDate.Value.Date;
+                var visit = await _salesVisitRepository.GetAll()
+                    .Where(v => v.SalesCompanyId == item.SalesCompanyId
+                             && v.VisitDate.HasValue && v.VisitDate.Value.Date == visitDate)
+                    .OrderByDescending(v => v.CreationTime)
+                    .FirstOrDefaultAsync();
+                if (visit != null)
+                {
+                    item.SalesVisitId = visit.Id;
+                }
+            }
+
             await _salesWeeklyPlanItemRepository.UpdateAsync(item);
         }
 

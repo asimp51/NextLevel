@@ -8,12 +8,13 @@
         var _companyMap = null;
         var _mapMarker = null;
         var _cameraStream = null;
+        var _allAreaData = [];
 
-		        var _SalesCompanysalesAreaLookupTableModal = new app.ModalManager({
+		        var _SalesCompanysalesAreaLookupTableModal = new app.XLModalManager({
             viewUrl: abp.appPath + 'App/SalesCompanies/SalesAreaLookupTableModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/SalesCompanies/_SalesCompanySalesAreaLookupTableModal.js',
             modalClass: 'SalesAreaLookupTableModal'
-        });        var _SalesCompanysalesCompanyTypeLookupTableModal = new app.ModalManager({
+        });        var _SalesCompanysalesCompanyTypeLookupTableModal = new app.XLModalManager({
             viewUrl: abp.appPath + 'App/SalesCompanies/SalesCompanyTypeLookupTableModal',
             scriptUrl: abp.appPath + 'view-resources/Areas/App/Views/SalesCompanies/_SalesCompanySalesCompanyTypeLookupTableModal.js',
             modalClass: 'SalesCompanyTypeLookupTableModal'
@@ -31,18 +32,53 @@
                     locale: abp.localization.currentLanguage.name === 'ar' ? 'ar' : 'default'
                 });
             });
+            // Parse area data for country filtering
+            try {
+                var rawAreaData = modal.find('#SalesAreaDataJson').val();
+                if (rawAreaData) {
+                    _allAreaData = JSON.parse(rawAreaData);
+                }
+            } catch (e) { }
+
             modal.find('#salesAreaId').select2({
-                placeholder: "Select salesArea",
+                placeholder: app.localize('SelectASalesArea'),
                 allowClear: true,
                 width: 'resolve',
                 dropdownParent: modal
             });
             modal.find('#salesCompanyTypeId').select2({
-                placeholder: "Select sales CompanyType",
+                placeholder: app.localize('SelectASalesCompanyType'),
                 allowClear: true,
                 width: 'resolve',
                 dropdownParent: modal
             });
+
+            // Country filter change handler
+            modal.find('#countryFilter').on('change', function () {
+                var selectedCountryId = $(this).val();
+                var $areaSelect = modal.find('#salesAreaId');
+                var currentSelectedArea = $areaSelect.val();
+
+                // Clear and rebuild area options
+                $areaSelect.empty();
+                $areaSelect.append(new Option(app.localize('SelectASalesArea'), '', false, false));
+
+                var filteredAreas = _allAreaData;
+                if (selectedCountryId) {
+                    filteredAreas = _allAreaData.filter(function (a) {
+                        return a.countryId && a.countryId.toString() === selectedCountryId;
+                    });
+                }
+
+                filteredAreas.forEach(function (area) {
+                    var isSelected = currentSelectedArea === area.id.toString();
+                    var option = new Option(area.displayName, area.id.toString(), false, isSelected);
+                    $areaSelect.append(option);
+                });
+
+                $areaSelect.trigger('change');
+            });
+
             // InterestLevel is now hidden
             _$salesCompanyInformationForm = _modalManager.getModal().find('form[name=SalesCompanyInformationsForm]');
             _$salesCompanyInformationForm.validate();
@@ -73,6 +109,9 @@
 
             // ── Multiple Contacts ──
             initContacts(modal);
+
+            // ── Company Name Autocomplete ──
+            initCompanyNameAutocomplete(modal);
         };
 
         // ============ Contacts Management ============
@@ -802,6 +841,83 @@
 
             $scannerModal.modal('hide');
             abp.notify.success('Business card data applied to form');
+        }
+
+        // ============ Company Name Autocomplete ============
+
+        function initCompanyNameAutocomplete(modal) {
+            var $nameInput = modal.find('#SalesCompany_Name');
+            var _debounceTimer = null;
+            var _currentCompanyId = modal.find('input[name=id]').val();
+
+            // Create suggestion dropdown container
+            var $suggestionsContainer = $('<div class="company-suggestions-dropdown" style="display:none;position:absolute;z-index:1060;background:#fff;border:1px solid #ddd;border-top:none;border-radius:0 0 4px 4px;max-height:200px;overflow-y:auto;box-shadow:0 4px 8px rgba(0,0,0,0.1);"></div>');
+            $nameInput.parent().css('position', 'relative');
+            $nameInput.after($suggestionsContainer);
+
+            $nameInput.on('input', function () {
+                var query = $.trim($(this).val());
+                clearTimeout(_debounceTimer);
+
+                if (query.length < 2) {
+                    $suggestionsContainer.hide().empty();
+                    return;
+                }
+
+                _debounceTimer = setTimeout(function () {
+                    _salesCompaniesService.getCompanyNameSuggestions(query).done(function (results) {
+                        $suggestionsContainer.empty();
+
+                        // Filter out current company in edit mode
+                        if (_currentCompanyId) {
+                            results = results.filter(function (r) { return r.id.toString() !== _currentCompanyId; });
+                        }
+
+                        if (results.length === 0) {
+                            $suggestionsContainer.hide();
+                            return;
+                        }
+
+                        for (var i = 0; i < results.length; i++) {
+                            var item = results[i];
+                            var areaText = item.areaName ? ' <small class="text-muted">(' + item.areaName + ')</small>' : '';
+                            var $item = $('<div class="suggestion-item" style="padding:8px 12px;cursor:pointer;border-bottom:1px solid #f5f5f5;font-size:13px;">' +
+                                '<i class="fas fa-building text-warning mr-2" style="font-size:11px;"></i>' +
+                                '<span>' + abp.utils.replaceAll(item.name, query, '<strong>' + query + '</strong>') + '</span>' +
+                                areaText +
+                                '</div>');
+                            $item.data('company', item);
+                            $suggestionsContainer.append($item);
+                        }
+
+                        // Warning header
+                        var $warning = $('<div style="padding:6px 12px;background:#fff3cd;font-size:11px;color:#856404;border-bottom:1px solid #ffc107;">' +
+                            '<i class="fas fa-exclamation-triangle mr-1"></i>' + app.localize('CompanyAlreadyExists') +
+                            '</div>');
+                        $suggestionsContainer.prepend($warning);
+                        $suggestionsContainer.show();
+                    });
+                }, 300);
+            });
+
+            // Click on suggestion item
+            $suggestionsContainer.on('click', '.suggestion-item', function () {
+                var company = $(this).data('company');
+                $nameInput.val(company.name);
+                $suggestionsContainer.hide().empty();
+            });
+
+            // Hide suggestions on click outside
+            $(document).on('mousedown', function (e) {
+                if (!$(e.target).closest('.company-suggestions-dropdown, #SalesCompany_Name').length) {
+                    $suggestionsContainer.hide();
+                }
+            });
+
+            // Hide on blur with small delay (allow click on suggestion)
+            $nameInput.on('blur', function () {
+                setTimeout(function () { $suggestionsContainer.hide(); }, 200);
+            });
         }
 
         this.save = function () {
