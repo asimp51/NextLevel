@@ -419,6 +419,9 @@
         function selectExecutionDay(dateStr) {
             _selectedExecutionDay = dateStr;
             $('#executionDayLabel').text(moment(dateStr).format('dddd, DD MMM YYYY'));
+            // Hide route optimizer when switching days
+            $('#routeOptimizerPanel').removeClass('active');
+            $('#routeSummaryColumn').hide();
             renderExecutionChecklist(dateStr);
         }
 

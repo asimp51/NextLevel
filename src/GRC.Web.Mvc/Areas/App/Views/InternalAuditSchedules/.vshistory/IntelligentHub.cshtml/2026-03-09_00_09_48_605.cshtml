@@ -1,0 +1,451 @@
+@using Abp.Application.Navigation
+@using GRC.Authorization
+@using GRC.Web.Areas.App.Startup
+@{
+    ViewBag.CurrentPageName = AppPageNames.Common.InternalAuditSchedules;
+}
+
+@section Styles {
+    <style>
+        /* --- Audit Intelligent Hub Styles --- */
+        .audit-hub-container {
+            display: grid;
+            grid-template-columns: 320px 1fr 380px;
+            grid-template-rows: auto 1fr;
+            min-height: calc(100vh - 120px);
+            gap: 0;
+            background: #f5f7fb;
+        }
+
+        .audit-hub-header {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, #27156B, #341F97);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .hub-header-logo { display: flex; align-items: center; gap: 15px; }
+        .hub-header-logo i { font-size: 28px; }
+        .hub-header-logo h2 { font-size: 22px; font-weight: 700; margin: 0; }
+        .hub-header-logo p { font-size: 13px; opacity: 0.9; margin: 0; }
+
+        .hub-selection-banner {
+            background: rgba(255,255,255,0.1);
+            border-radius: 6px;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            min-width: 350px;
+        }
+        .hub-selection-banner .sel-info h4 { font-size: 14px; font-weight: 600; margin: 0; color: white; }
+        .hub-selection-banner .sel-info p { font-size: 12px; opacity: 0.8; margin: 0; }
+        .hub-clear-btn {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white; padding: 5px 14px;
+            border-radius: 4px; cursor: pointer; font-size: 12px;
+        }
+        .hub-clear-btn:hover { background: rgba(255,255,255,0.25); }
+
+        /* Sidebar */
+        .audit-hub-sidebar {
+            background: white;
+            padding: 20px;
+            overflow-y: auto;
+            border-right: 1px solid #dee2e6;
+            max-height: calc(100vh - 180px);
+        }
+        .audit-hub-sidebar::-webkit-scrollbar { width: 5px; }
+        .audit-hub-sidebar::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
+
+        .hub-section-title {
+            font-size: 14px; font-weight: 600; text-transform: uppercase;
+            color: #341F97; margin-bottom: 15px; padding-bottom: 8px;
+            border-bottom: 2px solid #e9ecef;
+            display: flex; align-items: center; gap: 8px;
+        }
+
+        .hub-filter-group { margin-bottom: 15px; }
+        .hub-filter-group label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 5px; color: #212529; }
+        .hub-filter-select {
+            width: 100%; padding: 8px 12px; border: 1px solid #dee2e6;
+            border-radius: 5px; font-size: 13px; background: white;
+        }
+        .hub-filter-select:focus { outline: none; border-color: #341F97; box-shadow: 0 0 0 2px rgba(52,31,151,0.1); }
+
+        .hub-audit-list { list-style: none; padding: 0; margin: 15px 0 0 0; border: 1px solid #dee2e6; border-radius: 6px; max-height: 320px; overflow-y: auto; }
+        .hub-audit-list::-webkit-scrollbar { width: 5px; }
+        .hub-audit-list::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
+
+        .hub-audit-item {
+            padding: 12px 15px; border-bottom: 1px solid #f0f0f0;
+            display: flex; align-items: center; gap: 10px;
+            cursor: pointer; transition: all 0.2s;
+        }
+        .hub-audit-item:last-child { border-bottom: none; }
+        .hub-audit-item:hover { background: #f8f9fa; }
+        .hub-audit-item.active { background: rgba(52,31,151,0.06); border-left: 3px solid #341F97; }
+        .hub-audit-item i { font-size: 14px; color: #341F97; min-width: 20px; text-align: center; }
+        .hub-audit-item .audit-name { font-size: 13px; font-weight: 500; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .hub-audit-item .audit-date { font-size: 11px; color: #6c757d; background: #e9ecef; padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
+
+        .hub-selection-panel {
+            background: #f8f9fa; border: 1px solid #dee2e6;
+            border-radius: 6px; padding: 15px; margin-top: 15px;
+        }
+        .hub-selection-panel h5 { font-size: 14px; font-weight: 600; color: #341F97; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #dee2e6; }
+        .hub-detail-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 13px; }
+        .hub-detail-label { color: #6c757d; font-weight: 500; }
+        .hub-detail-value { color: #212529; font-weight: 500; text-align: right; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        .hub-status-badge {
+            display: inline-block; padding: 3px 10px;
+            border-radius: 10px; font-size: 11px; font-weight: 600;
+        }
+        .hub-status-active { background: #FFF3E0; color: #EF6C00; }
+        .hub-status-completed { background: #E8F5E9; color: #2E7D32; }
+        .hub-status-planned { background: #E3F2FD; color: #1565C0; }
+        .hub-status-cancelled { background: #FCE4EC; color: #C2185B; }
+
+        /* Main Content */
+        .audit-hub-main {
+            background: white;
+            display: flex; flex-direction: column;
+            overflow: hidden;
+        }
+        .hub-content-header { padding: 15px 25px; border-bottom: 1px solid #dee2e6; background: #f8f9fa; }
+        .hub-content-header h3 { font-size: 18px; font-weight: 600; color: #341F97; margin: 0 0 3px 0; }
+        .hub-content-header p { font-size: 13px; color: #6c757d; margin: 0; }
+
+        .hub-analysis-container {
+            flex: 1; padding: 20px 25px;
+            overflow-y: auto; display: flex; flex-direction: column;
+        }
+        .hub-analysis-container::-webkit-scrollbar { width: 5px; }
+        .hub-analysis-container::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
+
+        .hub-analysis-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 15px; padding-bottom: 12px; border-bottom: 1px solid #dee2e6;
+        }
+        .hub-analysis-header h4 { font-size: 16px; font-weight: 600; color: #341F97; margin: 0; display: flex; align-items: center; gap: 8px; }
+
+        .hub-analysis-result {
+            flex: 1; background: #f9f9fc; border: 1px solid #dee2e6;
+            border-radius: 6px; padding: 20px; font-size: 13px;
+            line-height: 1.7; overflow-y: auto; min-height: 300px;
+        }
+        .hub-analysis-result::-webkit-scrollbar { width: 5px; }
+        .hub-analysis-result::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
+
+        .hub-analysis-result table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+        .hub-analysis-result table th { background: #341F97; color: white; padding: 8px 12px; text-align: left; font-size: 12px; font-weight: 600; }
+        .hub-analysis-result table td { padding: 8px 12px; border-bottom: 1px solid #e9ecef; font-size: 12px; }
+        .hub-analysis-result table tr:hover { background: #f5f5f5; }
+
+        .hub-stat-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 12px 0; }
+        .hub-stat-card {
+            background: white; border: 1px solid #dee2e6; border-radius: 6px;
+            padding: 12px; text-align: center;
+        }
+        .hub-stat-card .stat-value { font-size: 24px; font-weight: 700; color: #341F97; }
+        .hub-stat-card .stat-label { font-size: 11px; color: #6c757d; margin-top: 3px; }
+        .hub-stat-card.danger .stat-value { color: #F44336; }
+        .hub-stat-card.warning .stat-value { color: #FF9800; }
+        .hub-stat-card.success .stat-value { color: #4CAF50; }
+        .hub-stat-card.info .stat-value { color: #2196F3; }
+
+        .hub-timeline-item {
+            display: flex; gap: 15px; padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0; position: relative;
+        }
+        .hub-timeline-icon {
+            width: 36px; height: 36px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px; color: white; flex-shrink: 0;
+        }
+        .hub-timeline-icon.info { background: #2196F3; }
+        .hub-timeline-icon.success { background: #4CAF50; }
+        .hub-timeline-icon.warning { background: #FF9800; }
+        .hub-timeline-icon.danger { background: #F44336; }
+        .hub-timeline-icon.primary { background: #341F97; }
+        .hub-timeline-icon.secondary { background: #6c757d; }
+        .hub-timeline-content h6 { font-size: 13px; font-weight: 600; margin: 0 0 3px 0; }
+        .hub-timeline-content p { font-size: 12px; color: #6c757d; margin: 0; }
+        .hub-timeline-content .timeline-date { font-size: 11px; color: #999; margin-top: 3px; }
+
+        .hub-loading { text-align: center; padding: 40px; color: #6c757d; }
+        .hub-loading i { font-size: 24px; margin-bottom: 10px; }
+
+        /* Right Hub Panel */
+        .audit-hub-panel {
+            background: white; padding: 20px;
+            overflow-y: auto; border-left: 1px solid #dee2e6;
+            max-height: calc(100vh - 180px);
+        }
+        .audit-hub-panel::-webkit-scrollbar { width: 5px; }
+        .audit-hub-panel::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
+
+        .hub-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 15px; }
+
+        .hub-option {
+            background: white; border: 1px solid #dee2e6;
+            border-radius: 6px; padding: 15px 12px; text-align: center;
+            cursor: pointer; transition: all 0.3s; text-decoration: none; color: inherit; display: block;
+        }
+        .hub-option:hover {
+            background: linear-gradient(135deg, rgba(52,31,151,0.05), rgba(52,31,151,0.1));
+            border-color: #341F97; transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(52,31,151,0.15);
+            text-decoration: none; color: inherit;
+        }
+        .hub-option.active { background: rgba(52,31,151,0.08); border-color: #341F97; }
+        .hub-option i { font-size: 22px; color: #341F97; margin-bottom: 8px; display: block; }
+        .hub-option .hub-opt-title { font-size: 13px; font-weight: 600; color: #341F97; margin-bottom: 3px; }
+        .hub-option .hub-opt-desc { font-size: 11px; color: #6c757d; line-height: 1.3; }
+
+        .hub-howto {
+            margin-top: 20px; padding: 15px; background: rgba(52,31,151,0.04);
+            border-radius: 6px; border-left: 3px solid #341F97;
+        }
+        .hub-howto h5 { color: #341F97; margin-bottom: 8px; font-size: 13px; }
+        .hub-howto ol { font-size: 12px; color: #6c757d; padding-left: 18px; line-height: 1.6; margin: 0; }
+
+        /* Responsive */
+        @@media (max-width: 1200px) {
+            .audit-hub-container { grid-template-columns: 280px 1fr; }
+            .audit-hub-panel { display: none; }
+        }
+        @@media (max-width: 992px) {
+            .audit-hub-container { grid-template-columns: 1fr; grid-template-rows: auto auto 1fr; }
+            .audit-hub-sidebar { max-height: 350px; border-right: none; border-bottom: 1px solid #dee2e6; }
+            .audit-hub-panel { display: none; }
+        }
+
+        /* Progress bar */
+        .hub-progress-bar { background: #e9ecef; border-radius: 4px; height: 6px; overflow: hidden; margin-top: 5px; }
+        .hub-progress-bar .bar { height: 100%; border-radius: 4px; transition: width 0.3s; }
+        .hub-progress-bar .bar.success { background: #4CAF50; }
+        .hub-progress-bar .bar.warning { background: #FF9800; }
+        .hub-progress-bar .bar.danger { background: #F44336; }
+
+        /* Maturity level badges */
+        .maturity-level { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+        .maturity-level.level-1 { background: #FFCDD2; color: #C62828; }
+        .maturity-level.level-2 { background: #FFE0B2; color: #E65100; }
+        .maturity-level.level-3 { background: #FFF9C4; color: #F57F17; }
+        .maturity-level.level-4 { background: #C8E6C9; color: #2E7D32; }
+        .maturity-level.level-5 { background: #B2DFDB; color: #00695C; }
+
+        .risk-badge { display: inline-block; padding: 3px 10px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+        .risk-badge.high { background: #FFCDD2; color: #C62828; }
+        .risk-badge.medium-high { background: #FFE0B2; color: #E65100; }
+        .risk-badge.medium { background: #FFF9C4; color: #F57F17; }
+        .risk-badge.low { background: #C8E6C9; color: #2E7D32; }
+
+        /* Mobile hub toggle */
+        .hub-mobile-toggle {
+            display: none; position: fixed; bottom: 20px; right: 20px;
+            width: 50px; height: 50px; border-radius: 50%;
+            background: #341F97; color: white; border: none;
+            font-size: 20px; cursor: pointer; z-index: 100;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        @@media (max-width: 1200px) { .hub-mobile-toggle { display: flex; align-items: center; justify-content: center; } }
+
+        /* Mobile hub overlay */
+        .hub-mobile-overlay {
+            display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5); z-index: 200;
+        }
+        .hub-mobile-overlay.show { display: block; }
+        .hub-mobile-overlay .audit-hub-panel {
+            display: block; position: fixed; right: 0; top: 0; bottom: 0;
+            width: 380px; max-height: 100vh; z-index: 201;
+            box-shadow: -4px 0 20px rgba(0,0,0,0.2);
+        }
+    </style>
+}
+
+<div class="content d-flex flex-column flex-column-fluid">
+    <div class="audit-hub-container">
+        <!-- Header -->
+        <div class="audit-hub-header">
+            <div class="hub-header-logo">
+                <i class="fas fa-clipboard-check"></i>
+                <div>
+                    <h2>@L("AuditIntelligentHub")</h2>
+                    <p>@L("IntelligentInternalAuditModule")</p>
+                </div>
+            </div>
+            <div class="hub-selection-banner" id="hubSelectionBanner">
+                <i class="fas fa-file-alt" style="font-size: 20px;"></i>
+                <div class="sel-info">
+                    <h4 id="bannerTitle">@L("NoAuditSelected")</h4>
+                    <p id="bannerSubtitle">@L("SelectAuditFromSidebar")</p>
+                </div>
+                <button class="hub-clear-btn" onclick="auditHub.clearSelection()">
+                    <i class="fas fa-times"></i> @L("Clear")
+                </button>
+            </div>
+        </div>
+
+        <!-- Left Sidebar -->
+        <aside class="audit-hub-sidebar">
+            <div class="hub-section-title"><i class="fas fa-filter"></i> @L("FilterAudits")</div>
+
+            <div class="hub-filter-group">
+                <label><i class="far fa-calendar"></i> @L("Year")</label>
+                <select id="hubYearFilter" class="hub-filter-select" onchange="auditHub.filterAudits()">
+                    <option value="">@L("AllYears")</option>
+                </select>
+            </div>
+            <div class="hub-filter-group">
+                <label><i class="fas fa-calendar-alt"></i> @L("Quarter")</label>
+                <select id="hubQuarterFilter" class="hub-filter-select" onchange="auditHub.filterAudits()">
+                    <option value="">@L("AllQuarters")</option>
+                </select>
+            </div>
+            <div class="hub-filter-group">
+                <label><i class="fas fa-building"></i> @L("Department")</label>
+                <select id="hubDepartmentFilter" class="hub-filter-select" onchange="auditHub.filterAudits()">
+                    <option value="">@L("AllDepartments")</option>
+                </select>
+            </div>
+            <div class="hub-filter-group">
+                <label><i class="fas fa-tasks"></i> @L("AuditType")</label>
+                <select id="hubAuditTypeFilter" class="hub-filter-select" onchange="auditHub.filterAudits()">
+                    <option value="">@L("AllTypes")</option>
+                </select>
+            </div>
+
+            <div class="hub-section-title"><i class="fas fa-folder-open"></i> @L("AvailableAudits")</div>
+            <ul class="hub-audit-list" id="hubAuditList">
+                <li class="hub-loading"><i class="fas fa-spinner fa-spin"></i><br />@L("Loading")...</li>
+            </ul>
+
+            <div class="hub-selection-panel" id="hubSelectionPanel" style="display:none;">
+                <h5><i class="fas fa-info-circle"></i> @L("CurrentSelection")</h5>
+                <div class="hub-detail-row"><span class="hub-detail-label">@L("Audit"):</span><span class="hub-detail-value" id="selAuditName">-</span></div>
+                <div class="hub-detail-row"><span class="hub-detail-label">@L("Code"):</span><span class="hub-detail-value" id="selAuditCode">-</span></div>
+                <div class="hub-detail-row"><span class="hub-detail-label">@L("Department"):</span><span class="hub-detail-value" id="selAuditDept">-</span></div>
+                <div class="hub-detail-row"><span class="hub-detail-label">@L("Type"):</span><span class="hub-detail-value" id="selAuditType">-</span></div>
+                <div class="hub-detail-row"><span class="hub-detail-label">@L("Status"):</span><span class="hub-detail-value" id="selAuditStatus">-</span></div>
+                <div class="hub-detail-row"><span class="hub-detail-label">@L("AuditDate"):</span><span class="hub-detail-value" id="selAuditDate">-</span></div>
+                <div class="hub-detail-row"><span class="hub-detail-label">@L("LeadAuditor"):</span><span class="hub-detail-value" id="selLeadAuditor">-</span></div>
+                <div class="hub-detail-row"><span class="hub-detail-label">@L("Criteria"):</span><span class="hub-detail-value" id="selCriteria">-</span></div>
+                <div class="hub-detail-row"><span class="hub-detail-label">@L("Progress"):</span><span class="hub-detail-value" id="selProgress">-</span></div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="audit-hub-main">
+            <div class="hub-content-header">
+                <h3 id="hubContentTitle">@L("AuditAnalysisCenter")</h3>
+                <p id="hubContentSubtitle">@L("SelectAuditAndAnalysisOption")</p>
+            </div>
+            <div class="hub-analysis-container">
+                <div class="hub-analysis-header">
+                    <h4 id="hubAnalysisTitle"><i class="fas fa-brain"></i> @L("AIAnalysisResults")</h4>
+                    <button class="hub-clear-btn" onclick="auditHub.clearAnalysis()" style="color: #341F97; border-color: #341F97;">
+                        <i class="fas fa-broom"></i> @L("ClearResults")
+                    </button>
+                </div>
+                <div class="hub-analysis-result" id="hubAnalysisResult">
+                    <div style="text-align: center; padding: 40px 20px; color: #6c757d;">
+                        <i class="fas fa-clipboard-check" style="font-size: 48px; color: #341F97; margin-bottom: 15px; display: block;"></i>
+                        <h4 style="color: #341F97;">@L("WelcomeToAuditCenter")</h4>
+                        <p>@L("SelectAuditFromSidebarThenChooseOption")</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Right Panel: Intelligent Hub -->
+        <aside class="audit-hub-panel" id="hubPanel">
+            <div class="hub-section-title"><i class="fas fa-robot"></i> @L("IntelligentHub")</div>
+            <p style="font-size: 12px; color: #6c757d; margin-bottom: 15px;">@L("AIPoweredAuditAnalysisTools")</p>
+
+            <div class="hub-grid">
+                <a class="hub-option" onclick="auditHub.analyze('team')" id="hubOptTeam">
+                    <i class="fas fa-users"></i>
+                    <div class="hub-opt-title">@L("AuditTeam")</div>
+                    <div class="hub-opt-desc">@L("IdentifyTeamMembers")</div>
+                </a>
+                <a class="hub-option" onclick="auditHub.analyze('nonconformities')" id="hubOptNC">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <div class="hub-opt-title">@L("Nonconformities")</div>
+                    <div class="hub-opt-desc">@L("ListAllFindings")</div>
+                </a>
+                <a class="hub-option" onclick="auditHub.analyze('ofis')" id="hubOptOFI">
+                    <i class="fas fa-lightbulb"></i>
+                    <div class="hub-opt-title">@L("OFIs")</div>
+                    <div class="hub-opt-desc">@L("OpportunitiesForImprovement")</div>
+                </a>
+                <a class="hub-option" onclick="auditHub.analyze('maturity')" id="hubOptMaturity">
+                    <i class="fas fa-chart-line"></i>
+                    <div class="hub-opt-title">@L("MaturityMatrix")</div>
+                    <div class="hub-opt-desc">@L("ProcessMaturityAssessment")</div>
+                </a>
+                <a class="hub-option" onclick="auditHub.analyze('summary')" id="hubOptSummary">
+                    <i class="fas fa-file-contract"></i>
+                    <div class="hub-opt-title">@L("AuditSummary")</div>
+                    <div class="hub-opt-desc">@L("ExecutiveSummaryReport")</div>
+                </a>
+                <a class="hub-option" onclick="auditHub.analyze('stats')" id="hubOptStats">
+                    <i class="fas fa-chart-bar"></i>
+                    <div class="hub-opt-title">@L("AuditStats")</div>
+                    <div class="hub-opt-desc">@L("StatisticalAnalysis")</div>
+                </a>
+                <a class="hub-option" onclick="auditHub.analyze('risk')" id="hubOptRisk">
+                    <i class="fas fa-shield-alt"></i>
+                    <div class="hub-opt-title">@L("RiskAssessment")</div>
+                    <div class="hub-opt-desc">@L("RiskRatingAndAnalysis")</div>
+                </a>
+                <a class="hub-option" onclick="auditHub.analyze('recommendations')" id="hubOptRec">
+                    <i class="fas fa-check-circle"></i>
+                    <div class="hub-opt-title">@L("Recommendations")</div>
+                    <div class="hub-opt-desc">@L("ManagementRecommendations")</div>
+                </a>
+                <a class="hub-option" onclick="auditHub.analyze('timeline')" id="hubOptTimeline">
+                    <i class="fas fa-history"></i>
+                    <div class="hub-opt-title">@L("AuditTimeline")</div>
+                    <div class="hub-opt-desc">@L("CompleteAuditTimeline")</div>
+                </a>
+                <a class="hub-option" onclick="auditHub.analyze('compare')" id="hubOptCompare">
+                    <i class="fas fa-balance-scale"></i>
+                    <div class="hub-opt-title">@L("CompareAudits")</div>
+                    <div class="hub-opt-desc">@L("CompareWithPreviousAudits")</div>
+                </a>
+            </div>
+
+            <div class="hub-howto">
+                <h5><i class="fas fa-info-circle"></i> @L("HowToUse")</h5>
+                <ol>
+                    <li>@L("SelectAuditFromLeftPanel")</li>
+                    <li>@L("ClickAnalysisOptionAbove")</li>
+                    <li>@L("ViewResultsInMainPanel")</li>
+                </ol>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Mobile Hub Toggle -->
+    <button class="hub-mobile-toggle" onclick="auditHub.toggleMobileHub()">
+        <i class="fas fa-robot"></i>
+    </button>
+    <div class="hub-mobile-overlay" id="hubMobileOverlay" onclick="auditHub.closeMobileHub(event)">
+        <aside class="audit-hub-panel" id="hubMobilePanel">
+            <!-- cloned on init -->
+        </aside>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/view-resources/Areas/App/Views/InternalAuditSchedules/IntelligentHub.js" asp-append-version="true"></script>
+}
