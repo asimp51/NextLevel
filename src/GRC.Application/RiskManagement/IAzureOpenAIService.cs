@@ -65,5 +65,11 @@ namespace GRC.RiskManagement
         /// <param name="controls">Existing controls to exclude from suggestions</param>
         /// <returns>Enumerable collection of streaming chat completion updates</returns>
         IEnumerable<StreamingChatCompletionUpdate> GetPostEventMitigationStreaming(string hazard, string activity, string controls);
+
+        /// <summary>
+        /// Returns a configured ChatClient using the shared Azure OpenAI settings.
+        /// Pass modelOverride to use a different deployment for a specific call.
+        /// </summary>
+        ChatClient GetChatClient(string modelOverride = null);
     }
 }

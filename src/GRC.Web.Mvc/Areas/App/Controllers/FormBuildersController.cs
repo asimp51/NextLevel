@@ -18,16 +18,14 @@ using System.IO;
 using Abp.Domain.Repositories;
 using DocumentFormat.OpenXml.Office2010.Excel;
 using System.Collections.Generic;
-using Azure.AI.OpenAI;
 using OpenAI;
-using Azure;
+using System.ClientModel;
 using GRC.MultiTenancy;
 using Microsoft.Extensions.Configuration;
 using GRC.Configuration;
 using DevExpress.Map.Native;
 using System.Net.Http;
 using DocumentFormat.OpenXml.Presentation;
-using Microsoft.Office.Interop.Excel;
 using Syncfusion.DocIORenderer;
 using SkiaSharp;
 using Org.BouncyCastle.Crypto.IO;
@@ -439,17 +437,23 @@ namespace GRC.Web.Areas.App.Controllers
                 }
                 string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
                 string key = _appConfiguration["AzureOpenAI:Key"];
-                AzureOpenAIClient azureClient = null;
-
+                var deployment = _appConfiguration["AzureOpenAI:DeploymentName"] ?? "NextLevelAIDeployment";
+                ChatClient chatClient = null;
                 try
                 {
-                    azureClient = new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+                    chatClient = new ChatClient(
+                        credential: new ApiKeyCredential(key),
+                        model: deployment,
+                        options: new OpenAIClientOptions
+                        {
+                            Endpoint = new Uri(endpoint),
+                            NetworkTimeout = TimeSpan.FromMinutes(25)
+                        });
                 }
                 catch (Exception ex)
                 {
 
                 }
-                ChatClient chatClient = azureClient.GetChatClient("MyNextLevelAIDeployment");
                 string IMAGE_PATH = URL; // Set your image path here
                 string QUESTION = "Extract the data as JSON format without '[' and ']' in the start and the end that can be integrated with SurveyJS and divided by pages if any. Do not provide any additional comment."; // Set your question here
 
@@ -486,17 +490,23 @@ namespace GRC.Web.Areas.App.Controllers
             {
                 string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
                 string key = _appConfiguration["AzureOpenAI:Key"];
-                AzureOpenAIClient azureClient = null;
-
+                var deployment = _appConfiguration["AzureOpenAI:DeploymentName"] ?? "NextLevelAIDeployment";
+                ChatClient chatClient = null;
                 try
                 {
-                    azureClient = new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+                    chatClient = new ChatClient(
+                        credential: new ApiKeyCredential(key),
+                        model: deployment,
+                        options: new OpenAIClientOptions
+                        {
+                            Endpoint = new Uri(endpoint),
+                            NetworkTimeout = TimeSpan.FromMinutes(25)
+                        });
                 }
                 catch (Exception ex)
                 {
 
                 }
-                ChatClient chatClient = azureClient.GetChatClient("MyNextLevelAIDeployment");
                 ChatCompletion completion = chatClient.CompleteChat(
                                 // System messages represent instructions or other guidance about how the assistant should behave
                                 //new SystemChatMessage("You are a helpful assistant that talks like a pirate."),

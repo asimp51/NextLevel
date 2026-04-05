@@ -1,7 +1,7 @@
 ﻿using Abp.AspNetCore.Mvc.Authorization;
 using Abp.Domain.Repositories;
-using Azure.AI.OpenAI;
-using Azure;
+using OpenAI;
+using System.ClientModel;
 using GRC.Authorization;
 using GRC.Authorization.Users;
 using GRC.MRM;
@@ -109,17 +109,16 @@ namespace GRC.Web.Areas.App.Controllers
             //var api = new OpenAIClient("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", null);
             string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
             string key = _appConfiguration["AzureOpenAI:Key"];
-            AzureOpenAIClient azureClient = null;
+            var deployment = _appConfiguration["AzureOpenAI:DeploymentName"] ?? "NextLevelAIDeployment";
 
-            try
-            {
-                azureClient = new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
-            }
-            catch (Exception ex)
-            {
-
-            }
-            ChatClient chatClient = azureClient.GetChatClient("MyNextLevelAIDeployment");
+            ChatClient chatClient = new ChatClient(
+                credential: new ApiKeyCredential(key),
+                model: deployment,
+                options: new OpenAIClientOptions
+                {
+                    Endpoint = new Uri(endpoint),
+                    NetworkTimeout = TimeSpan.FromMinutes(25)
+                });
 
             if (IsGrammer)
             {

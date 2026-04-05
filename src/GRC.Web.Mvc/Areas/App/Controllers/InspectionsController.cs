@@ -17,8 +17,8 @@ using Abp.Extensions;
 using GRC.Inspection.Dtos;
 using GRC.Configuration;
 using Microsoft.Extensions.Configuration;
-using Azure;
-using Azure.AI.OpenAI;
+using OpenAI;
+using System.ClientModel;
 using OpenAI.Chat;
 using System.Text.Json;
 using GRC.Inspections.AI.Dtos;
@@ -858,8 +858,14 @@ namespace GRC.Web.Areas.App.Controllers
                     return Json(new { success = false, message = "Azure OpenAI is not configured" });
                 }
 
-                var azureClient = new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
-                var chatClient = azureClient.GetChatClient(deploymentName);
+                var chatClient = new ChatClient(
+                    credential: new ApiKeyCredential(key),
+                    model: deploymentName,
+                    options: new OpenAIClientOptions
+                    {
+                        Endpoint = new Uri(endpoint),
+                        NetworkTimeout = TimeSpan.FromMinutes(25)
+                    });
 
                 var systemPrompt = BuildChecklistSystemPrompt();
                 var userPrompt = BuildChecklistUserPrompt(input);
@@ -934,8 +940,14 @@ namespace GRC.Web.Areas.App.Controllers
                     return Json(new { success = false, message = "Azure OpenAI is not configured" });
                 }
 
-                var azureClient = new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
-                var chatClient = azureClient.GetChatClient(deploymentName);
+                var chatClient = new ChatClient(
+                    credential: new ApiKeyCredential(key),
+                    model: deploymentName,
+                    options: new OpenAIClientOptions
+                    {
+                        Endpoint = new Uri(endpoint),
+                        NetworkTimeout = TimeSpan.FromMinutes(25)
+                    });
 
                 var systemPrompt = BuildSuggestQuestionsSystemPrompt();
                 var userPrompt = BuildSuggestQuestionsUserPrompt(input);

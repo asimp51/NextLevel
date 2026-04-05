@@ -1,0 +1,1507 @@
+Key Features Implemented:
+Vendor Registration
+
+Send registration links via email with customizable messages
+
+Form for sending invitations to potential vendors
+
+Evaluation Process
+
+Tabs for pending, approved, and rejected vendors
+
+Action buttons for approving/rejecting vendors
+
+Vendor Database
+
+Comprehensive vendor listing with status indicators
+
+Search and filter functionality
+
+Detailed vendor information
+
+Communication System
+
+Inbox, sent items, and drafts tabs
+
+Message threading and previews
+
+New message composition
+
+Performance Monitoring
+
+Configurable monitoring frequency
+
+Review scheduling and tracking
+
+Performance scoring
+
+Vendor Scorecard
+
+Star rating system for multiple criteria
+
+Performance trend visualization
+
+Detailed KPI breakdown
+
+Transaction Feedback
+
+Department-specific feedback
+
+Rating system for each performance criterion
+
+Comment fields for qualitative feedback
+
+Blacklist Management
+
+Blacklist vendor functionality
+
+Reason documentation
+
+Blacklist report
+
+Reporting
+
+Multiple report types
+
+Custom report builder
+
+Export functionality
+
+Vendor Dashboard
+
+Individual vendor overview
+
+Quick stats and recent transactions
+
+Performance trend visualization
+
+Overall Vendor Management Dashboard
+
+Summary cards for key metrics
+
+System-wide overview
+
+Quick access to all features
+
+The design is responsive and includes interactive elements like modals, tabs, and forms to create a complete user interface for vendor management.
+__________________________________________________________________
+CODE
+__________________________________________________________________
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vendor Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2c3e50;
+            --success-color: #2ecc71;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --dark-color: #34495e;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+        }
+        
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 20px 0;
+            transition: all 0.3s;
+        }
+        
+        .sidebar-header {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .sidebar-menu {
+            padding: 20px 0;
+        }
+        
+        .sidebar-menu ul {
+            list-style: none;
+        }
+        
+        .sidebar-menu li {
+            margin-bottom: 5px;
+        }
+        
+        .sidebar-menu a {
+            display: block;
+            padding: 10px 20px;
+            color: var(--light-color);
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        
+        .sidebar-menu a:hover, .sidebar-menu a.active {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .sidebar-menu i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .card {
+            background-color: white;
+            border-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--secondary-color);
+        }
+        
+        .btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-success {
+            background-color: var(--success-color);
+            color: white;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning-color);
+            color: white;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: white;
+        }
+        
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 0.8rem;
+        }
+        
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .table th, .table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: var(--secondary-color);
+        }
+        
+        .table tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .badge-success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .badge-warning {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        
+        .badge-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .badge-info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        .badge-primary {
+            background-color: #cce5ff;
+            color: #004085;
+        }
+        
+        .star-rating {
+            color: #f39c12;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        
+        textarea.form-control {
+            min-height: 100px;
+        }
+        
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .dashboard-card {
+            background-color: white;
+            border-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .dashboard-card h3 {
+            font-size: 2rem;
+            margin: 10px 0;
+            color: var(--secondary-color);
+        }
+        
+        .dashboard-card p {
+            color: #666;
+        }
+        
+        .dashboard-card i {
+            font-size: 2rem;
+            color: var(--primary-color);
+        }
+        
+        .chart-container {
+            height: 300px;
+            margin-bottom: 30px;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+        
+        .status-active {
+            background-color: var(--success-color);
+        }
+        
+        .status-inactive {
+            background-color: var(--danger-color);
+        }
+        
+        .status-pending {
+            background-color: var(--warning-color);
+        }
+        
+        .tab-container {
+            margin-bottom: 20px;
+        }
+        
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .tab.active {
+            border-bottom-color: var(--primary-color);
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 20px 0;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .message-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+        }
+        
+        .message-item.unread {
+            background-color: #f8f9fa;
+            font-weight: 500;
+        }
+        
+        .message-item:hover {
+            background-color: #f1f5fd;
+        }
+        
+        .message-sender {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .message-preview {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .message-time {
+            color: #999;
+            font-size: 0.8rem;
+            margin-top: 5px;
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            border-radius: 5px;
+            width: 80%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .modal-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #999;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .dashboard-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                height: auto;
+                padding: 10px 0;
+            }
+            
+            .sidebar-menu ul {
+                display: flex;
+                flex-wrap: wrap;
+            }
+            
+            .sidebar-menu li {
+                margin: 0 5px 5px 0;
+            }
+            
+            .sidebar-menu a {
+                padding: 8px 15px;
+                border-radius: 4px;
+            }
+            
+            .sidebar-menu a:hover, .sidebar-menu a.active {
+                border-left: none;
+                background-color: rgba(255, 255, 255, 0.2);
+            }
+            
+            .dashboard-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>Vendor Management</h2>
+            </div>
+            <div class="sidebar-menu">
+                <ul>
+                    <li><a href="#" class="active"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                    <li><a href="#"><i class="fas fa-user-plus"></i> Vendor Registration</a></li>
+                    <li><a href="#"><i class="fas fa-users"></i> Vendor Database</a></li>
+                    <li><a href="#"><i class="fas fa-clipboard-check"></i> Evaluation Process</a></li>
+                    <li><a href="#"><i class="fas fa-envelope"></i> Vendor Communication</a></li>
+                    <li><a href="#"><i class="fas fa-chart-line"></i> Performance Monitoring</a></li>
+                    <li><a href="#"><i class="fas fa-star"></i> Vendor Scorecard</a></li>
+                    <li><a href="#"><i class="fas fa-file-alt"></i> Reports</a></li>
+                    <li><a href="#"><i class="fas fa-cog"></i> Settings</a></li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <h1>Vendor Management Dashboard</h1>
+                <div>
+                    <button class="btn btn-primary"><i class="fas fa-bell"></i></button>
+                    <button class="btn btn-primary"><i class="fas fa-envelope"></i></button>
+                    <button class="btn btn-primary"><i class="fas fa-user"></i> Admin User</button>
+                </div>
+            </div>
+            
+            <!-- Dashboard Overview -->
+            <div class="dashboard-cards">
+                <div class="dashboard-card">
+                    <i class="fas fa-users"></i>
+                    <h3>245</h3>
+                    <p>Total Vendors</p>
+                </div>
+                <div class="dashboard-card">
+                    <i class="fas fa-check-circle"></i>
+                    <h3>182</h3>
+                    <p>Active Vendors</p>
+                </div>
+                <div class="dashboard-card">
+                    <i class="fas fa-hourglass-half"></i>
+                    <h3>28</h3>
+                    <p>Pending Evaluation</p>
+                </div>
+                <div class="dashboard-card">
+                    <i class="fas fa-ban"></i>
+                    <h3>35</h3>
+                    <p>Blacklisted Vendors</p>
+                </div>
+            </div>
+            
+            <!-- Vendor Registration Section -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Vendor Registration</h2>
+                    <button class="btn btn-primary" id="sendRegistrationLinkBtn">
+                        <i class="fas fa-paper-plane"></i> Send Registration Link
+                    </button>
+                </div>
+                <p>Send a registration link to potential vendors via email. They will be able to fill out the registration form online.</p>
+                
+                <!-- Send Registration Link Modal -->
+                <div class="modal" id="registrationLinkModal">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3 class="modal-title">Send Vendor Registration Link</h3>
+                            <button class="close-modal">&times;</button>
+                        </div>
+                        <form id="registrationLinkForm">
+                            <div class="form-group">
+                                <label class="form-label">Vendor Email</label>
+                                <input type="email" class="form-control" placeholder="Enter vendor email address" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Subject</label>
+                                <input type="text" class="form-control" value="Vendor Registration Invitation" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Message</label>
+                                <textarea class="form-control" rows="5" required>Dear Vendor,
+
+We invite you to register as a potential vendor with our organization. Please click on the link below to complete the registration form:
+
+[Registration Link Will Be Generated Automatically]
+
+Thank you for your interest in working with us.
+
+Best regards,
+Vendor Management Team</textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Send Invitation</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Vendor Evaluation Section -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Vendor Evaluation Process</h2>
+                </div>
+                <div class="tab-container">
+                    <div class="tabs">
+                        <div class="tab active" data-tab="pending">Pending Evaluation (15)</div>
+                        <div class="tab" data-tab="approved">Approved Vendors (182)</div>
+                        <div class="tab" data-tab="rejected">Rejected Vendors (48)</div>
+                    </div>
+                    
+                    <div class="tab-content active" id="pending-tab">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Vendor Name</th>
+                                    <th>Contact Person</th>
+                                    <th>Email</th>
+                                    <th>Submitted On</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>ABC Suppliers</td>
+                                    <td>John Smith</td>
+                                    <td>john@abcsuppliers.com</td>
+                                    <td>2023-05-15</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-success">Approve</button>
+                                        <button class="btn btn-sm btn-danger">Reject</button>
+                                        <button class="btn btn-sm btn-primary">View</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>XYZ Technologies</td>
+                                    <td>Sarah Johnson</td>
+                                    <td>sarah@xyztech.com</td>
+                                    <td>2023-05-14</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-success">Approve</button>
+                                        <button class="btn btn-sm btn-danger">Reject</button>
+                                        <button class="btn btn-sm btn-primary">View</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="tab-content" id="approved-tab">
+                        <p>List of approved vendors will appear here.</p>
+                    </div>
+                    
+                    <div class="tab-content" id="rejected-tab">
+                        <p>List of rejected vendors will appear here.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Vendor Database Section -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Vendor Database</h2>
+                    <div>
+                        <input type="text" class="form-control" placeholder="Search vendors..." style="width: 200px; display: inline-block;">
+                        <button class="btn btn-primary"><i class="fas fa-filter"></i> Filters</button>
+                    </div>
+                </div>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Vendor ID</th>
+                            <th>Vendor Name</th>
+                            <th>Category</th>
+                            <th>Status</th>
+                            <th>Rating</th>
+                            <th>Last Transaction</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>VEN-1001</td>
+                            <td>Global Suppliers Inc.</td>
+                            <td>Office Supplies</td>
+                            <td><span class="status-indicator status-active"></span> <span class="badge badge-success">Active</span></td>
+                            <td>
+                                <span class="star-rating">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star-half-alt"></i>
+                                </span>
+                            </td>
+                            <td>2023-05-10</td>
+                            <td>
+                                <button class="btn btn-sm btn-primary">View</button>
+                                <button class="btn btn-sm btn-warning">Message</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>VEN-1002</td>
+                            <td>Tech Solutions Ltd.</td>
+                            <td>IT Equipment</td>
+                            <td><span class="status-indicator status-active"></span> <span class="badge badge-success">Active</span></td>
+                            <td>
+                                <span class="star-rating">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="far fa-star"></i>
+                                </span>
+                            </td>
+                            <td>2023-05-12</td>
+                            <td>
+                                <button class="btn btn-sm btn-primary">View</button>
+                                <button class="btn btn-sm btn-warning">Message</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>VEN-1003</td>
+                            <td>Quality Foods Co.</td>
+                            <td>Catering Services</td>
+                            <td><span class="status-indicator status-inactive"></span> <span class="badge badge-danger">Inactive</span></td>
+                            <td>
+                                <span class="star-rating">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="far fa-star"></i>
+                                    <i class="far fa-star"></i>
+                                    <i class="far fa-star"></i>
+                                </span>
+                            </td>
+                            <td>2023-02-15</td>
+                            <td>
+                                <button class="btn btn-sm btn-primary">View</button>
+                                <button class="btn btn-sm btn-warning">Message</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>VEN-1004</td>
+                            <td>BuildRight Construction</td>
+                            <td>Construction</td>
+                            <td><span class="status-indicator status-active"></span> <span class="badge badge-success">Active</span></td>
+                            <td>
+                                <span class="star-rating">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                </span>
+                            </td>
+                            <td>2023-05-14</td>
+                            <td>
+                                <button class="btn btn-sm btn-primary">View</button>
+                                <button class="btn btn-sm btn-warning">Message</button>
+                                <button class="btn btn-sm btn-danger" data-toggle="blacklist">Blacklist</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Vendor Communication Section -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Vendor Communication</h2>
+                    <button class="btn btn-primary" id="newMessageBtn">
+                        <i class="fas fa-plus"></i> New Message
+                    </button>
+                </div>
+                <div class="tab-container">
+                    <div class="tabs">
+                        <div class="tab active" data-tab="inbox">Inbox (3)</div>
+                        <div class="tab" data-tab="sent">Sent Messages</div>
+                        <div class="tab" data-tab="drafts">Drafts</div>
+                    </div>
+                    
+                    <div class="tab-content active" id="inbox-tab">
+                        <div class="message-item unread">
+                            <div class="message-sender">Global Suppliers Inc. (VEN-1001)</div>
+                            <div class="message-preview">Regarding the upcoming order for office supplies...</div>
+                            <div class="message-time">Today, 10:45 AM</div>
+                        </div>
+                        <div class="message-item unread">
+                            <div class="message-sender">Tech Solutions Ltd. (VEN-1002)</div>
+                            <div class="message-preview">Quotation for the requested IT equipment...</div>
+                            <div class="message-time">Yesterday, 3:22 PM</div>
+                        </div>
+                        <div class="message-item">
+                            <div class="message-sender">BuildRight Construction (VEN-1004)</div>
+                            <div class="message-preview">Project update and timeline confirmation...</div>
+                            <div class="message-time">May 12, 2023</div>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="sent-tab">
+                        <p>Sent messages will appear here.</p>
+                    </div>
+                    
+                    <div class="tab-content" id="drafts-tab">
+                        <p>Draft messages will appear here.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Vendor Performance Monitoring Section -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Vendor Performance Monitoring</h2>
+                    <div>
+                        <select class="form-control" style="width: 200px; display: inline-block;">
+                            <option>All Vendors</option>
+                            <option>Active Vendors</option>
+                            <option>High Priority</option>
+                            <option>By Category</option>
+                        </select>
+                        <button class="btn btn-primary"><i class="fas fa-sync-alt"></i> Refresh</button>
+                    </div>
+                </div>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Vendor Name</th>
+                            <th>Monitoring Frequency</th>
+                            <th>Last Review</th>
+                            <th>Next Review</th>
+                            <th>Overall Score</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Global Suppliers Inc.</td>
+                            <td>Monthly</td>
+                            <td>2023-04-20</td>
+                            <td>2023-05-20</td>
+                            <td>92%</td>
+                            <td><span class="badge badge-success">Excellent</span></td>
+                            <td>
+                                <button class="btn btn-sm btn-primary">Review</button>
+                                <button class="btn btn-sm btn-warning">Adjust Frequency</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Tech Solutions Ltd.</td>
+                            <td>Quarterly</td>
+                            <td>2023-03-15</td>
+                            <td>2023-06-15</td>
+                            <td>85%</td>
+                            <td><span class="badge badge-success">Good</span></td>
+                            <td>
+                                <button class="btn btn-sm btn-primary">Review</button>
+                                <button class="btn btn-sm btn-warning">Adjust Frequency</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Quality Foods Co.</td>
+                            <td>Bi-Annually</td>
+                            <td>2023-01-10</td>
+                            <td>2023-07-10</td>
+                            <td>68%</td>
+                            <td><span class="badge badge-warning">Needs Improvement</span></td>
+                            <td>
+                                <button class="btn btn-sm btn-primary">Review</button>
+                                <button class="btn btn-sm btn-warning">Adjust Frequency</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Vendor Scorecard Section -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Vendor Scorecard</h2>
+                    <div>
+                        <select class="form-control" style="width: 200px; display: inline-block;">
+                            <option>Select Vendor</option>
+                            <option>Global Suppliers Inc.</option>
+                            <option>Tech Solutions Ltd.</option>
+                            <option>Quality Foods Co.</option>
+                            <option>BuildRight Construction</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="tab-container">
+                    <div class="tabs">
+                        <div class="tab active" data-tab="overview">Overview</div>
+                        <div class="tab" data-tab="details">Detailed Scores</div>
+                        <div class="tab" data-tab="history">Performance History</div>
+                    </div>
+                    
+                    <div class="tab-content active" id="overview-tab">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+                            <div style="flex: 1; text-align: center;">
+                                <h3>Overall Rating</h3>
+                                <div style="font-size: 2.5rem; color: var(--primary-color); margin: 10px 0;">4.2</div>
+                                <div class="star-rating" style="font-size: 1.5rem;">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="far fa-star"></i>
+                                </div>
+                            </div>
+                            <div style="flex: 1; text-align: center;">
+                                <h3>Performance Trend</h3>
+                                <div style="height: 100px; background-color: #f8f9fa; display: flex; align-items: flex-end; justify-content: space-around; margin: 10px 0;">
+                                    <div style="width: 15%; height: 70%; background-color: var(--primary-color);"></div>
+                                    <div style="width: 15%; height: 80%; background-color: var(--primary-color);"></div>
+                                    <div style="width: 15%; height: 65%; background-color: var(--primary-color);"></div>
+                                    <div style="width: 15%; height: 90%; background-color: var(--primary-color);"></div>
+                                    <div style="width: 15%; height: 85%; background-color: var(--primary-color);"></div>
+                                </div>
+                                <div style="display: flex; justify-content: space-around;">
+                                    <span>Jan</span>
+                                    <span>Feb</span>
+                                    <span>Mar</span>
+                                    <span>Apr</span>
+                                    <span>May</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <h3 style="margin-bottom: 15px;">Key Performance Indicators</h3>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>KPI</th>
+                                    <th>Weight</th>
+                                    <th>Score</th>
+                                    <th>Rating</th>
+                                    <th>Trend</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Product/Service Quality</td>
+                                    <td>30%</td>
+                                    <td>4.5</td>
+                                    <td><span class="badge badge-success">Excellent</span></td>
+                                    <td><i class="fas fa-arrow-up" style="color: var(--success-color);"></i></td>
+                                </tr>
+                                <tr>
+                                    <td>On-Time Delivery</td>
+                                    <td>25%</td>
+                                    <td>4.2</td>
+                                    <td><span class="badge badge-success">Good</span></td>
+                                    <td><i class="fas fa-arrow-up" style="color: var(--success-color);"></i></td>
+                                </tr>
+                                <tr>
+                                    <td>After-Sale Service</td>
+                                    <td>20%</td>
+                                    <td>3.8</td>
+                                    <td><span class="badge badge-primary">Average</span></td>
+                                    <td><i class="fas fa-arrow-right" style="color: var(--warning-color);"></i></td>
+                                </tr>
+                                <tr>
+                                    <td>Responsiveness</td>
+                                    <td>15%</td>
+                                    <td>4.0</td>
+                                    <td><span class="badge badge-success">Good</span></td>
+                                    <td><i class="fas fa-arrow-up" style="color: var(--success-color);"></i></td>
+                                </tr>
+                                <tr>
+                                    <td>Order Compliance</td>
+                                    <td>10%</td>
+                                    <td>4.3</td>
+                                    <td><span class="badge badge-success">Good</span></td>
+                                    <td><i class="fas fa-arrow-up" style="color: var(--success-color);"></i></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="tab-content" id="details-tab">
+                        <p>Detailed score breakdown will appear here.</p>
+                    </div>
+                    
+                    <div class="tab-content" id="history-tab">
+                        <p>Performance history charts will appear here.</p>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 20px;">
+                    <h3>Add Transaction Feedback</h3>
+                    <form>
+                        <div class="form-group">
+                            <label class="form-label">Transaction Reference</label>
+                            <input type="text" class="form-control" placeholder="Enter transaction ID or reference">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Department</label>
+                            <select class="form-control">
+                                <option>Procurement</option>
+                                <option>Operations</option>
+                                <option>Finance</option>
+                                <option>Quality Control</option>
+                            </select>
+                        </div>
+                        
+                        <h4 style="margin: 15px 0 10px;">Performance Ratings</h4>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Criteria</th>
+                                    <th>Rating (1-5)</th>
+                                    <th>Comments</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Product/Service Quality</td>
+                                    <td>
+                                        <select class="form-control">
+                                            <option>1</option>
+                                            <option>2</option>
+                                            <option>3</option>
+                                            <option selected>4</option>
+                                            <option>5</option>
+                                        </select>
+                                    </td>
+                                    <td><input type="text" class="form-control" placeholder="Comments"></td>
+                                </tr>
+                                <tr>
+                                    <td>On-Time Delivery/Execution</td>
+                                    <td>
+                                        <select class="form-control">
+                                            <option>1</option>
+                                            <option>2</option>
+                                            <option>3</option>
+                                            <option>4</option>
+                                            <option selected>5</option>
+                                        </select>
+                                    </td>
+                                    <td><input type="text" class="form-control" placeholder="Comments"></td>
+                                </tr>
+                                <tr>
+                                    <td>After-Sale Service</td>
+                                    <td>
+                                        <select class="form-control">
+                                            <option>1</option>
+                                            <option>2</option>
+                                            <option selected>3</option>
+                                            <option>4</option>
+                                            <option>5</option>
+                                        </select>
+                                    </td>
+                                    <td><input type="text" class="form-control" placeholder="Comments"></td>
+                                </tr>
+                                <tr>
+                                    <td>Responsiveness</td>
+                                    <td>
+                                        <select class="form-control">
+                                            <option>1</option>
+                                            <option>2</option>
+                                            <option>3</option>
+                                            <option selected>4</option>
+                                            <option>5</option>
+                                        </select>
+                                    </td>
+                                    <td><input type="text" class="form-control" placeholder="Comments"></td>
+                                </tr>
+                                <tr>
+                                    <td>Order Compliance</td>
+                                    <td>
+                                        <select class="form-control">
+                                            <option>1</option>
+                                            <option>2</option>
+                                            <option>3</option>
+                                            <option selected>4</option>
+                                            <option>5</option>
+                                        </select>
+                                    </td>
+                                    <td><input type="text" class="form-control" placeholder="Comments"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Overall Feedback</label>
+                            <textarea class="form-control" rows="3" placeholder="Enter your overall feedback about this transaction"></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">Submit Feedback</button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Blacklist Management Section -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Blacklist Management</h2>
+                </div>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Vendor Name</th>
+                            <th>Blacklisted On</th>
+                            <th>Reason</th>
+                            <th>Blacklisted By</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Fast Delivery Services</td>
+                            <td>2023-03-22</td>
+                            <td>Consistent late deliveries and poor communication</td>
+                            <td>Procurement Dept.</td>
+                            <td>
+                                <button class="btn btn-sm btn-primary">View Details</button>
+                                <button class="btn btn-sm btn-success">Reinstate</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Cheap Materials Co.</td>
+                            <td>2023-01-15</td>
+                            <td>Substandard product quality</td>
+                            <td>Quality Control</td>
+                            <td>
+                                <button class="btn btn-sm btn-primary">View Details</button>
+                                <button class="btn btn-sm btn-success">Reinstate</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <div style="margin-top: 20px;">
+                    <h3>Blacklist a Vendor</h3>
+                    <form>
+                        <div class="form-group">
+                            <label class="form-label">Select Vendor</label>
+                            <select class="form-control">
+                                <option>Select a vendor to blacklist</option>
+                                <option>Global Suppliers Inc.</option>
+                                <option>Tech Solutions Ltd.</option>
+                                <option>Quality Foods Co.</option>
+                                <option>BuildRight Construction</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Reason for Blacklisting</label>
+                            <textarea class="form-control" rows="3" placeholder="Provide detailed reason for blacklisting this vendor"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Supporting Documents</label>
+                            <input type="file" class="form-control">
+                        </div>
+                        <button type="submit" class="btn btn-danger">Blacklist Vendor</button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Reports Section -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Reports</h2>
+                    <button class="btn btn-primary"><i class="fas fa-download"></i> Export</button>
+                </div>
+                <div class="tab-container">
+                    <div class="tabs">
+                        <div class="tab active" data-tab="vendor-list">Vendor List</div>
+                        <div class="tab" data-tab="performance">Performance Reports</div>
+                        <div class="tab" data-tab="blacklist">Blacklist Report</div>
+                        <div class="tab" data-tab="custom">Custom Reports</div>
+                    </div>
+                    
+                    <div class="tab-content active" id="vendor-list-tab">
+                        <div style="margin-bottom: 15px;">
+                            <select class="form-control" style="width: 200px; display: inline-block;">
+                                <option>All Vendors</option>
+                                <option>Active Only</option>
+                                <option>By Category</option>
+                                <option>By Rating</option>
+                            </select>
+                            <button class="btn btn-primary">Generate Report</button>
+                        </div>
+                        <div style="height: 300px; background-color: #f8f9fa; display: flex; justify-content: center; align-items: center;">
+                            <p>Vendor list report will be generated here</p>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="performance-tab">
+                        <div style="margin-bottom: 15px;">
+                            <select class="form-control" style="width: 200px; display: inline-block;">
+                                <option>Overall Performance</option>
+                                <option>By KPI</option>
+                                <option>Trend Analysis</option>
+                                <option>Comparative Analysis</option>
+                            </select>
+                            <button class="btn btn-primary">Generate Report</button>
+                        </div>
+                        <div style="height: 300px; background-color: #f8f9fa; display: flex; justify-content: center; align-items: center;">
+                            <p>Performance report will be generated here</p>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="blacklist-tab">
+                        <div style="height: 300px; background-color: #f8f9fa; display: flex; justify-content: center; align-items: center;">
+                            <p>Blacklist report will be generated here</p>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="custom-tab">
+                        <div style="margin-bottom: 15px;">
+                            <div class="form-group">
+                                <label class="form-label">Report Name</label>
+                                <input type="text" class="form-control" placeholder="Enter report name">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Select Fields to Include</label>
+                                <div style="column-count: 3;">
+                                    <div><input type="checkbox"> Vendor Name</div>
+                                    <div><input type="checkbox"> Vendor ID</div>
+                                    <div><input type="checkbox"> Category</div>
+                                    <div><input type="checkbox"> Status</div>
+                                    <div><input type="checkbox"> Rating</div>
+                                    <div><input type="checkbox"> Contact Person</div>
+                                    <div><input type="checkbox"> Email</div>
+                                    <div><input type="checkbox"> Phone</div>
+                                    <div><input type="checkbox"> Registration Date</div>
+                                    <div><input type="checkbox"> Last Transaction</div>
+                                    <div><input type="checkbox"> Performance Score</div>
+                                    <div><input type="checkbox"> Blacklist Status</div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Filters</label>
+                                <select class="form-control">
+                                    <option>No Filter</option>
+                                    <option>Active Status</option>
+                                    <option>Rating Range</option>
+                                    <option>Registration Date Range</option>
+                                    <option>Category</option>
+                                </select>
+                            </div>
+                            <button class="btn btn-primary">Generate Custom Report</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Vendor Dashboard Section -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Vendor Dashboard</h2>
+                    <div>
+                        <select class="form-control" style="width: 200px; display: inline-block;">
+                            <option>Global Suppliers Inc. (VEN-1001)</option>
+                            <option>Tech Solutions Ltd. (VEN-1002)</option>
+                            <option>Quality Foods Co. (VEN-1003)</option>
+                            <option>BuildRight Construction (VEN-1004)</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 20px;">
+                    <div>
+                        <h3 style="margin-bottom: 15px;">Vendor Information</h3>
+                        <table class="table">
+                            <tr>
+                                <td style="width: 30%; font-weight: 600;">Vendor ID</td>
+                                <td>VEN-1001</td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: 600;">Company Name</td>
+                                <td>Global Suppliers Inc.</td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: 600;">Contact Person</td>
+                                <td>John Smith</td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: 600;">Email</td>
+                                <td>john@globalsuppliers.com</td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: 600;">Phone</td>
+                                <td>+1 (555) 123-4567</td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: 600;">Category</td>
+                                <td>Office Supplies</td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: 600;">Registered Since</td>
+                                <td>January 15, 2020</td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: 600;">Status</td>
+                                <td><span class="status-indicator status-active"></span> Active</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div>
+                        <h3 style="margin-bottom: 15px;">Quick Stats</h3>
+                        <div class="card" style="margin-bottom: 15px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <div style="font-size: 0.9rem; color: #666;">Overall Rating</div>
+                                    <div style="font-size: 1.8rem; font-weight: 600;">4.2</div>
+                                </div>
+                                <div class="star-rating" style="font-size: 1.2rem;">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="far fa-star"></i>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card" style="margin-bottom: 15px;">
+                            <div>
+                                <div style="font-size: 0.9rem; color: #666;">Total Transactions</div>
+                                <div style="font-size: 1.8rem; font-weight: 600;">42</div>
+                            </div>
+                        </div>
+                        <div class="card" style="margin-bottom: 15px;">
+                            <div>
+                                <div style="font-size: 0.9rem; color: #666;">Last Transaction</div>
+                                <div style="font-size: 1.2rem; font-weight: 600;">May 10, 2023</div>
+                                <div style="font-size: 0.9rem;">Order #PO-2023-0456</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <h3>Recent Transactions</h3>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>PO Number</th>
+                                <th>Amount</th>
+                                <th>Department</th>
+                                <th>Rating</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>2023-05-10</td>
+                                <td>PO-2023-0456</td>
+                                <td>$12,450.00</td>
+                                <td>Procurement</td>
+                                <td>
+                                    <span class="star-rating">
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="far fa-star"></i>
+                                    </span>
+                                </td>
+                                <td><span class="badge badge-success">Completed</span></td>
+                                <td><button class="btn btn-sm btn-primary">View</button></td>
+                            </tr>
+                            <tr>
+                                <td>2023-04-22</td>
+                                <td>PO-2023-0389</td>
+                                <td>$8,720.50</td>
+                                <td>Operations</td>
+                                <td>
+                                    <span class="star-rating">
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star-half-alt"></i>
+                                    </span>
+                                </td>
+                                <td><span class="badge badge-success">Completed</span></td>
+                                <td><button class="btn btn-sm btn-primary">View</button></td>
+                            </tr>
+                            <tr>
+                                <td>2023-03-15</td>
+                                <td>PO-2023-0274</td>
+                                <td>$15,300.00</td>
+                                <td>Procurement</td>
+                                <td>
+                                    <span class="star-rating">
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                    </span>
+                                </td>
+                                <td><span class="badge badge-success">Completed</span></td>
+                                <td><button class="btn btn-sm btn-primary">View</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <h3>Performance Trend</h3>
+                    <div style="height: 250px; background-color: #f8f9fa; display: flex; justify-content: center; align-items: center;">
+                        <p>Performance trend chart will be displayed here</p>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3>Quick Actions</h3>
+                    <div style="display: flex; gap: 10px; margin-top: 10px;">
+                        <button class="btn btn-primary"><i class="fas fa-envelope"></i> Send Message</button>
+                        <button class="btn btn-warning"><i class="fas fa-edit"></i> Update Information</button>
+                        <button class="btn btn-success"><i class="fas fa-star"></i> Add Feedback</button>
+                        <button class="btn btn-danger"><i class="fas fa-ban"></i> Blacklist Vendor</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab functionality
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabContainer = tab.closest('.tab-container');
+                const tabName = tab.getAttribute('data-tab');
+                
+                // Remove active class from all tabs and contents
+                tabContainer.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                tabContainer.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                // Add active class to clicked tab and corresponding content
+                tab.classList.add('active');
+                document.getElementById(`${tabName}-tab`).classList.add('active');
+            });
+        });
+        
+        // Modal functionality for registration link
+        const sendRegistrationLinkBtn = document.getElementById('sendRegistrationLinkBtn');
+        const registrationLinkModal = document.getElementById('registrationLinkModal');
+        const closeModal = registrationLinkModal.querySelector('.close-modal');
+        
+        sendRegistrationLinkBtn.addEventListener('click', () => {
+            registrationLinkModal.style.display = 'flex';
+        });
+        
+        closeModal.addEventListener('click', () => {
+            registrationLinkModal.style.display = 'none';
+        });
+        
+        window.addEventListener('click', (e) => {
+            if (e.target === registrationLinkModal) {
+                registrationLinkModal.style.display = 'none';
+            }
+        });
+        
+        // Form submission for registration link
+        document.getElementById('registrationLinkForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert('Registration link has been sent to the vendor email address.');
+            registrationLinkModal.style.display = 'none';
+        });
+        
+        // Blacklist button functionality
+        document.querySelectorAll('[data-toggle="blacklist"]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (confirm('Are you sure you want to blacklist this vendor?')) {
+                    alert('Vendor has been blacklisted.');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

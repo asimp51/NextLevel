@@ -12,7 +12,7 @@ using Abp.Runtime.Security;
 using Abp.Runtime.Session;
 using Abp.UI;
 using Azure;
-using Azure.AI.OpenAI;
+using OpenAI;
 using Azure.Storage.Blobs;
 using Azure.Storage.Blobs.Models;
 using Azure.Storage.Blobs.Specialized;
@@ -1153,17 +1153,23 @@ return PartialView("_FileExplorer");
             //OpenAIAPI apiai = new OpenAIAPI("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"); // shorthand
             string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
             string key = _appConfiguration["AzureOpenAI:Key"];
-            AzureOpenAIClient azureClient = null;
-
+            var deployment = _appConfiguration["AzureOpenAI:DeploymentName"] ?? "NextLevelAIDeployment";
+            ChatClient chatClient = null;
             try
             {
-                azureClient = new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+                chatClient = new ChatClient(
+                    credential: new ApiKeyCredential(key),
+                    model: deployment,
+                    options: new OpenAIClientOptions
+                    {
+                        Endpoint = new Uri(endpoint),
+                        NetworkTimeout = TimeSpan.FromMinutes(25)
+                    });
             }
             catch (Exception ex)
             {
 
             }
-            ChatClient chatClient = azureClient.GetChatClient("MyNextLevelAIDeployment");
             //Check the value of the id parameter
             if (id == 1)
             {

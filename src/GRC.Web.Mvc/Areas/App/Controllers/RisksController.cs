@@ -3,8 +3,7 @@ using Abp.AspNetCore.Mvc.Authorization;
 using Abp.Domain.Uow;
 using Abp.Extensions;
 using Abp.Runtime.Caching;
-using Azure;
-using Azure.AI.OpenAI;
+using OpenAI;
 using DevExpress.DashboardWeb;
 using DevExpress.DataAccess.ObjectBinding;
 using DevExpress.ReportServer.ServiceModel.DataContracts;
@@ -398,17 +397,23 @@ namespace GRC.Web.Areas.App.Controllers
 
             string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
             string key = _appConfiguration["AzureOpenAI:Key"];
-            AzureOpenAIClient azureClient = null;
-
+            var deployment = _appConfiguration["AzureOpenAI:DeploymentName"] ?? "NextLevelAIDeployment";
+            ChatClient chatClient = null;
             try
             {
-                azureClient = new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+                chatClient = new ChatClient(
+                    credential: new ApiKeyCredential(key),
+                    model: deployment,
+                    options: new OpenAIClientOptions
+                    {
+                        Endpoint = new Uri(endpoint),
+                        NetworkTimeout = TimeSpan.FromMinutes(25)
+                    });
             }
             catch (Exception ex)
             {
 
             }
-            ChatClient chatClient = azureClient.GetChatClient("MyNextLevelAIDeployment");
             string FinishReason = "stop";
 
             var trendValue = Trend == "fal fa-arrow-alt-up" ? "Upward" : Trend == "fal fa-arrow-alt-down" ? "Downward" : "Neutral";

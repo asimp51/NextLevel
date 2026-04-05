@@ -7,7 +7,7 @@ namespace GRC.MRM.Dtos
 {
     public class ReportViewModel
     {
-        public XtraReport Report { get; set; }
+      //  public XtraReport Report { get; set; }
         public List<ReportData> FilterItems { get; set; }
         public List<int> SelectedIds { get; set; }
     }

@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using Abp.Dependency;
-using Azure;
-using Azure.AI.OpenAI;
 using Microsoft.Extensions.Configuration;
+using OpenAI;
 using OpenAI.Chat;
+using System.ClientModel;
 
 namespace GRC.RiskManagement
 {
@@ -23,9 +23,9 @@ namespace GRC.RiskManagement
         }
 
         /// <summary>
-        /// Creates Azure OpenAI client from configuration
+        /// Creates ChatClient for streaming operations
         /// </summary>
-        private AzureOpenAIClient CreateClient()
+        public ChatClient GetChatClient(string modelOverride = null)
         {
             string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
             string key = _appConfiguration["AzureOpenAI:Key"];
@@ -35,24 +35,24 @@ namespace GRC.RiskManagement
                 throw new Exception(L("AIServiceNotConfigured"));
             }
 
+            var deployment = modelOverride ?? _appConfiguration["AzureOpenAI:DeploymentName"] ?? "NextLevelAIDeployment";
+
             try
             {
-                return new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+                return new ChatClient(
+                    credential: new ApiKeyCredential(key),
+                    model: deployment,
+                    options: new OpenAIClientOptions
+                    {
+                        Endpoint = new Uri(endpoint),
+                        NetworkTimeout = TimeSpan.FromMinutes(25)
+                    });
             }
             catch (Exception ex)
             {
-                Logger.Error("Failed to create Azure OpenAI client", ex);
+                Logger.Error("Failed to create OpenAI ChatClient", ex);
                 throw;
             }
-        }
-
-        /// <summary>
-        /// Gets ChatClient for streaming operations
-        /// </summary>
-        private ChatClient GetChatClient()
-        {
-            var azureClient = CreateClient();
-            return azureClient.GetChatClient("MyNextLevelAIDeployment");
         }
 
         /// <summary>

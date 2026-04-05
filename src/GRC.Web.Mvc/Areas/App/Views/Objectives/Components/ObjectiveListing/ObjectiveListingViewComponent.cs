@@ -11,8 +11,8 @@ using GRC.ObjectiveManagement.Dtos;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.Configuration;
 using GRC.Configuration;
-using Azure;
-using Azure.AI.OpenAI;
+using OpenAI;
+using System.ClientModel;
 using OpenAI.Chat;
 using DocumentFormat.OpenXml.ExtendedProperties;
 
@@ -44,17 +44,23 @@ namespace GRC.Web.Areas.App.Views.Objectives.Components.ObjectiveListing
                 // Console.WriteLine(result.ToString().Split('.').Skip(1));
                 string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
                 string key = _appConfiguration["AzureOpenAI:Key"];
-                AzureOpenAIClient azureClient = null;
-
+                var deployment = _appConfiguration["AzureOpenAI:DeploymentName"] ?? "NextLevelAIDeployment";
+                ChatClient chatClient = null;
                 try
                 {
-                    azureClient = new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+                    chatClient = new ChatClient(
+                        credential: new ApiKeyCredential(key),
+                        model: deployment,
+                        options: new OpenAIClientOptions
+                        {
+                            Endpoint = new Uri(endpoint),
+                            NetworkTimeout = TimeSpan.FromMinutes(25)
+                        });
                 }
                 catch (Exception ex)
                 {
 
                 }
-                ChatClient chatClient = azureClient.GetChatClient("MyNextLevelAIDeployment");
 
                 ChatCompletion completion = chatClient.CompleteChat(
                 // System messages represent instructions or other guidance about how the assistant should behave

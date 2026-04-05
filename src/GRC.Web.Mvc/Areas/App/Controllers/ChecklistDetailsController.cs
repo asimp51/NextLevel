@@ -24,7 +24,6 @@ using Abp.Web.Models;
 using GRC.QMS.App.InternalAudit;
 using GRC.QMS.App.InternalAudit.Dtos;
 using GRC.Web.Areas.App.Models.ChecklistDetails;
-using Microsoft.Office.Interop.Excel;
 using System.Data.OleDb;
 using Abp.Domain.Uow;
 using Microsoft.EntityFrameworkCore;

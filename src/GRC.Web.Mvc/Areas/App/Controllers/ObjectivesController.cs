@@ -6,20 +6,16 @@ using Abp.Extensions;
 using Abp.Runtime.Security;
 using Abp.Runtime.Session;
 using Abp.UI;
-using Azure;
-using Azure.AI.OpenAI;
+using OpenAI;
+using System.ClientModel;
 using DevExpress.DashboardWeb;
-using DevExpress.ExpressApp;
 using DevExpress.XtraPrinting;
 using DevExpress.XtraPrinting.Native;
 using DevExpress.XtraReports.Native.CodeCompletion;
-using DevExpress.XtraReports.Native.CodeCompletion;
-using DevExpress.XtraReports.Parameters;
 using DevExpress.XtraReports.Parameters;
 using DevExpress.XtraReports.UI;
 using DocumentFormat.OpenXml.Bibliography;
 using DocumentFormat.OpenXml.ExtendedProperties;
-using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Packaging;
 using GRC.Authorization;
 using GRC.Authorization.Users;
@@ -62,7 +58,6 @@ using Syncfusion.Pdf;
 using Syncfusion.Pdf.Graphics;
 using Syncfusion.Pdf.Interactive;
 using System;
-using System.ClientModel;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Printing;
@@ -936,17 +931,23 @@ namespace GRC.Web.Areas.App.Controllers
             string key = _appConfiguration["AzureOpenAI:Key"];
             var tenant = _tenantManager.GetById(AbpSession.TenantId.Value);
 
-            AzureOpenAIClient azureClient = null;
-
+            var deployment = _appConfiguration["AzureOpenAI:DeploymentName"] ?? "NextLevelAIDeployment";
+            ChatClient chatClient = null;
             try
             {
-                azureClient = new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+                chatClient = new ChatClient(
+                    credential: new ApiKeyCredential(key),
+                    model: deployment,
+                    options: new OpenAIClientOptions
+                    {
+                        Endpoint = new Uri(endpoint),
+                        NetworkTimeout = TimeSpan.FromMinutes(25)
+                    });
             }
             catch (Exception ex)
             {
 
             }
-            ChatClient chatClient = azureClient.GetChatClient("MyNextLevelAIDeployment");
             string FinishReason = "stop";
             //ChatMessage[] messages =
             //[
@@ -1045,17 +1046,23 @@ namespace GRC.Web.Areas.App.Controllers
 
             string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
             string key = _appConfiguration["AzureOpenAI:Key"];
-            AzureOpenAIClient azureClient = null;
-
+            var deployment = _appConfiguration["AzureOpenAI:DeploymentName"] ?? "NextLevelAIDeployment";
+            ChatClient chatClient = null;
             try
             {
-                azureClient = new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+                chatClient = new ChatClient(
+                    credential: new ApiKeyCredential(key),
+                    model: deployment,
+                    options: new OpenAIClientOptions
+                    {
+                        Endpoint = new Uri(endpoint),
+                        NetworkTimeout = TimeSpan.FromMinutes(25)
+                    });
             }
             catch (Exception ex)
             {
 
             }
-            ChatClient chatClient = azureClient.GetChatClient("MyNextLevelAIDeployment");
             string FinishReason = "stop";
             //ChatMessage[] messages =
 
@@ -1111,17 +1118,23 @@ namespace GRC.Web.Areas.App.Controllers
 
             string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
             string key = _appConfiguration["AzureOpenAI:Key"];
-            AzureOpenAIClient azureClient = null;
-
+            var deployment = _appConfiguration["AzureOpenAI:DeploymentName"] ?? "NextLevelAIDeployment";
+            ChatClient chatClient = null;
             try
             {
-                azureClient = new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+                chatClient = new ChatClient(
+                    credential: new ApiKeyCredential(key),
+                    model: deployment,
+                    options: new OpenAIClientOptions
+                    {
+                        Endpoint = new Uri(endpoint),
+                        NetworkTimeout = TimeSpan.FromMinutes(25)
+                    });
             }
             catch (Exception ex)
             {
 
             }
-            ChatClient chatClient = azureClient.GetChatClient("MyNextLevelAIDeployment");
             string FinishReason = "stop";
             //ChatMessage[] messages =
 
@@ -1179,17 +1192,23 @@ namespace GRC.Web.Areas.App.Controllers
 
             string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
             string key = _appConfiguration["AzureOpenAI:Key"];
-            AzureOpenAIClient azureClient = null;
-
+            var deployment = _appConfiguration["AzureOpenAI:DeploymentName"] ?? "NextLevelAIDeployment";
+            ChatClient chatClient = null;
             try
             {
-                azureClient = new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+                chatClient = new ChatClient(
+                    credential: new ApiKeyCredential(key),
+                    model: deployment,
+                    options: new OpenAIClientOptions
+                    {
+                        Endpoint = new Uri(endpoint),
+                        NetworkTimeout = TimeSpan.FromMinutes(25)
+                    });
             }
             catch (Exception ex)
             {
 
             }
-            ChatClient chatClient = azureClient.GetChatClient("MyNextLevelAIDeployment");
             string FinishReason = "stop";
             //ChatMessage[] messages =
 

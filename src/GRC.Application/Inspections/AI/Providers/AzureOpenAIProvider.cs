@@ -1,10 +1,10 @@
 using System;
+using System.ClientModel;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Abp.UI;
-using Azure;
-using Azure.AI.OpenAI;
 using Microsoft.Extensions.Configuration;
+using OpenAI;
 using OpenAI.Chat;
 
 namespace GRC.Inspections.AI.Providers
@@ -30,12 +30,27 @@ namespace GRC.Inspections.AI.Providers
             _configuration = configuration;
             _endpoint = configuration["AzureOpenAI:EndPoint"];
             _apiKey = configuration["AzureOpenAI:Key"];
-            _deploymentName = configuration["AzureOpenAI:DeploymentName"] ?? "MyNextLevelAIDeployment";
+            _deploymentName = configuration["AzureOpenAI:DeploymentName"] ?? "NextLevelAIDeployment";
 
             if (string.IsNullOrEmpty(_endpoint) || string.IsNullOrEmpty(_apiKey))
             {
                 throw new UserFriendlyException("Azure OpenAI is not configured. Please add AzureOpenAI:EndPoint and AzureOpenAI:Key to appsettings.json");
             }
+        }
+
+        /// <summary>
+        /// Creates a ChatClient using the direct OpenAI SDK pattern
+        /// </summary>
+        private ChatClient GetChatClient()
+        {
+            return new ChatClient(
+                credential: new ApiKeyCredential(_apiKey),
+                model: _deploymentName,
+                options: new OpenAIClientOptions
+                {
+                    Endpoint = new Uri(_endpoint),
+                    NetworkTimeout = TimeSpan.FromMinutes(25)
+                });
         }
 
         public async Task<string> GenerateCompletionAsync(string systemPrompt, string userPrompt, AIRequestOptions options = null)
@@ -44,9 +59,7 @@ namespace GRC.Inspections.AI.Providers
 
             try
             {
-                // Create Azure OpenAI client (same pattern as Risk module)
-                var azureClient = new AzureOpenAIClient(new Uri(_endpoint), new AzureKeyCredential(_apiKey));
-                var chatClient = azureClient.GetChatClient(_deploymentName);
+                var chatClient = GetChatClient();
 
                 // Build messages
                 var messages = new ChatMessage[]
@@ -55,7 +68,7 @@ namespace GRC.Inspections.AI.Providers
                     new UserChatMessage(userPrompt)
                 };
 
-                // Call API (simple approach like Risk module - without options for C# 8.0 compatibility)
+                // Call API
                 ChatCompletion completion = await chatClient.CompleteChatAsync(messages);
 
                 if (completion?.Content == null || completion.Content.Count == 0)
@@ -64,10 +77,6 @@ namespace GRC.Inspections.AI.Providers
                 }
 
                 return completion.Content[0].Text;
-            }
-            catch (RequestFailedException ex)
-            {
-                throw new UserFriendlyException($"Azure OpenAI API error: {ex.Message}");
             }
             catch (Exception ex) when (!(ex is UserFriendlyException))
             {

@@ -6,8 +6,8 @@ using Abp.Linq;
 using Abp.Organizations;
 using Abp.Runtime.Security;
 using Abp.UI;
-using Azure;
-using Azure.AI.OpenAI;
+using OpenAI;
+using System.ClientModel;
 using GRC.Authorization;
 using GRC.Configuration;
 using GRC.Inspection.Dtos;
@@ -218,11 +218,11 @@ namespace GRC.Web.Areas.App.Controllers
 
         //    string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
         //    string key = _appConfiguration["AzureOpenAI:Key"];
-        //    AzureOpenAIClient azureClient = null;
+        //    ChatClient chatClient = null; // was AzureOpenAIClient
 
         //    try
         //    {
-        //        azureClient = new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+        //        chatClient = new ChatClient(credential: new ApiKeyCredential(key), model: deployment, options: new OpenAIClientOptions { Endpoint = new Uri(endpoint) });
         //    }
         //    catch (Exception ex)
         //    {
@@ -278,21 +278,27 @@ namespace GRC.Web.Areas.App.Controllers
 
             string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
             string key = _appConfiguration["AzureOpenAI:Key"];
-            AzureOpenAIClient azureClient = null;
+            var deployment = _appConfiguration["AzureOpenAI:DeploymentName"] ?? "NextLevelAIDeployment";
+            ChatClient chatClient = null;
 
             try
             {
-                azureClient = new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
+                chatClient = new ChatClient(
+                    credential: new ApiKeyCredential(key),
+                    model: deployment,
+                    options: new OpenAIClientOptions
+                    {
+                        Endpoint = new Uri(endpoint),
+                        NetworkTimeout = TimeSpan.FromMinutes(25)
+                    });
             }
             catch (Exception ex)
             {
-                await response.WriteAsync($"data: ERROR: Failed to initialize Azure OpenAI client: {ex.Message}\n\n");
+                await response.WriteAsync($"data: ERROR: Failed to initialize OpenAI client: {ex.Message}\n\n");
                 await response.Body.FlushAsync();
                 await response.CompleteAsync();
                 return;
             }
-
-            ChatClient chatClient = azureClient.GetChatClient("MyNextLevelAIDeployment");
             string FinishReason = "stop";
 
             // Build the AI prompt dynamically

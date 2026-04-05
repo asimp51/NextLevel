@@ -16,7 +16,17 @@
       "WebFetch(domain:docs.theopenlane.io)",
       "WebFetch(domain:roadmap.trycomp.ai)",
       "WebFetch(domain:www.crunchbase.com)",
-      "WebFetch(domain:comp-ai.tenereteam.com)"
+      "WebFetch(domain:comp-ai.tenereteam.com)",
+      "Bash(dotnet --list-sdks | head -10)",
+      "Bash(grep:*)",
+      "Bash(ls -la /c/Users/asimp/source/repos/NextLevel/*.csproj)",
+      "Read(//c/Users/asimp/source/repos/**)",
+      "Bash(ls -d */)",
+      "Bash(dotnet list:*)",
+      "Bash(dotnet nuget:*)",
+      "Bash(nuget list:*)",
+      "Bash(dotnet package:*)",
+      "Bash(dotnet restore:*)"
     ],
     "deny": [],
     "ask": []

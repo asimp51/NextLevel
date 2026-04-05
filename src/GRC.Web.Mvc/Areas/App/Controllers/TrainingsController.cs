@@ -20,8 +20,8 @@ using GRC.DocumentControl;
 using GRC.WorkManagement;
 using Microsoft.Extensions.Hosting;
 using System.IO;
-using Azure.AI.OpenAI;
-using Azure;
+using OpenAI;
+using System.ClientModel;
 using OpenAI.Chat;
 using Microsoft.Extensions.Configuration;
 using GRC.Configuration;
@@ -29,7 +29,6 @@ using System.Collections.Generic;
 using System.Text.Json;
 using Azure.Storage.Blobs;
 using static Org.BouncyCastle.Math.EC.ECCurve;
-using OpenAI;
 using DocumentFormat.OpenXml.Packaging;
 using Microsoft.Extensions.Logging;
 using System.Text;
@@ -597,8 +596,15 @@ namespace GRC.Web.Areas.App.Controllers
             string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
             string key = _appConfiguration["AzureOpenAI:Key"];
 
-            var azureClient = new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(key));
-            var chatClient = azureClient.GetChatClient("MyNextLevelAIDeployment");
+            var deployment = _appConfiguration["AzureOpenAI:DeploymentName"] ?? "NextLevelAIDeployment";
+            var chatClient = new ChatClient(
+                credential: new ApiKeyCredential(key),
+                model: deployment,
+                options: new OpenAIClientOptions
+                {
+                    Endpoint = new Uri(endpoint),
+                    NetworkTimeout = TimeSpan.FromMinutes(25)
+                });
 
             // 4. Create chat messages
             ChatMessage[] messages =

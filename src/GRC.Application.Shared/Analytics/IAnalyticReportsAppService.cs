@@ -5,7 +5,6 @@ using Abp.Application.Services.Dto;
 using GRC.Analytics.Dtos;
 using GRC.Dto;
 using System.Collections.Generic;
-using System.Collections.Generic;
 
 
 namespace GRC.Analytics

@@ -1,0 +1,2707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vendor Risk Assessment Tool - Vendor Management & Performance Tracking</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --primary-light: #34495e;
+            --primary-dark: #1a252f;
+            --secondary-color: #3498db;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --low-color: #27ae60;
+            --low-medium-color: #2ecc71;
+            --medium-color: #f39c12;
+            --medium-high-color: #e67e22;
+            --high-color: #e74c3c;
+            --light-gray: #f8f9fa;
+            --medium-gray: #e9ecef;
+            --dark-gray: #343a40;
+            --border-radius: 6px;
+            --box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', 'Roboto', sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fb;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            color: white;
+            padding: 25px 30px;
+        }
+        
+        .header h1 {
+            font-size: 26px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 15px;
+        }
+        
+        .tabs-container {
+            background: white;
+            border-bottom: 1px solid var(--medium-gray);
+        }
+        
+        .tabs {
+            display: flex;
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .tab-link {
+            padding: 18px 25px;
+            text-decoration: none;
+            color: var(--dark-gray);
+            font-weight: 500;
+            border-bottom: 3px solid transparent;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .tab-link:hover {
+            background-color: var(--light-gray);
+            color: var(--primary-color);
+        }
+        
+        .tab-link.active {
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--primary-color);
+            background-color: rgba(44, 62, 80, 0.05);
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 30px;
+            min-height: 500px;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .section {
+            margin-bottom: 30px;
+        }
+        
+        .section-title {
+            font-size: 18px;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--medium-gray);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title i {
+            color: var(--primary-color);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .form-col {
+            flex: 1;
+            min-width: 250px;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 15px;
+            transition: var(--transition);
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(44, 62, 80, 0.1);
+        }
+        
+        .score-selector {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .score-option {
+            flex: 1;
+            text-align: center;
+            padding: 12px 5px;
+            background: white;
+            border: 1px solid #ddd;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 14px;
+            min-width: 120px;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            margin-bottom: 5px;
+        }
+        
+        .score-option:nth-child(1) {
+            border-radius: var(--border-radius) 0 0 var(--border-radius);
+        }
+        
+        .score-option:nth-child(5) {
+            border-radius: 0 var(--border-radius) var(--border-radius) 0;
+        }
+        
+        .score-option:hover {
+            background: var(--light-gray);
+        }
+        
+        .score-option.selected {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+            font-weight: 600;
+        }
+        
+        .weight-control {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .weight-slider {
+            flex: 1;
+        }
+        
+        .weight-slider input {
+            width: 100%;
+        }
+        
+        .weight-value {
+            min-width: 60px;
+            text-align: center;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        
+        .weight-percentage {
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .risk-levels-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .risk-level-item {
+            background: white;
+            border-radius: var(--border-radius);
+            border: 1px solid var(--medium-gray);
+            overflow: hidden;
+        }
+        
+        .risk-level-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            cursor: pointer;
+            background: var(--light-gray);
+            transition: var(--transition);
+        }
+        
+        .risk-level-header:hover {
+            background: #f0f2f5;
+        }
+        
+        .risk-level-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .risk-level-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            border: 2px solid white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .risk-level-name {
+            font-weight: 600;
+            color: var(--primary-color);
+            font-size: 16px;
+        }
+        
+        .risk-level-range {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .risk-level-content {
+            padding: 20px;
+            display: none;
+            border-top: 1px solid var(--medium-gray);
+        }
+        
+        .risk-level-content.active {
+            display: block;
+        }
+        
+        .risk-level-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        
+        .color-options {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .color-option {
+            width: 30px;
+            height: 30px;
+            border-radius: 4px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: var(--transition);
+        }
+        
+        .color-option:hover {
+            transform: scale(1.1);
+        }
+        
+        .color-option.selected {
+            border-color: #333;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+        
+        .criteria-list {
+            list-style: none;
+            margin-top: 15px;
+        }
+        
+        .criteria-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 20px;
+            background: white;
+            border-radius: var(--border-radius);
+            margin-bottom: 15px;
+            border: 1px solid #eee;
+            transition: var(--transition);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+        }
+        
+        .criteria-item:hover {
+            box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+            border-color: #ddd;
+        }
+        
+        .criteria-info {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .criteria-name {
+            font-weight: 600;
+            color: var(--primary-color);
+            font-size: 16px;
+            margin-bottom: 5px;
+            word-wrap: break-word;
+        }
+        
+        .criteria-description {
+            font-size: 14px;
+            color: #777;
+            margin-bottom: 15px;
+            font-style: italic;
+            word-wrap: break-word;
+        }
+        
+        .criteria-meta {
+            display: flex;
+            gap: 20px;
+            margin-top: 8px;
+            font-size: 13px;
+        }
+        
+        .criteria-meta span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .criteria-score {
+            min-width: 120px;
+            text-align: center;
+        }
+        
+        .score-badge {
+            display: inline-block;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            background: #e9ecef;
+            color: #333;
+        }
+        
+        .score-badge.high {
+            background: var(--high-color);
+            color: white;
+        }
+        
+        .score-badge.medium-high {
+            background: var(--medium-high-color);
+            color: white;
+        }
+        
+        .score-badge.medium {
+            background: var(--medium-color);
+            color: white;
+        }
+        
+        .score-badge.low-medium {
+            background: var(--low-medium-color);
+            color: white;
+        }
+        
+        .score-badge.low {
+            background: var(--low-color);
+            color: white;
+        }
+        
+        .criteria-actions {
+            display: flex;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+        
+        .action-link {
+            padding: 8px 12px;
+            border-radius: var(--border-radius);
+            text-decoration: none;
+            color: #555;
+            font-size: 14px;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--light-gray);
+            border: none;
+            cursor: pointer;
+        }
+        
+        .action-link:hover {
+            background: var(--medium-gray);
+            color: var(--primary-color);
+        }
+        
+        .action-link.primary {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .action-link.primary:hover {
+            background: var(--primary-dark);
+        }
+        
+        .action-link.danger {
+            background: #fff5f5;
+            color: var(--danger-color);
+        }
+        
+        .action-link.danger:hover {
+            background: #ffeaea;
+        }
+        
+        .action-link.success {
+            background: #f0fff4;
+            color: var(--success-color);
+        }
+        
+        .action-link.success:hover {
+            background: #e6ffe9;
+        }
+        
+        .actions-row {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid var(--medium-gray);
+        }
+        
+        .total-weight-display {
+            padding: 15px;
+            background: var(--light-gray);
+            border-radius: var(--border-radius);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .weight-status {
+            font-weight: 600;
+            font-size: 16px;
+        }
+        
+        .weight-status.valid {
+            color: var(--success-color);
+        }
+        
+        .weight-status.invalid {
+            color: var(--danger-color);
+        }
+        
+        .results-container {
+            background: #f8f9fa;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            margin-top: 30px;
+            border: 1px solid var(--medium-gray);
+            display: none;
+        }
+        
+        .risk-score-display {
+            text-align: center;
+            padding: 30px;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            margin-bottom: 25px;
+        }
+        
+        .total-score {
+            font-size: 60px;
+            font-weight: 700;
+            margin: 20px 0;
+            color: var(--primary-color);
+            font-family: 'Segoe UI', sans-serif;
+        }
+        
+        .risk-level {
+            font-size: 32px;
+            font-weight: 700;
+            padding: 12px 40px;
+            border-radius: var(--border-radius);
+            display: inline-block;
+            margin-bottom: 15px;
+            letter-spacing: 0.5px;
+        }
+        
+        .risk-level.high {
+            background: linear-gradient(135deg, var(--high-color), #ff6b6b);
+            color: white;
+        }
+        
+        .risk-level.medium-high {
+            background: linear-gradient(135deg, var(--medium-high-color), #f39c12);
+            color: white;
+        }
+        
+        .risk-level.medium {
+            background: linear-gradient(135deg, var(--medium-color), #ffc145);
+            color: white;
+        }
+        
+        .risk-level.low-medium {
+            background: linear-gradient(135deg, var(--low-medium-color), #27ae60);
+            color: white;
+        }
+        
+        .risk-level.low {
+            background: linear-gradient(135deg, var(--low-color), #2ecc71);
+            color: white;
+        }
+        
+        .audit-frequency {
+            font-size: 18px;
+            color: #555;
+            margin-top: 15px;
+            font-weight: 500;
+        }
+        
+        .score-options-config {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .score-option-input {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .score-option-input label {
+            font-size: 12px;
+            text-align: center;
+            margin-bottom: 0;
+        }
+        
+        .score-option-input input {
+            padding: 8px;
+            font-size: 13px;
+            text-align: center;
+        }
+        
+        .score-breakdown {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+        
+        .breakdown-item {
+            background: white;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border-top: 3px solid var(--primary-color);
+        }
+        
+        .breakdown-name {
+            font-size: 15px;
+            color: #777;
+            margin-bottom: 8px;
+        }
+        
+        .breakdown-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+        
+        .breakdown-details {
+            font-size: 13px;
+            color: #999;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .notification {
+            padding: 15px 20px;
+            border-radius: var(--border-radius);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            display: none;
+        }
+        
+        .notification.success {
+            background: #d4edda;
+            color: #155724;
+            border-left: 4px solid var(--success-color);
+        }
+        
+        .notification.error {
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid var(--danger-color);
+        }
+        
+        .notification.warning {
+            background: #fff3cd;
+            color: #856404;
+            border-left: 4px solid var(--warning-color);
+        }
+        
+        .validation-error {
+            color: var(--danger-color);
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        .select2-container {
+            width: 100% !important;
+        }
+        
+        .select2-selection--multiple {
+            border: 1px solid #ddd !important;
+            border-radius: var(--border-radius) !important;
+            min-height: 46px !important;
+        }
+        
+        .select2-selection--multiple:focus {
+            outline: none;
+            border-color: var(--primary-color) !important;
+            box-shadow: 0 0 0 3px rgba(44, 62, 80, 0.1) !important;
+        }
+        
+        .vendor-panel {
+            background: white;
+            border-radius: var(--border-radius);
+            border: 1px solid var(--medium-gray);
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        
+        .vendor-panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: var(--light-gray);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .vendor-panel-header:hover {
+            background: #f0f2f5;
+        }
+        
+        .vendor-panel-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .vendor-panel-title h4 {
+            font-weight: 600;
+            color: var(--primary-color);
+            margin: 0;
+        }
+        
+        .vendor-panel-content {
+            padding: 20px;
+            display: none;
+            border-top: 1px solid var(--medium-gray);
+        }
+        
+        .vendor-panel-content.active {
+            display: block;
+        }
+        
+        .vendor-summary {
+            background: var(--light-gray);
+            padding: 15px;
+            border-radius: var(--border-radius);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .vendor-summary-score {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+        
+        .vendor-summary-level {
+            padding: 8px 20px;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            color: white;
+        }
+        
+        .criteria-title-input, .criteria-description-input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        
+        .criteria-title-input {
+            font-weight: 600;
+            color: var(--primary-color);
+            font-size: 16px;
+        }
+        
+        .criteria-description-input {
+            color: #777;
+            font-style: italic;
+        }
+        
+        .editable-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .edit-icon {
+            color: #999;
+            cursor: pointer;
+            font-size: 14px;
+            opacity: 0.7;
+            transition: var(--transition);
+        }
+        
+        .edit-icon:hover {
+            opacity: 1;
+            color: var(--primary-color);
+        }
+        
+        .performance-period {
+            background: #f0f9ff;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-bottom: 25px;
+            border-left: 4px solid var(--secondary-color);
+        }
+        
+        .period-range {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .vendor-info-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #e9ecef;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .vendor-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .detail-item {
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: var(--border-radius);
+        }
+        
+        .detail-label {
+            font-size: 12px;
+            color: #6c757d;
+            margin-bottom: 5px;
+        }
+        
+        .detail-value {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--primary-color);
+        }
+        
+        .vendor-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 15px;
+        }
+        
+        .vendor-tag {
+            padding: 5px 12px;
+            background: #e9ecef;
+            border-radius: 20px;
+            font-size: 12px;
+            color: #495057;
+        }
+        
+        .vendor-tag.critical {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .vendor-tag.key {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        .vendor-tag.new {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        @media (max-width: 992px) {
+            .tabs {
+                flex-wrap: wrap;
+            }
+            
+            .tab-link {
+                flex: 1;
+                min-width: 160px;
+                padding: 15px 20px;
+                justify-content: center;
+            }
+            
+            .form-row {
+                flex-direction: column;
+            }
+            
+            .form-col {
+                width: 100%;
+            }
+            
+            .risk-level-form {
+                grid-template-columns: 1fr;
+            }
+            
+            .score-options-config {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .score-breakdown {
+                grid-template-columns: 1fr;
+            }
+            
+            .score-option {
+                min-width: 100px;
+            }
+            
+            .period-range {
+                flex-direction: column;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .tab-link {
+                min-width: 140px;
+                padding: 12px 15px;
+                font-size: 14px;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+            
+            .tab-content {
+                padding: 20px;
+            }
+            
+            .criteria-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .criteria-actions {
+                width: 100%;
+                justify-content: flex-start;
+            }
+            
+            .score-options-config {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .score-option {
+                min-width: 80px;
+                padding: 10px 3px;
+                font-size: 12px;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .score-option {
+                min-width: 60px;
+                padding: 8px 2px;
+                font-size: 11px;
+            }
+            
+            .score-selector {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-chart-line"></i> Vendor Risk Assessment Tool</h1>
+            <p>Vendor Management & Performance Tracking System</p>
+        </div>
+        
+        <div class="tabs-container">
+            <ul class="tabs">
+                <li><a href="#tab-setup" class="tab-link active"><i class="fas fa-cog"></i> Setup</a></li>
+                <li><a href="#tab-assessment" class="tab-link"><i class="fas fa-clipboard-check"></i> Assessment</a></li>
+                <li><a href="#tab-results" class="tab-link"><i class="fas fa-chart-bar"></i> Results</a></li>
+            </ul>
+        </div>
+        
+        <!-- Setup Tab -->
+        <div id="tab-setup" class="tab-content active">
+            <div class="notification success" id="save-notification">
+                <i class="fas fa-check-circle"></i>
+                <span>Configuration saved successfully!</span>
+            </div>
+            
+            <div class="section">
+                <h3 class="section-title"><i class="fas fa-layer-group"></i> Risk Level Configuration</h3>
+                <p style="color: #666; margin-bottom: 15px;">Configure up to 5 risk levels with colors and score ranges.</p>
+                
+                <div class="risk-levels-container" id="riskLevelsContainer">
+                    <!-- Risk levels will be loaded here -->
+                </div>
+                
+                <div class="validation-error" id="riskLevelsError"></div>
+                
+                <div style="margin-top: 20px;">
+                    <a href="#" class="action-link primary" id="addRiskLevelBtn">
+                        <i class="fas fa-plus"></i> Add Risk Level
+                    </a>
+                    <span style="margin-left: 15px; font-size: 14px; color: #666;">
+                        Maximum 5 levels allowed
+                    </span>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h3 class="section-title"><i class="fas fa-list-alt"></i> Assessment Criteria Management</h3>
+                
+                <div class="total-weight-display">
+                    <div>
+                        <div class="weight-status valid" id="weightStatus">Total Weight: 100% ✓</div>
+                        <div class="weight-percentage">
+                            <span>0%</span>
+                            <span id="currentWeight">100%</span>
+                            <span>100%</span>
+                        </div>
+                    </div>
+                    <a href="#" class="action-link primary" id="addCriteriaBtn">
+                        <i class="fas fa-plus"></i> Add New Criteria
+                    </a>
+                </div>
+                
+                <div id="criteriaContainer">
+                    <!-- Criteria items will be loaded here -->
+                </div>
+                
+                <div class="actions-row">
+                    <a href="#" class="action-link primary" id="saveCriteriaBtn">
+                        <i class="fas fa-save"></i> Save Configuration
+                    </a>
+                    <a href="#" class="action-link" id="resetCriteriaBtn">
+                        <i class="fas fa-undo"></i> Reset to Default
+                    </a>
+                    <a href="#" class="action-link success" id="loadTemplateBtn">
+                        <i class="fas fa-folder-open"></i> Load Configuration
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Assessment Tab -->
+        <div id="tab-assessment" class="tab-content">
+            <div class="section">
+                <h3 class="section-title"><i class="fas fa-truck"></i> Vendor Information</h3>
+                
+                <div class="performance-period">
+                    <h4><i class="fas fa-calendar-alt"></i> Performance Period</h4>
+                    <div class="period-range">
+                        <div class="form-col">
+                            <label for="periodStart">From Date</label>
+                            <input type="date" id="periodStart" class="form-control">
+                        </div>
+                        <div class="form-col">
+                            <label for="periodEnd">To Date</label>
+                            <input type="date" id="periodEnd" class="form-control">
+                        </div>
+                    </div>
+                    <p style="color: #666; font-size: 14px; margin-top: 10px;">
+                        <i class="fas fa-info-circle"></i> Set the period for which you're assessing vendor performance.
+                    </p>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="vendorSelect"><i class="fas fa-building"></i> Select Vendors</label>
+                            <select id="vendorSelect" class="form-control" multiple="multiple">
+                                <option value="vendor1">Tech Solutions Inc. (IT Hardware)</option>
+                                <option value="vendor2">Global Logistics Ltd. (Shipping)</option>
+                                <option value="vendor3">Quality Materials Corp. (Raw Materials)</option>
+                                <option value="vendor4">Secure IT Services (Software & Security)</option>
+                                <option value="vendor5">Office Supplies Co. (Stationery)</option>
+                                <option value="vendor6">Maintenance Pros Ltd. (Facility Services)</option>
+                                <option value="vendor7">Clean Energy Partners (Utilities)</option>
+                                <option value="vendor8">Marketing Genius Inc. (Advertising)</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="assessmentDate"><i class="fas fa-calendar-alt"></i> Assessment Date</label>
+                            <input type="date" id="assessmentDate" class="form-control">
+                        </div>
+                    </div>
+                    
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label for="assessorSelect"><i class="fas fa-user-tie"></i> Assessor(s)</label>
+                            <select id="assessorSelect" class="form-control" multiple="multiple">
+                                <option value="john.doe@company.com">John Doe (Procurement)</option>
+                                <option value="jane.smith@company.com">Jane Smith (Quality Control)</option>
+                                <option value="robert.johnson@company.com">Robert Johnson (Operations)</option>
+                                <option value="sarah.williams@company.com">Sarah Williams (Finance)</option>
+                                <option value="michael.brown@company.com">Michael Brown (IT)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="vendorPanelsContainer">
+                    <!-- Vendor panels will be loaded here -->
+                </div>
+            </div>
+            
+            <div class="form-actions">
+                <a href="#" class="action-link primary" id="calculateBtn">
+                    <i class="fas fa-calculator"></i> Calculate All Risk Scores
+                </a>
+                <a href="#" class="action-link success" id="saveAssessmentBtn">
+                    <i class="fas fa-save"></i> Save All Assessments
+                </a>
+                <a href="#" class="action-link" id="clearAssessmentBtn">
+                    <i class="fas fa-eraser"></i> Clear All
+                </a>
+            </div>
+        </div>
+        
+        <!-- Results Tab -->
+        <div id="tab-results" class="tab-content">
+            <div class="section">
+                <h3 class="section-title"><i class="fas fa-file-export"></i> Export & Reports</h3>
+                
+                <div class="form-row">
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label><i class="fas fa-download"></i> Export Options</label>
+                            <div style="display: flex; flex-direction: column; gap: 15px; margin-top: 15px;">
+                                <a href="#" class="action-link" id="exportCSVBtn">
+                                    <i class="fas fa-file-csv"></i> Export All to CSV
+                                </a>
+                                <a href="#" class="action-link" id="copyResultsBtn">
+                                    <i class="fas fa-copy"></i> Copy Results to Clipboard
+                                </a>
+                                <a href="#" class="action-link" id="printResultsBtn">
+                                    <i class="fas fa-print"></i> Print Assessment
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-col">
+                        <div class="form-group">
+                            <label><i class="fas fa-history"></i> Recent Assessments</label>
+                            <div style="margin-top: 15px; background: var(--light-gray); border-radius: var(--border-radius); padding: 20px;">
+                                <p style="color: #666; margin-bottom: 15px;">Load a previous assessment:</p>
+                                <select id="previousAssessments" class="form-control" style="margin-bottom: 15px;">
+                                    <option value="">-- Select previous assessment --</option>
+                                </select>
+                                <a href="#" class="action-link" id="loadAssessmentBtn" style="width: 100%; text-align: center; justify-content: center;">
+                                    <i class="fas fa-folder-open"></i> Load Selected Assessment
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h3 class="section-title"><i class="fas fa-database"></i> Assessment Data</h3>
+                
+                <div id="resultsData">
+                    <p style="color: #666; text-align: center; padding: 40px;">
+                        <i class="fas fa-chart-bar" style="font-size: 48px; color: #ddd; margin-bottom: 15px; display: block;"></i>
+                        No assessment data available. Complete an assessment in the "Assessment" tab to see results here.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    
+    <script>
+        $(document).ready(function() {
+            // Default configuration with 5 risk levels
+            const defaultConfig = {
+                riskLevels: [
+                    { 
+                        id: 1, 
+                        name: "Low Risk", 
+                        minScore: 0, 
+                        maxScore: 2.0, 
+                        color: "low",
+                        colorCode: "#27ae60",
+                        recommendation: "Continue relationship, periodic review"
+                    },
+                    { 
+                        id: 2, 
+                        name: "Low-Medium Risk", 
+                        minScore: 2.1, 
+                        maxScore: 2.9, 
+                        color: "low-medium",
+                        colorCode: "#2ecc71",
+                        recommendation: "Monitor performance, address minor issues"
+                    },
+                    { 
+                        id: 3, 
+                        name: "Medium Risk", 
+                        minScore: 3.0, 
+                        maxScore: 3.9, 
+                        color: "medium",
+                        colorCode: "#f39c12",
+                        recommendation: "Regular monitoring, improvement plan needed"
+                    },
+                    { 
+                        id: 4, 
+                        name: "Medium-High Risk", 
+                        minScore: 4.0, 
+                        maxScore: 4.4, 
+                        color: "medium-high",
+                        colorCode: "#e67e22",
+                        recommendation: "Increased monitoring, consider alternatives"
+                    },
+                    { 
+                        id: 5, 
+                        name: "High Risk", 
+                        minScore: 4.5, 
+                        maxScore: 5.0, 
+                        color: "high",
+                        colorCode: "#e74c3c",
+                        recommendation: "Immediate action required, consider replacement"
+                    }
+                ],
+                criteria: [
+                    {
+                        id: 1,
+                        name: "Quality Performance",
+                        description: "Quality of products/services delivered, defect rates, compliance with specifications",
+                        weight: 30,
+                        score: 0,
+                        scoreOptions: [
+                            { value: 1, label: "Excellent (0-1% defects)" },
+                            { value: 2, label: "Good (1-3% defects)" },
+                            { value: 3, label: "Average (3-5% defects)" },
+                            { value: 4, label: "Poor (5-10% defects)" },
+                            { value: 5, label: "Unacceptable (>10% defects)" }
+                        ]
+                    },
+                    {
+                        id: 2,
+                        name: "Delivery Performance",
+                        description: "On-time delivery, lead time adherence, shipping accuracy",
+                        weight: 25,
+                        score: 0,
+                        scoreOptions: [
+                            { value: 1, label: "Excellent (>95% on-time)" },
+                            { value: 2, label: "Good (90-95% on-time)" },
+                            { value: 3, label: "Average (85-90% on-time)" },
+                            { value: 4, label: "Poor (75-85% on-time)" },
+                            { value: 5, label: "Unacceptable (<75% on-time)" }
+                        ]
+                    },
+                    {
+                        id: 3,
+                        name: "Communication & Responsiveness",
+                        description: "Communication effectiveness, issue resolution time, responsiveness",
+                        weight: 20,
+                        score: 0,
+                        scoreOptions: [
+                            { value: 1, label: "Excellent (<4 hour response)" },
+                            { value: 2, label: "Good (4-8 hour response)" },
+                            { value: 3, label: "Average (8-24 hour response)" },
+                            { value: 4, label: "Poor (1-2 day response)" },
+                            { value: 5, label: "Unacceptable (>2 day response)" }
+                        ]
+                    },
+                    {
+                        id: 4,
+                        name: "After-Sale Service",
+                        description: "Support after delivery, warranty fulfillment, technical support",
+                        weight: 15,
+                        score: 0,
+                        scoreOptions: [
+                            { value: 1, label: "Excellent (Proactive support)" },
+                            { value: 2, label: "Good (Timely support)" },
+                            { value: 3, label: "Average (Adequate support)" },
+                            { value: 4, label: "Poor (Slow support)" },
+                            { value: 5, label: "Unacceptable (No support)" }
+                        ]
+                    },
+                    {
+                        id: 5,
+                        name: "Financial Stability",
+                        description: "Vendor's financial health, payment terms compliance, credit rating",
+                        weight: 10,
+                        score: 0,
+                        scoreOptions: [
+                            { value: 1, label: "Excellent (Strong financials)" },
+                            { value: 2, label: "Good (Stable financials)" },
+                            { value: 3, label: "Average (Adequate financials)" },
+                            { value: 4, label: "Poor (Concerning financials)" },
+                            { value: 5, label: "Unacceptable (Critical financials)" }
+                        ]
+                    }
+                ]
+            };
+
+            // Vendor data
+            const vendorData = {
+                "vendor1": {
+                    name: "Tech Solutions Inc.",
+                    category: "IT Hardware",
+                    contact: "John Techman",
+                    email: "jtechman@techsolutions.com",
+                    phone: "+1-555-123-4567",
+                    contractDate: "2023-01-15",
+                    contractValue: "$250,000",
+                    tags: ["critical", "key"]
+                },
+                "vendor2": {
+                    name: "Global Logistics Ltd.",
+                    category: "Shipping",
+                    contact: "Sarah Logistics",
+                    email: "sarah.logistics@globallogistics.com",
+                    phone: "+1-555-987-6543",
+                    contractDate: "2023-03-10",
+                    contractValue: "$180,000",
+                    tags: ["key"]
+                },
+                "vendor3": {
+                    name: "Quality Materials Corp.",
+                    category: "Raw Materials",
+                    contact: "Robert Materials",
+                    email: "rmaterials@qualitymaterials.com",
+                    phone: "+1-555-456-7890",
+                    contractDate: "2022-11-05",
+                    contractValue: "$350,000",
+                    tags: ["key", "critical"]
+                },
+                "vendor4": {
+                    name: "Secure IT Services",
+                    category: "Software & Security",
+                    contact: "Michael Security",
+                    email: "msecurity@secureit.com",
+                    phone: "+1-555-234-5678",
+                    contractDate: "2023-05-20",
+                    contractValue: "$120,000",
+                    tags: ["new"]
+                },
+                "vendor5": {
+                    name: "Office Supplies Co.",
+                    category: "Stationery",
+                    contact: "Lisa Office",
+                    email: "lisa.office@officesupplies.com",
+                    phone: "+1-555-876-5432",
+                    contractDate: "2022-08-12",
+                    contractValue: "$45,000",
+                    tags: []
+                },
+                "vendor6": {
+                    name: "Maintenance Pros Ltd.",
+                    category: "Facility Services",
+                    contact: "David Maintenance",
+                    email: "dmaintenance@maintenancepros.com",
+                    phone: "+1-555-345-6789",
+                    contractDate: "2023-02-28",
+                    contractValue: "$95,000",
+                    tags: []
+                },
+                "vendor7": {
+                    name: "Clean Energy Partners",
+                    category: "Utilities",
+                    contact: "Emma Energy",
+                    email: "eenergy@cleanenergy.com",
+                    phone: "+1-555-654-3210",
+                    contractDate: "2022-12-01",
+                    contractValue: "$200,000",
+                    tags: ["key"]
+                },
+                "vendor8": {
+                    name: "Marketing Genius Inc.",
+                    category: "Advertising",
+                    contact: "Alex Marketing",
+                    email: "amarketing@marketinggenius.com",
+                    phone: "+1-555-432-1098",
+                    contractDate: "2023-04-15",
+                    contractValue: "$150,000",
+                    tags: ["new"]
+                }
+            };
+
+            // Color options (5 predefined colors)
+            const colorOptions = [
+                { name: "Low", code: "#27ae60" },
+                { name: "Low-Medium", code: "#2ecc71" },
+                { name: "Medium", code: "#f39c12" },
+                { name: "Medium-High", code: "#e67e22" },
+                { name: "High", code: "#e74c3c" }
+            ];
+
+            // Application state
+            let config = JSON.parse(JSON.stringify(defaultConfig));
+            let nextCriteriaId = 6;
+            let nextRiskLevelId = 6;
+            let currentAssessments = {};
+            let selectedVendors = [];
+            let selectedAssessors = [];
+            let performancePeriod = {
+                start: '',
+                end: ''
+            };
+            
+            // Initialize Select2 for multi-select dropdowns
+            $('#vendorSelect').select2({
+                placeholder: "-- Select one or more vendors --",
+                allowClear: true,
+                width: '100%'
+            });
+            
+            $('#assessorSelect').select2({
+                placeholder: "-- Select one or more assessors --",
+                allowClear: true,
+                width: '100%'
+            });
+            
+            // Initialize application
+            initApplication();
+            
+            // Tab navigation
+            $('.tab-link').on('click', function(e) {
+                e.preventDefault();
+                const target = $(this).attr('href');
+                
+                // Update active tab
+                $('.tab-link').removeClass('active');
+                $(this).addClass('active');
+                
+                // Show target content
+                $('.tab-content').removeClass('active');
+                $(target).addClass('active');
+            });
+            
+            // Setup tab functionality
+            $('#addCriteriaBtn').on('click', function(e) {
+                e.preventDefault();
+                addNewCriteria();
+            });
+            
+            $('#saveCriteriaBtn').on('click', function(e) {
+                e.preventDefault();
+                saveConfiguration();
+            });
+            
+            $('#resetCriteriaBtn').on('click', function(e) {
+                e.preventDefault();
+                resetToDefault();
+            });
+            
+            $('#loadTemplateBtn').on('click', function(e) {
+                e.preventDefault();
+                loadConfiguration();
+            });
+            
+            $('#addRiskLevelBtn').on('click', function(e) {
+                e.preventDefault();
+                addNewRiskLevel();
+            });
+            
+            // Assessment tab functionality
+            $('#calculateBtn').on('click', function(e) {
+                e.preventDefault();
+                calculateAllRiskScores();
+            });
+            
+            $('#saveAssessmentBtn').on('click', function(e) {
+                e.preventDefault();
+                saveAllAssessments();
+            });
+            
+            $('#clearAssessmentBtn').on('click', function(e) {
+                e.preventDefault();
+                clearAllAssessments();
+            });
+            
+            // Results tab functionality
+            $('#exportCSVBtn').on('click', function(e) {
+                e.preventDefault();
+                exportAllToCSV();
+            });
+            
+            $('#copyResultsBtn').on('click', function(e) {
+                e.preventDefault();
+                copyResultsToClipboard();
+            });
+            
+            $('#printResultsBtn').on('click', function(e) {
+                e.preventDefault();
+                printAssessment();
+            });
+            
+            $('#loadAssessmentBtn').on('click', function(e) {
+                e.preventDefault();
+                loadPreviousAssessment();
+            });
+            
+            // Vendor selection change handler
+            $('#vendorSelect').on('change', function() {
+                selectedVendors = $(this).val() || [];
+                updateVendorPanels();
+            });
+            
+            // Performance period handlers
+            $('#periodStart').on('change', function() {
+                performancePeriod.start = $(this).val();
+            });
+            
+            $('#periodEnd').on('change', function() {
+                performancePeriod.end = $(this).val();
+            });
+            
+            // Initialize date fields
+            const today = new Date().toISOString().split('T')[0];
+            const threeMonthsAgo = new Date();
+            threeMonthsAgo.setMonth(threeMonthsAgo.getMonth() - 3);
+            const threeMonthsAgoStr = threeMonthsAgo.toISOString().split('T')[0];
+            
+            $('#assessmentDate').val(today);
+            $('#periodStart').val(threeMonthsAgoStr);
+            $('#periodEnd').val(today);
+            
+            performancePeriod.start = threeMonthsAgoStr;
+            performancePeriod.end = today;
+            
+            function initApplication() {
+                loadRiskLevels();
+                loadCriteria();
+                updateTotalWeight();
+                validateRiskLevels();
+            }
+            
+            function loadRiskLevels() {
+                $('#riskLevelsContainer').empty();
+                
+                // Sort risk levels by minScore
+                config.riskLevels.sort((a, b) => a.minScore - b.minScore);
+                
+                config.riskLevels.forEach((level, index) => {
+                    const levelHtml = `
+                        <div class="risk-level-item" data-id="${level.id}">
+                            <div class="risk-level-header">
+                                <div class="risk-level-title">
+                                    <div class="risk-level-color" style="background-color: ${level.colorCode};"></div>
+                                    <div>
+                                        <div class="risk-level-name">${level.name}</div>
+                                        <div class="risk-level-range">Score Range: ${level.minScore} to ${level.maxScore}</div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <a href="#" class="action-link danger delete-risk-level" data-id="${level.id}">
+                                        <i class="fas fa-trash"></i> Remove
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="risk-level-content">
+                                <div class="risk-level-form">
+                                    <div>
+                                        <label>Display Name</label>
+                                        <input type="text" class="risk-level-name-input" data-id="${level.id}" value="${level.name}" maxlength="20">
+                                        <div class="validation-error" id="name-error-${level.id}"></div>
+                                    </div>
+                                    
+                                    <div>
+                                        <label>Minimum Score</label>
+                                        <input type="number" class="risk-level-min" data-id="${level.id}" min="0" max="5" step="0.1" value="${level.minScore}">
+                                        <div class="validation-error" id="min-error-${level.id}"></div>
+                                    </div>
+                                    
+                                    <div>
+                                        <label>Maximum Score</label>
+                                        <input type="number" class="risk-level-max" data-id="${level.id}" min="0.1" max="5" step="0.1" value="${level.maxScore}">
+                                        <div class="validation-error" id="max-error-${level.id}"></div>
+                                    </div>
+                                    
+                                    <div>
+                                        <label>Color</label>
+                                        <div class="color-options">
+                                            ${colorOptions.map(color => `
+                                                <div class="color-option ${level.colorCode === color.code ? 'selected' : ''}" 
+                                                     style="background-color: ${color.code};" 
+                                                     title="${color.name}"
+                                                     data-color="${color.code}"
+                                                     data-id="${level.id}"></div>
+                                            `).join('')}
+                                        </div>
+                                    </div>
+                                    
+                                    <div>
+                                        <label>Recommendation</label>
+                                        <textarea class="risk-level-recommendation" data-id="${level.id}" rows="2" maxlength="200">${level.recommendation || ''}</textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    $('#riskLevelsContainer').append(levelHtml);
+                });
+                
+                // Add event listeners
+                $('.risk-level-header').on('click', function() {
+                    $(this).siblings('.risk-level-content').toggleClass('active');
+                });
+                
+                $('.risk-level-name-input, .risk-level-min, .risk-level-max, .risk-level-recommendation').on('input', function() {
+                    const levelId = $(this).data('id');
+                    updateRiskLevel(levelId);
+                });
+                
+                $('.color-option').on('click', function() {
+                    const levelId = $(this).data('id');
+                    const colorCode = $(this).data('color');
+                    updateRiskLevelColor(levelId, colorCode);
+                });
+                
+                $('.delete-risk-level').on('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    deleteRiskLevel($(this).data('id'));
+                });
+            }
+            
+            function updateRiskLevel(levelId) {
+                const level = config.riskLevels.find(l => l.id === levelId);
+                if (!level) return;
+                
+                // Get values
+                const nameInput = $(`.risk-level-name-input[data-id="${levelId}"]`);
+                const minInput = $(`.risk-level-min[data-id="${levelId}"]`);
+                const maxInput = $(`.risk-level-max[data-id="${levelId}"]`);
+                const recommendationInput = $(`.risk-level-recommendation[data-id="${levelId}"]`);
+                
+                // Update level
+                level.name = nameInput.val() || level.name;
+                level.minScore = parseFloat(minInput.val()) || 0;
+                level.maxScore = parseFloat(maxInput.val()) || 5.0;
+                level.recommendation = recommendationInput.val() || level.recommendation;
+                
+                // Validate
+                validateRiskLevels();
+                
+                // Update display
+                $(`.risk-level-item[data-id="${levelId}"] .risk-level-name`).text(level.name);
+                $(`.risk-level-item[data-id="${levelId}"] .risk-level-range`).text(`Score Range: ${level.minScore} to ${level.maxScore}`);
+            }
+            
+            function updateRiskLevelColor(levelId, colorCode) {
+                const level = config.riskLevels.find(l => l.id === levelId);
+                if (!level) return;
+                
+                // Update color
+                level.colorCode = colorCode;
+                
+                // Update selected state
+                $(`.color-option[data-id="${levelId}"]`).removeClass('selected');
+                $(`.color-option[data-id="${levelId}"][data-color="${colorCode}"]`).addClass('selected');
+                
+                // Update color display
+                $(`.risk-level-item[data-id="${levelId}"] .risk-level-color`).css('background-color', colorCode);
+                
+                // Update color class
+                const colorName = colorOptions.find(c => c.code === colorCode)?.name || 'low';
+                level.color = colorName.toLowerCase().replace('-', '');
+            }
+            
+            function validateRiskLevels() {
+                let isValid = true;
+                const errors = [];
+                
+                // Sort by minScore
+                config.riskLevels.sort((a, b) => a.minScore - b.minScore);
+                
+                // Clear all error messages
+                $('.validation-error').hide().empty();
+                
+                // Validate each level
+                config.riskLevels.forEach((level, index) => {
+                    const prevLevel = config.riskLevels[index - 1];
+                    
+                    // Clear previous errors
+                    $(`#min-error-${level.id}`).hide().empty();
+                    $(`#max-error-${level.id}`).hide().empty();
+                    $(`#name-error-${level.id}`).hide().empty();
+                    
+                    // Validate name
+                    if (!level.name || level.name.trim() === '') {
+                        $(`#name-error-${level.id}`).text('Name is required').show();
+                        isValid = false;
+                    }
+                    
+                    // Validate min <= max
+                    if (level.minScore > level.maxScore) {
+                        $(`#min-error-${level.id}`).text('Min must be ≤ Max').show();
+                        isValid = false;
+                    }
+                    
+                    // Validate range with previous level (if exists)
+                    if (prevLevel) {
+                        if (level.minScore <= prevLevel.maxScore) {
+                            $(`#min-error-${level.id}`).text(`Must be > ${prevLevel.maxScore}`).show();
+                            isValid = false;
+                        }
+                    }
+                    
+                    // For last level, max must be 5
+                    if (index === config.riskLevels.length - 1) {
+                        if (level.maxScore !== 5) {
+                            $(`#max-error-${level.id}`).text('Last level max must be 5').show();
+                            isValid = false;
+                        }
+                    }
+                });
+                
+                // Check for duplicate names
+                const names = config.riskLevels.map(l => l.name.toLowerCase());
+                const duplicates = names.filter((name, index) => names.indexOf(name) !== index);
+                if (duplicates.length > 0) {
+                    $('#riskLevelsError').text('Duplicate level names are not allowed').show();
+                    isValid = false;
+                }
+                
+                // Check max 5 levels
+                if (config.riskLevels.length > 5) {
+                    $('#riskLevelsError').text('Maximum 5 risk levels allowed').show();
+                    isValid = false;
+                }
+                
+                if (isValid) {
+                    $('#riskLevelsError').hide();
+                }
+                
+                return isValid;
+            }
+            
+            function addNewRiskLevel() {
+                if (config.riskLevels.length >= 5) {
+                    alert('Maximum 5 risk levels allowed. Please remove a level before adding a new one.');
+                    return;
+                }
+                
+                const newId = nextRiskLevelId++;
+                
+                // Find the last level to suggest a range
+                const sortedLevels = [...config.riskLevels].sort((a, b) => a.minScore - b.minScore);
+                const lastLevel = sortedLevels[sortedLevels.length - 1];
+                
+                // Calculate new range
+                let newMin = lastLevel ? lastLevel.maxScore + 0.1 : 0;
+                let newMax = lastLevel ? Math.min(5, newMin + 0.5) : 2.0;
+                
+                // If this would be the last level, set max to 5
+                if (newMax > 4.9) {
+                    newMax = 5.0;
+                }
+                
+                // Find available color (use next available from predefined)
+                const usedColors = config.riskLevels.map(l => l.colorCode);
+                const availableColor = colorOptions.find(color => !usedColors.includes(color.code)) || colorOptions[0];
+                
+                const newLevel = {
+                    id: newId,
+                    name: `Level ${config.riskLevels.length + 1}`,
+                    minScore: newMin,
+                    maxScore: newMax,
+                    colorCode: availableColor.code,
+                    color: availableColor.name.toLowerCase().replace('-', ''),
+                    recommendation: "Custom recommendation"
+                };
+                
+                config.riskLevels.push(newLevel);
+                loadRiskLevels();
+                validateRiskLevels();
+            }
+            
+            function deleteRiskLevel(levelId) {
+                if (config.riskLevels.length <= 2) {
+                    alert("You need at least 2 risk levels.");
+                    return;
+                }
+                
+                if (confirm("Are you sure you want to delete this risk level?")) {
+                    config.riskLevels = config.riskLevels.filter(l => l.id !== levelId);
+                    loadRiskLevels();
+                    validateRiskLevels();
+                }
+            }
+            
+            function loadCriteria() {
+                // Clear containers
+                $('#criteriaContainer').empty();
+                
+                let totalWeight = 0;
+                
+                // Load criteria in setup tab
+                config.criteria.forEach(criteria => {
+                    totalWeight += criteria.weight;
+                    
+                    // Build score options inputs
+                    const scoreOptionsHtml = `
+                        <div class="score-options-config">
+                            ${criteria.scoreOptions.map((option, index) => `
+                                <div class="score-option-input">
+                                    <label>Score ${option.value}</label>
+                                    <input type="text" class="score-label-input" 
+                                           data-criteria="${criteria.id}" 
+                                           data-value="${option.value}" 
+                                           value="${option.label}"
+                                           maxlength="50"
+                                           placeholder="Label...">
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                    
+                    const criteriaHtml = `
+                        <div class="criteria-item" data-id="${criteria.id}">
+                            <div class="criteria-info">
+                                <div class="editable-title">
+                                    <input type="text" class="criteria-title-input" data-id="${criteria.id}" value="${criteria.name}" maxlength="50">
+                                    <i class="fas fa-edit edit-icon" title="Edit title"></i>
+                                </div>
+                                <div class="editable-title">
+                                    <input type="text" class="criteria-description-input" data-id="${criteria.id}" value="${criteria.description}" maxlength="200">
+                                    <i class="fas fa-edit edit-icon" title="Edit description"></i>
+                                </div>
+                                
+                                <div style="margin-top: 15px;">
+                                    <label>Score Option Labels</label>
+                                    ${scoreOptionsHtml}
+                                </div>
+                                
+                                <div class="criteria-meta">
+                                    <span><i class="fas fa-weight-hanging"></i> Weight: <strong>${criteria.weight}%</strong></span>
+                                </div>
+                                <div class="weight-control">
+                                    <div class="weight-slider">
+                                        <input type="range" class="weight-slider-input" min="0" max="100" value="${criteria.weight}" data-id="${criteria.id}">
+                                    </div>
+                                    <div class="weight-value">${criteria.weight}%</div>
+                                    <div class="criteria-actions">
+                                        <a href="#" class="action-link danger delete-criteria-btn" data-id="${criteria.id}">
+                                            <i class="fas fa-trash"></i> Remove
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    $('#criteriaContainer').append(criteriaHtml);
+                });
+                
+                // Update total weight display
+                updateTotalWeight();
+                
+                // Add event listeners for weight sliders
+                $('.weight-slider-input').on('input', function() {
+                    const criteriaId = parseInt($(this).data('id'));
+                    const newWeight = parseInt($(this).val());
+                    updateCriteriaWeight(criteriaId, newWeight);
+                });
+                
+                // Add event listeners for score label inputs
+                $('.score-label-input').on('input', function() {
+                    const criteriaId = parseInt($(this).data('criteria'));
+                    const value = parseInt($(this).data('value'));
+                    const label = $(this).val();
+                    updateScoreLabel(criteriaId, value, label);
+                });
+                
+                // Add event listeners for delete buttons
+                $('.delete-criteria-btn').on('click', function(e) {
+                    e.preventDefault();
+                    const criteriaId = parseInt($(this).data('id'));
+                    deleteCriteria(criteriaId);
+                });
+                
+                // Add event listeners for editable fields
+                $('.criteria-title-input').on('input', function() {
+                    const criteriaId = parseInt($(this).data('id'));
+                    const newName = $(this).val();
+                    updateCriteriaName(criteriaId, newName);
+                });
+                
+                $('.criteria-description-input').on('input', function() {
+                    const criteriaId = parseInt($(this).data('id'));
+                    const newDescription = $(this).val();
+                    updateCriteriaDescription(criteriaId, newDescription);
+                });
+            }
+            
+            function updateCriteriaName(criteriaId, newName) {
+                const criteria = config.criteria.find(c => c.id === criteriaId);
+                if (!criteria) return;
+                
+                criteria.name = newName || "Unnamed Criteria";
+            }
+            
+            function updateCriteriaDescription(criteriaId, newDescription) {
+                const criteria = config.criteria.find(c => c.id === criteriaId);
+                if (!criteria) return;
+                
+                criteria.description = newDescription || "";
+            }
+            
+            function updateScoreLabel(criteriaId, value, label) {
+                const criteria = config.criteria.find(c => c.id === criteriaId);
+                if (!criteria) return;
+                
+                const option = criteria.scoreOptions.find(o => o.value === value);
+                if (option) {
+                    option.label = label || `Score ${value}`;
+                }
+            }
+            
+            function updateCriteriaWeight(criteriaId, newWeight) {
+                const criteria = config.criteria.find(c => c.id === criteriaId);
+                if (!criteria) return;
+                
+                // Update weight
+                criteria.weight = newWeight;
+                
+                // Update display
+                $(`.criteria-item[data-id="${criteriaId}"] .weight-value`).text(newWeight + '%');
+                $(`.criteria-item[data-id="${criteriaId}"] .criteria-meta span:first-child strong`).text(newWeight + '%');
+                
+                updateTotalWeight();
+            }
+            
+            function updateTotalWeight() {
+                const totalWeight = config.criteria.reduce((sum, criteria) => sum + criteria.weight, 0);
+                const remainingWeight = 100 - totalWeight;
+                
+                $('#currentWeight').text(totalWeight + '%');
+                
+                if (totalWeight === 100) {
+                    $('#weightStatus').html('Total Weight: 100% ✓').removeClass('invalid').addClass('valid');
+                } else if (totalWeight < 100) {
+                    $('#weightStatus').html(`Total Weight: ${totalWeight}% (${remainingWeight}% remaining)`).removeClass('valid').addClass('invalid');
+                } else {
+                    $('#weightStatus').html(`Total Weight: ${totalWeight}% (Exceeds 100% by ${totalWeight-100}%)`).removeClass('valid').addClass('invalid');
+                }
+            }
+            
+            function addNewCriteria() {
+                const name = prompt("Enter criteria name:");
+                if (!name) return;
+                
+                const description = prompt("Enter criteria description:", "");
+                
+                // Find the lowest weight to suggest
+                const totalWeight = config.criteria.reduce((sum, criteria) => sum + criteria.weight, 0);
+                const suggestedWeight = totalWeight < 100 ? Math.min(10, 100 - totalWeight) : 5;
+                
+                const newCriteria = {
+                    id: nextCriteriaId++,
+                    name: name,
+                    description: description || "",
+                    weight: suggestedWeight,
+                    score: 0,
+                    scoreOptions: [
+                        { value: 1, label: "Excellent" },
+                        { value: 2, label: "Good" },
+                        { value: 3, label: "Average" },
+                        { value: 4, label: "Poor" },
+                        { value: 5, label: "Unacceptable" }
+                    ]
+                };
+                
+                config.criteria.push(newCriteria);
+                loadCriteria();
+            }
+            
+            function deleteCriteria(criteriaId) {
+                if (config.criteria.length <= 1) {
+                    alert("You must have at least one assessment criteria.");
+                    return;
+                }
+                
+                if (confirm("Are you sure you want to delete this criteria?")) {
+                    config.criteria = config.criteria.filter(c => c.id !== criteriaId);
+                    loadCriteria();
+                }
+            }
+            
+            function resetToDefault() {
+                if (confirm("Reset to default configuration? This will remove any custom settings.")) {
+                    config = JSON.parse(JSON.stringify(defaultConfig));
+                    nextCriteriaId = 6;
+                    nextRiskLevelId = 6;
+                    initApplication();
+                }
+            }
+            
+            function updateVendorPanels() {
+                $('#vendorPanelsContainer').empty();
+                
+                selectedVendors.forEach(vendorId => {
+                    // Get vendor data
+                    const vendor = vendorData[vendorId];
+                    if (!vendor) return;
+                    
+                    // Check if we have an existing assessment for this vendor
+                    const existingAssessment = currentAssessments[vendorId];
+                    
+                    // Build criteria list for this vendor
+                    let criteriaHtml = '';
+                    config.criteria.forEach(criteria => {
+                        let scoreOptionsDisplayHtml = '';
+                        criteria.scoreOptions.forEach(option => {
+                            const isSelected = existingAssessment && 
+                                             existingAssessment.criteria && 
+                                             existingAssessment.criteria.find(c => c.id === criteria.id)?.score === option.value ? 'selected' : '';
+                            scoreOptionsDisplayHtml += `
+                                <div class="score-option ${isSelected}" data-value="${option.value}" data-criteria="${criteria.id}" data-vendor="${vendorId}">
+                                    <strong>${option.value}</strong><br><small>${option.label}</small>
+                                </div>
+                            `;
+                        });
+                        
+                        const currentScore = existingAssessment && 
+                                           existingAssessment.criteria && 
+                                           existingAssessment.criteria.find(c => c.id === criteria.id)?.score || 0;
+                        
+                        criteriaHtml += `
+                            <div class="criteria-item" data-id="${criteria.id}">
+                                <div class="criteria-info">
+                                    <div class="criteria-name">${criteria.name}</div>
+                                    <div class="criteria-description">${criteria.description}</div>
+                                    <div class="criteria-meta">
+                                        <span><i class="fas fa-weight-hanging"></i> Weight: ${criteria.weight}%</span>
+                                        <span><i class="fas fa-star"></i> Current Score: <span class="current-score" id="current-score-${vendorId}-${criteria.id}">${currentScore > 0 ? currentScore : 'Not scored'}</span></span>
+                                    </div>
+                                </div>
+                                <div class="score-selector">
+                                    ${scoreOptionsDisplayHtml}
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    // Build vendor info card
+                    const tagsHtml = vendor.tags.map(tag => 
+                        `<span class="vendor-tag ${tag}">${tag.charAt(0).toUpperCase() + tag.slice(1)}</span>`
+                    ).join('');
+                    
+                    // Build vendor panel
+                    const panelHtml = `
+                        <div class="vendor-panel" data-vendor="${vendorId}">
+                            <div class="vendor-panel-header">
+                                <div class="vendor-panel-title">
+                                    <i class="fas fa-building"></i>
+                                    <h4>${vendor.name}</h4>
+                                    ${tagsHtml}
+                                </div>
+                                <div>
+                                    ${existingAssessment ? `
+                                        <span class="vendor-summary-score">${existingAssessment.totalScore}</span>
+                                        <span class="vendor-summary-level" style="background: ${existingAssessment.riskColor}">${existingAssessment.riskLevel}</span>
+                                    ` : '<span style="color: #999;">Not assessed</span>'}
+                                    <i class="fas fa-chevron-down" style="margin-left: 15px;"></i>
+                                </div>
+                            </div>
+                            <div class="vendor-panel-content">
+                                <div class="vendor-info-card">
+                                    <h4 style="color: var(--primary-color); margin-bottom: 15px;"><i class="fas fa-info-circle"></i> Vendor Details</h4>
+                                    <div class="vendor-details">
+                                        <div class="detail-item">
+                                            <div class="detail-label">Category</div>
+                                            <div class="detail-value">${vendor.category}</div>
+                                        </div>
+                                        <div class="detail-item">
+                                            <div class="detail-label">Primary Contact</div>
+                                            <div class="detail-value">${vendor.contact}</div>
+                                        </div>
+                                        <div class="detail-item">
+                                            <div class="detail-label">Contact Email</div>
+                                            <div class="detail-value">${vendor.email}</div>
+                                        </div>
+                                        <div class="detail-item">
+                                            <div class="detail-label">Contact Phone</div>
+                                            <div class="detail-value">${vendor.phone}</div>
+                                        </div>
+                                        <div class="detail-item">
+                                            <div class="detail-label">Contract Date</div>
+                                            <div class="detail-value">${vendor.contractDate}</div>
+                                        </div>
+                                        <div class="detail-item">
+                                            <div class="detail-label">Annual Contract Value</div>
+                                            <div class="detail-value">${vendor.contractValue}</div>
+                                        </div>
+                                    </div>
+                                    ${tagsHtml ? `<div class="vendor-tags">${tagsHtml}</div>` : ''}
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label><i class="fas fa-comment-dots"></i> Performance Comments & Notes</label>
+                                    <textarea id="comments-${vendorId}" rows="4" placeholder="Add comments about this vendor's performance during the assessment period..." class="form-control">${existingAssessment ? existingAssessment.comments || '' : ''}</textarea>
+                                </div>
+                                ${criteriaHtml}
+                            </div>
+                        </div>
+                    `;
+                    
+                    $('#vendorPanelsContainer').append(panelHtml);
+                });
+                
+                // Add event listeners for vendor panels
+                $('.vendor-panel-header').on('click', function() {
+                    $(this).siblings('.vendor-panel-content').toggleClass('active');
+                    $(this).find('.fa-chevron-down').toggleClass('fa-chevron-up');
+                });
+                
+                // Add event listeners for score options
+                $('.score-option').on('click', function() {
+                    const vendorId = $(this).data('vendor');
+                    const criteriaId = parseInt($(this).data('criteria'));
+                    const scoreValue = parseInt($(this).data('value'));
+                    setCriteriaScoreForVendor(vendorId, criteriaId, scoreValue);
+                });
+            }
+            
+            function setCriteriaScoreForVendor(vendorId, criteriaId, scoreValue) {
+                // Initialize assessment for this vendor if it doesn't exist
+                if (!currentAssessments[vendorId]) {
+                    const vendor = vendorData[vendorId];
+                    currentAssessments[vendorId] = {
+                        vendor: vendorId,
+                        vendorName: vendor.name,
+                        vendorCategory: vendor.category,
+                        assessmentDate: $('#assessmentDate').val(),
+                        assessors: $('#assessorSelect').val() || [],
+                        performancePeriod: {...performancePeriod},
+                        criteria: JSON.parse(JSON.stringify(config.criteria))
+                    };
+                }
+                
+                // Update the score for this criteria
+                const criteria = currentAssessments[vendorId].criteria.find(c => c.id === criteriaId);
+                if (criteria) {
+                    criteria.score = scoreValue;
+                }
+                
+                // Update UI
+                $(`.score-option[data-vendor="${vendorId}"][data-criteria="${criteriaId}"]`).removeClass('selected');
+                $(`.score-option[data-vendor="${vendorId}"][data-criteria="${criteriaId}"][data-value="${scoreValue}"]`).addClass('selected');
+                
+                // Update score display
+                $(`#current-score-${vendorId}-${criteriaId}`).text(scoreValue);
+            }
+            
+            function calculateAllRiskScores() {
+                // Validate risk levels first
+                if (!validateRiskLevels()) {
+                    alert("Please fix risk level configuration errors before calculating.");
+                    return;
+                }
+                
+                if (selectedVendors.length === 0) {
+                    alert("Please select at least one vendor.");
+                    return;
+                }
+                
+                // Check performance period
+                if (!performancePeriod.start || !performancePeriod.end) {
+                    alert("Please set the performance period.");
+                    return;
+                }
+                
+                // Check if all criteria are scored for each vendor
+                let allScored = true;
+                let unscoredVendors = [];
+                
+                selectedVendors.forEach(vendorId => {
+                    if (currentAssessments[vendorId]) {
+                        const unscoredCriteria = currentAssessments[vendorId].criteria.filter(c => c.score === 0);
+                        if (unscoredCriteria.length > 0) {
+                            allScored = false;
+                            unscoredVendors.push({
+                                vendorName: currentAssessments[vendorId].vendorName,
+                                unscored: unscoredCriteria.map(c => c.name).join(', ')
+                            });
+                        }
+                    } else {
+                        allScored = false;
+                        const vendor = vendorData[vendorId];
+                        unscoredVendors.push({
+                            vendorName: vendor.name,
+                            unscored: "All criteria"
+                        });
+                    }
+                });
+                
+                if (!allScored) {
+                    let errorMsg = "Please score all criteria for each vendor first:\n\n";
+                    unscoredVendors.forEach(vendor => {
+                        errorMsg += `• ${vendor.vendorName}: ${vendor.unscored}\n`;
+                    });
+                    alert(errorMsg);
+                    return;
+                }
+                
+                // Check if total weight is 100%
+                const totalWeight = config.criteria.reduce((sum, criteria) => sum + criteria.weight, 0);
+                if (totalWeight !== 100) {
+                    if (!confirm(`Total weight is ${totalWeight}% (not 100%). Calculate anyway?`)) {
+                        return;
+                    }
+                }
+                
+                // Calculate scores for each vendor
+                selectedVendors.forEach(vendorId => {
+                    const assessment = currentAssessments[vendorId];
+                    if (!assessment) return;
+                    
+                    // Get comments
+                    assessment.comments = $(`#comments-${vendorId}`).val() || '';
+                    
+                    // Update performance period
+                    assessment.performancePeriod = {...performancePeriod};
+                    
+                    // Calculate weighted scores
+                    let totalScore = 0;
+                    const breakdown = [];
+                    
+                    assessment.criteria.forEach(criteria => {
+                        const weightedScore = (criteria.score * criteria.weight) / 100;
+                        totalScore += weightedScore;
+                        
+                        breakdown.push({
+                            name: criteria.name,
+                            score: criteria.score,
+                            weight: criteria.weight,
+                            weightedScore: weightedScore.toFixed(2)
+                        });
+                    });
+                    
+                    // Determine risk level based on configured ranges
+                    let riskLevel = null;
+                    let riskClass = "";
+                    let riskColor = "";
+                    let recommendation = "";
+                    
+                    // Sort levels by minScore to check in order
+                    const sortedLevels = [...config.riskLevels].sort((a, b) => a.minScore - b.minScore);
+                    
+                    for (const level of sortedLevels) {
+                        if (totalScore >= level.minScore && totalScore <= level.maxScore) {
+                            riskLevel = level.name;
+                            riskClass = level.color;
+                            riskColor = level.colorCode;
+                            recommendation = level.recommendation;
+                            break;
+                        }
+                    }
+                    
+                    // If no level matched, use the last one
+                    if (!riskLevel && sortedLevels.length > 0) {
+                        const lastLevel = sortedLevels[sortedLevels.length - 1];
+                        riskLevel = lastLevel.name;
+                        riskClass = lastLevel.color;
+                        riskColor = lastLevel.colorCode;
+                        recommendation = lastLevel.recommendation;
+                    }
+                    
+                    // Update assessment with results
+                    assessment.totalScore = totalScore.toFixed(2);
+                    assessment.riskLevel = riskLevel;
+                    assessment.riskClass = riskClass;
+                    assessment.riskColor = riskColor;
+                    assessment.recommendation = recommendation;
+                    assessment.breakdown = breakdown;
+                    assessment.config = JSON.parse(JSON.stringify(config));
+                    assessment.timestamp = new Date().toISOString();
+                    assessment.assessors = $('#assessorSelect').val() || [];
+                    
+                    // Update vendor panel header with results
+                    $(`.vendor-panel[data-vendor="${vendorId}"] .vendor-summary-score`).text(assessment.totalScore);
+                    $(`.vendor-panel[data-vendor="${vendorId}"] .vendor-summary-level`).text(assessment.riskLevel)
+                        .css('background', assessment.riskColor);
+                });
+                
+                // Update results tab
+                updateResultsTab();
+                
+                // Show success message
+                alert(`Risk scores calculated for ${selectedVendors.length} vendor(s).`);
+            }
+            
+            function updateResultsTab() {
+                if (Object.keys(currentAssessments).length === 0) {
+                    $('#resultsData').html(`
+                        <p style="color: #666; text-align: center; padding: 40px;">
+                            <i class="fas fa-chart-bar" style="font-size: 48px; color: #ddd; margin-bottom: 15px; display: block;"></i>
+                            No assessment data available. Complete an assessment in the "Assessment" tab to see results here.
+                        </p>
+                    `);
+                    return;
+                }
+                
+                let resultsDataHtml = `
+                    <h3 style="margin-bottom: 20px; color: var(--primary-color);">Vendor Assessment Results Summary</h3>
+                    <div style="margin-bottom: 25px; padding: 20px; background: #f8f9fa; border-radius: var(--border-radius);">
+                        <p><strong>Performance Period:</strong> ${performancePeriod.start} to ${performancePeriod.end}</p>
+                        <p><strong>Total Vendors Assessed:</strong> ${Object.keys(currentAssessments).length}</p>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; margin-bottom: 30px;">
+                `;
+                
+                // Add summary cards for each vendor
+                Object.values(currentAssessments).forEach(assessment => {
+                    if (assessment.totalScore) {
+                        resultsDataHtml += `
+                            <div class="breakdown-item">
+                                <div class="breakdown-name">${assessment.vendorName}</div>
+                                <div class="breakdown-value">${assessment.totalScore}</div>
+                                <div class="breakdown-details">
+                                    <span>Risk Level:</span>
+                                    <span style="color: ${assessment.riskColor}; font-weight: 600;">${assessment.riskLevel}</span>
+                                </div>
+                                <div style="margin-top: 10px; font-size: 12px; color: #666;">
+                                    ${assessment.vendorCategory}
+                                </div>
+                            </div>
+                        `;
+                    }
+                });
+                
+                resultsDataHtml += `</div>`;
+                
+                // Add detailed results for each vendor
+                Object.values(currentAssessments).forEach(assessment => {
+                    if (assessment.totalScore) {
+                        resultsDataHtml += `
+                            <div class="vendor-panel" style="margin-bottom: 20px;">
+                                <div class="vendor-panel-header">
+                                    <div class="vendor-panel-title">
+                                        <i class="fas fa-building"></i>
+                                        <h4>${assessment.vendorName} - Detailed Results</h4>
+                                    </div>
+                                    <div>
+                                        <span class="vendor-summary-score">${assessment.totalScore}</span>
+                                        <span class="vendor-summary-level" style="background: ${assessment.riskColor}">${assessment.riskLevel}</span>
+                                        <i class="fas fa-chevron-down" style="margin-left: 15px;"></i>
+                                    </div>
+                                </div>
+                                <div class="vendor-panel-content">
+                                    <div style="margin-bottom: 20px;">
+                                        <p><strong>Assessment Date:</strong> ${assessment.assessmentDate}</p>
+                                        <p><strong>Performance Period:</strong> ${assessment.performancePeriod.start} to ${assessment.performancePeriod.end}</p>
+                                        <p><strong>Assessor(s):</strong> ${assessment.assessors.join(', ') || 'Not specified'}</p>
+                                        <p><strong>Category:</strong> ${assessment.vendorCategory}</p>
+                                    </div>
+                                    
+                                    <h4 style="margin-bottom: 15px; color: var(--primary-color);">Risk Assessment</h4>
+                                    <div style="padding: 20px; background: white; border-radius: var(--border-radius); margin-bottom: 20px; border-left: 4px solid ${assessment.riskColor};">
+                                        <p><strong>Recommendation:</strong> ${assessment.recommendation}</p>
+                                    </div>
+                                    
+                                    <h4 style="margin-bottom: 15px; color: var(--primary-color);">Score Breakdown</h4>
+                                    <div class="score-breakdown">
+                                        ${assessment.breakdown.map(item => `
+                                            <div class="breakdown-item">
+                                                <div class="breakdown-name">${item.name}</div>
+                                                <div class="breakdown-value">${item.weightedScore}</div>
+                                                <div class="breakdown-details">
+                                                    <span>Score: ${item.score}</span>
+                                                    <span>Weight: ${item.weight}%</span>
+                                                </div>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                    
+                                    ${assessment.comments ? `
+                                        <div style="margin-top: 20px; padding: 20px; background: white; border-radius: var(--border-radius);">
+                                            <h4 style="color: var(--primary-color); margin-bottom: 10px;">Assessor Comments</h4>
+                                            <p style="color: #666;">${assessment.comments}</p>
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        `;
+                    }
+                });
+                
+                $('#resultsData').html(resultsDataHtml);
+                
+                // Add event listeners for vendor panels in results tab
+                $('#resultsData .vendor-panel-header').on('click', function() {
+                    $(this).siblings('.vendor-panel-content').toggleClass('active');
+                    $(this).find('.fa-chevron-down').toggleClass('fa-chevron-up');
+                });
+            }
+            
+            function saveAllAssessments() {
+                if (Object.keys(currentAssessments).length === 0) {
+                    alert("No assessments to save. Please calculate risk scores first.");
+                    return;
+                }
+                
+                // In a real implementation, this would be an API call to your .NET Core backend
+                console.log("Saving all assessments:", currentAssessments);
+                
+                // Show success notification
+                $('#save-notification').fadeIn().delay(3000).fadeOut();
+                
+                alert(`Assessments for ${Object.keys(currentAssessments).length} vendor(s) saved successfully!`);
+            }
+            
+            function clearAllAssessments() {
+                if (confirm("Clear all scores and comments for all vendors?")) {
+                    currentAssessments = {};
+                    updateVendorPanels();
+                }
+            }
+            
+            function saveConfiguration() {
+                if (!validateRiskLevels()) {
+                    alert("Please fix risk level configuration errors before saving.");
+                    return;
+                }
+                
+                const configName = prompt("Enter a name for this configuration:", "Vendor Risk Configuration");
+                if (!configName) return;
+                
+                const configToSave = {
+                    name: configName,
+                    ...config,
+                    savedDate: new Date().toISOString()
+                };
+                
+                // Save to localStorage
+                localStorage.setItem('vendorRiskConfig', JSON.stringify(configToSave));
+                
+                // Show success notification
+                $('#save-notification').html(`<i class="fas fa-check-circle"></i><span>Configuration "${configName}" saved successfully!</span>`).fadeIn().delay(3000).fadeOut();
+            }
+            
+            function loadConfiguration() {
+                const savedConfig = localStorage.getItem('vendorRiskConfig');
+                
+                if (!savedConfig) {
+                    alert("No saved configuration found.");
+                    return;
+                }
+                
+                if (confirm("Load saved configuration? This will replace current settings.")) {
+                    const loadedConfig = JSON.parse(savedConfig);
+                    
+                    // Merge with current config structure
+                    config = {
+                        riskLevels: loadedConfig.riskLevels || defaultConfig.riskLevels,
+                        criteria: loadedConfig.criteria || defaultConfig.criteria
+                    };
+                    
+                    // Update IDs
+                    nextCriteriaId = Math.max(...config.criteria.map(c => c.id)) + 1;
+                    nextRiskLevelId = Math.max(...config.riskLevels.map(l => l.id)) + 1;
+                    
+                    // Update UI
+                    initApplication();
+                    
+                    // Show success notification
+                    $('#save-notification').html(`<i class="fas fa-check-circle"></i><span>Configuration "${loadedConfig.name}" loaded successfully!</span>`).fadeIn().delay(3000).fadeOut();
+                }
+            }
+            
+            function exportAllToCSV() {
+                if (Object.keys(currentAssessments).length === 0) {
+                    alert("No assessment data to export. Please complete an assessment first.");
+                    return;
+                }
+                
+                let csvContent = "Vendor Risk Assessment Tool - Assessment Report\n";
+                csvContent += `Report Generated: ${new Date().toLocaleDateString()}\n`;
+                csvContent += `Performance Period: ${performancePeriod.start} to ${performancePeriod.end}\n\n`;
+                
+                // Add each vendor's assessment
+                Object.values(currentAssessments).forEach(assessment => {
+                    csvContent += `Vendor: ${assessment.vendorName}\n`;
+                    csvContent += `Category: ${assessment.vendorCategory}\n`;
+                    csvContent += `Assessment Date: ${assessment.assessmentDate}\n`;
+                    csvContent += `Assessor(s): ${assessment.assessors.join('; ') || 'Not specified'}\n`;
+                    csvContent += `Risk Score: ${assessment.totalScore}\n`;
+                    csvContent += `Risk Level: ${assessment.riskLevel}\n`;
+                    csvContent += `Recommendation: ${assessment.recommendation}\n\n`;
+                    csvContent += "Criteria,Score,Weight,Weighted Score\n";
+                    
+                    assessment.breakdown.forEach(item => {
+                        csvContent += `"${item.name}",${item.score},${item.weight}%,${item.weightedScore}\n`;
+                    });
+                    
+                    if (assessment.comments) {
+                        csvContent += `\nAssessor Comments\n"${assessment.comments.replace(/"/g, '""')}"\n`;
+                    }
+                    
+                    csvContent += "\n---\n\n";
+                });
+                
+                // Create and trigger download
+                const blob = new Blob([csvContent], { type: 'text/csv' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `Vendor_Risk_Assessments_${new Date().toISOString().split('T')[0]}.csv`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(url);
+            }
+            
+            function copyResultsToClipboard() {
+                if (Object.keys(currentAssessments).length === 0) {
+                    alert("No results to copy. Please complete an assessment first.");
+                    return;
+                }
+                
+                let text = `Vendor Risk Assessment Tool - Assessment Results\n`;
+                text += `Generated: ${new Date().toLocaleDateString()}\n`;
+                text += `Performance Period: ${performancePeriod.start} to ${performancePeriod.end}\n\n`;
+                
+                Object.values(currentAssessments).forEach(assessment => {
+                    text += `Vendor: ${assessment.vendorName}\n`;
+                    text += `Category: ${assessment.vendorCategory}\n`;
+                    text += `Assessment Date: ${assessment.assessmentDate}\n`;
+                    text += `Assessor(s): ${assessment.assessors.join(', ') || 'Not specified'}\n`;
+                    text += `Risk Score: ${assessment.totalScore}\n`;
+                    text += `Risk Level: ${assessment.riskLevel}\n`;
+                    text += `Recommendation: ${assessment.recommendation}\n\n`;
+                    text += "Criteria Breakdown:\n";
+                    
+                    assessment.breakdown.forEach(item => {
+                        text += `- ${item.name}: Score ${item.score} × ${item.weight}% = ${item.weightedScore}\n`;
+                    });
+                    
+                    if (assessment.comments) {
+                        text += `\nComments: ${assessment.comments}\n`;
+                    }
+                    
+                    text += "\n---\n\n";
+                });
+                
+                navigator.clipboard.writeText(text).then(() => {
+                    alert("Results copied to clipboard!");
+                });
+            }
+            
+            function printAssessment() {
+                if (Object.keys(currentAssessments).length === 0) {
+                    alert("No assessment to print. Please complete an assessment first.");
+                    return;
+                }
+                
+                const printWindow = window.open('', '_blank');
+                let printContent = `
+                    <html>
+                    <head>
+                        <title>Vendor Risk Assessment Tool - Assessment Report</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; margin: 40px; }
+                            h1 { color: #2c3e50; border-bottom: 2px solid #2c3e50; padding-bottom: 10px; }
+                            h2 { color: #2c3e50; margin-top: 30px; }
+                            h3 { color: #2c3e50; margin-top: 20px; }
+                            .score { font-size: 48px; font-weight: bold; margin: 20px 0; }
+                            .risk-level { font-size: 24px; font-weight: bold; padding: 10px; margin: 10px 0; display: inline-block; }
+                            table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+                            th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+                            th { background: #f5f5f5; }
+                            .vendor-section { margin-bottom: 40px; border: 1px solid #ddd; padding: 20px; border-radius: 5px; }
+                            .recommendation { background: #f8f9fa; padding: 15px; border-left: 4px solid #3498db; margin: 15px 0; }
+                        </style>
+                    </head>
+                    <body>
+                        <h1>Vendor Risk Assessment Tool - Assessment Report</h1>
+                        <p><strong>Report Generated:</strong> ${new Date().toLocaleDateString()}</p>
+                        <p><strong>Performance Period:</strong> ${performancePeriod.start} to ${performancePeriod.end}</p>
+                        <p><strong>Number of Vendors Assessed:</strong> ${Object.keys(currentAssessments).length}</p>
+                        
+                        <h2>Executive Summary</h2>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Vendor</th>
+                                    <th>Category</th>
+                                    <th>Risk Score</th>
+                                    <th>Risk Level</th>
+                                    <th>Recommendation</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+                
+                Object.values(currentAssessments).forEach(assessment => {
+                    printContent += `
+                        <tr>
+                            <td>${assessment.vendorName}</td>
+                            <td>${assessment.vendorCategory}</td>
+                            <td>${assessment.totalScore}</td>
+                            <td>${assessment.riskLevel}</td>
+                            <td>${assessment.recommendation}</td>
+                        </tr>
+                    `;
+                });
+                
+                printContent += `
+                            </tbody>
+                        </table>
+                `;
+                
+                // Add detailed results for each vendor
+                Object.values(currentAssessments).forEach(assessment => {
+                    printContent += `
+                        <div class="vendor-section">
+                            <h2>${assessment.vendorName}</h2>
+                            <p><strong>Category:</strong> ${assessment.vendorCategory}</p>
+                            <p><strong>Assessment Date:</strong> ${assessment.assessmentDate}</p>
+                            <p><strong>Assessor(s):</strong> ${assessment.assessors.join(', ') || 'Not specified'}</p>
+                            
+                            <div class="score">${assessment.totalScore}</div>
+                            <div class="risk-level">${assessment.riskLevel}</div>
+                            
+                            <div class="recommendation">
+                                <strong>Recommendation:</strong> ${assessment.recommendation}
+                            </div>
+                            
+                            <h3>Score Breakdown</h3>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Criteria</th>
+                                        <th>Score</th>
+                                        <th>Weight</th>
+                                        <th>Weighted Score</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                    `;
+                    
+                    assessment.breakdown.forEach(item => {
+                        printContent += `
+                            <tr>
+                                <td>${item.name}</td>
+                                <td>${item.score}</td>
+                                <td>${item.weight}%</td>
+                                <td>${item.weightedScore}</td>
+                            </tr>
+                        `;
+                    });
+                    
+                    printContent += `
+                                    <tr style="font-weight: bold;">
+                                        <td colspan="3">Total Risk Score</td>
+                                        <td>${assessment.totalScore}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                    `;
+                    
+                    if (assessment.comments) {
+                        printContent += `
+                            <h3>Assessor Comments</h3>
+                            <p>${assessment.comments}</p>
+                        `;
+                    }
+                    
+                    printContent += `</div>`;
+                });
+                
+                printContent += `
+                        <p style="margin-top: 40px; font-size: 12px; color: #666;">
+                            Generated on ${new Date().toLocaleDateString()} at ${new Date().toLocaleTimeString()}
+                        </p>
+                    </body>
+                    </html>
+                `;
+                
+                printWindow.document.write(printContent);
+                printWindow.document.close();
+                printWindow.focus();
+                printWindow.print();
+            }
+            
+            function loadPreviousAssessment() {
+                // In a real implementation, this would load from your database
+                alert("In a real implementation, this would load assessments from your database. For now, assessments are only available in the current session.");
+            }
+        });
+    </script>
+</body>
+</html>

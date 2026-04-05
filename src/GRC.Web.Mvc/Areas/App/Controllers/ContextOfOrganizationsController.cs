@@ -5,8 +5,7 @@ using Abp.Domain.Repositories;
 using Abp.Extensions;
 using Abp.Organizations;
 //using Antlr4.Runtime.Misc;
-using Azure;
-using Azure.AI.OpenAI;
+using OpenAI;
 using DevExpress.Web.Internal.Dialogs;
 using DevExpress.XtraReports.UI;
 using DocumentFormat.OpenXml.Office2010.Excel;
@@ -180,20 +179,25 @@ namespace GRC.Web.Areas.App.Controllers
 
             string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
             string apiKey = _appConfiguration["AzureOpenAI:Key"];
-            AzureOpenAIClient azureClient;
-
+            var deployment = _appConfiguration["AzureOpenAI:DeploymentName"] ?? "NextLevelAIDeployment";
+            ChatClient chatClient;
             try
             {
-                azureClient = new AzureOpenAIClient(new Uri(endpoint), new AzureKeyCredential(apiKey));
+                chatClient = new ChatClient(
+                    credential: new ApiKeyCredential(apiKey),
+                    model: deployment,
+                    options: new OpenAIClientOptions
+                    {
+                        Endpoint = new Uri(endpoint),
+                        NetworkTimeout = TimeSpan.FromMinutes(25)
+                    });
             }
             catch (Exception ex)
             {
-                await response.WriteAsync($"data: Error initializing AzureOpenAIClient: {ex.Message}\n\n");
+                await response.WriteAsync($"data: Error initializing ChatClient: {ex.Message}\n\n");
                 await response.Body.FlushAsync();
                 return;
             }
-
-            ChatClient chatClient = azureClient.GetChatClient("MyNextLevelAIDeployment");
 
             try
             {

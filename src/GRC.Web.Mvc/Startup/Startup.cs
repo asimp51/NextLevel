@@ -22,8 +22,6 @@ using DevExpress.DashboardCommon;
 using DevExpress.DashboardWeb;
 using DevExpress.Data.Filtering;
 using DevExpress.DataAccess.ConnectionParameters;
-using DevExpress.ExpressApp;
-using DevExpress.ExpressApp.Kpi;
 using DevExpress.XtraReports.Security;
 using DevExpress.XtraReports.Web.Extensions;
 using DevExpress.XtraReports.Web.ReportDesigner.Services;
