@@ -107,6 +107,26 @@
     table.compact td, table.compact th { padding: 6px 10px; font-size: 0.88rem; }
     .modal-header { background: #fafbfc; }
     .recursive-input { margin-left: 20px; border-left: 2px solid #e0e6ed; padding-left: 12px; }
+    .workload-grid { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+    .workload-grid th, .workload-grid td { border: 1px solid #e6ebf1; padding: 4px 6px; text-align: center; vertical-align: middle; min-width: 38px; }
+    .workload-grid th.staff-col, .workload-grid td.staff-col { text-align: left; min-width: 140px; background:#fafbfc; font-weight: 500; }
+    .workload-grid th.weekend, .workload-grid td.weekend { background: #f4f6f9; color: #aaa; }
+    .workload-grid th.holiday, .workload-grid td.holiday { background: #fbe1e1; color: #b21d1d; }
+    .workload-grid td.leave { background: #fff3d6; color: #8a5d00; }
+    .wl-0 { background: #ffffff; }
+    .wl-1 { background: #d8efe1; }
+    .wl-2 { background: #a3d9b8; }
+    .wl-3 { background: #6fc18f; color: #fff; }
+    .wl-4 { background: #f0ad4e; color: #fff; }
+    .wl-over { background: #d9534f; color: #fff; }
+    .step-tracker { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .step-tracker .step {
+        padding: 5px 10px; border-radius: 4px; border: 1px solid #d3dde7; font-size: 0.82rem;
+        background: #fff; color: #555;
+    }
+    .step-tracker .step.done { background: #e3f9eb; border-color: #5cb85c; color: #0a7a37; }
+    .step-tracker .step.current { background: #fff3cd; border-color: #f0ad4e; color: #8a5d00; font-weight: 600; }
+    .filter-bar { background: #fff; border: 1px solid #e6ebf1; border-radius: 6px; padding: 10px; margin-bottom: 12px; }
 </style>
 </head>
 <body>
@@ -148,6 +168,7 @@
 
         <div class="nav-section" data-roles="manager,admin">Oversight</div>
         <a class="nav-link" data-view="manager" data-roles="manager,admin"><i class="fas fa-user-tie"></i> Manager Console</a>
+        <a class="nav-link" data-view="workload" data-roles="manager,admin"><i class="fas fa-calendar-alt"></i> Workload Calendar</a>
         <a class="nav-link" data-view="exceptions" data-roles="manager,admin"><i class="fas fa-exclamation-triangle"></i> Exceptions</a>
         <a class="nav-link" data-view="reports" data-roles="manager,admin"><i class="fas fa-chart-bar"></i> Reports</a>
     </div>
@@ -269,20 +290,20 @@ const SAMPLE = {
     // Individual task records under each activity instance
     tasks: [
         // Instance ai1 — Vehicle Registration for Mahmoud
-        { id:'t1', instanceId:'ai1', serviceId:'s1', assignedTo:'u1', status:'Completed', dueAt:'2026-05-19T17:00:00', completedAt:'2026-05-19T15:30:00', notes:[{by:'u1', at:'2026-05-19T15:30:00', text:'All documents verified, originals seen.'}], docs:[{name:'NationalID_scan.pdf', type:'upload'}, {name:'Utility bill', type:'link', url:'https://example.gov/docs/ub-001'}] },
-        { id:'t2', instanceId:'ai1', serviceId:'s2', assignedTo:'u3', status:'In Progress', dueAt:'2026-05-21T17:00:00', notes:[{by:'u3', at:'2026-05-20T10:15:00', text:'Inspection scheduled for tomorrow 10am.'}], docs:[] },
-        { id:'t3', instanceId:'ai1', serviceId:'s3', assignedTo:'u6', status:'Completed', dueAt:'2026-05-20T13:00:00', completedAt:'2026-05-20T11:00:00', notes:[], docs:[{name:'Receipt_4421.pdf', type:'upload'}] },
-        { id:'t4', instanceId:'ai1', serviceId:'s4', assignedTo:'u1', status:'Blocked',   dueAt:'2026-05-22T17:00:00', notes:[], docs:[] },
+        { id:'t1', instanceId:'ai1', serviceId:'s1', assignedTo:'u1', status:'Completed', currentStep:2, dueAt:'2026-05-19T17:00:00', completedAt:'2026-05-19T15:30:00', notes:[{by:'u1', at:'2026-05-19T15:30:00', text:'All documents verified, originals seen.'}], docs:[{name:'NationalID_scan.pdf', type:'upload'}, {name:'Utility bill', type:'link', url:'https://example.gov/docs/ub-001'}] },
+        { id:'t2', instanceId:'ai1', serviceId:'s2', assignedTo:'u3', status:'In Progress', currentStep:2, dueAt:'2026-05-21T17:00:00', notes:[{by:'u3', at:'2026-05-20T10:15:00', text:'Inspection scheduled for tomorrow 10am.'}], docs:[] },
+        { id:'t3', instanceId:'ai1', serviceId:'s3', assignedTo:'u6', status:'Completed', currentStep:1, dueAt:'2026-05-20T13:00:00', completedAt:'2026-05-20T11:00:00', notes:[], docs:[{name:'Receipt_4421.pdf', type:'upload'}] },
+        { id:'t4', instanceId:'ai1', serviceId:'s4', assignedTo:'u1', status:'Blocked',   currentStep:1, dueAt:'2026-05-22T17:00:00', notes:[], docs:[] },
         // Instance ai2 — Business License for Cedar Trading
-        { id:'t5', instanceId:'ai2', serviceId:'s5', assignedTo:'u2', status:'Completed', dueAt:'2026-05-18T10:00:00', completedAt:'2026-05-18T09:00:00', notes:[{by:'u2', at:'2026-05-18T09:00:00', text:'Application complete.'}], docs:[] },
-        { id:'t6', instanceId:'ai2', serviceId:'s6', assignedTo:'u4', status:'Overdue',   dueAt:'2026-05-20T10:00:00', notes:[{by:'u4', at:'2026-05-19T16:00:00', text:'Awaiting police verification response.'}], docs:[] },
-        { id:'t7', instanceId:'ai2', serviceId:'s7', assignedTo:'u3', status:'In Progress', dueAt:'2026-05-21T10:00:00', notes:[], docs:[] },
-        { id:'t8', instanceId:'ai2', serviceId:'s8', assignedTo:'u2', status:'Pending', dueAt:'2026-05-22T10:00:00', notes:[], docs:[] },
+        { id:'t5', instanceId:'ai2', serviceId:'s5', assignedTo:'u2', status:'Completed', currentStep:2, dueAt:'2026-05-18T10:00:00', completedAt:'2026-05-18T09:00:00', notes:[{by:'u2', at:'2026-05-18T09:00:00', text:'Application complete.'}], docs:[] },
+        { id:'t6', instanceId:'ai2', serviceId:'s6', assignedTo:'u4', status:'Overdue',   currentStep:1, dueAt:'2026-05-20T10:00:00', notes:[{by:'u4', at:'2026-05-19T16:00:00', text:'Awaiting police verification response.'}], docs:[] },
+        { id:'t7', instanceId:'ai2', serviceId:'s7', assignedTo:'u3', status:'In Progress', currentStep:2, dueAt:'2026-05-21T10:00:00', notes:[], docs:[] },
+        { id:'t8', instanceId:'ai2', serviceId:'s8', assignedTo:'u2', status:'Pending', currentStep:1, dueAt:'2026-05-22T10:00:00', notes:[], docs:[] },
         // Instance ai3 — Vehicle Registration for Sarah
-        { id:'t9',  instanceId:'ai3', serviceId:'s1', assignedTo:'u1', status:'In Progress', dueAt:'2026-05-20T16:30:00', notes:[], docs:[] },
-        { id:'t10', instanceId:'ai3', serviceId:'s2', assignedTo:'u7', status:'Pending', dueAt:'2026-05-22T16:30:00', notes:[], docs:[] },
-        { id:'t11', instanceId:'ai3', serviceId:'s3', assignedTo:'u6', status:'Pending', dueAt:'2026-05-21T12:30:00', notes:[], docs:[] },
-        { id:'t12', instanceId:'ai3', serviceId:'s4', assignedTo:'u1', status:'Pending', dueAt:'2026-05-23T14:30:00', notes:[], docs:[] }
+        { id:'t9',  instanceId:'ai3', serviceId:'s1', assignedTo:'u1', status:'In Progress', currentStep:1, dueAt:'2026-05-20T16:30:00', notes:[], docs:[] },
+        { id:'t10', instanceId:'ai3', serviceId:'s2', assignedTo:'u7', status:'Pending', currentStep:1, dueAt:'2026-05-22T16:30:00', notes:[], docs:[] },
+        { id:'t11', instanceId:'ai3', serviceId:'s3', assignedTo:'u6', status:'Pending', currentStep:1, dueAt:'2026-05-21T12:30:00', notes:[], docs:[] },
+        { id:'t12', instanceId:'ai3', serviceId:'s4', assignedTo:'u1', status:'Pending', currentStep:1, dueAt:'2026-05-23T14:30:00', notes:[], docs:[] }
     ],
     // Exception log (re-assignments, inserted services)
     exceptions: [
@@ -324,6 +345,56 @@ function activityById(id) { return state.activities.find(a=>a.id===id); }
 function instanceById(id) { return state.activityInstances.find(i=>i.id===id); }
 function tasksForInstance(id) { return state.tasks.filter(t=>t.instanceId===id); }
 function tasksForUser(uid) { return state.tasks.filter(t=>t.assignedTo===uid); }
+
+/* -------------------- SLA & BUSINESS-HOUR COMPUTATION -------------------- */
+// Business hours config (kept simple for prototype): Mon-Fri, 8h workday.
+function isWorkingDay(date, staffId) {
+    const dow = date.getDay();
+    if (dow === 0 || dow === 6) return false; // Sat/Sun
+    const iso = date.toISOString().slice(0,10);
+    if (isHoliday(iso)) return false;
+    if (staffId && staffOnLeave(staffId, iso)) return false;
+    return true;
+}
+// Add `slaHours` of working time (8h workdays) starting at `startDate`.
+// Skips weekends, public holidays, and the assignee's leave days.
+function computeDueDate(startDate, slaHours, staffId) {
+    const HOURS_PER_DAY = 8;
+    let remaining = slaHours;
+    let cursor = new Date(startDate);
+    // Same-day allowance if it's a working day
+    while (remaining > 0) {
+        if (isWorkingDay(cursor, staffId)) {
+            if (remaining <= HOURS_PER_DAY) {
+                cursor.setHours(17, 0, 0, 0); // end-of-day timestamp
+                return cursor;
+            }
+            remaining -= HOURS_PER_DAY;
+        }
+        cursor.setDate(cursor.getDate() + 1);
+        cursor.setHours(9, 0, 0, 0);
+    }
+    return cursor;
+}
+
+/* -------------------- SMART ASSIGNMENT -------------------- */
+// Suggests the best available staff for a given role:
+// - excludes anyone on leave today
+// - prefers same default role
+// - breaks ties by current active workload (ascending)
+function suggestAssignee(preferredRole, fallbackStaffId) {
+    const today = new Date().toISOString().slice(0,10);
+    const candidates = state.staff
+        .filter(s => !staffOnLeave(s.id, today))
+        .map(s => ({
+            ...s,
+            activeLoad: state.tasks.filter(t => t.assignedTo === s.id && t.status !== 'Completed').length,
+            roleMatch: s.role === preferredRole ? 0 : 1
+        }))
+        .sort((a,b) => a.roleMatch - b.roleMatch || a.activeLoad - b.activeLoad);
+    if (candidates.length) return candidates[0].id;
+    return fallbackStaffId;
+}
 
 function slaStatus(task) {
     if (task.status==='Completed') return {cls:'sla-green', text:'On time'};
@@ -886,10 +957,49 @@ function deleteHoliday(idx) { if(confirm('Delete holiday?')){ state.holidays.spl
 
 /* -------- My Work (User View) -------- */
 VIEWS.mywork = function() {
-    const tasks = state.tasks.filter(t=>t.assignedTo===currentUserId);
+    let tasks = state.tasks.filter(t=>t.assignedTo===currentUserId);
+    const search = (window._mwSearch||'').toLowerCase();
+    const slaFilter = window._mwSla || 'ALL';
+    if (search) {
+        tasks = tasks.filter(t=>{
+            const svc = serviceById(t.serviceId);
+            const inst = instanceById(t.instanceId);
+            return (svc.name+' '+inst.reference+' '+inst.applicant).toLowerCase().includes(search);
+        });
+    }
+    if (slaFilter !== 'ALL') {
+        tasks = tasks.filter(t=>{
+            if (slaFilter==='Overdue') return t.status!=='Completed' && new Date(t.dueAt)<new Date();
+            if (slaFilter==='DueSoon') {
+                if (t.status==='Completed') return false;
+                const h=(new Date(t.dueAt)-new Date())/3600000;
+                return h>=0 && h<8;
+            }
+            return true;
+        });
+    }
     return `
       <div class="page-title">My Work</div>
       <div class="page-sub">Tasks assigned to <b>${staffById(currentUserId).name}</b>. Click a task to take action, add notes, or attach documents.</div>
+
+      <div class="filter-bar">
+        <div class="form-row align-items-center">
+          <div class="col-md-6">
+            <input id="mwSearch" class="form-control form-control-sm" placeholder="Search by service, reference, applicant..." value="${window._mwSearch||''}">
+          </div>
+          <div class="col-md-3">
+            <select id="mwSla" class="form-control form-control-sm">
+              <option value="ALL" ${slaFilter==='ALL'?'selected':''}>All SLA states</option>
+              <option value="Overdue" ${slaFilter==='Overdue'?'selected':''}>Overdue only</option>
+              <option value="DueSoon" ${slaFilter==='DueSoon'?'selected':''}>Due within 8h</option>
+            </select>
+          </div>
+          <div class="col-md-3 text-right">
+            <button class="btn btn-sm btn-primary" onclick="applyMyWorkFilter()"><i class="fas fa-filter"></i> Apply</button>
+            <button class="btn btn-sm btn-outline-secondary" onclick="clearMyWorkFilter()"><i class="fas fa-times"></i> Clear</button>
+          </div>
+        </div>
+      </div>
 
       <ul class="nav nav-pills tab-pills mb-3">
         <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#tabActive">Active (${tasks.filter(t=>t.status!=='Completed').length})</a></li>
@@ -904,6 +1014,16 @@ VIEWS.mywork = function() {
         </div>
       </div>`;
 };
+function applyMyWorkFilter() {
+    window._mwSearch = $('#mwSearch').val();
+    window._mwSla = $('#mwSla').val();
+    renderCurrentView();
+}
+function clearMyWorkFilter() {
+    window._mwSearch = '';
+    window._mwSla = 'ALL';
+    renderCurrentView();
+}
 function renderTaskCards(tasks) {
     if (!tasks.length) return '<div class="text-muted p-3">No tasks here.</div>';
     return tasks.map(t=>{
@@ -949,7 +1069,19 @@ function openTaskDetail(taskId) {
              <b>Due:</b> ${fmtDateTime(t.dueAt)} <span class="sla-pill ${slaStatus(t).cls}">${slaStatus(t).text}</span></p>
           <hr>
           <label class="small font-weight-bold">Workflow Progress</label>
-          <div>${wf.steps.map(s=>`<span class="workflow-step"><span class="seq">${s.order}.</span> ${s.name}</span>`).join('')}</div>
+          <div class="step-tracker">
+            ${wf.steps.map(s=>{
+                const cs = t.currentStep||1;
+                const cls = s.order < cs ? 'done' : s.order === cs ? 'current' : '';
+                const icon = s.order < cs ? '<i class="fas fa-check"></i>' : s.order === cs ? '<i class="fas fa-play"></i>' : '<i class="far fa-circle"></i>';
+                return `<span class="step ${cls}">${icon} ${s.order}. ${s.name} <small>(${s.role})</small></span>`;
+            }).join('')}
+          </div>
+          ${t.status!=='Completed' ? `<div class="mt-2">
+              ${(t.currentStep||1) < wf.steps.length
+                  ? `<button class="btn btn-sm btn-outline-primary" onclick="advanceStep('${t.id}')"><i class="fas fa-forward"></i> Advance to Step ${(t.currentStep||1)+1}</button>`
+                  : `<span class="help-text">At final step — use "Mark Completed" below to finish.</span>`}
+            </div>` : ''}
         </div>
         <div class="col-md-5">
           <label class="small font-weight-bold">Documents</label>
@@ -984,6 +1116,16 @@ function changeTaskStatus(taskId, status) {
     t.status = status;
     if (status==='Completed') t.completedAt = new Date().toISOString();
     saveState(); $('#genericModal').modal('hide'); renderCurrentView();
+}
+function advanceStep(taskId) {
+    const t = state.tasks.find(x=>x.id===taskId);
+    const wf = workflowById(serviceById(t.serviceId).workflowId);
+    t.currentStep = (t.currentStep||1) + 1;
+    if (t.status === 'Pending') t.status = 'In Progress';
+    t.notes = t.notes || [];
+    t.notes.push({by:currentUserId, at:new Date().toISOString(), text:`Advanced to step ${t.currentStep}: ${wf.steps[t.currentStep-1].name}`});
+    saveState();
+    openTaskDetail(taskId);
 }
 function addNote(taskId) {
     const text = $('#newNoteText').val().trim();
@@ -1094,9 +1236,10 @@ function insertServiceException(instanceId) {
           const svc = serviceById(svcId);
           const assignee = $('#extraAssignee').val();
           const reason = $('#extraReason').val() || 'No reason given';
-          const due = new Date(); due.setHours(due.getHours()+svc.slaHours);
+          const due = computeDueDate(new Date(), svc.slaHours, assignee);
           state.tasks.push({id:uid('t'), instanceId, serviceId:svcId, assignedTo:assignee,
-              status:'Pending', dueAt:due.toISOString(), notes:[{by:currentUserId,at:new Date().toISOString(),text:'Added as exception. Reason: '+reason}], docs:[]});
+              status:'Pending', dueAt:due.toISOString(), currentStep:1,
+              notes:[{by:currentUserId,at:new Date().toISOString(),text:'Added as exception. Reason: '+reason}], docs:[]});
           state.exceptions.push({id:uid('e'),instanceId,type:'Inserted Service',
               detail:`${svc.name} inserted as exception. Reason: ${reason}`,
               at:new Date().toISOString(),by:currentUserId});
@@ -1106,35 +1249,72 @@ function insertServiceException(instanceId) {
 
 /* -------- Initiate Activity -------- */
 VIEWS.initiate = function() {
+    setTimeout(()=>refreshInitiatePreview(), 0);
     return `
       <div class="page-title">Initiate Activity</div>
-      <div class="page-sub">Spin up a new activity instance with auto-generated tasks based on its service sequence.</div>
+      <div class="page-sub">Spin up a new activity instance. Tasks are auto-generated with SLA-aware due dates that skip weekends, holidays, and assignee leave.</div>
       <div class="card-clean"><div class="card-body">
         <form id="initForm">
           <div class="form-row">
             <div class="form-group col-md-5"><label>Activity Type</label>
-              <select class="form-control" name="activityId">
+              <select class="form-control" name="activityId" onchange="refreshInitiatePreview()">
                 ${state.activities.map(a=>`<option value="${a.id}">${a.name}</option>`).join('')}
               </select>
             </div>
             <div class="form-group col-md-4"><label>Applicant</label><input class="form-control" name="applicant"></div>
             <div class="form-group col-md-3"><label>Reference</label><input class="form-control" name="reference" value="REF-2026-${Math.floor(Math.random()*900+100)}"></div>
           </div>
+          <div class="custom-control custom-switch mb-3">
+            <input type="checkbox" class="custom-control-input" id="useSmartAssign" checked onchange="refreshInitiatePreview()">
+            <label class="custom-control-label" for="useSmartAssign">Use smart assignment <span class="help-text">(picks least-loaded available staff with matching role)</span></label>
+          </div>
           <button type="button" class="btn btn-success" onclick="createInstance()"><i class="fas fa-rocket"></i> Initiate</button>
         </form>
+        <hr>
+        <h6 class="mb-2">Auto-generated Task Plan Preview</h6>
+        <div id="initPreview"></div>
       </div></div>`;
 };
+function refreshInitiatePreview() {
+    const f = $('#initForm')[0];
+    if (!f) return;
+    const act = activityById(f.activityId.value);
+    if (!act) return;
+    const useSmart = $('#useSmartAssign').is(':checked');
+    let cursor = new Date();
+    const rows = act.serviceSequence.map(node=>{
+        const svc = serviceById(node.serviceId);
+        const assignee = useSmart ? suggestAssignee(svc.defaultRole, svc.defaultStaffId) : svc.defaultStaffId;
+        const due = computeDueDate(cursor, svc.slaHours, assignee);
+        const today = new Date().toISOString().slice(0,10);
+        const onLeave = staffOnLeave(assignee, today);
+        return `<tr>
+            <td>${svc.name}</td>
+            <td>${staffById(assignee).name} <small class="text-muted">(${staffById(assignee).role})</small>
+                ${onLeave?'<span class="badge badge-warning ml-1">On Leave</span>':''}</td>
+            <td>${svc.slaHours}h</td>
+            <td>${fmtDateTime(due)}</td>
+            <td><span class="help-text">${state.tasks.filter(t=>t.assignedTo===assignee && t.status!=='Completed').length} active</span></td>
+          </tr>`;
+    }).join('');
+    $('#initPreview').html(`<table class="table table-sm compact mb-0">
+        <thead><tr><th>Service</th><th>Assignee</th><th>SLA</th><th>Computed Due</th><th>Load</th></tr></thead>
+        <tbody>${rows}</tbody></table>`);
+}
 function createInstance() {
     const f = $('#initForm')[0];
     const activityId = f.activityId.value;
     const act = activityById(activityId);
     const instId = uid('ai');
+    const useSmart = $('#useSmartAssign').is(':checked');
     state.activityInstances.push({id:instId,activityId,applicant:f.applicant.value||'Unknown',reference:f.reference.value,startedAt:new Date().toISOString(),status:'In Progress'});
     act.serviceSequence.forEach(node=>{
         const svc = serviceById(node.serviceId);
-        const due = new Date(); due.setHours(due.getHours()+svc.slaHours);
+        const assignee = useSmart ? suggestAssignee(svc.defaultRole, svc.defaultStaffId) : svc.defaultStaffId;
+        const due = computeDueDate(new Date(), svc.slaHours, assignee);
         state.tasks.push({id:uid('t'),instanceId:instId,serviceId:node.serviceId,
-            assignedTo:svc.defaultStaffId,status:'Pending',dueAt:due.toISOString(),notes:[],docs:[]});
+            assignedTo:assignee,status:'Pending',dueAt:due.toISOString(),
+            currentStep:1, notes:[],docs:[]});
     });
     saveState();
     setActiveView('dashboard');
@@ -1305,6 +1485,78 @@ VIEWS.reports = function() {
         </div>
       </div>
     `;
+};
+
+/* -------- Workload Calendar -------- */
+VIEWS.workload = function() {
+    const days = 14;
+    const start = new Date(); start.setHours(0,0,0,0);
+    const dates = Array.from({length:days}, (_,i)=>{ const d=new Date(start); d.setDate(d.getDate()+i); return d; });
+    const deptFilter = window._wlDept || 'ALL';
+    const departments = [...new Set(state.staff.map(s=>s.department))];
+    const staffList = state.staff.filter(s=> deptFilter==='ALL' || s.department===deptFilter);
+
+    function dayClass(d) {
+        const iso = d.toISOString().slice(0,10);
+        if (isHoliday(iso)) return 'holiday';
+        const dow = d.getDay();
+        if (dow===0 || dow===6) return 'weekend';
+        return '';
+    }
+    function loadCell(staffId, d) {
+        const iso = d.toISOString().slice(0,10);
+        if (isHoliday(iso)) return { cls:'holiday', txt:isHoliday(iso).name.slice(0,3) };
+        const dow = d.getDay();
+        if (dow===0 || dow===6) return { cls:'weekend', txt:'' };
+        if (staffOnLeave(staffId, iso)) return { cls:'leave', txt:'Leave' };
+        const count = state.tasks.filter(t => t.assignedTo===staffId
+            && t.status!=='Completed'
+            && t.dueAt.slice(0,10)===iso).length;
+        if (count===0) return { cls:'wl-0', txt:'·' };
+        if (count===1) return { cls:'wl-1', txt:count };
+        if (count===2) return { cls:'wl-2', txt:count };
+        if (count===3) return { cls:'wl-3', txt:count };
+        return { cls:'wl-over', txt:count };
+    }
+
+    return `
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <div><div class="page-title">Workload Calendar</div>
+        <div class="page-sub">Next ${days} days. Color encodes due-task density per staff per day. Holidays and leaves are flagged.</div></div>
+        <div>
+          <select class="form-control form-control-sm" onchange="window._wlDept=this.value; renderCurrentView();" style="width:auto; display:inline-block">
+            <option value="ALL" ${deptFilter==='ALL'?'selected':''}>All Departments</option>
+            ${departments.map(d=>`<option value="${d}" ${d===deptFilter?'selected':''}>${d}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="card-clean"><div class="card-body" style="overflow-x:auto">
+        <table class="workload-grid">
+          <thead><tr>
+            <th class="staff-col">Staff / Date</th>
+            ${dates.map(d=>{
+                const cls = dayClass(d);
+                const lbl = d.toLocaleDateString(undefined,{weekday:'short',day:'numeric'});
+                return `<th class="${cls}" title="${isHoliday(d.toISOString().slice(0,10))?.name||''}">${lbl}</th>`;
+            }).join('')}
+          </tr></thead>
+          <tbody>
+          ${staffList.map(s=>`<tr>
+              <td class="staff-col">${s.name}<br><small class="text-muted">${s.role} • ${s.department}</small></td>
+              ${dates.map(d=>{ const c = loadCell(s.id, d); return `<td class="${c.cls}">${c.txt}</td>`; }).join('')}
+            </tr>`).join('')}
+          </tbody>
+        </table>
+        <div class="mt-3 help-text">
+          <span class="wl-1" style="padding:2px 8px; border:1px solid #ccc">1</span>
+          <span class="wl-2" style="padding:2px 8px; border:1px solid #ccc">2</span>
+          <span class="wl-3" style="padding:2px 8px; border:1px solid #ccc">3</span>
+          <span class="wl-over" style="padding:2px 8px; border:1px solid #ccc">4+ (overload)</span>
+          <span style="background:#fff3d6; padding:2px 8px; border:1px solid #ccc">On Leave</span>
+          <span style="background:#fbe1e1; padding:2px 8px; border:1px solid #ccc">Holiday</span>
+          <span style="background:#f4f6f9; padding:2px 8px; border:1px solid #ccc">Weekend</span>
+        </div>
+      </div></div>`;
 };
 
 /* =============================================================
