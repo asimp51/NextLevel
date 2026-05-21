@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GovServe - Service Management System (Prototype)</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@5.15.4/css/all.min.css" rel="stylesheet">
+<style>
+    :root {
+        --sidebar-bg: #1f3a5f;
+        --sidebar-hover: #2c4f7c;
+        --accent: #0ea35a;
+        --danger: #d9534f;
+        --warning: #f0ad4e;
+    }
+    body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #f4f6f9; overflow-x: hidden; }
+    .topbar {
+        background: #fff; border-bottom: 1px solid #e0e6ed;
+        padding: 8px 16px; display: flex; align-items: center; justify-content: space-between;
+        position: sticky; top: 0; z-index: 1020;
+    }
+    .topbar .brand { font-weight: 700; color: var(--sidebar-bg); font-size: 1.15rem; }
+    .topbar .brand i { color: var(--accent); margin-right: 6px; }
+    .layout { display: flex; min-height: calc(100vh - 53px); }
+    .sidebar {
+        width: 240px; background: var(--sidebar-bg); color: #cdd9eb;
+        flex-shrink: 0; padding-top: 10px;
+    }
+    .sidebar .nav-section {
+        font-size: 0.75rem; text-transform: uppercase; color: #7d96b8;
+        padding: 12px 16px 4px; letter-spacing: 0.05em;
+    }
+    .sidebar .nav-link {
+        color: #cdd9eb; padding: 9px 16px; border-radius: 0;
+        display: flex; align-items: center; cursor: pointer; font-size: 0.92rem;
+    }
+    .sidebar .nav-link:hover { background: var(--sidebar-hover); color: #fff; }
+    .sidebar .nav-link.active { background: var(--accent); color: #fff; }
+    .sidebar .nav-link i { width: 20px; margin-right: 8px; }
+    .main { flex: 1; padding: 20px; max-width: calc(100vw - 240px); }
+    .page-title { font-size: 1.3rem; font-weight: 600; color: #333; margin-bottom: 4px; }
+    .page-sub { color: #888; font-size: 0.9rem; margin-bottom: 18px; }
+    .stat-card {
+        background: #fff; border-radius: 6px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        border-left: 4px solid var(--accent);
+    }
+    .stat-card .label { color: #888; font-size: 0.82rem; text-transform: uppercase; }
+    .stat-card .value { font-size: 1.8rem; font-weight: 600; color: #333; }
+    .stat-card.warn { border-left-color: var(--warning); }
+    .stat-card.danger { border-left-color: var(--danger); }
+    .stat-card.info { border-left-color: #17a2b8; }
+    .card-clean {
+        background: #fff; border: 1px solid #e6ebf1; border-radius: 6px;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    .card-clean .card-header {
+        background: #fafbfc; border-bottom: 1px solid #e6ebf1;
+        font-weight: 600; font-size: 0.95rem;
+    }
+    .sla-pill { font-size: 0.75rem; padding: 3px 8px; border-radius: 10px; font-weight: 600; }
+    .sla-green { background: #e3f9eb; color: #0a7a37; }
+    .sla-amber { background: #fff3d6; color: #8a5d00; }
+    .sla-red { background: #fbe1e1; color: #b21d1d; }
+    .sla-grey { background: #e9ecef; color: #555; }
+    .tree-node { padding: 6px 0 6px 0; border-left: 1px dashed #bbb; margin-left: 12px; padding-left: 14px; }
+    .tree-row { display: flex; align-items: center; padding: 6px 8px; border-radius: 4px; }
+    .tree-row:hover { background: #f0f4f8; }
+    .tree-row .name { font-weight: 500; flex: 1; }
+    .tree-row .meta { font-size: 0.8rem; color: #888; margin: 0 12px; }
+    .tree-toggle { width: 16px; cursor: pointer; color: #666; }
+    .workflow-step {
+        display: inline-block; padding: 8px 12px; background: #eef3f8; border-radius: 4px;
+        margin: 0 6px 6px 0; font-size: 0.85rem; border: 1px solid #d3dde7;
+    }
+    .workflow-step .seq { font-weight: 700; color: var(--accent); }
+    .arrow { color: #999; margin: 0 4px; }
+    .progress-thin { height: 6px; }
+    .role-switcher select { font-size: 0.85rem; }
+    .doc-chip {
+        display: inline-block; padding: 4px 8px; margin: 2px; background: #f0f4f8;
+        border-radius: 12px; font-size: 0.78rem; border: 1px solid #d3dde7;
+    }
+    .doc-chip i { color: #4a72a8; margin-right: 4px; }
+    .note-item { border-left: 3px solid #ddd; padding: 6px 10px; margin-bottom: 6px; background: #fafbfc; font-size: 0.85rem; }
+    .note-item .meta { font-size: 0.72rem; color: #888; }
+    .tab-pills .nav-link { font-size: 0.88rem; padding: 6px 12px; }
+    .activity-flow {
+        display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 12px;
+        background: #f8fafc; border-radius: 4px; border: 1px dashed #d3dde7;
+    }
+    .activity-flow .svc-block {
+        background: #fff; border: 1px solid #c8d4e0; border-radius: 4px;
+        padding: 6px 10px; font-size: 0.85rem; min-width: 130px; text-align: center;
+    }
+    .activity-flow .svc-block.done { background: #e3f9eb; border-color: #5cb85c; }
+    .activity-flow .svc-block.active { background: #fff3cd; border-color: #f0ad4e; }
+    .activity-flow .svc-block.pending { background: #f4f6f9; color: #999; }
+    .calendar-cell {
+        border: 1px solid #e6ebf1; padding: 4px; min-height: 50px; font-size: 0.78rem;
+    }
+    .calendar-cell.holiday { background: #fbe1e1; }
+    .calendar-cell.leave { background: #fff3d6; }
+    .calendar-cell.weekend { background: #f4f6f9; color: #aaa; }
+    .badge-soft { font-weight: 500; padding: 4px 8px; }
+    .help-text { font-size: 0.78rem; color: #888; }
+    table.compact td, table.compact th { padding: 6px 10px; font-size: 0.88rem; }
+    .modal-header { background: #fafbfc; }
+    .recursive-input { margin-left: 20px; border-left: 2px solid #e0e6ed; padding-left: 12px; }
+</style>
+</head>
+<body>
+
+<!-- ===================== TOP BAR ===================== -->
+<div class="topbar">
+    <div class="brand"><i class="fas fa-landmark"></i> GovServe</div>
+    <div class="d-flex align-items-center role-switcher">
+        <span class="text-muted small mr-2">View as:</span>
+        <select class="form-control form-control-sm mr-3" id="roleSwitcher" style="width:auto">
+            <option value="admin">Admin (Master Control)</option>
+            <option value="user">Field Staff / Officer</option>
+            <option value="manager">Department Manager</option>
+        </select>
+        <span class="text-muted small mr-2" id="userLabel"><i class="fas fa-user-circle"></i> Ahmed Hassan</span>
+        <button class="btn btn-sm btn-outline-secondary" onclick="resetDemo()" title="Reset to sample data">
+            <i class="fas fa-redo"></i> Reset
+        </button>
+    </div>
+</div>
+
+<div class="layout">
+    <!-- ===================== SIDEBAR ===================== -->
+    <div class="sidebar">
+        <div class="nav-section">Overview</div>
+        <a class="nav-link" data-view="dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+
+        <div class="nav-section" data-roles="admin">Master Setup</div>
+        <a class="nav-link" data-view="services" data-roles="admin"><i class="fas fa-sitemap"></i> Services Catalog</a>
+        <a class="nav-link" data-view="activities" data-roles="admin"><i class="fas fa-project-diagram"></i> Activities</a>
+        <a class="nav-link" data-view="workflows" data-roles="admin"><i class="fas fa-route"></i> Workflows</a>
+        <a class="nav-link" data-view="staff" data-roles="admin"><i class="fas fa-users-cog"></i> Staff & Roles</a>
+        <a class="nav-link" data-view="leaves" data-roles="admin"><i class="fas fa-calendar-minus"></i> Leaves</a>
+        <a class="nav-link" data-view="holidays" data-roles="admin"><i class="fas fa-flag"></i> Holiday Calendar</a>
+
+        <div class="nav-section" data-roles="user,admin">Operations</div>
+        <a class="nav-link" data-view="mywork" data-roles="user,admin"><i class="fas fa-tasks"></i> My Work</a>
+        <a class="nav-link" data-view="initiate" data-roles="user,admin"><i class="fas fa-plus-circle"></i> Initiate Activity</a>
+
+        <div class="nav-section" data-roles="manager,admin">Oversight</div>
+        <a class="nav-link" data-view="manager" data-roles="manager,admin"><i class="fas fa-user-tie"></i> Manager Console</a>
+        <a class="nav-link" data-view="exceptions" data-roles="manager,admin"><i class="fas fa-exclamation-triangle"></i> Exceptions</a>
+        <a class="nav-link" data-view="reports" data-roles="manager,admin"><i class="fas fa-chart-bar"></i> Reports</a>
+    </div>
+
+    <!-- ===================== MAIN CONTENT ===================== -->
+    <div class="main" id="mainContent">
+        <!-- Rendered by JS -->
+    </div>
+</div>
+
+<!-- ===================== GENERIC MODAL ===================== -->
+<div class="modal fade" id="genericModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="genericModalTitle">Title</h5>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body" id="genericModalBody"></div>
+            <div class="modal-footer" id="genericModalFooter"></div>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.min.js"></script>
+
+<script>
+/* =============================================================
+   GovServe Prototype — Service Management System
+   Single-file demo: HTML + Bootstrap 4 + vanilla JS + localStorage
+   ============================================================= */
+
+/* -------------------- SAMPLE DATA -------------------- */
+const SAMPLE = {
+    staff: [
+        { id: 'u1', name: 'Ahmed Hassan',    role: 'Officer',  department: 'Licensing',     email: 'ahmed@gov.local' },
+        { id: 'u2', name: 'Fatima Khalil',   role: 'Officer',  department: 'Licensing',     email: 'fatima@gov.local' },
+        { id: 'u3', name: 'Omar Mansoor',    role: 'Inspector',department: 'Inspections',   email: 'omar@gov.local' },
+        { id: 'u4', name: 'Layla Said',      role: 'Reviewer', department: 'Legal',         email: 'layla@gov.local' },
+        { id: 'u5', name: 'Yusuf Karam',     role: 'Manager',  department: 'Licensing',     email: 'yusuf@gov.local' },
+        { id: 'u6', name: 'Nadia Sami',      role: 'Officer',  department: 'Registry',      email: 'nadia@gov.local' },
+        { id: 'u7', name: 'Tariq Awad',      role: 'Inspector',department: 'Inspections',   email: 'tariq@gov.local' }
+    ],
+    holidays: [
+        { date: '2026-01-01', name: 'New Year'           },
+        { date: '2026-03-21', name: 'Mothers Day'        },
+        { date: '2026-05-01', name: 'Labour Day'         },
+        { date: '2026-05-15', name: 'Eid al-Fitr Day 1'  },
+        { date: '2026-05-16', name: 'Eid al-Fitr Day 2'  },
+        { date: '2026-12-02', name: 'National Day'       }
+    ],
+    leaves: [
+        { id:'l1', staffId:'u2', from:'2026-05-18', to:'2026-05-25', reason:'Annual',  status:'Approved' },
+        { id:'l2', staffId:'u3', from:'2026-05-22', to:'2026-05-23', reason:'Medical', status:'Approved' },
+        { id:'l3', staffId:'u6', from:'2026-06-01', to:'2026-06-07', reason:'Annual',  status:'Pending'  }
+    ],
+    workflows: [
+        { id:'wf1', name:'Standard Review (2-step)', steps:[
+            { order:1, name:'Verify',  role:'Officer'  },
+            { order:2, name:'Approve', role:'Manager'  }
+        ]},
+        { id:'wf2', name:'Inspection Flow', steps:[
+            { order:1, name:'Schedule',     role:'Officer'   },
+            { order:2, name:'On-site Visit',role:'Inspector' },
+            { order:3, name:'Report',       role:'Inspector' },
+            { order:4, name:'Sign-off',     role:'Manager'   }
+        ]},
+        { id:'wf3', name:'Single Action', steps:[
+            { order:1, name:'Execute', role:'Officer' }
+        ]},
+        { id:'wf4', name:'Legal Review', steps:[
+            { order:1, name:'Initial Review', role:'Reviewer' },
+            { order:2, name:'Final Opinion',  role:'Reviewer' }
+        ]}
+    ],
+    // Recursive service tree. parentId = null means top-level service.
+    services: [
+        // Vehicle Registration services
+        { id:'s1',  name:'Document Verification', parentId:null, slaHours:8,  workflowId:'wf1', defaultRole:'Officer',  defaultStaffId:'u1', description:'Verify all submitted documents.' },
+        { id:'s1a', name:'ID Check',               parentId:'s1', slaHours:2,  workflowId:'wf3', defaultRole:'Officer',  defaultStaffId:'u1', description:'Validate national ID.' },
+        { id:'s1b', name:'Address Verification',   parentId:'s1', slaHours:4,  workflowId:'wf3', defaultRole:'Officer',  defaultStaffId:'u1', description:'Confirm residential address.' },
+        { id:'s2',  name:'Vehicle Inspection',     parentId:null, slaHours:24, workflowId:'wf2', defaultRole:'Inspector',defaultStaffId:'u3', description:'Physical safety inspection.' },
+        { id:'s2a', name:'Emissions Test',         parentId:'s2', slaHours:6,  workflowId:'wf3', defaultRole:'Inspector',defaultStaffId:'u3', description:'Run emissions analyzer.' },
+        { id:'s2b', name:'Brakes & Lights',        parentId:'s2', slaHours:4,  workflowId:'wf3', defaultRole:'Inspector',defaultStaffId:'u7', description:'Safety equipment verification.' },
+        { id:'s3',  name:'Tax & Fee Payment',      parentId:null, slaHours:4,  workflowId:'wf3', defaultRole:'Officer',  defaultStaffId:'u6', description:'Collect applicable taxes.' },
+        { id:'s4',  name:'Plate Issuance',         parentId:null, slaHours:6,  workflowId:'wf1', defaultRole:'Officer',  defaultStaffId:'u1', description:'Print and hand over plate.' },
+        // Business License services
+        { id:'s5',  name:'Application Review',     parentId:null, slaHours:12, workflowId:'wf1', defaultRole:'Officer',  defaultStaffId:'u2', description:'Initial application review.' },
+        { id:'s6',  name:'Background Check',       parentId:null, slaHours:48, workflowId:'wf1', defaultRole:'Reviewer', defaultStaffId:'u4', description:'Owner background screening.' },
+        { id:'s7',  name:'Site Inspection',        parentId:null, slaHours:24, workflowId:'wf2', defaultRole:'Inspector',defaultStaffId:'u3', description:'Premises inspection.' },
+        { id:'s8',  name:'License Printing',       parentId:null, slaHours:4,  workflowId:'wf3', defaultRole:'Officer',  defaultStaffId:'u2', description:'Print and issue license.' },
+        { id:'s9',  name:'Legal Opinion',          parentId:null, slaHours:48, workflowId:'wf4', defaultRole:'Reviewer', defaultStaffId:'u4', description:'Legal department opinion.' }
+    ],
+    // Composite Activities = sequence of services with optional dependencies
+    activities: [
+        { id:'a1', name:'Vehicle Registration', description:'Register a new vehicle and issue plate.',
+          serviceSequence: [
+            { serviceId:'s1', dependsOn:[]      },
+            { serviceId:'s2', dependsOn:['s1']  },
+            { serviceId:'s3', dependsOn:['s1']  },
+            { serviceId:'s4', dependsOn:['s2','s3'] }
+          ]},
+        { id:'a2', name:'New Business License', description:'Issue a new commercial trading license.',
+          serviceSequence: [
+            { serviceId:'s5', dependsOn:[]     },
+            { serviceId:'s6', dependsOn:['s5'] },
+            { serviceId:'s7', dependsOn:['s5'] },
+            { serviceId:'s8', dependsOn:['s6','s7'] }
+          ]}
+    ],
+    // Running instances of activities
+    activityInstances: [
+        { id:'ai1', activityId:'a1', applicant:'Mahmoud Tareq', reference:'VR-2026-0142', startedAt:'2026-05-19T09:00:00', status:'In Progress' },
+        { id:'ai2', activityId:'a2', applicant:'Cedar Trading LLC', reference:'BL-2026-0087', startedAt:'2026-05-17T10:00:00', status:'In Progress' },
+        { id:'ai3', activityId:'a1', applicant:'Sarah Ibrahim', reference:'VR-2026-0143', startedAt:'2026-05-20T08:30:00', status:'In Progress' }
+    ],
+    // Individual task records under each activity instance
+    tasks: [
+        // Instance ai1 — Vehicle Registration for Mahmoud
+        { id:'t1', instanceId:'ai1', serviceId:'s1', assignedTo:'u1', status:'Completed', dueAt:'2026-05-19T17:00:00', completedAt:'2026-05-19T15:30:00', notes:[{by:'u1', at:'2026-05-19T15:30:00', text:'All documents verified, originals seen.'}], docs:[{name:'NationalID_scan.pdf', type:'upload'}, {name:'Utility bill', type:'link', url:'https://example.gov/docs/ub-001'}] },
+        { id:'t2', instanceId:'ai1', serviceId:'s2', assignedTo:'u3', status:'In Progress', dueAt:'2026-05-21T17:00:00', notes:[{by:'u3', at:'2026-05-20T10:15:00', text:'Inspection scheduled for tomorrow 10am.'}], docs:[] },
+        { id:'t3', instanceId:'ai1', serviceId:'s3', assignedTo:'u6', status:'Completed', dueAt:'2026-05-20T13:00:00', completedAt:'2026-05-20T11:00:00', notes:[], docs:[{name:'Receipt_4421.pdf', type:'upload'}] },
+        { id:'t4', instanceId:'ai1', serviceId:'s4', assignedTo:'u1', status:'Blocked',   dueAt:'2026-05-22T17:00:00', notes:[], docs:[] },
+        // Instance ai2 — Business License for Cedar Trading
+        { id:'t5', instanceId:'ai2', serviceId:'s5', assignedTo:'u2', status:'Completed', dueAt:'2026-05-18T10:00:00', completedAt:'2026-05-18T09:00:00', notes:[{by:'u2', at:'2026-05-18T09:00:00', text:'Application complete.'}], docs:[] },
+        { id:'t6', instanceId:'ai2', serviceId:'s6', assignedTo:'u4', status:'Overdue',   dueAt:'2026-05-20T10:00:00', notes:[{by:'u4', at:'2026-05-19T16:00:00', text:'Awaiting police verification response.'}], docs:[] },
+        { id:'t7', instanceId:'ai2', serviceId:'s7', assignedTo:'u3', status:'In Progress', dueAt:'2026-05-21T10:00:00', notes:[], docs:[] },
+        { id:'t8', instanceId:'ai2', serviceId:'s8', assignedTo:'u2', status:'Pending', dueAt:'2026-05-22T10:00:00', notes:[], docs:[] },
+        // Instance ai3 — Vehicle Registration for Sarah
+        { id:'t9',  instanceId:'ai3', serviceId:'s1', assignedTo:'u1', status:'In Progress', dueAt:'2026-05-20T16:30:00', notes:[], docs:[] },
+        { id:'t10', instanceId:'ai3', serviceId:'s2', assignedTo:'u7', status:'Pending', dueAt:'2026-05-22T16:30:00', notes:[], docs:[] },
+        { id:'t11', instanceId:'ai3', serviceId:'s3', assignedTo:'u6', status:'Pending', dueAt:'2026-05-21T12:30:00', notes:[], docs:[] },
+        { id:'t12', instanceId:'ai3', serviceId:'s4', assignedTo:'u1', status:'Pending', dueAt:'2026-05-23T14:30:00', notes:[], docs:[] }
+    ],
+    // Exception log (re-assignments, inserted services)
+    exceptions: [
+        { id:'e1', instanceId:'ai2', type:'Reassignment', detail:'Background Check re-assigned from Layla to Layla (workload)', at:'2026-05-19T14:00:00', by:'u5' },
+        { id:'e2', instanceId:'ai1', type:'Inserted Service', detail:'Legal Opinion inserted between Inspection and Plate Issuance', at:'2026-05-20T09:00:00', by:'u5' }
+    ]
+};
+
+/* -------------------- STATE / STORAGE -------------------- */
+const STORAGE_KEY = 'govserve.state.v1';
+let state = loadState();
+let currentRole = 'admin';
+let currentUserId = 'u1';
+
+function loadState() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+        try { return JSON.parse(raw); } catch(e) {}
+    }
+    return JSON.parse(JSON.stringify(SAMPLE));
+}
+function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+function resetDemo() {
+    if (confirm('Reset all data back to demo defaults?')) {
+        localStorage.removeItem(STORAGE_KEY);
+        state = loadState();
+        renderCurrentView();
+    }
+}
+
+/* -------------------- HELPERS -------------------- */
+function uid(prefix='x') { return prefix + Math.random().toString(36).slice(2,9); }
+function fmtDate(d) { return d ? new Date(d).toLocaleDateString() : ''; }
+function fmtDateTime(d) { return d ? new Date(d).toLocaleString() : ''; }
+function staffById(id) { return state.staff.find(s=>s.id===id) || {name:'(unassigned)'}; }
+function serviceById(id) { return state.services.find(s=>s.id===id); }
+function workflowById(id) { return state.workflows.find(w=>w.id===id); }
+function activityById(id) { return state.activities.find(a=>a.id===id); }
+function instanceById(id) { return state.activityInstances.find(i=>i.id===id); }
+function tasksForInstance(id) { return state.tasks.filter(t=>t.instanceId===id); }
+function tasksForUser(uid) { return state.tasks.filter(t=>t.assignedTo===uid); }
+
+function slaStatus(task) {
+    if (task.status==='Completed') return {cls:'sla-green', text:'On time'};
+    const now = new Date();
+    const due = new Date(task.dueAt);
+    if (now > due) return {cls:'sla-red', text:'Overdue'};
+    const hoursLeft = (due-now)/(1000*60*60);
+    if (hoursLeft < 8) return {cls:'sla-amber', text:'Due soon'};
+    return {cls:'sla-green', text:'On track'};
+}
+
+function staffOnLeave(staffId, date) {
+    const d = new Date(date).toISOString().slice(0,10);
+    return state.leaves.some(l => l.staffId===staffId && l.status==='Approved' && l.from<=d && l.to>=d);
+}
+function isHoliday(date) {
+    const d = (typeof date==='string') ? date.slice(0,10) : date.toISOString().slice(0,10);
+    return state.holidays.find(h => h.date===d);
+}
+
+/* -------------------- ROLE / NAV -------------------- */
+$('#roleSwitcher').on('change', function() {
+    currentRole = this.value;
+    // pick a representative user for the role
+    if (currentRole==='admin')   currentUserId='u1';
+    if (currentRole==='user')    currentUserId='u3';
+    if (currentRole==='manager') currentUserId='u5';
+    $('#userLabel').html('<i class="fas fa-user-circle"></i> ' + staffById(currentUserId).name);
+    refreshNavVisibility();
+    // default view per role
+    setActiveView(currentRole==='user' ? 'mywork' : currentRole==='manager' ? 'manager' : 'dashboard');
+});
+
+function refreshNavVisibility() {
+    $('.sidebar [data-roles]').each(function() {
+        const roles = $(this).data('roles').split(',');
+        $(this).toggle(roles.includes(currentRole));
+    });
+}
+
+function setActiveView(view) {
+    $('.sidebar .nav-link').removeClass('active');
+    $('.sidebar .nav-link[data-view="'+view+'"]').addClass('active');
+    renderView(view);
+}
+let _currentView = 'dashboard';
+function renderCurrentView() { renderView(_currentView); }
+function renderView(view) {
+    _currentView = view;
+    const fn = VIEWS[view];
+    $('#mainContent').html(fn ? fn() : '<div class="alert alert-warning">View not implemented.</div>');
+}
+$('.sidebar').on('click', '.nav-link', function() {
+    setActiveView($(this).data('view'));
+});
+
+/* =============================================================
+   VIEWS
+   ============================================================= */
+const VIEWS = {};
+
+/* -------- Dashboard (role-aware summary) -------- */
+VIEWS.dashboard = function() {
+    const allTasks = state.tasks;
+    const overdue = allTasks.filter(t=>t.status!=='Completed' && new Date(t.dueAt)<new Date()).length;
+    const inProgress = allTasks.filter(t=>t.status==='In Progress').length;
+    const completed = allTasks.filter(t=>t.status==='Completed').length;
+    const activeInstances = state.activityInstances.filter(i=>i.status==='In Progress').length;
+
+    let html = `
+      <div class="page-title">Dashboard</div>
+      <div class="page-sub">Snapshot of services, activities, and SLA health (role: <b>${currentRole}</b>)</div>
+      <div class="row">
+        <div class="col-md-3 mb-3"><div class="stat-card info"><div class="label">Active Activities</div><div class="value">${activeInstances}</div></div></div>
+        <div class="col-md-3 mb-3"><div class="stat-card"><div class="label">Tasks In Progress</div><div class="value">${inProgress}</div></div></div>
+        <div class="col-md-3 mb-3"><div class="stat-card danger"><div class="label">Overdue Tasks</div><div class="value">${overdue}</div></div></div>
+        <div class="col-md-3 mb-3"><div class="stat-card warn"><div class="label">Completed (period)</div><div class="value">${completed}</div></div></div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-7 mb-3">
+          <div class="card-clean">
+            <div class="card-header">Active Activities</div>
+            <div class="card-body p-0">
+              <table class="table compact mb-0">
+                <thead><tr><th>Ref</th><th>Activity</th><th>Applicant</th><th>Progress</th><th>Status</th></tr></thead>
+                <tbody>
+                ${state.activityInstances.map(i=>{
+                  const tasks = tasksForInstance(i.id);
+                  const done = tasks.filter(t=>t.status==='Completed').length;
+                  const pct = tasks.length ? Math.round(done/tasks.length*100) : 0;
+                  return `<tr>
+                    <td><a href="javascript:" onclick="openInstanceFlow('${i.id}')">${i.reference}</a></td>
+                    <td>${activityById(i.activityId).name}</td>
+                    <td>${i.applicant}</td>
+                    <td><div class="progress progress-thin"><div class="progress-bar bg-success" style="width:${pct}%"></div></div><span class="help-text">${done}/${tasks.length}</span></td>
+                    <td><span class="badge badge-info badge-soft">${i.status}</span></td>
+                  </tr>`;
+                }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-5 mb-3">
+          <div class="card-clean">
+            <div class="card-header">SLA Health</div>
+            <div class="card-body">
+              ${['Completed','In Progress','Overdue','Pending','Blocked'].map(s=>{
+                const c = allTasks.filter(t=>t.status===s).length;
+                return `<div class="d-flex justify-content-between mb-1"><span>${s}</span><b>${c}</b></div>
+                  <div class="progress progress-thin mb-2"><div class="progress-bar bg-${s==='Overdue'?'danger':s==='Completed'?'success':s==='Blocked'?'dark':'info'}" style="width:${(c/allTasks.length*100)||0}%"></div></div>`;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    return html;
+};
+
+/* -------- Services Catalog (recursive) -------- */
+VIEWS.services = function() {
+    return `
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <div><div class="page-title">Services Catalog</div>
+        <div class="page-sub">Define services and recursive sub-services. Each has its own SLA, workflow, and default assignee.</div></div>
+        <button class="btn btn-success" onclick="editService(null,null)"><i class="fas fa-plus"></i> Add Top-Level Service</button>
+      </div>
+      <div class="card-clean">
+        <div class="card-body">
+          ${renderServiceTree(null, 0)}
+        </div>
+      </div>`;
+};
+function renderServiceTree(parentId, depth) {
+    const kids = state.services.filter(s=>s.parentId===parentId);
+    if (kids.length===0 && depth===0) return '<div class="text-muted">No services defined yet.</div>';
+    return kids.map(s=>{
+        const wf = workflowById(s.workflowId);
+        return `<div class="${depth>0?'tree-node':''}">
+            <div class="tree-row">
+              <i class="fas fa-cube tree-toggle"></i>
+              <span class="name">${s.name}</span>
+              <span class="meta"><i class="far fa-clock"></i> ${s.slaHours}h SLA</span>
+              <span class="meta"><i class="fas fa-route"></i> ${wf?wf.name:'—'}</span>
+              <span class="meta"><i class="fas fa-user"></i> ${staffById(s.defaultStaffId).name} (${s.defaultRole})</span>
+              <div class="btn-group btn-group-sm">
+                <button class="btn btn-outline-primary" onclick="editService('${s.id}',null)" title="Edit"><i class="fas fa-edit"></i></button>
+                <button class="btn btn-outline-success" onclick="editService(null,'${s.id}')" title="Add sub-service"><i class="fas fa-plus"></i></button>
+                <button class="btn btn-outline-danger" onclick="deleteService('${s.id}')" title="Delete"><i class="fas fa-trash"></i></button>
+              </div>
+            </div>
+            ${renderServiceTree(s.id, depth+1)}
+          </div>`;
+    }).join('');
+}
+function editService(id, parentId) {
+    const svc = id ? serviceById(id) : { id:null, name:'', parentId:parentId, slaHours:8, workflowId:'wf3', defaultRole:'Officer', defaultStaffId:'u1', description:'' };
+    showModal('Service Definition', `
+      <form id="svcForm">
+        <div class="form-row">
+          <div class="form-group col-md-8">
+            <label>Service Name</label>
+            <input class="form-control" name="name" value="${svc.name}" required>
+          </div>
+          <div class="form-group col-md-4">
+            <label>SLA (hours)</label>
+            <input class="form-control" type="number" name="slaHours" value="${svc.slaHours}" min="1">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group col-md-6">
+            <label>Workflow</label>
+            <select class="form-control" name="workflowId">
+              ${state.workflows.map(w=>`<option value="${w.id}" ${w.id===svc.workflowId?'selected':''}>${w.name}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group col-md-6">
+            <label>Parent Service (recursive)</label>
+            <select class="form-control" name="parentId">
+              <option value="">— Top Level —</option>
+              ${state.services.filter(s=>s.id!==svc.id).map(s=>`<option value="${s.id}" ${s.id===svc.parentId?'selected':''}>${s.name}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group col-md-6">
+            <label>Default Role</label>
+            <select class="form-control" name="defaultRole">
+              ${['Officer','Inspector','Reviewer','Manager'].map(r=>`<option ${r===svc.defaultRole?'selected':''}>${r}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group col-md-6">
+            <label>Default Assignee</label>
+            <select class="form-control" name="defaultStaffId">
+              ${state.staff.map(s=>`<option value="${s.id}" ${s.id===svc.defaultStaffId?'selected':''}>${s.name} — ${s.role}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea class="form-control" name="description" rows="2">${svc.description||''}</textarea>
+        </div>
+        <div class="alert alert-info help-text mb-0">
+          <i class="fas fa-info-circle"></i> Sub-services inherit nothing automatically — each level has its own SLA, workflow, and assignee. This supports unlimited recursion.
+        </div>
+      </form>
+    `, [
+        { text:'Cancel', cls:'btn-secondary', dismiss:true },
+        { text:'Save', cls:'btn-success', onClick: () => {
+            const f = $('#svcForm')[0];
+            const data = {
+                id: svc.id || uid('s'),
+                name: f.name.value.trim(),
+                slaHours: parseInt(f.slaHours.value)||8,
+                workflowId: f.workflowId.value,
+                parentId: f.parentId.value || null,
+                defaultRole: f.defaultRole.value,
+                defaultStaffId: f.defaultStaffId.value,
+                description: f.description.value
+            };
+            if (svc.id) {
+                Object.assign(serviceById(svc.id), data);
+            } else {
+                state.services.push(data);
+            }
+            saveState();
+            $('#genericModal').modal('hide');
+            renderCurrentView();
+        }}
+    ]);
+}
+function deleteService(id) {
+    if (!confirm('Delete this service and any sub-services?')) return;
+    const toDelete = new Set();
+    (function collect(pid){
+        state.services.filter(s=>s.parentId===pid).forEach(s=>{ toDelete.add(s.id); collect(s.id); });
+    })(id);
+    toDelete.add(id);
+    state.services = state.services.filter(s=>!toDelete.has(s.id));
+    saveState();
+    renderCurrentView();
+}
+
+/* -------- Activities (composite of services) -------- */
+VIEWS.activities = function() {
+    return `
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <div><div class="page-title">Composite Activities</div>
+        <div class="page-sub">An Activity is a coordinated set of Services with dependencies.</div></div>
+        <button class="btn btn-success" onclick="editActivity(null)"><i class="fas fa-plus"></i> New Activity</button>
+      </div>
+      ${state.activities.map(a=>`
+        <div class="card-clean mb-3">
+          <div class="card-header d-flex justify-content-between">
+            <span><i class="fas fa-project-diagram"></i> ${a.name}</span>
+            <span>
+              <button class="btn btn-sm btn-outline-primary" onclick="editActivity('${a.id}')"><i class="fas fa-edit"></i> Edit Sequence</button>
+              <button class="btn btn-sm btn-outline-danger" onclick="deleteActivity('${a.id}')"><i class="fas fa-trash"></i></button>
+            </span>
+          </div>
+          <div class="card-body">
+            <p class="text-muted small">${a.description}</p>
+            <div class="activity-flow">
+              ${a.serviceSequence.map((node,i)=>{
+                const svc = serviceById(node.serviceId);
+                const deps = node.dependsOn.length ? ` <span class="help-text">(depends: ${node.dependsOn.map(d=>serviceById(d).name).join(', ')})</span>` : '';
+                return `<div class="svc-block"><b>${svc.name}</b><br><small>${svc.slaHours}h</small>${deps}</div>${i<a.serviceSequence.length-1?'<i class="fas fa-arrow-right arrow"></i>':''}`;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `).join('')}
+    `;
+};
+function editActivity(id) {
+    const a = id ? activityById(id) : { id:null, name:'', description:'', serviceSequence:[] };
+    const body = `
+      <form id="actForm">
+        <div class="form-row">
+          <div class="form-group col-md-8"><label>Activity Name</label><input name="name" class="form-control" value="${a.name}"></div>
+        </div>
+        <div class="form-group"><label>Description</label><textarea name="description" class="form-control" rows="2">${a.description||''}</textarea></div>
+        <hr>
+        <label class="mb-1">Service Sequence</label>
+        <div class="help-text mb-2">Add services in order. For each, optionally specify which earlier services it depends on.</div>
+        <div id="seqList"></div>
+        <button type="button" class="btn btn-sm btn-outline-success" onclick="addSeqRow()"><i class="fas fa-plus"></i> Add Service Step</button>
+      </form>`;
+    showModal('Activity Definition', body, [
+        { text:'Cancel', cls:'btn-secondary', dismiss:true },
+        { text:'Save', cls:'btn-success', onClick:()=>{
+            const f = $('#actForm')[0];
+            const seq = [];
+            $('#seqList .seq-row').each(function(){
+                const sid = $(this).find('[name=svc]').val();
+                const deps = $(this).find('[name=deps]').val() || [];
+                seq.push({serviceId:sid, dependsOn:deps});
+            });
+            const data = { id:a.id||uid('a'), name:f.name.value, description:f.description.value, serviceSequence:seq };
+            if (a.id) Object.assign(activityById(a.id), data);
+            else state.activities.push(data);
+            saveState(); $('#genericModal').modal('hide'); renderCurrentView();
+        }}
+    ]);
+    // populate sequence rows
+    a.serviceSequence.forEach(n => addSeqRow(n.serviceId, n.dependsOn));
+    if (!a.serviceSequence.length) addSeqRow();
+}
+function addSeqRow(svcId, deps) {
+    const svcOptions = state.services.filter(s=>!s.parentId).map(s=>`<option value="${s.id}" ${s.id===svcId?'selected':''}>${s.name}</option>`).join('');
+    const otherSvcs = state.services.filter(s=>!s.parentId).map(s=>`<option value="${s.id}" ${(deps||[]).includes(s.id)?'selected':''}>${s.name}</option>`).join('');
+    const row = $(`<div class="seq-row form-row mb-2 align-items-end">
+        <div class="form-group col-md-5"><label class="small">Service</label><select name="svc" class="form-control form-control-sm">${svcOptions}</select></div>
+        <div class="form-group col-md-6"><label class="small">Depends On</label><select name="deps" multiple class="form-control form-control-sm" size="3">${otherSvcs}</select></div>
+        <div class="form-group col-md-1"><button class="btn btn-sm btn-outline-danger" type="button" onclick="$(this).closest('.seq-row').remove()"><i class="fas fa-times"></i></button></div>
+    </div>`);
+    $('#seqList').append(row);
+}
+function deleteActivity(id) {
+    if (confirm('Delete activity?')) {
+        state.activities = state.activities.filter(a=>a.id!==id);
+        saveState(); renderCurrentView();
+    }
+}
+
+/* -------- Workflows -------- */
+VIEWS.workflows = function() {
+    return `
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <div><div class="page-title">Workflows</div>
+        <div class="page-sub">Reusable workflow patterns assigned to services.</div></div>
+        <button class="btn btn-success" onclick="editWorkflow(null)"><i class="fas fa-plus"></i> New Workflow</button>
+      </div>
+      <div class="row">
+      ${state.workflows.map(w=>`
+        <div class="col-md-6 mb-3">
+          <div class="card-clean h-100">
+            <div class="card-header d-flex justify-content-between">
+              <span><i class="fas fa-route"></i> ${w.name}</span>
+              <button class="btn btn-sm btn-outline-primary" onclick="editWorkflow('${w.id}')"><i class="fas fa-edit"></i></button>
+            </div>
+            <div class="card-body">
+              ${w.steps.map((s,i)=>`<span class="workflow-step"><span class="seq">${s.order}.</span> ${s.name} <small class="text-muted">(${s.role})</small></span>${i<w.steps.length-1?'<i class="fas fa-arrow-right arrow"></i>':''}`).join('')}
+              <div class="mt-2 help-text">Used by ${state.services.filter(s=>s.workflowId===w.id).length} service(s)</div>
+            </div>
+          </div>
+        </div>`).join('')}
+      </div>`;
+};
+function editWorkflow(id) {
+    const w = id ? workflowById(id) : { id:null, name:'', steps:[] };
+    showModal('Workflow', `
+      <form id="wfForm">
+        <div class="form-group"><label>Workflow Name</label><input name="name" class="form-control" value="${w.name}"></div>
+        <label>Steps</label>
+        <div id="stepList"></div>
+        <button type="button" class="btn btn-sm btn-outline-success" onclick="addStepRow()"><i class="fas fa-plus"></i> Add Step</button>
+      </form>`, [
+        { text:'Cancel', cls:'btn-secondary', dismiss:true },
+        { text:'Save', cls:'btn-success', onClick:()=>{
+            const f = $('#wfForm')[0];
+            const steps = [];
+            $('#stepList .step-row').each(function(i){
+                steps.push({ order:i+1, name:$(this).find('[name=stepName]').val(), role:$(this).find('[name=stepRole]').val() });
+            });
+            const data = { id:w.id||uid('wf'), name:f.name.value, steps:steps };
+            if (w.id) Object.assign(workflowById(w.id), data);
+            else state.workflows.push(data);
+            saveState(); $('#genericModal').modal('hide'); renderCurrentView();
+        }}
+    ]);
+    w.steps.forEach(s=>addStepRow(s.name, s.role));
+    if (!w.steps.length) addStepRow();
+}
+function addStepRow(name, role) {
+    const roles = ['Officer','Inspector','Reviewer','Manager'];
+    const row = $(`<div class="step-row form-row mb-2">
+        <div class="form-group col-md-7"><input name="stepName" class="form-control form-control-sm" placeholder="Step name" value="${name||''}"></div>
+        <div class="form-group col-md-4"><select name="stepRole" class="form-control form-control-sm">${roles.map(r=>`<option ${r===role?'selected':''}>${r}</option>`).join('')}</select></div>
+        <div class="form-group col-md-1"><button class="btn btn-sm btn-outline-danger" type="button" onclick="$(this).closest('.step-row').remove()"><i class="fas fa-times"></i></button></div>
+    </div>`);
+    $('#stepList').append(row);
+}
+
+/* -------- Staff & Roles -------- */
+VIEWS.staff = function() {
+    return `
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <div><div class="page-title">Staff & Roles</div>
+        <div class="page-sub">Workforce directory. Availability shown live from leaves + holidays.</div></div>
+        <button class="btn btn-success" onclick="editStaff(null)"><i class="fas fa-plus"></i> Add Staff</button>
+      </div>
+      <div class="card-clean"><div class="card-body p-0">
+        <table class="table compact mb-0">
+          <thead><tr><th>Name</th><th>Role</th><th>Department</th><th>Active Tasks</th><th>Availability Today</th><th></th></tr></thead>
+          <tbody>
+          ${state.staff.map(s=>{
+              const active = state.tasks.filter(t=>t.assignedTo===s.id && t.status!=='Completed').length;
+              const today = new Date().toISOString().slice(0,10);
+              const onLeave = staffOnLeave(s.id, today);
+              const hol = isHoliday(today);
+              const avail = onLeave ? '<span class="badge badge-warning">On Leave</span>' :
+                            hol ? `<span class="badge badge-danger">Holiday: ${hol.name}</span>` :
+                            '<span class="badge badge-success">Available</span>';
+              return `<tr>
+                  <td>${s.name}</td><td>${s.role}</td><td>${s.department}</td>
+                  <td>${active}</td><td>${avail}</td>
+                  <td><button class="btn btn-sm btn-outline-primary" onclick="editStaff('${s.id}')"><i class="fas fa-edit"></i></button></td>
+              </tr>`;
+          }).join('')}
+          </tbody></table>
+      </div></div>`;
+};
+function editStaff(id) {
+    const s = id ? state.staff.find(x=>x.id===id) : {id:null,name:'',role:'Officer',department:'',email:''};
+    showModal('Staff Member', `
+      <form id="staffForm">
+        <div class="form-row">
+          <div class="form-group col-md-6"><label>Name</label><input class="form-control" name="name" value="${s.name}"></div>
+          <div class="form-group col-md-6"><label>Email</label><input class="form-control" name="email" value="${s.email||''}"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group col-md-6"><label>Role</label>
+            <select class="form-control" name="role">${['Officer','Inspector','Reviewer','Manager'].map(r=>`<option ${r===s.role?'selected':''}>${r}</option>`).join('')}</select>
+          </div>
+          <div class="form-group col-md-6"><label>Department</label><input class="form-control" name="department" value="${s.department||''}"></div>
+        </div>
+      </form>`,
+      [{text:'Cancel',cls:'btn-secondary',dismiss:true},
+       {text:'Save',cls:'btn-success',onClick:()=>{
+          const f=$('#staffForm')[0];
+          const data={id:s.id||uid('u'),name:f.name.value,role:f.role.value,department:f.department.value,email:f.email.value};
+          if(s.id) Object.assign(state.staff.find(x=>x.id===s.id),data); else state.staff.push(data);
+          saveState(); $('#genericModal').modal('hide'); renderCurrentView();
+       }}]
+    );
+}
+
+/* -------- Leaves -------- */
+VIEWS.leaves = function() {
+    return `
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <div><div class="page-title">Staff Leaves</div>
+        <div class="page-sub">Leaves are factored into assignment availability and SLA calculations.</div></div>
+        <button class="btn btn-success" onclick="editLeave(null)"><i class="fas fa-plus"></i> Record Leave</button>
+      </div>
+      <div class="card-clean"><div class="card-body p-0">
+        <table class="table compact mb-0">
+          <thead><tr><th>Staff</th><th>From</th><th>To</th><th>Days</th><th>Reason</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+          ${state.leaves.map(l=>{
+            const days = Math.round((new Date(l.to)-new Date(l.from))/86400000)+1;
+            return `<tr>
+              <td>${staffById(l.staffId).name}</td><td>${fmtDate(l.from)}</td><td>${fmtDate(l.to)}</td>
+              <td>${days}</td><td>${l.reason}</td>
+              <td><span class="badge badge-${l.status==='Approved'?'success':l.status==='Pending'?'warning':'secondary'}">${l.status}</span></td>
+              <td>
+                <button class="btn btn-sm btn-outline-primary" onclick="editLeave('${l.id}')"><i class="fas fa-edit"></i></button>
+                <button class="btn btn-sm btn-outline-danger" onclick="deleteLeave('${l.id}')"><i class="fas fa-trash"></i></button>
+              </td></tr>`;
+          }).join('')}
+          </tbody></table>
+      </div></div>`;
+};
+function editLeave(id) {
+    const l = id ? state.leaves.find(x=>x.id===id) : {id:null,staffId:'u1',from:'',to:'',reason:'',status:'Pending'};
+    showModal('Leave Record', `
+      <form id="leaveForm">
+        <div class="form-group"><label>Staff</label>
+          <select class="form-control" name="staffId">${state.staff.map(s=>`<option value="${s.id}" ${s.id===l.staffId?'selected':''}>${s.name}</option>`).join('')}</select>
+        </div>
+        <div class="form-row">
+          <div class="form-group col-md-6"><label>From</label><input type="date" class="form-control" name="from" value="${l.from}"></div>
+          <div class="form-group col-md-6"><label>To</label><input type="date" class="form-control" name="to" value="${l.to}"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group col-md-7"><label>Reason</label><input class="form-control" name="reason" value="${l.reason}"></div>
+          <div class="form-group col-md-5"><label>Status</label>
+            <select class="form-control" name="status">${['Pending','Approved','Rejected'].map(s=>`<option ${s===l.status?'selected':''}>${s}</option>`).join('')}</select>
+          </div>
+        </div>
+      </form>`,
+      [{text:'Cancel',cls:'btn-secondary',dismiss:true},
+       {text:'Save',cls:'btn-success',onClick:()=>{
+          const f=$('#leaveForm')[0];
+          const data={id:l.id||uid('l'),staffId:f.staffId.value,from:f.from.value,to:f.to.value,reason:f.reason.value,status:f.status.value};
+          if(l.id) Object.assign(state.leaves.find(x=>x.id===l.id),data); else state.leaves.push(data);
+          saveState(); $('#genericModal').modal('hide'); renderCurrentView();
+       }}]);
+}
+function deleteLeave(id) { if (confirm('Delete leave?')) { state.leaves = state.leaves.filter(l=>l.id!==id); saveState(); renderCurrentView(); } }
+
+/* -------- Holidays -------- */
+VIEWS.holidays = function() {
+    return `
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <div><div class="page-title">Holiday Calendar</div>
+        <div class="page-sub">National and organizational holidays — excluded from SLA business hours.</div></div>
+        <button class="btn btn-success" onclick="editHoliday(null)"><i class="fas fa-plus"></i> Add Holiday</button>
+      </div>
+      <div class="row">
+        <div class="col-md-6">
+          <div class="card-clean"><div class="card-body p-0">
+            <table class="table compact mb-0">
+              <thead><tr><th>Date</th><th>Name</th><th></th></tr></thead>
+              <tbody>
+              ${state.holidays.sort((a,b)=>a.date.localeCompare(b.date)).map((h,i)=>`<tr>
+                <td>${fmtDate(h.date)}</td><td>${h.name}</td>
+                <td>
+                  <button class="btn btn-sm btn-outline-primary" onclick="editHoliday(${i})"><i class="fas fa-edit"></i></button>
+                  <button class="btn btn-sm btn-outline-danger" onclick="deleteHoliday(${i})"><i class="fas fa-trash"></i></button>
+                </td></tr>`).join('')}
+              </tbody></table>
+          </div></div>
+        </div>
+        <div class="col-md-6">
+          <div class="card-clean"><div class="card-header">Mini Calendar — Current Month</div>
+            <div class="card-body p-2">${renderMiniCalendar()}</div></div>
+        </div>
+      </div>`;
+};
+function renderMiniCalendar() {
+    const today = new Date();
+    const y = today.getFullYear(), m = today.getMonth();
+    const first = new Date(y,m,1), last = new Date(y,m+1,0);
+    const startDow = first.getDay();
+    let html = '<table class="table table-bordered text-center compact mb-0"><thead><tr>'+
+        ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<th>${d}</th>`).join('')+'</tr></thead><tbody><tr>';
+    for (let i=0; i<startDow; i++) html += '<td></td>';
+    for (let d=1; d<=last.getDate(); d++) {
+        const dt = new Date(y,m,d), iso = dt.toISOString().slice(0,10);
+        const dow = dt.getDay();
+        const h = isHoliday(iso);
+        const onLeave = state.staff.filter(s=>staffOnLeave(s.id, iso)).length;
+        const cls = h ? 'holiday' : (dow===0||dow===6) ? 'weekend' : onLeave ? 'leave' : '';
+        html += `<td class="calendar-cell ${cls}" title="${h?h.name:''}${onLeave?' — '+onLeave+' on leave':''}"><b>${d}</b>${h?`<br><small>${h.name}</small>`:''}${onLeave&&!h?`<br><small>${onLeave} on leave</small>`:''}</td>`;
+        if ((startDow+d)%7===0) html += '</tr><tr>';
+    }
+    html += '</tr></tbody></table><div class="help-text mt-2"><span class="badge" style="background:#fbe1e1;color:#b21d1d">Holiday</span> <span class="badge" style="background:#fff3d6;color:#8a5d00">Staff on leave</span> <span class="badge" style="background:#f4f6f9;color:#aaa">Weekend</span></div>';
+    return html;
+}
+function editHoliday(idx) {
+    const h = idx!==null ? state.holidays[idx] : {date:'',name:''};
+    showModal('Holiday', `
+      <form id="holForm">
+        <div class="form-group"><label>Date</label><input class="form-control" type="date" name="date" value="${h.date}"></div>
+        <div class="form-group"><label>Name</label><input class="form-control" name="name" value="${h.name}"></div>
+      </form>`,
+      [{text:'Cancel',cls:'btn-secondary',dismiss:true},
+       {text:'Save',cls:'btn-success',onClick:()=>{
+          const f=$('#holForm')[0];
+          const data={date:f.date.value,name:f.name.value};
+          if(idx!==null) state.holidays[idx]=data; else state.holidays.push(data);
+          saveState(); $('#genericModal').modal('hide'); renderCurrentView();
+       }}]);
+}
+function deleteHoliday(idx) { if(confirm('Delete holiday?')){ state.holidays.splice(idx,1); saveState(); renderCurrentView(); } }
+
+/* -------- My Work (User View) -------- */
+VIEWS.mywork = function() {
+    const tasks = state.tasks.filter(t=>t.assignedTo===currentUserId);
+    return `
+      <div class="page-title">My Work</div>
+      <div class="page-sub">Tasks assigned to <b>${staffById(currentUserId).name}</b>. Click a task to take action, add notes, or attach documents.</div>
+
+      <ul class="nav nav-pills tab-pills mb-3">
+        <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#tabActive">Active (${tasks.filter(t=>t.status!=='Completed').length})</a></li>
+        <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tabCompleted">Completed (${tasks.filter(t=>t.status==='Completed').length})</a></li>
+      </ul>
+      <div class="tab-content">
+        <div class="tab-pane fade show active" id="tabActive">
+          ${renderTaskCards(tasks.filter(t=>t.status!=='Completed'))}
+        </div>
+        <div class="tab-pane fade" id="tabCompleted">
+          ${renderTaskCards(tasks.filter(t=>t.status==='Completed'))}
+        </div>
+      </div>`;
+};
+function renderTaskCards(tasks) {
+    if (!tasks.length) return '<div class="text-muted p-3">No tasks here.</div>';
+    return tasks.map(t=>{
+        const svc = serviceById(t.serviceId);
+        const inst = instanceById(t.instanceId);
+        const sla = slaStatus(t);
+        return `<div class="card-clean mb-2">
+            <div class="card-body p-3">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <h6 class="mb-1">${svc.name} <small class="text-muted">— ${inst.reference}</small></h6>
+                  <div class="help-text">${activityById(inst.activityId).name} • Applicant: ${inst.applicant}</div>
+                </div>
+                <div class="text-right">
+                  <span class="sla-pill ${sla.cls}">${sla.text}</span><br>
+                  <small class="text-muted">Due ${fmtDateTime(t.dueAt)}</small>
+                </div>
+              </div>
+              <div class="mt-2">
+                <span class="badge badge-${t.status==='Completed'?'success':t.status==='Overdue'?'danger':'info'} badge-soft">${t.status}</span>
+                <span class="ml-2 help-text"><i class="fas fa-route"></i> ${workflowById(svc.workflowId).name}</span>
+                <span class="ml-2 help-text"><i class="fas fa-clock"></i> ${svc.slaHours}h SLA</span>
+                <button class="btn btn-sm btn-primary float-right" onclick="openTaskDetail('${t.id}')"><i class="fas fa-tasks"></i> Open</button>
+              </div>
+            </div>
+          </div>`;
+    }).join('');
+}
+
+function openTaskDetail(taskId) {
+    const t = state.tasks.find(x=>x.id===taskId);
+    const svc = serviceById(t.serviceId);
+    const inst = instanceById(t.instanceId);
+    const wf = workflowById(svc.workflowId);
+    const body = `
+      <div class="row">
+        <div class="col-md-7">
+          <h6>${svc.name}</h6>
+          <p class="small text-muted">${svc.description||''}</p>
+          <p><b>Activity:</b> ${activityById(inst.activityId).name} (${inst.reference})<br>
+             <b>Applicant:</b> ${inst.applicant}<br>
+             <b>Workflow:</b> ${wf.name}<br>
+             <b>Due:</b> ${fmtDateTime(t.dueAt)} <span class="sla-pill ${slaStatus(t).cls}">${slaStatus(t).text}</span></p>
+          <hr>
+          <label class="small font-weight-bold">Workflow Progress</label>
+          <div>${wf.steps.map(s=>`<span class="workflow-step"><span class="seq">${s.order}.</span> ${s.name}</span>`).join('')}</div>
+        </div>
+        <div class="col-md-5">
+          <label class="small font-weight-bold">Documents</label>
+          <div id="docList">
+            ${(t.docs||[]).map(d=>`<span class="doc-chip"><i class="fas fa-${d.type==='link'?'link':'file'}"></i>${d.name}</span>`).join('') || '<div class="help-text">No documents.</div>'}
+          </div>
+          <div class="mt-2">
+            <button class="btn btn-sm btn-outline-primary" onclick="addDocument('${t.id}','upload')"><i class="fas fa-upload"></i> Upload</button>
+            <button class="btn btn-sm btn-outline-primary" onclick="addDocument('${t.id}','link')"><i class="fas fa-link"></i> Link</button>
+          </div>
+          <hr>
+          <label class="small font-weight-bold">Notes</label>
+          <div id="noteList" style="max-height:200px; overflow-y:auto">
+            ${(t.notes||[]).map(n=>`<div class="note-item">${n.text}<div class="meta">${staffById(n.by).name} • ${fmtDateTime(n.at)}</div></div>`).join('') || '<div class="help-text">No notes.</div>'}
+          </div>
+          <div class="mt-2">
+            <textarea class="form-control form-control-sm" id="newNoteText" rows="2" placeholder="Add a note..."></textarea>
+            <button class="btn btn-sm btn-primary mt-1" onclick="addNote('${t.id}')"><i class="fas fa-plus"></i> Add Note</button>
+          </div>
+        </div>
+      </div>`;
+    const footer = [
+        {text:'Close', cls:'btn-secondary', dismiss:true},
+        {text:'Mark In Progress', cls:'btn-info', onClick:()=>changeTaskStatus(t.id,'In Progress')},
+        {text:'Mark Blocked', cls:'btn-warning', onClick:()=>changeTaskStatus(t.id,'Blocked')},
+        {text:'Mark Completed', cls:'btn-success', onClick:()=>changeTaskStatus(t.id,'Completed')}
+    ];
+    showModal(`Task: ${svc.name}`, body, footer);
+}
+function changeTaskStatus(taskId, status) {
+    const t = state.tasks.find(x=>x.id===taskId);
+    t.status = status;
+    if (status==='Completed') t.completedAt = new Date().toISOString();
+    saveState(); $('#genericModal').modal('hide'); renderCurrentView();
+}
+function addNote(taskId) {
+    const text = $('#newNoteText').val().trim();
+    if (!text) return;
+    const t = state.tasks.find(x=>x.id===taskId);
+    t.notes = t.notes||[];
+    t.notes.push({by:currentUserId, at:new Date().toISOString(), text});
+    saveState();
+    openTaskDetail(taskId);
+}
+function addDocument(taskId, type) {
+    const t = state.tasks.find(x=>x.id===taskId);
+    const name = prompt(type==='link' ? 'Document URL/title:' : 'Document file name:');
+    if (!name) return;
+    t.docs = t.docs||[];
+    t.docs.push({name, type});
+    saveState();
+    openTaskDetail(taskId);
+}
+
+/* -------- Activity Flow View -------- */
+function openInstanceFlow(instanceId) {
+    const inst = instanceById(instanceId);
+    const act = activityById(inst.activityId);
+    const tasks = tasksForInstance(instanceId);
+    const body = `
+      <h6>${act.name} — ${inst.reference}</h6>
+      <p class="small text-muted">Applicant: ${inst.applicant} • Started ${fmtDate(inst.startedAt)}</p>
+      <div class="activity-flow mb-3">
+        ${act.serviceSequence.map((node,i)=>{
+            const svc = serviceById(node.serviceId);
+            const task = tasks.find(t=>t.serviceId===node.serviceId);
+            const cls = task?.status==='Completed'?'done':(task?.status==='In Progress'||task?.status==='Overdue')?'active':'pending';
+            return `<div class="svc-block ${cls}"><b>${svc.name}</b><br>
+                <small>${task?staffById(task.assignedTo).name:'—'}</small><br>
+                <span class="sla-pill ${task?slaStatus(task).cls:'sla-grey'}">${task?task.status:'Pending'}</span>
+              </div>${i<act.serviceSequence.length-1?'<i class="fas fa-arrow-right arrow"></i>':''}`;
+        }).join('')}
+      </div>
+      <table class="table table-sm compact">
+        <thead><tr><th>Service</th><th>Assigned</th><th>Due</th><th>SLA</th><th>Status</th></tr></thead>
+        <tbody>
+        ${tasks.map(t=>`<tr>
+            <td>${serviceById(t.serviceId).name}</td>
+            <td>${staffById(t.assignedTo).name}</td>
+            <td>${fmtDateTime(t.dueAt)}</td>
+            <td><span class="sla-pill ${slaStatus(t).cls}">${slaStatus(t).text}</span></td>
+            <td>${t.status}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+      <div class="alert alert-info">
+        <b>Exception Options (Admin):</b><br>
+        <button class="btn btn-sm btn-outline-primary mt-1" onclick="reassignTask('${tasks[0]?.id}')"><i class="fas fa-user-edit"></i> Re-assign a Task</button>
+        <button class="btn btn-sm btn-outline-warning mt-1" onclick="insertServiceException('${instanceId}')"><i class="fas fa-plus-circle"></i> Insert Service Mid-Flow</button>
+      </div>`;
+    showModal('Activity Flow', body, [{text:'Close',cls:'btn-secondary',dismiss:true}]);
+}
+
+function reassignTask(taskId) {
+    if (!taskId) return alert('No task to reassign.');
+    const t = state.tasks.find(x=>x.id===taskId);
+    showModal('Re-assign Task', `
+      <p>Re-assign <b>${serviceById(t.serviceId).name}</b> currently with <b>${staffById(t.assignedTo).name}</b>.</p>
+      <div class="form-group"><label>New Assignee</label>
+        <select class="form-control" id="newAssignee">
+          ${state.staff.map(s=>{
+              const today=new Date().toISOString().slice(0,10);
+              const busy = staffOnLeave(s.id,today);
+              return `<option value="${s.id}" ${busy?'disabled':''}>${s.name} — ${s.role} ${busy?'(On Leave)':''}</option>`;
+          }).join('')}
+        </select>
+      </div>
+      <div class="form-group"><label>Reason for exception</label>
+        <textarea class="form-control" id="reassignReason" rows="2"></textarea>
+      </div>`,
+      [{text:'Cancel',cls:'btn-secondary',dismiss:true},
+       {text:'Re-assign',cls:'btn-warning',onClick:()=>{
+          const newId = $('#newAssignee').val();
+          const reason = $('#reassignReason').val() || 'No reason given';
+          const oldName = staffById(t.assignedTo).name;
+          t.assignedTo = newId;
+          state.exceptions.push({id:uid('e'),instanceId:t.instanceId,type:'Reassignment',
+              detail:`${serviceById(t.serviceId).name} reassigned from ${oldName} to ${staffById(newId).name}. Reason: ${reason}`,
+              at:new Date().toISOString(),by:currentUserId});
+          saveState(); $('#genericModal').modal('hide'); renderCurrentView();
+       }}]);
+}
+
+function insertServiceException(instanceId) {
+    const inst = instanceById(instanceId);
+    showModal('Insert Service (Exception)', `
+      <p>Insert an additional service into <b>${activityById(inst.activityId).name} (${inst.reference})</b>.</p>
+      <div class="form-group"><label>Service to insert</label>
+        <select class="form-control" id="extraSvc">
+          ${state.services.filter(s=>!s.parentId).map(s=>`<option value="${s.id}">${s.name} (${s.slaHours}h)</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group"><label>Assignee</label>
+        <select class="form-control" id="extraAssignee">
+          ${state.staff.map(s=>`<option value="${s.id}">${s.name} — ${s.role}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group"><label>Reason</label><textarea class="form-control" id="extraReason" rows="2"></textarea></div>`,
+      [{text:'Cancel',cls:'btn-secondary',dismiss:true},
+       {text:'Insert',cls:'btn-warning',onClick:()=>{
+          const svcId = $('#extraSvc').val();
+          const svc = serviceById(svcId);
+          const assignee = $('#extraAssignee').val();
+          const reason = $('#extraReason').val() || 'No reason given';
+          const due = new Date(); due.setHours(due.getHours()+svc.slaHours);
+          state.tasks.push({id:uid('t'), instanceId, serviceId:svcId, assignedTo:assignee,
+              status:'Pending', dueAt:due.toISOString(), notes:[{by:currentUserId,at:new Date().toISOString(),text:'Added as exception. Reason: '+reason}], docs:[]});
+          state.exceptions.push({id:uid('e'),instanceId,type:'Inserted Service',
+              detail:`${svc.name} inserted as exception. Reason: ${reason}`,
+              at:new Date().toISOString(),by:currentUserId});
+          saveState(); $('#genericModal').modal('hide'); renderCurrentView();
+       }}]);
+}
+
+/* -------- Initiate Activity -------- */
+VIEWS.initiate = function() {
+    return `
+      <div class="page-title">Initiate Activity</div>
+      <div class="page-sub">Spin up a new activity instance with auto-generated tasks based on its service sequence.</div>
+      <div class="card-clean"><div class="card-body">
+        <form id="initForm">
+          <div class="form-row">
+            <div class="form-group col-md-5"><label>Activity Type</label>
+              <select class="form-control" name="activityId">
+                ${state.activities.map(a=>`<option value="${a.id}">${a.name}</option>`).join('')}
+              </select>
+            </div>
+            <div class="form-group col-md-4"><label>Applicant</label><input class="form-control" name="applicant"></div>
+            <div class="form-group col-md-3"><label>Reference</label><input class="form-control" name="reference" value="REF-2026-${Math.floor(Math.random()*900+100)}"></div>
+          </div>
+          <button type="button" class="btn btn-success" onclick="createInstance()"><i class="fas fa-rocket"></i> Initiate</button>
+        </form>
+      </div></div>`;
+};
+function createInstance() {
+    const f = $('#initForm')[0];
+    const activityId = f.activityId.value;
+    const act = activityById(activityId);
+    const instId = uid('ai');
+    state.activityInstances.push({id:instId,activityId,applicant:f.applicant.value||'Unknown',reference:f.reference.value,startedAt:new Date().toISOString(),status:'In Progress'});
+    act.serviceSequence.forEach(node=>{
+        const svc = serviceById(node.serviceId);
+        const due = new Date(); due.setHours(due.getHours()+svc.slaHours);
+        state.tasks.push({id:uid('t'),instanceId:instId,serviceId:node.serviceId,
+            assignedTo:svc.defaultStaffId,status:'Pending',dueAt:due.toISOString(),notes:[],docs:[]});
+    });
+    saveState();
+    setActiveView('dashboard');
+}
+
+/* -------- Manager Console -------- */
+VIEWS.manager = function() {
+    const dept = staffById(currentUserId).department || 'Licensing';
+    const deptStaff = state.staff.filter(s=>s.department===dept);
+    return `
+      <div class="page-title">Manager Console — ${dept}</div>
+      <div class="page-sub">Oversee your team's workload, SLA health, and capacity.</div>
+      <div class="row">
+        <div class="col-md-7">
+          <div class="card-clean mb-3"><div class="card-header">Team Workload</div>
+            <div class="card-body p-0">
+              <table class="table compact mb-0">
+                <thead><tr><th>Staff</th><th>Active</th><th>Overdue</th><th>Today</th><th>Availability</th></tr></thead>
+                <tbody>
+                ${deptStaff.map(s=>{
+                    const tasks = tasksForUser(s.id);
+                    const active = tasks.filter(t=>t.status!=='Completed').length;
+                    const over = tasks.filter(t=>t.status!=='Completed' && new Date(t.dueAt)<new Date()).length;
+                    const today = new Date().toISOString().slice(0,10);
+                    const todayCount = tasks.filter(t=>t.dueAt.slice(0,10)===today).length;
+                    const onLeave = staffOnLeave(s.id,today);
+                    return `<tr>
+                      <td>${s.name} <small class="text-muted">(${s.role})</small></td>
+                      <td>${active}</td>
+                      <td>${over>0?`<span class="badge badge-danger">${over}</span>`:'0'}</td>
+                      <td>${todayCount}</td>
+                      <td>${onLeave?'<span class="badge badge-warning">On Leave</span>':'<span class="badge badge-success">Available</span>'}</td>
+                    </tr>`;
+                }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-5">
+          <div class="card-clean mb-3"><div class="card-header">SLA Breaches (Last 7 days)</div>
+            <div class="card-body">
+              ${state.tasks.filter(t=>t.status!=='Completed' && new Date(t.dueAt)<new Date()).map(t=>{
+                const inst=instanceById(t.instanceId);
+                return `<div class="d-flex justify-content-between align-items-center border-bottom py-2">
+                  <div><b>${serviceById(t.serviceId).name}</b><br><small class="text-muted">${inst.reference} • ${staffById(t.assignedTo).name}</small></div>
+                  <span class="sla-pill sla-red">Overdue</span>
+                </div>`;
+              }).join('') || '<div class="text-muted">No breaches.</div>'}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-clean">
+        <div class="card-header">Activities In My Department</div>
+        <div class="card-body p-0">
+          <table class="table compact mb-0">
+            <thead><tr><th>Ref</th><th>Activity</th><th>Applicant</th><th>Started</th><th>Progress</th><th></th></tr></thead>
+            <tbody>
+            ${state.activityInstances.map(i=>{
+              const tasks = tasksForInstance(i.id);
+              const done = tasks.filter(t=>t.status==='Completed').length;
+              return `<tr>
+                <td>${i.reference}</td>
+                <td>${activityById(i.activityId).name}</td>
+                <td>${i.applicant}</td>
+                <td>${fmtDate(i.startedAt)}</td>
+                <td>${done}/${tasks.length} <div class="progress progress-thin"><div class="progress-bar bg-success" style="width:${tasks.length?done/tasks.length*100:0}%"></div></div></td>
+                <td><button class="btn btn-sm btn-outline-primary" onclick="openInstanceFlow('${i.id}')">View Flow</button></td>
+              </tr>`;
+            }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+};
+
+/* -------- Exceptions Log -------- */
+VIEWS.exceptions = function() {
+    return `
+      <div class="page-title">Exceptions Log</div>
+      <div class="page-sub">Re-assignments, inserted services, and other workflow deviations.</div>
+      <div class="card-clean"><div class="card-body p-0">
+        <table class="table compact mb-0">
+          <thead><tr><th>When</th><th>Type</th><th>Instance</th><th>Detail</th><th>By</th></tr></thead>
+          <tbody>
+          ${state.exceptions.slice().reverse().map(e=>{
+              const inst = instanceById(e.instanceId);
+              return `<tr>
+                <td>${fmtDateTime(e.at)}</td>
+                <td><span class="badge badge-${e.type==='Reassignment'?'info':'warning'}">${e.type}</span></td>
+                <td>${inst?inst.reference:''}</td>
+                <td>${e.detail}</td>
+                <td>${staffById(e.by).name}</td>
+              </tr>`;
+          }).join('') || '<tr><td colspan="5" class="text-muted text-center">No exceptions recorded.</td></tr>'}
+          </tbody>
+        </table>
+      </div></div>`;
+};
+
+/* -------- Reports -------- */
+VIEWS.reports = function() {
+    const total = state.tasks.length;
+    const onTime = state.tasks.filter(t=>t.status==='Completed' && new Date(t.completedAt)<=new Date(t.dueAt)).length;
+    const overdue = state.tasks.filter(t=>t.status!=='Completed' && new Date(t.dueAt)<new Date()).length;
+    const slaCompliance = total ? Math.round((onTime/state.tasks.filter(t=>t.status==='Completed').length||0)*100) : 0;
+
+    // by service
+    const byService = {};
+    state.tasks.forEach(t=>{
+        const sname = serviceById(t.serviceId).name;
+        byService[sname] = byService[sname] || {total:0, completed:0, overdue:0};
+        byService[sname].total++;
+        if (t.status==='Completed') byService[sname].completed++;
+        if (t.status!=='Completed' && new Date(t.dueAt)<new Date()) byService[sname].overdue++;
+    });
+    // by staff
+    const byStaff = state.staff.map(s=>{
+        const t = tasksForUser(s.id);
+        return {name:s.name, role:s.role, total:t.length, completed:t.filter(x=>x.status==='Completed').length, overdue:t.filter(x=>x.status!=='Completed' && new Date(x.dueAt)<new Date()).length};
+    });
+
+    return `
+      <div class="page-title">Reports</div>
+      <div class="page-sub">SLA performance and team productivity. (Exports stubbed in this prototype.)</div>
+      <div class="row mb-3">
+        <div class="col-md-3"><div class="stat-card"><div class="label">SLA Compliance</div><div class="value">${slaCompliance}%</div></div></div>
+        <div class="col-md-3"><div class="stat-card info"><div class="label">Total Tasks</div><div class="value">${total}</div></div></div>
+        <div class="col-md-3"><div class="stat-card warn"><div class="label">Active Activities</div><div class="value">${state.activityInstances.length}</div></div></div>
+        <div class="col-md-3"><div class="stat-card danger"><div class="label">Overdue</div><div class="value">${overdue}</div></div></div>
+      </div>
+      <div class="row">
+        <div class="col-md-6">
+          <div class="card-clean mb-3"><div class="card-header">SLA Performance by Service</div>
+            <div class="card-body p-0">
+              <table class="table compact mb-0">
+                <thead><tr><th>Service</th><th>Total</th><th>Done</th><th>Overdue</th><th>Rate</th></tr></thead>
+                <tbody>
+                ${Object.entries(byService).map(([n,d])=>`<tr>
+                    <td>${n}</td><td>${d.total}</td><td>${d.completed}</td><td>${d.overdue}</td>
+                    <td><div class="progress progress-thin"><div class="progress-bar bg-success" style="width:${d.total?d.completed/d.total*100:0}%"></div></div></td>
+                  </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card-clean mb-3"><div class="card-header">Productivity by Staff</div>
+            <div class="card-body p-0">
+              <table class="table compact mb-0">
+                <thead><tr><th>Staff</th><th>Role</th><th>Total</th><th>Done</th><th>Overdue</th></tr></thead>
+                <tbody>
+                ${byStaff.map(s=>`<tr><td>${s.name}</td><td>${s.role}</td><td>${s.total}</td><td>${s.completed}</td><td>${s.overdue>0?`<span class="badge badge-danger">${s.overdue}</span>`:'0'}</td></tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card-clean">
+        <div class="card-header">Export</div>
+        <div class="card-body">
+          <button class="btn btn-outline-success" onclick="alert('Export to Excel — stub in prototype')"><i class="fas fa-file-excel"></i> Excel</button>
+          <button class="btn btn-outline-danger" onclick="alert('Export to PDF — stub in prototype')"><i class="fas fa-file-pdf"></i> PDF</button>
+          <button class="btn btn-outline-primary" onclick="alert('Schedule report — stub in prototype')"><i class="fas fa-calendar"></i> Schedule</button>
+        </div>
+      </div>
+    `;
+};
+
+/* =============================================================
+   MODAL HELPER
+   ============================================================= */
+function showModal(title, body, buttons) {
+    $('#genericModalTitle').text(title);
+    $('#genericModalBody').html(body);
+    const $f = $('#genericModalFooter').empty();
+    (buttons||[]).forEach(btn=>{
+        const $b = $(`<button type="button" class="btn ${btn.cls||'btn-primary'}">${btn.text}</button>`);
+        if (btn.dismiss) $b.attr('data-dismiss','modal');
+        if (btn.onClick) $b.on('click', btn.onClick);
+        $f.append($b);
+    });
+    $('#genericModal').modal('show');
+}
+
+/* =============================================================
+   INIT
+   ============================================================= */
+$(function() {
+    refreshNavVisibility();
+    setActiveView('dashboard');
+});
+</script>
+</body>
+</html>
