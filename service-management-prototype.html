@@ -7,7 +7,7 @@
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@5.15.4/css/all.min.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/mermaid@10.6.1/dist/mermaid.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@9.4.3/dist/mermaid.min.js"></script>
 <style>
     :root {
         --sidebar-bg: #1f3a5f;
@@ -823,6 +823,7 @@ VIEWS.dashboard = function(){
 function setDashboardTheme(t){ state.config.dashboardTheme = t; saveState(); applyTheme(); renderCurrentView(); }
 let _charts = {};
 function drawDashboardCharts(){
+    if (typeof Chart === 'undefined') return;
     Object.values(_charts).forEach(c=>{ try{c.destroy();}catch(e){} });
     _charts = {};
     const dark = state.config.dashboardTheme==='dark';
@@ -1381,19 +1382,37 @@ function buildMermaid(serviceId){
     lines.push('  class START,END terminal;');
     return lines.join('\n');
 }
-async function renderAllFlowDiagrams(){
-    if (typeof mermaid === 'undefined') return;
-    try { mermaid.initialize({ startOnLoad:false, theme:'default', flowchart:{ curve:'basis', useMaxWidth:true } }); } catch(e){}
-    for (const svc of state.services) {
+function renderAllFlowDiagrams(){
+    if (typeof mermaid === 'undefined') {
+        state.services.forEach(svc=>{
+            const w = document.getElementById('flow_'+svc.id);
+            if (w) w.innerHTML = '<div class="alert alert-warning small mb-0"><i class="fas fa-exclamation-triangle"></i> Mermaid library not loaded (offline?). Diagram unavailable.</div>';
+        });
+        return;
+    }
+    try { mermaid.initialize({ startOnLoad:false, theme:'default', securityLevel:'loose', flowchart:{ curve:'basis', useMaxWidth:true, htmlLabels:true } }); } catch(e){}
+    state.services.forEach(svc=>{
         const wrap = document.getElementById('flow_'+svc.id);
-        if (!wrap) continue;
+        if (!wrap) return;
         const def = buildMermaid(svc.id);
-        if (!def) continue;
+        if (!def) return;
+        renderMermaidInto(wrap, def, 'mg_'+svc.id+'_'+Date.now());
+    });
+}
+function renderMermaidInto(wrap, def, id){
+    try {
+        // Mermaid 9.x callback-style API
+        mermaid.render(id, def, (svg)=>{ wrap.innerHTML = svg; });
+    } catch(e) {
         try {
-            const { svg } = await mermaid.render('mg_'+svc.id+'_'+Date.now(), def);
-            wrap.innerHTML = svg;
-        } catch(e) {
-            wrap.innerHTML = '<div class="alert alert-danger small">Diagram render error: '+(e.message||e)+'</div>';
+            // Fallback: Mermaid 10+ promise API
+            const r = mermaid.render(id, def);
+            if (r && typeof r.then === 'function') {
+                r.then(res=>{ wrap.innerHTML = (res && res.svg) || res; })
+                 .catch(err=>{ wrap.innerHTML = '<div class="alert alert-danger small">Diagram error: '+(err.message||err)+'</div>'; });
+            }
+        } catch(e2) {
+            wrap.innerHTML = '<div class="alert alert-danger small">Diagram error: '+(e2.message||e2)+'</div>';
         }
     }
 }
@@ -1408,16 +1427,16 @@ function openFlowFullScreen(serviceId){
         </div>
         <div id="flowFull"></div>`,
         [{text:'Close',cls:'btn-secondary',dismiss:true}]);
-    setTimeout(async ()=>{
+    setTimeout(()=>{
         const def = buildMermaid(serviceId);
         if (!def) return;
-        try {
-            const { svg } = await mermaid.render('flowFullSvg_'+Date.now(), def);
-            const wrap = document.getElementById('flowFull');
-            if (wrap) wrap.innerHTML = svg;
-        } catch(e) {
-            document.getElementById('flowFull').innerHTML = '<div class="alert alert-danger">'+e.message+'</div>';
+        const wrap = document.getElementById('flowFull');
+        if (!wrap) return;
+        if (typeof mermaid === 'undefined') {
+            wrap.innerHTML = '<div class="alert alert-warning">Mermaid library not loaded.</div>';
+            return;
         }
+        renderMermaidInto(wrap, def, 'flowFullSvg_'+Date.now());
     }, 100);
 }
 function editService(id){
@@ -2326,6 +2345,7 @@ VIEWS.manager = function(){
       </div>`;
 };
 function drawManagerCharts(tasks, staff){
+    if (typeof Chart === 'undefined') return;
     const ctx = document.getElementById('mgrCostChart'); if (!ctx) return;
     if (_charts.mgrCost) try{_charts.mgrCost.destroy();}catch(e){}
     const data = staff.map(s=>({ name:s.name.split(' ')[0], cost:tasks.filter(t=>t.assignedTo===s.id).reduce((a,t)=>a+taskCost(t),0), color:s.color }));
@@ -2541,9 +2561,13 @@ function insertServiceException(instanceId){
 
 /* ====================== INIT ====================== */
 $(function(){
-    refreshUser();
-    refreshNavVisibility();
-    setActiveView('dashboard');
+    try { refreshUser(); } catch(e){ console.error('refreshUser failed', e); }
+    try { refreshNavVisibility(); } catch(e){ console.error('refreshNavVisibility failed', e); }
+    try { setActiveView('dashboard'); }
+    catch(e){
+        console.error('Dashboard render failed', e);
+        $('#mainContent').html('<div class="alert alert-danger m-3"><h5>Boot error</h5><pre style="white-space:pre-wrap">'+(e.stack||e.message||e)+'</pre><p>Try clicking <b>Reset</b> in the top bar to clear stored data.</p></div>');
+    }
 });
 </script>
 </body>
