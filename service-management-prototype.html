@@ -7,6 +7,7 @@
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@5.15.4/css/all.min.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.6.1/dist/mermaid.min.js"></script>
 <style>
     :root {
         --sidebar-bg: #1f3a5f;
@@ -160,6 +161,11 @@
     .source-manager { background:#e0ebf6; color:#1f3a5f; }
     .source-admin { background:#f3e0f6; color:#722273; }
     .source-external { background:#fff3d6; color:#8a5d00; }
+    .flow-diagram-wrap { background:#fafbfc; border:1px solid #e6ebf1; border-radius:6px; padding:12px; min-height:160px; overflow-x:auto; }
+    .flow-diagram-wrap svg { max-width:100%; height:auto !important; }
+    #flowFull { background:#fafbfc; border:1px solid #e6ebf1; border-radius:6px; padding:14px; overflow:auto; max-height:75vh; }
+    #flowFull svg { width:100%; height:auto !important; min-height:260px; }
+    .task-bullet { display:inline-block; width:10px; height:10px; border-radius:50%; vertical-align:middle; margin-right:4px; }
 </style>
 </head>
 <body>
@@ -314,34 +320,45 @@ const SAMPLE = {
         { id:'s5', name:'Application Review',    slaHours:12, description:'Initial application review.',    defaultRole:'Officer',   executionMode:'sequential' },
         { id:'s6', name:'Background Check',      slaHours:48, description:'Owner background screening.',    defaultRole:'Reviewer',  executionMode:'sequential' },
         { id:'s7', name:'Site Inspection',       slaHours:24, description:'Premises inspection.',           defaultRole:'Inspector', executionMode:'sequential' },
-        { id:'s8', name:'License Printing',      slaHours:4,  description:'Print and issue license.',       defaultRole:'Officer',   executionMode:'sequential' }
+        { id:'s8', name:'License Printing',      slaHours:4,  description:'Print and issue license.',       defaultRole:'Officer',   executionMode:'sequential' },
+        { id:'s9', name:'Construction Permit Review', slaHours:30, description:'Multi-stage permit review demonstrating mixed parallel/sequential flow.', defaultRole:'Officer', executionMode:'sequential' }
     ],
-    // Tasks per service — recursive (parentTaskId), parallel or sequential at each branch
+    // Tasks per service — DAG model. Each task lists which tasks must finish first (`dependsOn`).
+    // Tasks with no shared predecessor that share the same deps run in parallel naturally.
     serviceTasks: [
-        // Document Verification (s1) — 8h SLA — sequential 4+4
-        { id:'st1a', serviceId:'s1', parentTaskId:null, name:'ID Check',            slaHours:4, role:'Officer', order:1, executionMode:'sequential' },
-        { id:'st1b', serviceId:'s1', parentTaskId:null, name:'Address Verification',slaHours:4, role:'Officer', order:2, executionMode:'sequential' },
-        // Vehicle Inspection (s2) — 24h SLA — parallel: max(12,8) = 12 ≤ 24 ✓
-        { id:'st2a', serviceId:'s2', parentTaskId:null, name:'Emissions Test',      slaHours:12, role:'Inspector', order:1, executionMode:'parallel' },
-        { id:'st2b', serviceId:'s2', parentTaskId:null, name:'Brakes & Lights',     slaHours:8,  role:'Inspector', order:2, executionMode:'parallel' },
+        // Document Verification (s1) — 8h SLA — sequential chain
+        { id:'st1a', serviceId:'s1', name:'ID Check',            slaHours:4, role:'Officer', dependsOn:[] },
+        { id:'st1b', serviceId:'s1', name:'Address Verification',slaHours:4, role:'Officer', dependsOn:['st1a'] },
+        // Vehicle Inspection (s2) — 24h SLA — two parallel tasks, then sign-off
+        { id:'st2a', serviceId:'s2', name:'Emissions Test',      slaHours:12, role:'Inspector', dependsOn:[] },
+        { id:'st2b', serviceId:'s2', name:'Brakes & Lights',     slaHours:8,  role:'Inspector', dependsOn:[] },
+        { id:'st2c', serviceId:'s2', name:'Inspection Sign-off', slaHours:4,  role:'Manager',   dependsOn:['st2a','st2b'] },
         // Tax (s3) — 4h — single task
-        { id:'st3a', serviceId:'s3', parentTaskId:null, name:'Calculate & Collect', slaHours:4,  role:'Officer', order:1, executionMode:'sequential' },
-        // Plate Issuance (s4) — 6h — sequential 2+2+2
-        { id:'st4a', serviceId:'s4', parentTaskId:null, name:'Verify Payment',      slaHours:2,  role:'Officer', order:1, executionMode:'sequential' },
-        { id:'st4b', serviceId:'s4', parentTaskId:null, name:'Print Plate',         slaHours:2,  role:'Officer', order:2, executionMode:'sequential' },
-        { id:'st4c', serviceId:'s4', parentTaskId:null, name:'Hand Over',           slaHours:2,  role:'Officer', order:3, executionMode:'sequential' },
-        // Business License — Application Review (s5)
-        { id:'st5a', serviceId:'s5', parentTaskId:null, name:'Documents Review',    slaHours:6,  role:'Officer', order:1, executionMode:'sequential' },
-        { id:'st5b', serviceId:'s5', parentTaskId:null, name:'Initial Validation',  slaHours:6,  role:'Officer', order:2, executionMode:'sequential' },
-        // Background (s6)
-        { id:'st6a', serviceId:'s6', parentTaskId:null, name:'Police Check',        slaHours:24, role:'Reviewer', order:1, executionMode:'parallel' },
-        { id:'st6b', serviceId:'s6', parentTaskId:null, name:'Credit Check',        slaHours:24, role:'Reviewer', order:2, executionMode:'parallel' },
+        { id:'st3a', serviceId:'s3', name:'Calculate & Collect', slaHours:4,  role:'Officer', dependsOn:[] },
+        // Plate Issuance (s4) — 6h — sequential chain
+        { id:'st4a', serviceId:'s4', name:'Verify Payment',      slaHours:2,  role:'Officer', dependsOn:[] },
+        { id:'st4b', serviceId:'s4', name:'Print Plate',         slaHours:2,  role:'Officer', dependsOn:['st4a'] },
+        { id:'st4c', serviceId:'s4', name:'Hand Over',           slaHours:2,  role:'Officer', dependsOn:['st4b'] },
+        // Application Review (s5)
+        { id:'st5a', serviceId:'s5', name:'Documents Review',    slaHours:6,  role:'Officer', dependsOn:[] },
+        { id:'st5b', serviceId:'s5', name:'Initial Validation',  slaHours:6,  role:'Officer', dependsOn:['st5a'] },
+        // Background Check (s6) — two parallel checks
+        { id:'st6a', serviceId:'s6', name:'Police Check',        slaHours:24, role:'Reviewer', dependsOn:[] },
+        { id:'st6b', serviceId:'s6', name:'Credit Check',        slaHours:24, role:'Reviewer', dependsOn:[] },
         // Site Inspection (s7)
-        { id:'st7a', serviceId:'s7', parentTaskId:null, name:'Visit Premises',      slaHours:16, role:'Inspector', order:1, executionMode:'sequential' },
-        { id:'st7b', serviceId:'s7', parentTaskId:null, name:'Inspection Report',   slaHours:8,  role:'Inspector', order:2, executionMode:'sequential' },
+        { id:'st7a', serviceId:'s7', name:'Visit Premises',      slaHours:16, role:'Inspector', dependsOn:[] },
+        { id:'st7b', serviceId:'s7', name:'Inspection Report',   slaHours:8,  role:'Inspector', dependsOn:['st7a'] },
         // License Printing (s8)
-        { id:'st8a', serviceId:'s8', parentTaskId:null, name:'Print',               slaHours:2,  role:'Officer', order:1, executionMode:'sequential' },
-        { id:'st8b', serviceId:'s8', parentTaskId:null, name:'Issue',               slaHours:2,  role:'Officer', order:2, executionMode:'sequential' }
+        { id:'st8a', serviceId:'s8', name:'Print',               slaHours:2,  role:'Officer', dependsOn:[] },
+        { id:'st8b', serviceId:'s8', name:'Issue',               slaHours:2,  role:'Officer', dependsOn:['st8a'] },
+        // ★ Construction Permit Review (s9) — DEMO of mixed flow:
+        //   A & B in parallel → C → D → E & F in parallel
+        { id:'st9a', serviceId:'s9', name:'A. Document Intake',     slaHours:4, role:'Officer',  dependsOn:[] },
+        { id:'st9b', serviceId:'s9', name:'B. Site Map Review',     slaHours:6, role:'Officer',  dependsOn:[] },
+        { id:'st9c', serviceId:'s9', name:'C. Consolidate Findings',slaHours:4, role:'Officer',  dependsOn:['st9a','st9b'] },
+        { id:'st9d', serviceId:'s9', name:'D. Manager Review',      slaHours:8, role:'Manager',  dependsOn:['st9c'] },
+        { id:'st9e', serviceId:'s9', name:'E. Issue Permit',        slaHours:4, role:'Officer',  dependsOn:['st9d'] },
+        { id:'st9f', serviceId:'s9', name:'F. Notify Applicant',    slaHours:2, role:'Officer',  dependsOn:['st9d'] }
     ],
     activities: [
         { id:'a1', name:'Vehicle Registration', description:'Register a new vehicle and issue plate.',
@@ -368,7 +385,8 @@ const SAMPLE = {
         { id:'r5', serviceId:'s5', taskId:null, role:'Officer',  primaries:['u2'],      secondaries:['u1'], strategy:'workload' },
         { id:'r6', serviceId:'s6', taskId:null, role:'Reviewer', primaries:['u4'],      secondaries:[],     strategy:'manual' },
         { id:'r7', serviceId:'s7', taskId:null, role:'Inspector',primaries:['u3'],      secondaries:['u7'], strategy:'workload' },
-        { id:'r8', serviceId:'s8', taskId:null, role:'Officer',  primaries:['u2'],      secondaries:['u1'], strategy:'workload' }
+        { id:'r8', serviceId:'s8', taskId:null, role:'Officer',  primaries:['u2'],      secondaries:['u1'], strategy:'workload' },
+        { id:'r9', serviceId:'s9', taskId:null, role:'Officer',  primaries:['u1','u2'], secondaries:['u6'], strategy:'workload' }
     ],
     activityInstances: [
         { id:'ai1', activityId:'a1', applicant:'Mahmoud Tareq',     reference:'VR-2026-0142', startedAt:'2026-05-19T09:00:00', status:'In Progress', initiatedBy:'u1', source:'admin'   },
@@ -550,16 +568,54 @@ function effectiveStatus(task){
     if (new Date() > new Date(task.dueAt)) return 'Overdue';
     return task.status;
 }
-function computeTasksSlaTotal(serviceId, parentTaskId){
-    const kids = state.serviceTasks.filter(t=>t.serviceId===serviceId && t.parentTaskId===parentTaskId);
-    if (kids.length === 0) return 0;
-    const mode = kids[0].executionMode || 'sequential';
-    const childTotals = kids.map(k=>{
-        const own = k.slaHours || 0;
-        const subTotal = computeTasksSlaTotal(serviceId, k.id);
-        return Math.max(own, subTotal);
-    });
-    return mode==='parallel' ? Math.max(...childTotals) : childTotals.reduce((a,b)=>a+b,0);
+// Critical path (longest path through the DAG) — drives Service SLA validation.
+function criticalPath(serviceId){
+    const tasks = state.serviceTasks.filter(t=>t.serviceId===serviceId);
+    if (!tasks.length) return 0;
+    const byId = Object.fromEntries(tasks.map(t=>[t.id, t]));
+    const memo = {};
+    function longest(id){
+        if (memo[id] !== undefined) return memo[id];
+        const t = byId[id];
+        const deps = (t.dependsOn||[]).filter(d=>byId[d]);
+        const incoming = deps.length ? Math.max(...deps.map(longest)) : 0;
+        return memo[id] = incoming + (t.slaHours||0);
+    }
+    return Math.max(...tasks.map(t=>longest(t.id)));
+}
+// Topological levels (for laying out the DAG left-to-right). Cycle-safe.
+function taskLevels(serviceId){
+    const tasks = state.serviceTasks.filter(t=>t.serviceId===serviceId);
+    const byId = Object.fromEntries(tasks.map(t=>[t.id, t]));
+    const lvl = {};
+    function lvlOf(id, seen){
+        if (lvl[id] !== undefined) return lvl[id];
+        if (seen.has(id)) return 0; // break cycles
+        seen.add(id);
+        const t = byId[id];
+        const deps = (t.dependsOn||[]).filter(d=>byId[d]);
+        const v = deps.length ? Math.max(...deps.map(d=>lvlOf(d, seen))) + 1 : 0;
+        seen.delete(id);
+        return lvl[id] = v;
+    }
+    tasks.forEach(t=>lvlOf(t.id, new Set()));
+    return lvl;
+}
+function hasCycle(serviceId, candidateTaskId, candidateDeps){
+    // Detect if adding/updating candidate task with candidateDeps would create a cycle.
+    const tasks = state.serviceTasks.filter(t=>t.serviceId===serviceId);
+    const byId = Object.fromEntries(tasks.map(t=>[t.id, t.dependsOn||[]]));
+    byId[candidateTaskId] = candidateDeps;
+    const WHITE=0, GRAY=1, BLACK=2; const color = {};
+    function dfs(id){
+        color[id]=GRAY;
+        for (const d of (byId[id]||[])) {
+            if (color[d]===GRAY) return true;
+            if (color[d]!==BLACK && dfs(d)) return true;
+        }
+        color[id]=BLACK; return false;
+    }
+    return dfs(candidateTaskId);
 }
 
 /* ===== COST ===== */
@@ -1207,61 +1263,162 @@ function editLeave(id){
 }
 function deleteLeave(id){ if(confirm('Delete leave?')){ state.leaves = state.leaves.filter(l=>l.id!==id); saveState(); renderCurrentView(); } }
 
-/* ====================== SERVICES & TASKS ====================== */
+/* ====================== SERVICES & TASKS (DAG model) ====================== */
 VIEWS.services = function(){
+    setTimeout(()=>renderAllFlowDiagrams(), 50);
     return `
       <div class="d-flex justify-content-between align-items-center mb-2">
-        <div><div class="page-title">Services &amp; Tasks</div>
-        <div class="page-sub">A Service has a MANDATORY SLA. Tasks underneath can be parallel (max-SLA) or sequential (sum-SLA). System enforces: child total &le; parent SLA.</div></div>
+        <div><div class="page-title">Services &amp; Workflow Designer</div>
+        <div class="page-sub">A Service has a mandatory SLA. Tasks form a workflow graph — each task can declare which tasks must finish before it can start. Tasks with no shared predecessor run in parallel automatically. The diagram updates live as you add tasks.</div></div>
         <button class="btn btn-success" onclick="editService(null)"><i class="fas fa-plus"></i> New Service</button>
       </div>
       ${state.services.map(svc=>{
-          const used = computeTasksSlaTotal(svc.id, null);
-          const valid = used <= svc.slaHours;
+          const cp = criticalPath(svc.id);
+          const valid = cp <= svc.slaHours;
+          const taskCount = state.serviceTasks.filter(t=>t.serviceId===svc.id).length;
           return `<div class="card-clean mb-3">
-            <div class="card-header d-flex justify-content-between align-items-center">
+            <div class="card-header d-flex justify-content-between align-items-center flex-wrap">
               <span><i class="fas fa-cube"></i> <b>${svc.name}</b>
-                <span class="badge badge-info ml-2">SLA: ${svc.slaHours}h</span>
-                <span class="badge badge-${valid?'success':'danger'} ml-1">Tasks total: ${used}h ${valid?'✓':'⚠ EXCEEDS'}</span>
-                <span class="ml-2 help-text">${svc.executionMode==='parallel'?'Parallel root':'Sequential root'} • Default role: ${svc.defaultRole}</span>
+                <span class="badge badge-info ml-2">Service SLA: ${svc.slaHours}h</span>
+                <span class="badge badge-${valid?'success':'danger'} ml-1" title="Longest path through dependent tasks">Critical path: ${cp}h ${valid?'✓':'⚠ EXCEEDS'}</span>
+                <span class="badge badge-secondary ml-1">${taskCount} task${taskCount===1?'':'s'}</span>
+                <span class="ml-2 help-text">Default role: ${svc.defaultRole}</span>
               </span>
               <span>
-                <button class="btn btn-sm btn-outline-success" onclick="editServiceTask(null,'${svc.id}',null)"><i class="fas fa-plus"></i> Add Task</button>
+                <button class="btn btn-sm btn-outline-success" onclick="editServiceTask(null,'${svc.id}')"><i class="fas fa-plus"></i> Add Task</button>
+                <button class="btn btn-sm btn-outline-info" onclick="openFlowFullScreen('${svc.id}')"><i class="fas fa-expand"></i> Expand Diagram</button>
                 <button class="btn btn-sm btn-outline-primary" onclick="editService('${svc.id}')"><i class="fas fa-edit"></i> Edit Service</button>
                 <button class="btn btn-sm btn-outline-danger" onclick="deleteService('${svc.id}')"><i class="fas fa-trash"></i></button>
               </span>
             </div>
             <div class="card-body">
               <p class="help-text mb-2">${svc.description||''}</p>
-              ${renderTaskTree(svc.id, null, 0) || '<div class="alert alert-warning mb-0">⚠ Service has no tasks yet. Every service must have at least one task.</div>'}
+              <div class="row">
+                <div class="col-md-7">
+                  <label class="small font-weight-bold text-uppercase text-muted">Workflow Diagram</label>
+                  <div class="flow-diagram-wrap" id="flow_${svc.id}">
+                    ${taskCount ? '<div class="text-center text-muted py-3"><i class="fas fa-spinner fa-spin"></i> Rendering...</div>'
+                               : '<div class="alert alert-warning mb-0">⚠ No tasks yet. Add at least one to start visualizing the workflow.</div>'}
+                  </div>
+                </div>
+                <div class="col-md-5">
+                  <label class="small font-weight-bold text-uppercase text-muted">Tasks &amp; Dependencies</label>
+                  ${renderTaskListFlow(svc.id)}
+                </div>
+              </div>
             </div>
           </div>`;
       }).join('')}`;
 };
-function renderTaskTree(serviceId, parentTaskId, depth){
-    const kids = state.serviceTasks.filter(t=>t.serviceId===serviceId && t.parentTaskId===parentTaskId).sort((a,b)=>(a.order||0)-(b.order||0));
-    if (!kids.length) return '';
-    const mode = kids[0].executionMode || 'sequential';
-    const modeLabel = `<span class="badge badge-light"><i class="fas fa-${mode==='parallel'?'columns':'arrow-right'}"></i> ${mode==='parallel'?'Parallel (max)':'Sequential (sum)'}</span>`;
-    return `<div class="${depth>0?'tree-node':''}">
-      ${depth>=0?`<div class="help-text mb-1">${modeLabel} ${depth===0?' &mdash; children execute this way':''}</div>`:''}
-      ${kids.map(k=>{
-          const subTotal = computeTasksSlaTotal(serviceId, k.id);
-          const effSla = Math.max(k.slaHours, subTotal);
-          return `<div class="tree-row">
-            <i class="fas fa-tasks tree-toggle"></i>
-            <span class="name">${k.name}</span>
-            <span class="meta"><i class="far fa-clock"></i> ${k.slaHours}h${subTotal>0?` (children: ${subTotal}h)`:''}</span>
-            <span class="meta"><i class="fas fa-user-tag"></i> ${k.role}</span>
-            <div class="btn-group btn-group-sm">
-              <button class="btn btn-outline-success" onclick="editServiceTask(null,'${serviceId}','${k.id}')" title="Add sub-task"><i class="fas fa-plus"></i></button>
-              <button class="btn btn-outline-primary" onclick="editServiceTask('${k.id}','${serviceId}',null)" title="Edit"><i class="fas fa-edit"></i></button>
-              <button class="btn btn-outline-danger" onclick="deleteServiceTask('${k.id}')" title="Delete"><i class="fas fa-trash"></i></button>
-            </div>
-          </div>
-          ${renderTaskTree(serviceId, k.id, depth+1)}`;
-      }).join('')}
-    </div>`;
+function renderTaskListFlow(serviceId){
+    const tasks = state.serviceTasks.filter(t=>t.serviceId===serviceId);
+    const levels = taskLevels(serviceId);
+    const sorted = tasks.slice().sort((a,b)=>(levels[a.id]||0)-(levels[b.id]||0) || a.name.localeCompare(b.name));
+    if (!sorted.length) return '<div class="help-text">No tasks yet.</div>';
+    return `<table class="table table-sm compact mb-0">
+        <thead><tr><th>Task</th><th>SLA</th><th>Role</th><th>After</th><th></th></tr></thead>
+        <tbody>
+        ${sorted.map(t=>{
+            const deps = (t.dependsOn||[]).map(d=>{
+                const dt = state.serviceTasks.find(x=>x.id===d);
+                return dt ? `<span class="badge badge-light">${dt.name}</span>` : '';
+            }).join(' ');
+            const lvl = levels[t.id]||0;
+            const roleClr = roleColor(t.role);
+            return `<tr>
+                <td><span class="task-bullet" style="background:${roleClr}"></span> <b>${t.name}</b><br><small class="help-text">Level ${lvl}</small></td>
+                <td>${t.slaHours}h</td>
+                <td>${t.role}</td>
+                <td>${deps || '<span class="help-text">— start —</span>'}</td>
+                <td class="text-nowrap">
+                    <button class="btn btn-sm btn-outline-primary" onclick="editServiceTask('${t.id}','${serviceId}')" title="Edit"><i class="fas fa-edit"></i></button>
+                    <button class="btn btn-sm btn-outline-danger" onclick="deleteServiceTask('${t.id}')" title="Delete"><i class="fas fa-trash"></i></button>
+                </td>
+            </tr>`;
+        }).join('')}
+        </tbody></table>`;
+}
+function roleColor(role){
+    return ({
+        Officer:   '#4a90e2',
+        Inspector: '#27ae60',
+        Reviewer:  '#9b59b6',
+        Manager:   '#e67e22'
+    })[role] || '#888';
+}
+function buildMermaid(serviceId){
+    const tasks = state.serviceTasks.filter(t=>t.serviceId===serviceId);
+    if (!tasks.length) return '';
+    const nodeId = id => 'N_'+id.replace(/[^a-zA-Z0-9]/g,'');
+    const escapeLabel = s => s.replace(/"/g,'&quot;').replace(/\n/g,' ');
+    const lines = ['flowchart LR'];
+    tasks.forEach(t=>{
+        const label = `${escapeLabel(t.name)}<br/><small>${t.slaHours}h · ${t.role}</small>`;
+        lines.push(`  ${nodeId(t.id)}["${label}"]`);
+    });
+    // Synthetic start/end nodes
+    const roots = tasks.filter(t=>!(t.dependsOn||[]).length);
+    const taskIdSet = new Set(tasks.map(t=>t.id));
+    const isLeaf = id => !tasks.some(o=>(o.dependsOn||[]).includes(id));
+    const leaves = tasks.filter(t=>isLeaf(t.id));
+    lines.push('  START((Start))');
+    lines.push('  END((End))');
+    roots.forEach(r=>lines.push(`  START --> ${nodeId(r.id)}`));
+    leaves.forEach(l=>lines.push(`  ${nodeId(l.id)} --> END`));
+    tasks.forEach(t=>{
+        (t.dependsOn||[]).forEach(d=>{
+            if (taskIdSet.has(d)) lines.push(`  ${nodeId(d)} --> ${nodeId(t.id)}`);
+        });
+    });
+    // Color nodes by role
+    const roleMap = {};
+    tasks.forEach(t=>{ const c = roleColor(t.role); roleMap[c] = roleMap[c] || []; roleMap[c].push(nodeId(t.id)); });
+    Object.entries(roleMap).forEach(([color, ids])=>{
+        lines.push(`  classDef role_${color.slice(1)} fill:${color},stroke:#333,color:#fff,stroke-width:1px,rx:6,ry:6;`);
+        lines.push(`  class ${ids.join(',')} role_${color.slice(1)};`);
+    });
+    lines.push('  classDef terminal fill:#1f3a5f,stroke:#1f3a5f,color:#fff;');
+    lines.push('  class START,END terminal;');
+    return lines.join('\n');
+}
+async function renderAllFlowDiagrams(){
+    if (typeof mermaid === 'undefined') return;
+    try { mermaid.initialize({ startOnLoad:false, theme:'default', flowchart:{ curve:'basis', useMaxWidth:true } }); } catch(e){}
+    for (const svc of state.services) {
+        const wrap = document.getElementById('flow_'+svc.id);
+        if (!wrap) continue;
+        const def = buildMermaid(svc.id);
+        if (!def) continue;
+        try {
+            const { svg } = await mermaid.render('mg_'+svc.id+'_'+Date.now(), def);
+            wrap.innerHTML = svg;
+        } catch(e) {
+            wrap.innerHTML = '<div class="alert alert-danger small">Diagram render error: '+(e.message||e)+'</div>';
+        }
+    }
+}
+function openFlowFullScreen(serviceId){
+    const svc = serviceById(serviceId);
+    const cp = criticalPath(serviceId);
+    showModal(`Workflow Diagram — ${svc.name}`,
+        `<div class="mb-2">
+            <span class="badge badge-info">Service SLA: ${svc.slaHours}h</span>
+            <span class="badge badge-${cp<=svc.slaHours?'success':'danger'}">Critical Path: ${cp}h</span>
+            <span class="help-text ml-2">Color = role (blue Officer, green Inspector, purple Reviewer, orange Manager)</span>
+        </div>
+        <div id="flowFull"></div>`,
+        [{text:'Close',cls:'btn-secondary',dismiss:true}]);
+    setTimeout(async ()=>{
+        const def = buildMermaid(serviceId);
+        if (!def) return;
+        try {
+            const { svg } = await mermaid.render('flowFullSvg_'+Date.now(), def);
+            const wrap = document.getElementById('flowFull');
+            if (wrap) wrap.innerHTML = svg;
+        } catch(e) {
+            document.getElementById('flowFull').innerHTML = '<div class="alert alert-danger">'+e.message+'</div>';
+        }
+    }, 100);
 }
 function editService(id){
     const s = id ? serviceById(id) : { id:null, name:'', slaHours:8, description:'', defaultRole:'Officer', executionMode:'sequential' };
@@ -1300,69 +1457,73 @@ function deleteService(id){
     state.services = state.services.filter(s=>s.id!==id);
     saveState(); renderCurrentView();
 }
-function editServiceTask(taskId, serviceId, parentTaskId){
+function editServiceTask(taskId, serviceId){
     const isEdit = !!taskId;
     const t = isEdit ? serviceTaskById(taskId)
-                     : { id:null, serviceId, parentTaskId, name:'', slaHours:2, role:'Officer', order:0, executionMode:'sequential' };
+                     : { id:null, serviceId, name:'', slaHours:2, role:'Officer', dependsOn:[] };
     const svc = serviceById(t.serviceId);
+    const otherTasks = state.serviceTasks.filter(x=>x.serviceId===t.serviceId && x.id!==t.id);
     showModal(isEdit?'Edit Task':'Add Task to '+svc.name, `
       <form id="stForm">
         <div class="form-row">
-          <div class="form-group col-md-6"><label>Task Name</label><input name="name" class="form-control" value="${t.name}"></div>
-          <div class="form-group col-md-3"><label>SLA (hrs)</label><input type="number" step="0.5" min="0.5" name="slaHours" class="form-control" value="${t.slaHours}"></div>
-          <div class="form-group col-md-3"><label>Order</label><input type="number" name="order" class="form-control" value="${t.order||1}"></div>
-        </div>
-        <div class="form-row">
-          <div class="form-group col-md-6"><label>Role</label>
+          <div class="form-group col-md-7"><label>Task Name</label><input name="name" class="form-control" value="${t.name}" required></div>
+          <div class="form-group col-md-2"><label>SLA (hrs)</label><input type="number" step="0.5" min="0.5" name="slaHours" class="form-control" value="${t.slaHours}"></div>
+          <div class="form-group col-md-3"><label>Role</label>
             <select class="form-control" name="role">${['Officer','Inspector','Reviewer','Manager'].map(r=>`<option ${r===t.role?'selected':''}>${r}</option>`).join('')}</select>
           </div>
-          <div class="form-group col-md-6"><label>Execution Mode (for siblings at this level)</label>
-            <select class="form-control" name="executionMode">
-              <option value="sequential" ${t.executionMode==='sequential'?'selected':''}>Sequential (sum)</option>
-              <option value="parallel"   ${t.executionMode==='parallel'?'selected':''}>Parallel (max)</option>
-            </select>
-          </div>
         </div>
-        <div class="alert alert-warning help-text mb-0"><i class="fas fa-exclamation-triangle"></i> Sum/max of tasks under <b>${svc.name}</b> must remain ≤ ${svc.slaHours}h.</div>
+        <div class="form-group">
+          <label>Depends On <span class="help-text">(select tasks that must finish BEFORE this one can start)</span></label>
+          ${otherTasks.length ? `<select multiple name="dependsOn" class="form-control" size="${Math.min(8,otherTasks.length+1)}">
+                ${otherTasks.map(o=>`<option value="${o.id}" ${(t.dependsOn||[]).includes(o.id)?'selected':''}>${o.name} (${o.slaHours}h, ${o.role})</option>`).join('')}
+              </select>
+              <small class="help-text"><kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+click for multiple. Leave empty if this is a starting task. Tasks sharing the same dependencies run in parallel automatically.</small>`
+            : '<div class="help-text">No other tasks yet — this will be a starting task.</div>'}
+        </div>
+        <div class="alert alert-info help-text mb-0"><i class="fas fa-info-circle"></i> The system computes the workflow's <b>critical path</b> (longest dependency chain). It must remain ≤ Service SLA (${svc.slaHours}h).</div>
       </form>`, [
         {text:'Cancel',cls:'btn-secondary',dismiss:true},
         {text:'Save',cls:'btn-success',onClick:()=>{
-            const f=$('#stForm')[0];
+            const f = $('#stForm')[0];
+            const deps = Array.from(f.dependsOn ? f.dependsOn.selectedOptions : []).map(o=>o.value);
             const data = {
                 id: t.id || uid('st'),
                 serviceId: t.serviceId,
-                parentTaskId: t.parentTaskId,
                 name: f.name.value.trim(),
                 slaHours: parseFloat(f.slaHours.value)||1,
                 role: f.role.value,
-                order: parseInt(f.order.value)||1,
-                executionMode: f.executionMode.value
+                dependsOn: deps
             };
             if (!data.name) return alert('Task name required');
-            // Validate against parent SLA: simulate state
+            // Cycle check
+            if (hasCycle(t.serviceId, data.id, deps)) {
+                return alert('⚠ This dependency would create a cycle. Please pick predecessors that themselves do not depend (directly or indirectly) on this task.');
+            }
+            // Save / update
             const original = state.serviceTasks.find(x=>x.id===data.id);
+            const backup = original ? {...original} : null;
             if (original) Object.assign(original, data);
             else state.serviceTasks.push(data);
-            // Also set siblings' executionMode to match (since mode is per branch)
-            state.serviceTasks.filter(x=>x.serviceId===data.serviceId && x.parentTaskId===data.parentTaskId).forEach(s=>s.executionMode = data.executionMode);
-            const total = computeTasksSlaTotal(data.serviceId, null);
-            if (total > svc.slaHours) {
-                if (!confirm(`WARNING: total task SLA (${total}h) exceeds Service SLA (${svc.slaHours}h). Save anyway?`)) {
-                    if (!original) state.serviceTasks = state.serviceTasks.filter(x=>x.id!==data.id);
-                    else Object.assign(original, t);
+            // SLA validation via critical path
+            const cp = criticalPath(t.serviceId);
+            if (cp > svc.slaHours) {
+                if (!confirm(`⚠ Critical path is now ${cp}h, exceeding Service SLA (${svc.slaHours}h). Save anyway?`)) {
+                    if (!backup) state.serviceTasks = state.serviceTasks.filter(x=>x.id!==data.id);
+                    else Object.assign(original, backup);
                     return;
                 }
             }
-            saveState(); $('#genericModal').modal('hide'); renderCurrentView();
+            saveState();
+            $('#genericModal').modal('hide');
+            renderCurrentView();
         }}
     ]);
 }
 function deleteServiceTask(id){
-    if (!confirm('Delete this task and any sub-tasks?')) return;
-    const toDelete = new Set();
-    (function collect(pid){ state.serviceTasks.filter(t=>t.parentTaskId===pid).forEach(c=>{ toDelete.add(c.id); collect(c.id); }); })(id);
-    toDelete.add(id);
-    state.serviceTasks = state.serviceTasks.filter(t=>!toDelete.has(t.id));
+    if (!confirm('Delete this task? Any other tasks that depend on it will have it removed from their dependencies.')) return;
+    state.serviceTasks = state.serviceTasks.filter(t=>t.id!==id);
+    // Clean up references
+    state.serviceTasks.forEach(t=>{ t.dependsOn = (t.dependsOn||[]).filter(d=>d!==id); });
     saveState(); renderCurrentView();
 }
 
@@ -2008,14 +2169,15 @@ function refreshInitiatePreview(){
     const rows = [];
     act.serviceSequence.forEach(node=>{
         const svc = serviceById(node.serviceId);
-        const tasks = state.serviceTasks.filter(t=>t.serviceId===svc.id && t.parentTaskId===null);
+        const tasks = state.serviceTasks.filter(t=>t.serviceId===svc.id);
         tasks.forEach(stk=>{
             const assignee = useSmart ? (autoAssign(svc.id, null) || stk.role) : stk.role;
             const aId = (typeof assignee==='string' && assignee.startsWith('u')) ? assignee : (state.staff.find(s=>s.role===stk.role)||state.staff[0]).id;
             const due = computeDueDate(cursor, stk.slaHours, aId);
+            const deps = (stk.dependsOn||[]).map(d=>{ const dt=state.serviceTasks.find(x=>x.id===d); return dt?dt.name:''; }).filter(Boolean).join(', ');
             rows.push(`<tr>
                 <td>${svc.name}</td>
-                <td>${stk.name}</td>
+                <td>${stk.name} ${deps?`<br><small class="help-text">after: ${deps}</small>`:''}</td>
                 <td>${avatarHtml(aId,'sm')} ${staffById(aId).name}</td>
                 <td>${stk.slaHours}h</td>
                 <td>${fmtDateTime(due)}</td>
@@ -2040,7 +2202,7 @@ function createInstance(){
     });
     act.serviceSequence.forEach(node=>{
         const svc = serviceById(node.serviceId);
-        const tasks = state.serviceTasks.filter(t=>t.serviceId===svc.id && t.parentTaskId===null);
+        const tasks = state.serviceTasks.filter(t=>t.serviceId===svc.id);
         tasks.forEach(stk=>{
             const aId = useSmart ? (autoAssign(svc.id,null) || (state.staff.find(s=>s.role===stk.role)||state.staff[0]).id)
                                  : ((state.staff.find(s=>s.role===stk.role)||state.staff[0]).id);
@@ -2362,7 +2524,7 @@ function insertServiceException(instanceId){
         {text:'Insert',cls:'btn-warning',onClick:()=>{
             const svcId = $('#extraSvc').val(); const svc = serviceById(svcId);
             const reason = $('#extraReason').val() || 'No reason';
-            const tasks = state.serviceTasks.filter(t=>t.serviceId===svcId && t.parentTaskId===null);
+            const tasks = state.serviceTasks.filter(t=>t.serviceId===svcId);
             tasks.forEach(stk=>{
                 const aId = autoAssign(svcId, null) || (state.staff.find(s=>s.role===stk.role)||state.staff[0]).id;
                 const due = computeDueDate(new Date(), stk.slaHours, aId);
