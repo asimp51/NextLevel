@@ -155,10 +155,8 @@
         <a class="nav-link" data-view="designations" data-roles="admin"><i class="fas fa-id-badge"></i> Designations &amp; Rates</a>
         <a class="nav-link" data-view="staff" data-roles="admin"><i class="fas fa-users-cog"></i> Staff</a>
         <a class="nav-link" data-view="catalog" data-roles="admin"><i class="fas fa-sitemap"></i> Service Catalog</a>
-        <a class="nav-link" data-view="leaves" data-roles="admin,manager"><i class="fas fa-calendar-minus"></i> Leaves</a>
-        <a class="nav-link" data-view="nph" data-roles="admin,manager"><i class="fas fa-user-clock"></i> Non-Productive Hours</a>
+        <a class="nav-link" data-view="workforce" data-roles="admin,manager"><i class="fas fa-users"></i> Workforce</a>
         <a class="nav-link" data-view="holidays" data-roles="admin"><i class="fas fa-flag"></i> Holiday Calendar</a>
-        <a class="nav-link" data-view="matrix" data-roles="admin,manager"><i class="fas fa-th"></i> Assignment Matrix</a>
 
         <div class="nav-section" data-roles="user,admin,manager">Operations</div>
         <a class="nav-link" data-view="mywork" data-roles="user,admin,manager"><i class="fas fa-tasks"></i> My Work</a>
@@ -166,6 +164,7 @@
 
         <div class="nav-section" data-roles="manager,admin">Oversight</div>
         <a class="nav-link" data-view="manager" data-roles="manager,admin"><i class="fas fa-user-tie"></i> Manager Console</a>
+        <a class="nav-link" data-view="register" data-roles="manager,admin"><i class="fas fa-clipboard-list"></i> Task Register</a>
         <a class="nav-link" data-view="workload" data-roles="manager,admin"><i class="fas fa-calendar-alt"></i> Workload Calendar</a>
         <a class="nav-link" data-view="exceptions" data-roles="manager,admin"><i class="fas fa-exclamation-triangle"></i> Exceptions</a>
         <a class="nav-link" data-view="reports" data-roles="manager,admin"><i class="fas fa-chart-bar"></i> Reports</a>
@@ -215,6 +214,7 @@ const SAMPLE = {
         orgName:'Demo Organization', currency:'USD', currencySymbol:'$',
         timezone:(Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'),
         roundingMinutes:15, defaultAutoAssign:'workload', dashboardTheme:'dark',
+        slaUnit:'hours', standardDayHours:8,
         workWeek:[
             { day:'Sunday',    isWorking:true,  start:'08:00', end:'16:00', breakMins:60, cutoff:'15:00' },
             { day:'Monday',    isWorking:true,  start:'08:00', end:'16:00', breakMins:60, cutoff:'15:00' },
@@ -384,6 +384,24 @@ function staffChip(id,size){ const s=staffById(id); return `<span class="avatar-
 function currencyFmt(a){ const c=state.config.currency||'USD'; try{return new Intl.NumberFormat(undefined,{style:'currency',currency:c,maximumFractionDigits:2}).format(a);}catch(e){return (state.config.currencySymbol||'$')+(a||0).toFixed(2);} }
 function roleColor(role){ return ({Officer:'#4a90e2',Inspector:'#27ae60',Reviewer:'#9b59b6',Manager:'#e67e22'})[role]||'#888'; }
 
+/* --- SLA unit (display/input). Internally everything stays in hours. --- */
+function slaUnitLabel(){ return state.config.slaUnit==='days'?'days':'hrs'; }
+function stdDay(){ return state.config.standardDayHours||8; }
+function formatSla(hours){ if(state.config.slaUnit==='days'){ const d=hours/stdDay(); return (Math.round(d*100)/100)+'d'; } return (Math.round(hours*100)/100)+'h'; }
+function slaInputToHours(val){ const n=parseFloat(val)||0; return state.config.slaUnit==='days'? n*stdDay() : n; }
+function slaHoursToInput(hours){ return state.config.slaUnit==='days'? (Math.round((hours/stdDay())*100)/100) : hours; }
+
+/* --- task state icons --- */
+function statusIcon(status){
+    const map={ 'Pending':{i:'fa-lock',c:'#999'}, 'New':{i:'fa-bell',c:'#17a2b8'}, 'Ready':{i:'fa-bell',c:'#17a2b8'},
+        'In Progress':{i:'fa-stopwatch',c:'#0ea35a'}, 'On Hold':{i:'fa-pause-circle',c:'#f0ad4e'},
+        'Blocked':{i:'fa-ban',c:'#b21d1d'}, 'Overdue':{i:'fa-fire',c:'#d9534f'}, 'Completed':{i:'fa-check-circle',c:'#0a7a37'} };
+    const m=map[status]||{i:'fa-circle',c:'#888'}; return `<i class="fas ${m.i}" style="color:${m.c}" title="${status}"></i>`; }
+
+/* --- assignment rule: support multi roles (roles[]) with single-role fallback --- */
+function ruleRoles(rule){ return (rule&&rule.roles&&rule.roles.length)?rule.roles:(rule&&rule.role?[rule.role]:[]); }
+function rulePool(rule){ const roles=ruleRoles(rule); return state.staff.filter(s=>roles.includes(s.role)); }
+
 /* --- work week / SLA --- */
 function workDayConfig(date){ return state.config.workWeek[date.getDay()]; }
 function isHoliday(date){ const d=(typeof date==='string')?date.slice(0,10):date.toISOString().slice(0,10); return state.holidays.find(h=>h.date===d); }
@@ -428,14 +446,15 @@ function slaValidation(serviceId){
     const svc=serviceById(serviceId); const cp=criticalPath(serviceId); const tasks=state.serviceTasks.filter(t=>t.serviceId===serviceId);
     const issues=[];
     if(!tasks.length) issues.push({level:'warn', msg:'Service has no tasks. At least one task is required.'});
-    if(cp>svc.slaHours) issues.push({level:'error', msg:`Critical path ${cp}h exceeds Service SLA ${svc.slaHours}h by ${(cp-svc.slaHours).toFixed(1)}h.`});
+    if(cp>svc.slaHours) issues.push({level:'error', msg:`Critical path ${formatSla(cp)} exceeds Service SLA ${formatSla(svc.slaHours)} by ${formatSla(cp-svc.slaHours)}.`});
     tasks.forEach(t=>{ if(!t.linkedServiceId && (!t.slaHours||t.slaHours<=0)) issues.push({level:'warn', msg:`Task "${t.name}" has no SLA set.`}); });
     return { cp, valid: !issues.some(i=>i.level==='error'), issues };
 }
 
 /* --- SLA status / effective status --- */
 function slaStatus(task){ if(task.status==='Completed'){ const late=task.completedAt&&new Date(task.completedAt)>new Date(task.dueAt); return late?{cls:'sla-red',text:'Closed Late'}:{cls:'sla-green',text:'On Time'}; } const now=new Date(),due=new Date(task.dueAt); if(now>due)return{cls:'sla-red',text:'Overdue'}; const h=(due-now)/3600000; if(h<8)return{cls:'sla-amber',text:'Due Soon'}; return{cls:'sla-green',text:'On Track'}; }
-function effectiveStatus(task){ if(task.status==='Completed')return 'Completed'; if(new Date()>new Date(task.dueAt))return 'Overdue'; return task.status; }
+function effectiveStatus(task){ if(task.status==='Completed')return 'Completed'; if(task.status==='Pending')return 'Pending'; if(task.dueAt && new Date()>new Date(task.dueAt))return 'Overdue'; return task.status; }
+function isOverdue(t){ return t.status!=='Completed' && t.status!=='Pending' && t.dueAt && new Date(t.dueAt)<new Date(); }
 
 /* --- cost --- */
 function roundedHours(seconds){ const rm=state.config.roundingMinutes||15; const mins=Math.ceil((seconds/60)/rm)*rm; return mins/60; }
@@ -489,7 +508,7 @@ function buildServiceMermaid(serviceId, highlightTaskId){
         const dur=taskDuration(t);
         const who = assigneeHintForServiceTask(t);
         const link = t.linkedServiceId?'🔗 ':'';
-        const label=`${link}${esc(t.name)}<br/><small>${dur}h · ${esc(t.role)}${who?' · '+esc(who):''}</small>`;
+        const label=`${link}${esc(t.name)}<br/><small>${formatSla(dur)} · ${esc(t.role)}${who?' · '+esc(who):''}</small>`;
         if(t.linkedServiceId) lines.push(`  ${nid(t.id)}[["${label}"]]`); else lines.push(`  ${nid(t.id)}["${label}"]`);
     });
     const roots=tasks.filter(t=>!(t.dependsOn||[]).length);
@@ -544,7 +563,7 @@ function isThisWeek(d){ const x=new Date(d), n=new Date(); const start=new Date(
 /* ====================== DASHBOARD ====================== */
 VIEWS.dashboard=function(){
     const all=state.tasks;
-    const overdue=all.filter(t=>t.status!=='Completed'&&new Date(t.dueAt)<new Date()).length;
+    const overdue=all.filter(t=>isOverdue(t)).length;
     const inProgress=all.filter(t=>t.status==='In Progress').length;
     const activeReq=state.serviceRequests.filter(r=>r.status==='In Progress').length;
     const totalCost=all.reduce((a,t)=>a+taskCost(t),0);
@@ -580,7 +599,7 @@ VIEWS.dashboard=function(){
                 <td>${currencyFmt(requestCost(r.id))}</td></tr>`; }).join('')}</tbody>
           </table></div></div></div>
         <div class="col-md-5 mb-3"><div class="card-clean"><div class="card-header">SLA Breaches</div><div class="card-body">
-          ${all.filter(t=>t.status!=='Completed'&&new Date(t.dueAt)<new Date()).map(t=>{ const r=requestById(t.requestId); return `<div class="d-flex justify-content-between border-bottom py-2"><div>${avatarHtml(t.assignedTo,'sm')} <b>${runningTaskName(t)}</b><br><small class="help-text">${r.reference} • ${staffById(t.assignedTo).name}</small></div><span class="sla-pill sla-red">Overdue</span></div>`; }).join('')||'<div class="help-text">No breaches.</div>'}
+          ${all.filter(t=>isOverdue(t)).map(t=>{ const r=requestById(t.requestId); return `<div class="d-flex justify-content-between border-bottom py-2"><div>${avatarHtml(t.assignedTo,'sm')} <b>${runningTaskName(t)}</b><br><small class="help-text">${r.reference} • ${staffById(t.assignedTo).name}</small></div><span class="sla-pill sla-red">Overdue</span></div>`; }).join('')||'<div class="help-text">No breaches.</div>'}
         </div></div></div>
       </div>`;
 };
@@ -594,7 +613,7 @@ function drawDashboardCharts(){
     const all=state.tasks;
     const onTrack=all.filter(t=>t.status!=='Completed'&&new Date(t.dueAt)>new Date()&&(new Date(t.dueAt)-new Date())/3600000>=8).length;
     const dueSoon=all.filter(t=>t.status!=='Completed'&&new Date(t.dueAt)>new Date()&&(new Date(t.dueAt)-new Date())/3600000<8).length;
-    const overdue=all.filter(t=>t.status!=='Completed'&&new Date(t.dueAt)<new Date()).length;
+    const overdue=all.filter(t=>isOverdue(t)).length;
     const onTime=all.filter(t=>t.status==='Completed'&&t.completedAt&&new Date(t.completedAt)<=new Date(t.dueAt)).length;
     const slaCtx=document.getElementById('chartSla');
     if(slaCtx)_charts.sla=new Chart(slaCtx,{type:'doughnut',data:{labels:['On Track','Due Soon','Overdue','On Time'],datasets:[{data:[onTrack,dueSoon,overdue,onTime],backgroundColor:['#5cb85c','#f0ad4e','#d9534f','#0ea35a'],borderWidth:0}]},options:{plugins:{legend:{position:'bottom',labels:{font:{size:11}}}},maintainAspectRatio:false,cutout:'55%'}});
@@ -614,7 +633,7 @@ VIEWS.catalog=function(){
         return `<div class="col-md-6 mb-3"><div class="card-clean h-100">
           <div class="card-header d-flex justify-content-between align-items-center">
             <span><b>${svc.name}</b> <span class="${svc.category==='client'?'client-tag':'reusable-tag'} ml-1">${svc.category==='client'?'CLIENT':'REUSABLE'}</span></span>
-            <span class="badge badge-${v.valid?'success':'danger'}">SLA ${svc.slaHours}h · path ${v.cp}h ${v.valid?'✓':'⚠'}</span>
+            <span class="badge badge-${v.valid?'success':'danger'}">SLA ${formatSla(svc.slaHours)} · path ${formatSla(v.cp)} ${v.valid?'✓':'⚠'}</span>
           </div>
           <div class="card-body">
             <p class="help-text mb-2">${svc.description||''} ${svc.owner?'· Owner: <b>'+svc.owner+'</b>':''}</p>
@@ -648,7 +667,7 @@ function editService(id,category){
       <form id="svcForm">
         <div class="form-row">
           <div class="form-group col-md-6"><label>Service Name <span class="text-danger">*</span></label><input name="name" class="form-control" value="${s.name}"></div>
-          <div class="form-group col-md-3"><label>SLA (hrs) <span class="text-danger">*</span></label><input type="number" step="0.5" min="0.5" name="slaHours" class="form-control" value="${s.slaHours}"></div>
+          <div class="form-group col-md-3"><label>SLA (${slaUnitLabel()}) <span class="text-danger">*</span></label><input type="number" step="0.25" min="0.25" name="slaHours" class="form-control" value="${slaHoursToInput(s.slaHours)}"></div>
           <div class="form-group col-md-3"><label>Category</label><select class="form-control" name="category"><option value="client" ${s.category==='client'?'selected':''}>Client-facing</option><option value="reusable" ${s.category==='reusable'?'selected':''}>Reusable</option></select></div>
         </div>
         <div class="form-row">
@@ -658,8 +677,8 @@ function editService(id,category){
         <div class="alert alert-info help-text mb-0"><i class="fas fa-info-circle"></i> SLA is mandatory. After saving, open the Designer to add tasks. The system blocks publishing if task critical path exceeds this SLA.</div>
       </form>`,[
         {text:'Cancel',cls:'btn-secondary',dismiss:true},
-        {text:'Save',cls:'btn-success',onClick:()=>{ const f=$('#svcForm')[0]; const data={id:s.id||uid('s'),name:f.name.value.trim(),slaHours:parseFloat(f.slaHours.value)||1,description:f.description.value,category:f.category.value,owner:f.owner.value}; if(!data.name)return alert('Name required');
-          if(s.id){ Object.assign(serviceById(s.id),data); logServiceChange(s.id,'Edited Service',`SLA ${data.slaHours}h`); } else { data.changeHistory=[]; state.services.push(data); logServiceChange(data.id,'Created Service',''); }
+        {text:'Save',cls:'btn-success',onClick:()=>{ const f=$('#svcForm')[0]; const data={id:s.id||uid('s'),name:f.name.value.trim(),slaHours:slaInputToHours(f.slaHours.value)||1,description:f.description.value,category:f.category.value,owner:f.owner.value}; if(!data.name)return alert('Name required');
+          if(s.id){ Object.assign(serviceById(s.id),data); logServiceChange(s.id,'Edited Service',`SLA ${formatSla(data.slaHours)}`); } else { data.changeHistory=[]; state.services.push(data); logServiceChange(data.id,'Created Service',''); }
           saveState(); $('#genericModal').modal('hide'); renderCurrentView(); }}
     ]);
 }
@@ -699,7 +718,7 @@ VIEWS.designer=function(){
 
       <div class="alert ${v.valid?'alert-success':'alert-danger'} d-flex justify-content-between align-items-center">
         <div>
-          <b>SLA Validation:</b> Service SLA = <b>${svc.slaHours}h</b>, Tasks critical path = <b>${v.cp}h</b>.
+          <b>SLA Validation:</b> Service SLA = <b>${formatSla(svc.slaHours)}</b>, Tasks critical path = <b>${formatSla(v.cp)}</b>.
           ${v.valid?'<span class="badge badge-success ml-1">VALID ✓</span>':'<span class="badge badge-danger ml-1">INVALID ⚠</span>'}
           ${v.issues.map(i=>`<div class="small ${i.level==='error'?'text-danger':'text-warning'} mt-1"><i class="fas fa-${i.level==='error'?'times-circle':'exclamation-triangle'}"></i> ${i.msg}</div>`).join('')}
         </div>
@@ -730,7 +749,7 @@ VIEWS.designer=function(){
                   const linked=t.linkedServiceId?`<span class="linked-badge ml-1">🔗 ${serviceById(t.linkedServiceId)?.name||'?'}</span>`:'';
                   return `<tr>
                     <td><span class="task-bullet" style="background:${roleColor(t.role)}"></span> <b>${t.name}</b> ${linked}<br><small class="help-text">Level ${levels[t.id]||0}</small></td>
-                    <td>${taskDuration(t)}h</td><td>${t.role}</td>
+                    <td>${formatSla(taskDuration(t))}</td><td>${t.role}</td>
                     <td>${deps||'<span class="help-text">— start —</span>'}</td>
                     <td class="text-nowrap">
                       <button class="btn btn-sm btn-outline-primary" onclick="editTask('${t.id}','${id}')"><i class="fas fa-edit"></i></button>
@@ -753,26 +772,28 @@ function editTask(taskId,serviceId){
       <form id="tkForm">
         <div class="form-row">
           <div class="form-group col-md-7"><label>Task Name <span class="text-danger">*</span></label><input name="name" class="form-control" value="${t.name}"></div>
-          <div class="form-group col-md-2"><label>SLA (hrs)</label><input type="number" step="0.5" min="0.5" name="slaHours" class="form-control" value="${t.slaHours}" ${t.linkedServiceId?'disabled':''}></div>
+          <div class="form-group col-md-2"><label>SLA (${slaUnitLabel()})</label><input type="number" step="0.25" min="0.25" name="slaHours" class="form-control" value="${slaHoursToInput(t.slaHours)}" ${t.linkedServiceId?'disabled':''}></div>
           <div class="form-group col-md-3"><label>Role</label><select class="form-control" name="role">${['Officer','Inspector','Reviewer','Manager'].map(r=>`<option ${r===t.role?'selected':''}>${r}</option>`).join('')}</select></div>
         </div>
-        ${t.linkedServiceId?`<div class="alert alert-info py-2 small"><i class="fas fa-link"></i> This task is a <b>linked service</b> (${serviceById(t.linkedServiceId)?.name}). Its SLA (${serviceById(t.linkedServiceId)?.slaHours}h) comes from that service. Use <b>Detach</b> on the designer to make it editable.</div>`:''}
+        ${t.linkedServiceId?`<div class="alert alert-info py-2 small"><i class="fas fa-link"></i> This task is a <b>linked service</b> (${serviceById(t.linkedServiceId)?.name}). Its SLA (${formatSla(serviceById(t.linkedServiceId)?.slaHours||0)}) comes from that service. Use <b>Detach</b> on the designer to make it editable.</div>`:''}
         <div class="form-group">
           <label>Starts after <span class="help-text">(predecessor tasks — leave empty for a start task; tasks with the same predecessors run in parallel)</span></label>
           ${others.length?`<select multiple name="dependsOn" class="form-control" size="${Math.min(7,others.length+1)}">${others.map(o=>`<option value="${o.id}" ${(t.dependsOn||[]).includes(o.id)?'selected':''}>${o.name} (${taskDuration(o)}h)</option>`).join('')}</select>`:'<div class="help-text">No other tasks yet — this is a start task.</div>'}
         </div>
-        <div class="alert alert-warning help-text mb-0"><i class="fas fa-exclamation-triangle"></i> Critical path must stay ≤ Service SLA (${svc.slaHours}h). The system warns if it doesn't.</div>
+        <div class="alert alert-warning help-text mb-0"><i class="fas fa-exclamation-triangle"></i> Critical path must stay ≤ Service SLA (${formatSla(svc.slaHours)}). The system warns if it doesn't.</div>
       </form>`,[
         {text:'Cancel',cls:'btn-secondary',dismiss:true},
         {text:'Save',cls:'btn-success',onClick:()=>{
             const f=$('#tkForm')[0]; const deps=Array.from(f.dependsOn?f.dependsOn.selectedOptions:[]).map(o=>o.value);
-            const data={id:t.id||uid('t'),serviceId,name:f.name.value.trim(),slaHours:t.linkedServiceId?0:(parseFloat(f.slaHours.value)||1),role:f.role.value,dependsOn:deps,linkedServiceId:t.linkedServiceId||null};
+            const data={id:t.id||uid('t'),serviceId,name:f.name.value.trim(),slaHours:t.linkedServiceId?0:(slaInputToHours(f.slaHours.value)||1),role:f.role.value,dependsOn:deps,linkedServiceId:t.linkedServiceId||null};
             if(!data.name)return alert('Task name required');
+            const dup=state.serviceTasks.find(x=>x.serviceId===serviceId&&x.id!==data.id&&x.name.trim().toLowerCase()===data.name.toLowerCase());
+            if(dup && !confirm(`⚠ Another task in this service is already named "${data.name}". Duplicate names make the workflow hard to read. Save anyway?`))return;
             if(hasCycle(serviceId,data.id,deps))return alert('⚠ That dependency would create a cycle.');
             const original=state.serviceTasks.find(x=>x.id===data.id); const backup=original?{...original}:null;
             if(original)Object.assign(original,data); else state.serviceTasks.push(data);
             const cp=criticalPath(serviceId);
-            if(cp>svc.slaHours){ if(!confirm(`⚠ Critical path is now ${cp}h, exceeding Service SLA (${svc.slaHours}h). Save anyway?`)){ if(!backup)state.serviceTasks=state.serviceTasks.filter(x=>x.id!==data.id); else Object.assign(original,backup); return; } }
+            if(cp>svc.slaHours){ if(!confirm(`⚠ Critical path is now ${formatSla(cp)}, exceeding Service SLA (${formatSla(svc.slaHours)}). Save anyway?`)){ if(!backup)state.serviceTasks=state.serviceTasks.filter(x=>x.id!==data.id); else Object.assign(original,backup); return; } }
             logServiceChange(serviceId,isEdit?'Edited Task':'Added Task',data.name);
             saveState(); $('#genericModal').modal('hide'); renderCurrentView();
         }}
@@ -787,7 +808,7 @@ function insertLinkedService(serviceId){
     showModal('Insert Linked Service — '+svc.name,`
       <form id="lsForm">
         <div class="form-group"><label>Reusable Service to link</label>
-          <select class="form-control" name="linkedServiceId">${candidates.map(c=>`<option value="${c.id}">${c.name} (SLA ${c.slaHours}h)</option>`).join('')}</select>
+          <select class="form-control" name="linkedServiceId">${candidates.map(c=>`<option value="${c.id}">${c.name} (SLA ${formatSla(c.slaHours)})</option>`).join('')}</select>
         </div>
         <div class="form-group"><label>Label in this workflow</label><input name="name" class="form-control" placeholder="(defaults to the service name)"></div>
         <div class="form-group"><label>Starts after</label>
@@ -800,7 +821,7 @@ function insertLinkedService(serviceId){
             const f=$('#lsForm')[0]; const lid=f.linkedServiceId.value; const deps=Array.from(f.dependsOn?f.dependsOn.selectedOptions:[]).map(o=>o.value);
             const data={id:uid('t'),serviceId,name:f.name.value.trim()||serviceById(lid).name,slaHours:0,role:'Officer',dependsOn:deps,linkedServiceId:lid};
             state.serviceTasks.push(data);
-            const cp=criticalPath(serviceId); if(cp>svc.slaHours&&!confirm(`⚠ Critical path now ${cp}h > Service SLA ${svc.slaHours}h. Insert anyway?`)){ state.serviceTasks=state.serviceTasks.filter(x=>x.id!==data.id); return; }
+            const cp=criticalPath(serviceId); if(cp>svc.slaHours&&!confirm(`⚠ Critical path now ${formatSla(cp)} > Service SLA ${formatSla(svc.slaHours)}. Insert anyway?`)){ state.serviceTasks=state.serviceTasks.filter(x=>x.id!==data.id); return; }
             logServiceChange(serviceId,'Linked Service',serviceById(lid).name);
             saveState(); $('#genericModal').modal('hide'); renderCurrentView();
         }}
@@ -827,7 +848,7 @@ function detachLinked(taskId){
 }
 function openFlowFullScreen(serviceId){
     const svc=serviceById(serviceId); const v=slaValidation(serviceId);
-    showModal('Workflow — '+svc.name,`<div class="mb-2"><span class="badge badge-info">SLA ${svc.slaHours}h</span> <span class="badge badge-${v.valid?'success':'danger'}">Critical path ${v.cp}h</span>
+    showModal('Workflow — '+svc.name,`<div class="mb-2"><span class="badge badge-info">SLA ${formatSla(svc.slaHours)}</span> <span class="badge badge-${v.valid?'success':'danger'}">Critical path ${formatSla(v.cp)}</span>
       <span class="help-text ml-2">color = role · 🔗 double-border = linked service</span></div><div id="flowFull"></div>`,[{text:'Close',cls:'btn-secondary',dismiss:true}],'modal-xl');
     setTimeout(()=>{ const w=document.getElementById('flowFull'); const def=buildServiceMermaid(serviceId); if(w&&def)renderMermaidInto(w,def,'ff_'+Date.now()); },120);
 }
@@ -854,6 +875,13 @@ VIEWS.orgsettings=function(){
             <option value="light" ${c.dashboardTheme==='light'?'selected':''}>Light</option>
             <option value="dark" ${c.dashboardTheme==='dark'?'selected':''}>Dark</option></select></div>
         </div>
+        <div class="form-row">
+          <div class="form-group col-md-4"><label>SLA Unit (display &amp; input)</label><select class="form-control" name="slaUnit">
+            <option value="hours" ${c.slaUnit!=='days'?'selected':''}>Hours</option>
+            <option value="days" ${c.slaUnit==='days'?'selected':''}>Days</option></select></div>
+          <div class="form-group col-md-4"><label>Standard Working Day (hours)</label><input class="form-control" type="number" step="0.5" min="1" name="standardDayHours" value="${c.standardDayHours||8}"><small class="help-text">Used to convert days ⇄ hours. Actual scheduling still uses your per-day work-week hours.</small></div>
+          <div class="form-group col-md-4 d-flex align-items-center"><span class="help-text">Switching unit re-labels every SLA across the app; internal values stay in hours so nothing breaks.</span></div>
+        </div>
       </form></div></div>
       <div class="card-clean"><div class="card-header">Standard Work Week</div>
         <div class="card-body">
@@ -875,7 +903,7 @@ VIEWS.orgsettings=function(){
 };
 function computeDailyHours(d){ if(!d.isWorking)return '0.0'; const m=parseHM(d.end)-parseHM(d.start)-(d.breakMins||0); return (Math.max(0,m)/60).toFixed(1); }
 function updateWorkWeek(input){ const i=+input.dataset.i,f=input.dataset.f,wd=state.config.workWeek[i]; if(f==='isWorking')wd[f]=input.checked; else if(f==='breakMins')wd[f]=parseInt(input.value)||0; else wd[f]=input.value; saveState(); if(f==='isWorking')renderCurrentView(); else $(input).closest('tr').find('.badge').text(computeDailyHours(wd)+'h'); }
-function saveOrgSettings(){ const f=$('#orgForm')[0]; const c=state.config; c.orgName=f.orgName.value; c.currency=f.currency.value.toUpperCase().slice(0,3); c.timezone=f.timezone.value; c.roundingMinutes=parseInt(f.roundingMinutes.value)||15; c.defaultAutoAssign=f.defaultAutoAssign.value; c.dashboardTheme=f.dashboardTheme.value; saveState(); refreshUser(); alert('Settings saved.'); }
+function saveOrgSettings(){ const f=$('#orgForm')[0]; const c=state.config; c.orgName=f.orgName.value; c.currency=f.currency.value.toUpperCase().slice(0,3); c.timezone=f.timezone.value; c.roundingMinutes=parseInt(f.roundingMinutes.value)||15; c.defaultAutoAssign=f.defaultAutoAssign.value; c.dashboardTheme=f.dashboardTheme.value; c.slaUnit=f.slaUnit.value; c.standardDayHours=parseFloat(f.standardDayHours.value)||8; saveState(); refreshUser(); alert('Settings saved.'); }
 
 /* ====================== DESIGNATIONS ====================== */
 VIEWS.designations=function(){
@@ -922,6 +950,122 @@ function editStaff(id){ const s=id?state.staff.find(x=>x.id===id):{id:null,name:
         <div class="form-group col-md-8 d-flex align-items-end"><span class="help-text">Placeholder avatar = initials over this color. Connect to your photo store later.</span></div></div></form>`,
       [{text:'Cancel',cls:'btn-secondary',dismiss:true},{text:'Save',cls:'btn-success',onClick:()=>{const f=$('#staffForm')[0];const data={id:s.id||uid('u'),name:f.name.value,role:f.role.value,designationId:f.designationId.value,department:f.department.value,email:f.email.value,color:f.color.value};if(s.id)Object.assign(state.staff.find(x=>x.id===s.id),data);else state.staff.push(data);saveState();$('#genericModal').modal('hide');renderCurrentView();}}]);
 }
+
+/* ====================== WORKFORCE HUB (Directory + Availability + Assignments) ====================== */
+VIEWS.workforce=function(){
+    const tab=window._wfTab||'directory';
+    const tabBtn=(k,label,icon)=>`<button class="btn btn-sm btn-${tab===k?'primary':'outline-primary'}" onclick="window._wfTab='${k}';renderCurrentView()"><i class="fas ${icon}"></i> ${label}</button>`;
+    let content='';
+    if(tab==='directory')content=wfDirectory();
+    else if(tab==='availability')content=wfAvailability();
+    else content=wfAssignments();
+    return `<div class="d-flex justify-content-between align-items-center mb-2">
+        <div><div class="page-title">Workforce</div><div class="page-sub">People, availability (leaves + non-productive hours), and service assignments — one place.</div></div>
+        <div class="btn-group">${tabBtn('directory','Directory','fa-id-card')}${tabBtn('availability','Availability','fa-calendar-check')}${tabBtn('assignments','Assignments','fa-th')}</div>
+      </div>${content}`;
+};
+function wfDirectory(){
+    return `<div class="text-right mb-2"><button class="btn btn-sm btn-success" onclick="editStaff(null)"><i class="fas fa-plus"></i> Add Staff</button></div>
+      <div class="card-clean"><div class="card-body p-0"><table class="table compact mb-0">
+        <thead><tr><th>Staff</th><th>Role</th><th>Designation</th><th>Dept</th><th>Active</th><th>Today</th><th></th></tr></thead>
+        <tbody>${state.staff.map(s=>{ const today=new Date().toISOString().slice(0,10); const onLeave=staffOnLeave(s.id,today); const hol=isHoliday(today); const wd=workDayConfig(new Date());
+          let avail='<span class="badge badge-success">Available</span>'; if(!wd.isWorking)avail='<span class="badge badge-secondary">Off Day</span>'; else if(hol)avail='<span class="badge badge-danger">Holiday</span>'; else if(onLeave)avail='<span class="badge badge-warning">On Leave</span>';
+          const active=state.tasks.filter(t=>t.assignedTo===s.id&&t.status!=='Completed').length;
+          return `<tr style="cursor:pointer" onclick="openEmpProfile('${s.id}')"><td>${avatarHtml(s,'md')} <b class="ml-2">${s.name}</b></td><td>${s.role}</td><td>${designationById(s.designationId).name}</td><td>${s.department}</td><td>${active}</td><td>${avail}</td>
+            <td><button class="btn btn-sm btn-outline-info" onclick="event.stopPropagation();openEmpProfile('${s.id}')"><i class="fas fa-user"></i></button> <button class="btn btn-sm btn-outline-primary" onclick="event.stopPropagation();editStaff('${s.id}')"><i class="fas fa-edit"></i></button></td></tr>`;}).join('')}</tbody>
+      </table></div><div class="card-footer help-text">Click a row to open the full employee profile.</div></div>`;
+}
+function wfAvailability(){
+    return `<div class="row">
+      <div class="col-md-6 mb-3"><div class="card-clean"><div class="card-header d-flex justify-content-between"><span>Leaves</span><button class="btn btn-sm btn-success" onclick="editLeave(null)"><i class="fas fa-plus"></i> Add</button></div>
+        <div class="card-body p-0"><table class="table compact mb-0"><thead><tr><th>Staff</th><th>From</th><th>To</th><th>Reason</th><th>Status</th><th></th></tr></thead>
+          <tbody>${state.leaves.map(l=>`<tr><td>${staffChip(l.staffId,'sm')}</td><td>${fmtDate(l.from)}</td><td>${fmtDate(l.to)}</td><td>${l.reason}</td><td><span class="badge badge-${l.status==='Approved'?'success':l.status==='Pending'?'warning':'secondary'}">${l.status}</span></td>
+            <td><button class="btn btn-sm btn-outline-primary" onclick="editLeave('${l.id}')"><i class="fas fa-edit"></i></button> <button class="btn btn-sm btn-outline-danger" onclick="deleteLeave('${l.id}')"><i class="fas fa-trash"></i></button></td></tr>`).join('')||'<tr><td colspan="6" class="text-center text-muted py-2">No leaves.</td></tr>'}</tbody></table></div></div></div>
+      <div class="col-md-6 mb-3"><div class="card-clean"><div class="card-header d-flex justify-content-between"><span>Non-Productive Hours</span><button class="btn btn-sm btn-success" onclick="editNph(null)"><i class="fas fa-plus"></i> Add</button></div>
+        <div class="card-body p-0"><table class="table compact mb-0"><thead><tr><th>Applies To</th><th>Type</th><th>When</th><th>Hrs</th><th></th></tr></thead>
+          <tbody>${state.nph.map(n=>`<tr><td>${n.scope==='individual'?staffChip(n.staffId,'sm'):'<i class="fas fa-users"></i> '+(n.department||'All')}</td><td>${n.type==='monthly-recurring'?'Monthly':'Specific'}</td><td>${n.type==='monthly-recurring'?('Day '+n.dayOfMonth):n.month}</td><td>${n.hoursPerDay}h</td>
+            <td><button class="btn btn-sm btn-outline-primary" onclick="editNph('${n.id}')"><i class="fas fa-edit"></i></button> <button class="btn btn-sm btn-outline-danger" onclick="deleteNph('${n.id}')"><i class="fas fa-trash"></i></button></td></tr>`).join('')||'<tr><td colspan="5" class="text-center text-muted py-2">No NPH.</td></tr>'}</tbody></table></div></div></div>
+      <div class="col-12"><div class="card-clean"><div class="card-header">Team Availability — this month</div><div class="card-body p-2">${renderMiniCalendar()}</div></div></div>
+    </div>`;
+}
+function wfAssignments(){
+    return `<div class="card-clean mb-3"><div class="card-header">Per-Service Rules <span class="help-text">— multiple roles/people allowed; one doer auto-assigned per task</span></div><div class="card-body p-0"><table class="table compact mb-0">
+        <thead><tr><th>Service</th><th>Eligible Roles</th><th>Primaries</th><th>Secondaries</th><th>Strategy</th><th></th></tr></thead>
+        <tbody>${state.services.map(s=>{ const r=ruleFor(s.id)||{primaries:[],secondaries:[],strategy:state.config.defaultAutoAssign,roles:[]};
+          return `<tr><td><b>${s.name}</b> <span class="${s.category==='client'?'client-tag':'reusable-tag'}">${s.category==='client'?'C':'R'}</span></td>
+            <td>${ruleRoles(r).map(x=>`<span class="badge badge-light">${x}</span>`).join(' ')||'<span class="help-text">none</span>'}</td>
+            <td>${r.primaries.map(id=>avatarHtml(id,'sm')).join(' ')||'<span class="help-text">none</span>'}</td>
+            <td>${r.secondaries.map(id=>avatarHtml(id,'sm')).join(' ')||'<span class="help-text">none</span>'}</td>
+            <td><span class="badge badge-info">${r.strategy}</span></td>
+            <td><button class="btn btn-sm btn-outline-primary" onclick="editRule('${s.id}')"><i class="fas fa-edit"></i> Configure</button></td></tr>`;}).join('')}</tbody>
+      </table></div></div>
+      <div class="card-clean"><div class="card-header">Staff × Service</div><div class="card-body" style="overflow-x:auto"><table class="table compact matrix-table">
+        <thead><tr><th class="staff-cell">Staff</th>${state.services.map(s=>`<th title="${s.name}">${s.name.split(' ').map(w=>w[0]).join('')}</th>`).join('')}</tr></thead>
+        <tbody>${state.staff.map(st=>`<tr><td class="staff-cell">${avatarHtml(st,'sm')} ${st.name} <small class="text-muted">(${st.role})</small></td>
+          ${state.services.map(s=>{const r=ruleFor(s.id);if(!r)return '<td>—</td>';if(r.primaries.includes(st.id))return '<td><span class="pri">P</span></td>';if(r.secondaries.includes(st.id))return '<td><span class="sec">S</span></td>';return '<td>—</td>';}).join('')}</tr>`).join('')}</tbody>
+      </table><div class="mt-2"><span class="pri">P</span> Primary <span class="sec ml-2">S</span> Secondary</div></div></div>`;
+}
+function openEmpProfile(staffId){
+    const s=staffById(staffId); const d=designationById(s.designationId); const cap=weeklyCapacity(staffId);
+    const capPct=cap.available>0?Math.min(150,cap.assigned/cap.available*100):0; const capCol=cap.assigned>cap.available?'#d9534f':capPct>75?'#f0ad4e':'#0ea35a';
+    const ts=tasksForUser(staffId); const open=ts.filter(t=>t.status!=='Completed').length; const overdue=ts.filter(t=>isOverdue(t)).length; const dueToday=ts.filter(t=>t.status!=='Completed'&&isToday(t.dueAt)).length;
+    const primaries=state.services.filter(sv=>{const r=ruleFor(sv.id);return r&&r.primaries.includes(staffId);});
+    const secondaries=state.services.filter(sv=>{const r=ruleFor(sv.id);return r&&r.secondaries.includes(staffId);});
+    const leaves=state.leaves.filter(l=>l.staffId===staffId); const nph=state.nph.filter(n=>n.scope==='individual'&&n.staffId===staffId);
+    const current=ts.filter(t=>t.status!=='Completed').slice(0,6);
+    const body=`<div class="d-flex align-items-center mb-3">${avatarHtml(s,'lg')}<div class="ml-3"><h5 class="mb-0">${s.name}</h5><div class="help-text">${s.role} · ${d.name} · ${currencyFmt(d.hourlyRate)}/hr · ${s.department} · ${s.email||''}</div></div></div>
+      <div class="row mb-3">
+        <div class="col-md-3 col-6 mb-2">${gaugeCard('Capacity',capPct,capCol,cap.assigned.toFixed(1)+'h/'+cap.available.toFixed(1)+'h')}</div>
+        <div class="col-md-3 col-6 mb-2">${numCard('Open',open,'fa-folder-open','#17a2b8')}</div>
+        <div class="col-md-3 col-6 mb-2">${numCard('Due Today',dueToday,'fa-hourglass-half',dueToday?'#f0ad4e':'#888')}</div>
+        <div class="col-md-3 col-6 mb-2">${numCard('Overdue',overdue,'fa-fire',overdue?'#d9534f':'#888')}</div>
+      </div>
+      <div class="row">
+        <div class="col-md-6"><h6 class="text-uppercase text-muted small">Assigned Services</h6>
+          ${primaries.map(sv=>`<div>• ${sv.name} <span class="pri">P</span></div>`).join('')}
+          ${secondaries.map(sv=>`<div>• ${sv.name} <span class="sec">S</span></div>`).join('')||''}
+          ${(!primaries.length&&!secondaries.length)?'<div class="help-text">No service assignments.</div>':''}
+        </div>
+        <div class="col-md-6"><h6 class="text-uppercase text-muted small">Upcoming Leave / NPH</h6>
+          ${leaves.map(l=>`<div>• Leave ${fmtDate(l.from)}–${fmtDate(l.to)} <span class="badge badge-${l.status==='Approved'?'success':'warning'}">${l.status}</span></div>`).join('')}
+          ${nph.map(n=>`<div>• NPH ${n.type==='monthly-recurring'?'day '+n.dayOfMonth+'/mo':n.month} · ${n.hoursPerDay}h · ${n.reason}</div>`).join('')}
+          ${(!leaves.length&&!nph.length)?'<div class="help-text">None booked.</div>':''}
+        </div>
+      </div>
+      <h6 class="text-uppercase text-muted small mt-3">Current Tasks</h6>
+      ${current.length?`<table class="table table-sm compact"><tbody>${current.map(t=>`<tr><td>${statusIcon(effectiveStatus(t))} ${runningTaskName(t)}</td><td>${requestById(t.requestId).reference}</td><td>${fmtDate(t.dueAt)}</td><td><span class="sla-pill ${slaStatus(t).cls}">${slaStatus(t).text}</span></td></tr>`).join('')}</tbody></table>`:'<div class="help-text">No active tasks.</div>'}`;
+    showModal('Employee Profile',body,[{text:'Edit',cls:'btn-outline-primary',onClick:()=>{$('#genericModal').modal('hide');setTimeout(()=>editStaff(staffId),300);}},{text:'Close',cls:'btn-secondary',dismiss:true}],'modal-xl');
+}
+
+/* ====================== TASK REGISTER (Manager/Admin master list) ====================== */
+VIEWS.register=function(){
+    const fStatus=window._regStatus||'ALL', fSvc=window._regSvc||'ALL', fAssignee=window._regAssignee||'ALL', overdueOnly=window._regOverdue||false;
+    let tasks=state.tasks.slice();
+    if(fStatus!=='ALL')tasks=tasks.filter(t=>effectiveStatus(t)===fStatus);
+    if(fSvc!=='ALL')tasks=tasks.filter(t=>t.rootServiceId===fSvc||t.serviceId===fSvc);
+    if(fAssignee!=='ALL')tasks=tasks.filter(t=>t.assignedTo===fAssignee);
+    if(overdueOnly)tasks=tasks.filter(t=>isOverdue(t));
+    tasks.sort((a,b)=>{ const o={Overdue:0,'In Progress':1,'New':2,'On Hold':3,Blocked:4,Pending:5,Completed:6}; return (o[effectiveStatus(a)]??9)-(o[effectiveStatus(b)]??9); });
+    const counts={}; ['Pending','New','In Progress','On Hold','Blocked','Overdue','Completed'].forEach(s=>counts[s]=state.tasks.filter(t=>effectiveStatus(t)===s).length);
+    return `<div class="page-title">Task Register</div>
+      <div class="page-sub">Every task across all requests and states — including the future pipeline (🔒 Pending). Manager/Admin oversight.</div>
+      <div class="row mb-2">${['Pending','New','In Progress','On Hold','Blocked','Overdue','Completed'].map(s=>`<div class="col"><div class="gauge-num py-2"><div class="gn-value" style="font-size:1.3rem">${statusIcon(s)} ${counts[s]}</div><div class="gn-label" style="font-size:0.7rem">${s}</div></div></div>`).join('')}</div>
+      <div class="filter-bar"><div class="form-row align-items-end">
+        <div class="form-group col-md-3 mb-1"><label class="small">Status</label><select class="form-control form-control-sm" onchange="window._regStatus=this.value;renderCurrentView()"><option value="ALL">All</option>${['Pending','New','In Progress','On Hold','Blocked','Overdue','Completed'].map(s=>`<option ${fStatus===s?'selected':''}>${s}</option>`).join('')}</select></div>
+        <div class="form-group col-md-3 mb-1"><label class="small">Service</label><select class="form-control form-control-sm" onchange="window._regSvc=this.value;renderCurrentView()"><option value="ALL">All</option>${state.services.map(s=>`<option value="${s.id}" ${fSvc===s.id?'selected':''}>${s.name}</option>`).join('')}</select></div>
+        <div class="form-group col-md-3 mb-1"><label class="small">Assignee</label><select class="form-control form-control-sm" onchange="window._regAssignee=this.value;renderCurrentView()"><option value="ALL">All</option><option value="" ${fAssignee===''?'selected':''}>— Unassigned (pipeline)</option>${state.staff.map(s=>`<option value="${s.id}" ${fAssignee===s.id?'selected':''}>${s.name}</option>`).join('')}</select></div>
+        <div class="form-group col-md-3 mb-1"><label class="small">&nbsp;</label><div><label class="mr-2"><input type="checkbox" ${overdueOnly?'checked':''} onchange="window._regOverdue=this.checked;renderCurrentView()"> Overdue only</label> <button class="btn btn-sm btn-outline-secondary" onclick="window._regStatus='ALL';window._regSvc='ALL';window._regAssignee='ALL';window._regOverdue=false;renderCurrentView()">Clear</button></div></div>
+      </div></div>
+      <div class="card-clean"><div class="card-body p-0"><table class="table compact mb-0">
+        <thead><tr><th>State</th><th>Task</th><th>Service / Request</th><th>Assignee</th><th>Due</th><th>SLA</th><th></th></tr></thead>
+        <tbody>${tasks.map(t=>{const r=requestById(t.requestId);const es=effectiveStatus(t);return `<tr><td>${statusIcon(es)} ${es}</td><td><b>${runningTaskName(t)}</b></td>
+          <td>${serviceById(t.serviceId).name}${t.serviceId!==t.rootServiceId?' <span class="linked-badge">🔗</span>':''}<br><small class="help-text">${r?r.reference:''}</small></td>
+          <td>${t.assignedTo?avatarHtml(t.assignedTo,'sm')+' '+staffById(t.assignedTo).name:'<span class="help-text">— pipeline —</span>'}</td>
+          <td>${t.dueAt?fmtDateTime(t.dueAt):'<span class="help-text">on activation</span>'}</td>
+          <td>${t.status==='Pending'?'<span class="help-text">locked</span>':(t.dueAt?`<span class="sla-pill ${slaStatus(t).cls}">${slaStatus(t).text}</span>`:'<span class="help-text">—</span>')}</td>
+          <td><button class="btn btn-sm btn-primary" onclick="openTaskDetail('${t.id}')">Open</button></td></tr>`;}).join('')||'<tr><td colspan="7" class="text-center text-muted py-3">No tasks match.</td></tr>'}</tbody>
+      </table></div></div>`;
+};
 
 /* ====================== LEAVES ====================== */
 VIEWS.leaves=function(){
@@ -1014,20 +1158,23 @@ VIEWS.matrix=function(){
           ${state.services.map(s=>{const r=ruleFor(s.id);if(!r)return '<td>—</td>';if(r.primaries.includes(st.id))return '<td><span class="pri">P</span></td>';if(r.secondaries.includes(st.id))return '<td><span class="sec">S</span></td>';return '<td>—</td>';}).join('')}</tr>`).join('')}</tbody>
       </table><div class="mt-2"><span class="pri">P</span> Primary <span class="sec ml-2">S</span> Secondary</div></div></div>`;
 };
-function editRule(serviceId){ const svc=serviceById(serviceId); let r=ruleFor(serviceId); if(!r){r={id:uid('ar'),serviceId,role:'Officer',primaries:[],secondaries:[],strategy:state.config.defaultAutoAssign};state.assignmentRules.push(r);}
+function editRule(serviceId){ const svc=serviceById(serviceId); let r=ruleFor(serviceId); if(!r){r={id:uid('ar'),serviceId,roles:['Officer'],primaries:[],secondaries:[],strategy:state.config.defaultAutoAssign};state.assignmentRules.push(r);}
+    if(!r.roles||!r.roles.length)r.roles=r.role?[r.role]:['Officer'];
+    const allRoles=['Officer','Inspector','Reviewer','Manager'];
     showModal('Assignment Rule — '+svc.name,`<form id="ruleForm">
-      <div class="form-row"><div class="form-group col-md-6"><label>Role</label><select class="form-control" name="role" onchange="renderRolePools(this.value)">${['Officer','Inspector','Reviewer','Manager'].map(role=>`<option ${role===r.role?'selected':''}>${role}</option>`).join('')}</select></div>
-        <div class="form-group col-md-6"><label>Strategy</label><select class="form-control" name="strategy"><option value="manual" ${r.strategy==='manual'?'selected':''}>Manual</option><option value="round-robin" ${r.strategy==='round-robin'?'selected':''}>Round-Robin</option><option value="workload" ${r.strategy==='workload'?'selected':''}>Workload-Balanced</option></select></div></div>
+      <div class="form-row"><div class="form-group col-md-7"><label>Eligible Designations / Roles <span class="help-text">(multi-select — Ctrl/Cmd+click)</span></label>
+        <select class="form-control" name="roles" multiple size="4" onchange="renderRolePools()">${allRoles.map(role=>`<option value="${role}" ${r.roles.includes(role)?'selected':''}>${role}</option>`).join('')}</select></div>
+        <div class="form-group col-md-5"><label>Auto-Assign Strategy</label><select class="form-control" name="strategy"><option value="manual" ${r.strategy==='manual'?'selected':''}>Manual</option><option value="round-robin" ${r.strategy==='round-robin'?'selected':''}>Round-Robin</option><option value="workload" ${r.strategy==='workload'?'selected':''}>Workload-Balanced</option></select></div></div>
       <div id="rolePools"></div>
-      <div class="alert alert-info help-text mb-0">Only Primaries/Secondaries appear when assigning tasks for this service.</div></form>`,
-      [{text:'Cancel',cls:'btn-secondary',dismiss:true},{text:'Save',cls:'btn-success',onClick:()=>{const f=$('#ruleForm')[0];r.role=f.role.value;r.strategy=f.strategy.value;r.primaries=Array.from($('input.pri-check:checked')).map(x=>x.value);r.secondaries=Array.from($('input.sec-check:checked')).map(x=>x.value);saveState();$('#genericModal').modal('hide');renderCurrentView();}}]);
-    window._currentRule=r; renderRolePools(r.role);
+      <div class="alert alert-info help-text mb-0">Pool spans all selected roles. One doer is auto-assigned per task from the Primary pool; Secondaries cover absences. Only these people appear in assignment dropdowns.</div></form>`,
+      [{text:'Cancel',cls:'btn-secondary',dismiss:true},{text:'Save',cls:'btn-success',onClick:()=>{const f=$('#ruleForm')[0];r.roles=Array.from(f.roles.selectedOptions).map(o=>o.value); if(!r.roles.length)r.roles=['Officer']; delete r.role; r.strategy=f.strategy.value;r.primaries=Array.from($('input.pri-check:checked')).map(x=>x.value);r.secondaries=Array.from($('input.sec-check:checked')).map(x=>x.value);saveState();$('#genericModal').modal('hide');renderCurrentView();}}]);
+    window._currentRule=r; renderRolePools();
 }
-function renderRolePools(role){ const r=window._currentRule; const pool=state.staff.filter(s=>s.role===role);
-    $('#rolePools').html(`<label class="font-weight-bold">Staff with role: ${role}</label><table class="table compact"><thead><tr><th>Staff</th><th>Dept</th><th class="text-center">Primary</th><th class="text-center">Secondary</th></tr></thead><tbody>
-      ${pool.map(s=>`<tr><td>${avatarHtml(s,'sm')} ${s.name}</td><td>${s.department}</td>
+function renderRolePools(){ const r=window._currentRule; const sel=$('#ruleForm [name=roles]').length?Array.from($('#ruleForm [name=roles]')[0].selectedOptions).map(o=>o.value):ruleRoles(r); const roles=sel.length?sel:ruleRoles(r); const pool=state.staff.filter(s=>roles.includes(s.role));
+    $('#rolePools').html(`<label class="font-weight-bold">Eligible staff (${roles.join(', ')||'—'})</label><table class="table compact"><thead><tr><th>Staff</th><th>Role</th><th>Dept</th><th class="text-center">Primary</th><th class="text-center">Secondary</th></tr></thead><tbody>
+      ${pool.map(s=>`<tr><td>${avatarHtml(s,'sm')} ${s.name}</td><td>${s.role}</td><td>${s.department}</td>
         <td class="text-center"><input type="checkbox" class="pri-check" value="${s.id}" ${r.primaries.includes(s.id)?'checked':''} onchange="if(this.checked)$('input.sec-check[value=\\''+this.value+'\\']').prop('checked',false)"></td>
-        <td class="text-center"><input type="checkbox" class="sec-check" value="${s.id}" ${r.secondaries.includes(s.id)?'checked':''} onchange="if(this.checked)$('input.pri-check[value=\\''+this.value+'\\']').prop('checked',false)"></td></tr>`).join('')||'<tr><td colspan="4" class="text-center text-muted">No staff with this role.</td></tr>'}</tbody></table>`);
+        <td class="text-center"><input type="checkbox" class="sec-check" value="${s.id}" ${r.secondaries.includes(s.id)?'checked':''} onchange="if(this.checked)$('input.pri-check[value=\\''+this.value+'\\']').prop('checked',false)"></td></tr>`).join('')||'<tr><td colspan="5" class="text-center text-muted">No staff in the selected roles.</td></tr>'}</tbody></table>`);
 }
 
 /* ====================== MY WORK ====================== */
@@ -1039,8 +1186,9 @@ VIEWS.mywork=function(){
     const cap=weeklyCapacity(currentUserId); const capPct=cap.available>0?Math.min(150,cap.assigned/cap.available*100):0;
     const open=tasks.filter(t=>t.status!=='Completed').length;
     const dueToday=tasks.filter(t=>t.status!=='Completed'&&isToday(t.dueAt)).length;
-    const overdue=tasks.filter(t=>t.status!=='Completed'&&new Date(t.dueAt)<new Date()).length;
+    const overdue=tasks.filter(t=>isOverdue(t)).length;
     const doneWk=tasks.filter(t=>t.status==='Completed'&&t.completedAt&&isThisWeek(t.completedAt)).length;
+    const readyNotStarted=tasks.filter(t=>t.status==='New').length;
     const capColor=cap.assigned>cap.available?'#d9534f':capPct>75?'#f0ad4e':'#0ea35a';
     return `
       <div class="d-flex justify-content-between align-items-center mb-2">
@@ -1055,6 +1203,7 @@ VIEWS.mywork=function(){
         <div class="col-md-3 col-6 mb-2">${numCard('Done This Week',doneWk,'fa-check-circle','#0ea35a')}</div>
       </div>
       ${overdue?`<div class="alert alert-danger py-2"><i class="fas fa-exclamation-circle"></i> You have <b>${overdue}</b> overdue task(s).</div>`:''}
+      ${readyNotStarted?`<div class="alert alert-info py-2"><i class="fas fa-bell"></i> <b>${readyNotStarted}</b> task(s) are <b>Ready</b> but not started — open one and click <b>Start</b> (or just begin working; time tracks automatically).</div>`:''}
       <div class="filter-bar"><div class="form-row align-items-center">
         <div class="col-md-9"><input id="mwSearch" class="form-control form-control-sm" placeholder="Search by task, reference, applicant..." value="${window._mwSearch||''}"></div>
         <div class="col-md-3 text-right"><button class="btn btn-sm btn-primary" onclick="window._mwSearch=$('#mwSearch').val();renderCurrentView()"><i class="fas fa-filter"></i> Apply</button> <button class="btn btn-sm btn-outline-secondary" onclick="window._mwSearch='';renderCurrentView()">Clear</button></div>
@@ -1102,7 +1251,7 @@ function openTaskDetail(taskId){
       <div class="tab-content">
         <div class="tab-pane fade show active" id="tb-d"><div class="row">
           <div class="col-md-7"><p><b>Part of request:</b> ${rootSvc.name} (${r.reference})<br><b>Owning service:</b> ${ownerSvc.name} ${ownerSvc.id!==rootSvc.id?'<span class="linked-badge">🔗 reused block</span>':''}<br>
-            <b>Task SLA:</b> ${st?taskDuration(st):0}h<br><b>Due:</b> ${fmtDateTime(t.dueAt)} <span class="sla-pill ${slaStatus(t).cls}">${slaStatus(t).text}</span><br>
+            <b>Task SLA:</b> ${formatSla(st?taskDuration(st):0)}<br><b>Due:</b> ${t.dueAt?fmtDateTime(t.dueAt):'(set on activation)'} ${t.dueAt?`<span class="sla-pill ${slaStatus(t).cls}">${slaStatus(t).text}</span>`:''}<br>
             <b>Status:</b> <span class="badge badge-info">${effectiveStatus(t)}</span><br>
             <b>Initiated by:</b> ${r.initiatedBy?staffById(r.initiatedBy).name:'External/System'} <span class="source-badge source-${r.source||'admin'}">${(r.source||'admin').toUpperCase()}</span></p></div>
           <div class="col-md-5"><div class="card-clean"><div class="card-body p-2">
@@ -1130,12 +1279,16 @@ function openTaskDetail(taskId){
         <div class="tab-pane fade" id="tb-h">${(t.history||[]).length?`<table class="table table-sm compact"><thead><tr><th>When</th><th>By</th><th>Action</th><th>Details</th></tr></thead><tbody>${(t.history||[]).slice().reverse().map(h=>`<tr><td>${fmtDateTime(h.at)}</td><td>${avatarHtml(h.by,'sm')} ${staffById(h.by).name}</td><td><span class="badge badge-secondary">${h.action}</span></td><td>${h.details||''}</td></tr>`).join('')}</tbody></table>`:'<div class="help-text">No history yet.</div>'}</div>
         <div class="tab-pane fade" id="tb-cost"><p><b>Designation:</b> ${designationById(staffById(t.assignedTo).designationId).name}<br>
           <b>Hourly Rate:</b> ${currencyFmt(designationById(staffById(t.assignedTo).designationId).hourlyRate)}<br>
-          <b>Tracked (raw):</b> ${((t.totalSeconds||0)/3600).toFixed(4)}h<br><b>Rounded (${state.config.roundingMinutes}min):</b> ${roundedHours(t.totalSeconds||0).toFixed(2)}h<br>
-          <b>Computed Cost:</b> <span class="text-success font-weight-bold">${currencyFmt(taskCost(t))}</span></p></div>
+          <b>Tracked (raw):</b> ${((t.totalSeconds||0)/3600).toFixed(4)}h${manualAdjustTotal(t)?` <span class="badge badge-warning">incl. ${(manualAdjustTotal(t)/3600).toFixed(2)}h manual adjustment</span>`:''}<br>
+          <b>Rounded (${state.config.roundingMinutes}min):</b> ${roundedHours(t.totalSeconds||0).toFixed(2)}h<br>
+          <b>Computed Cost:</b> <span class="text-success font-weight-bold">${currencyFmt(taskCost(t))}</span></p>
+          ${(t.adjustments||[]).length?`<label class="small font-weight-bold">Manual Adjustment Audit</label><table class="table table-sm compact"><thead><tr><th>When</th><th>By</th><th>Change</th><th>Reason</th></tr></thead><tbody>${t.adjustments.slice().reverse().map(j=>`<tr><td>${fmtDateTime(j.at)}</td><td>${staffById(j.by).name}</td><td>${(j.from/3600).toFixed(2)}h → ${(j.to/3600).toFixed(2)}h</td><td>${j.reason}</td></tr>`).join('')}</tbody></table>`:'<div class="help-text">No manual adjustments — all time is clock-tracked.</div>'}
+        </div>
       </div>`;
     $('#taskModalBody').html(body);
     const $f=$('#taskModalFooter').empty();
     if(canEdit&&!isCompleted){ $f.append(`<button class="btn btn-info" onclick="changeTaskStatus('${t.id}','In Progress')">In Progress</button><button class="btn btn-warning" onclick="changeTaskStatus('${t.id}','On Hold')">On Hold</button><button class="btn btn-secondary" onclick="changeTaskStatus('${t.id}','Blocked')">Blocked</button><button class="btn btn-success" onclick="changeTaskStatus('${t.id}','Completed')">Completed</button>`); }
+    if(canEdit)$f.append(`<button class="btn btn-outline-secondary" onclick="adjustTime('${t.id}')"><i class="fas fa-clock"></i> Adjust Time</button>`);
     if(canEdit)$f.append(`<button class="btn btn-outline-info" onclick="reassignTask('${t.id}')">Reassign</button>`);
     if(isCompleted&&['admin','manager'].includes(currentRole))$f.append(`<button class="btn btn-outline-warning" onclick="reopenTask('${t.id}')"><i class="fas fa-undo"></i> Reopen</button>`);
     $f.append(`<button class="btn btn-secondary" data-dismiss="modal">Close</button>`);
@@ -1159,13 +1312,44 @@ function refreshTimerButtons(t){ const totalSec=(t.totalSeconds||0)+(t.isRunning
     else {$('#taskTimerStart').show();$('#taskTimerPause').hide();$('#taskTimerResume').hide();}
 }
 function formatTimer(s){ s=Math.max(0,Math.floor(s)); const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),x=s%60; return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}`; }
-function startTimerTick(){ if(_timerInterval)clearInterval(_timerInterval); _timerInterval=setInterval(()=>{ const t=state.tasks.find(x=>x.id===_currentTaskId); if(!t||!t.isRunning){clearInterval(_timerInterval);return;} const live=(t.totalSeconds||0)+(Date.now()-new Date(t.timeLog[t.timeLog.length-1].start).getTime())/1000; $('#taskTimerDisplay').text(formatTimer(live)); },1000); }
-function timerStart(){ const t=state.tasks.find(x=>x.id===_currentTaskId); t.timeLog=t.timeLog||[]; t.timeLog.push({start:new Date().toISOString()}); t.isRunning=true; if(t.status==='New')t.status='In Progress'; logHistory(t,'Timer Started'); saveState(); refreshTimerButtons(t); startTimerTick(); }
-function timerPause(){ const t=state.tasks.find(x=>x.id===_currentTaskId); const last=t.timeLog[t.timeLog.length-1]; last.end=new Date().toISOString(); t.totalSeconds=(t.totalSeconds||0)+(new Date(last.end)-new Date(last.start))/1000; t.isRunning=false; logHistory(t,'Timer Paused',((t.totalSeconds||0)/3600).toFixed(2)+'h total'); saveState(); refreshTimerButtons(t); if(_timerInterval)clearInterval(_timerInterval); }
-function timerResume(){ const t=state.tasks.find(x=>x.id===_currentTaskId); t.timeLog.push({start:new Date().toISOString()}); t.isRunning=true; logHistory(t,'Timer Resumed'); saveState(); refreshTimerButtons(t); startTimerTick(); }
-function changeTaskStatus(taskId,status){ const t=state.tasks.find(x=>x.id===taskId); if(t.isRunning)timerPause(); const prev=t.status; t.status=status; if(status==='Completed')t.completedAt=new Date().toISOString(); logHistory(t,'Status Change',`${prev} → ${status}`); saveState(); $('#taskModal').modal('hide'); renderCurrentView(); }
+function startTimerTick(){ if(_timerInterval)clearInterval(_timerInterval); _timerInterval=setInterval(()=>{ const t=state.tasks.find(x=>x.id===_currentTaskId); if(!t||!t.isRunning){clearInterval(_timerInterval);return;}
+    const sessionSec=(Date.now()-new Date(t.timeLog[t.timeLog.length-1].start).getTime())/1000;
+    if(sessionSec > stdDay()*3600){ // anti-forget (D): auto-pause a runaway session at one standard day
+        pauseTimerOn(t,true); refreshTimerButtons(t); $('#taskTimerDisplay').text(formatTimer(t.totalSeconds)); return; }
+    $('#taskTimerDisplay').text(formatTimer((t.totalSeconds||0)+sessionSec)); },1000); }
+function startTimerOn(t){ t.timeLog=t.timeLog||[]; t.timeLog.push({start:new Date().toISOString()}); t.isRunning=true; }
+function pauseTimerOn(t,auto){ if(!t.isRunning)return; const last=t.timeLog[t.timeLog.length-1]; last.end=new Date().toISOString(); t.totalSeconds=(t.totalSeconds||0)+(new Date(last.end)-new Date(last.start))/1000; t.isRunning=false; logHistory(t,auto?'Timer Auto-Paused':'Timer Paused',((t.totalSeconds||0)/3600).toFixed(2)+'h total'+(auto?' (safeguard: exceeded one work day)':'')); }
+function timerStart(){ const t=state.tasks.find(x=>x.id===_currentTaskId); startTimerOn(t); if(t.status==='New'||t.status==='Pending')t.status='In Progress'; logHistory(t,'Timer Started'); saveState(); refreshTimerButtons(t); startTimerTick(); }
+function timerPause(){ const t=state.tasks.find(x=>x.id===_currentTaskId); pauseTimerOn(t,false); saveState(); refreshTimerButtons(t); if(_timerInterval)clearInterval(_timerInterval); }
+function timerResume(){ const t=state.tasks.find(x=>x.id===_currentTaskId); startTimerOn(t); logHistory(t,'Timer Resumed'); saveState(); refreshTimerButtons(t); startTimerTick(); }
+// implicit start (anti-forget A): any real action begins tracking if nothing tracked yet
+function implicitStart(t){ if(!t.isRunning && (t.totalSeconds||0)===0 && t.status!=='Completed'){ startTimerOn(t); if(t.status==='New'||t.status==='Pending')t.status='In Progress'; logHistory(t,'Timer Auto-Started','implicit — work activity detected'); } }
+// manual time adjustment with mandatory reason + immutable audit
+function adjustTime(taskId){ const t=state.tasks.find(x=>x.id===taskId); const curMin=Math.round((t.totalSeconds||0)/60);
+    showModal('Adjust Tracked Time',`<p class="help-text">Correct the tracked time for <b>${runningTaskName(t)}</b>. Every change is audit-logged (who, when, old→new, reason) and shown on the Cost tab — it cannot be hidden.</p>
+      <div class="form-row"><div class="form-group col-md-6"><label>New total (minutes)</label><input type="number" min="0" id="adjMin" class="form-control" value="${curMin}"></div>
+      <div class="form-group col-md-6"><label>Current</label><input class="form-control" value="${curMin} min (${(curMin/60).toFixed(2)}h)" disabled></div></div>
+      <div class="form-group"><label>Reason <span class="text-danger">*</span></label><textarea class="form-control" id="adjReason" rows="2" placeholder="e.g. forgot to start timer for first 30 min"></textarea></div>`,
+      [{text:'Cancel',cls:'btn-secondary',dismiss:true},{text:'Save Adjustment',cls:'btn-warning',onClick:()=>{
+        const reason=$('#adjReason').val().trim(); if(!reason)return alert('A reason is required for any manual adjustment.');
+        if(t.isRunning)pauseTimerOn(t,false);
+        const from=Math.round(t.totalSeconds||0); const to=Math.max(0,(parseFloat($('#adjMin').val())||0)*60);
+        t.totalSeconds=to; (t.adjustments=t.adjustments||[]).push({at:new Date().toISOString(),by:currentUserId,from,to,reason});
+        logHistory(t,'Time Adjusted',`${(from/3600).toFixed(2)}h → ${(to/3600).toFixed(2)}h · ${reason}`);
+        saveState(); $('#genericModal').modal('hide'); openTaskDetail(taskId); }}]);
+}
+function manualAdjustTotal(t){ return (t.adjustments||[]).reduce((a,j)=>a+(j.to-j.from),0); }
+function changeTaskStatus(taskId,status){ const t=state.tasks.find(x=>x.id===taskId); const prev=t.status;
+    if(status==='In Progress'){ implicitStart(t); }            // anti-forget (A)
+    else if(t.isRunning){ pauseTimerOn(t,false); if(_timerInterval)clearInterval(_timerInterval); }
+    if(status==='Completed' && (t.totalSeconds||0)===0){        // anti-forget (C): completion back-fill
+        const ans=prompt('This task has no tracked time. Roughly how many minutes did it take? (Leave blank to record 0)');
+        if(ans!==null && ans.trim()!==''){ const mins=parseFloat(ans)||0; if(mins>0){ t.totalSeconds=mins*60; (t.adjustments=t.adjustments||[]).push({at:new Date().toISOString(),by:currentUserId,from:0,to:t.totalSeconds,reason:'Completion back-fill (no timer used)'}); logHistory(t,'Time Back-filled',mins+' min on completion'); } } }
+    t.status=status; if(status==='Completed')t.completedAt=new Date().toISOString(); logHistory(t,'Status Change',`${prev} → ${status}`);
+    if(status==='Completed')cascadeActivation(t.requestId);
+    saveState(); $('#taskModal').modal('hide'); renderCurrentView(); }
 function reopenTask(taskId){ if(!confirm('Reopen this task?'))return; const t=state.tasks.find(x=>x.id===taskId); t.status='In Progress'; t.completedAt=null; logHistory(t,'Reopened'); saveState(); $('#taskModal').modal('hide'); renderCurrentView(); }
-function addNote(taskId){ const v=$('#newNoteText').val().trim(); if(!v)return; const t=state.tasks.find(x=>x.id===taskId); t.importantNotes=t.importantNotes||[]; t.importantNotes.push({by:currentUserId,at:new Date().toISOString(),text:v}); logHistory(t,'Important Note Added'); saveState(); openTaskDetail(taskId); }
+function addNote(taskId){ const v=$('#newNoteText').val().trim(); if(!v)return; const t=state.tasks.find(x=>x.id===taskId); if(t.assignedTo===currentUserId)implicitStart(t); t.importantNotes=t.importantNotes||[]; t.importantNotes.push({by:currentUserId,at:new Date().toISOString(),text:v}); logHistory(t,'Important Note Added'); saveState(); openTaskDetail(taskId); }
 function addDocument(taskId,type){ const t=state.tasks.find(x=>x.id===taskId); const name=prompt(type==='link'?'URL/title:':'File name:'); if(!name)return; t.docs=t.docs||[]; t.docs.push({name,type}); logHistory(t,'Document Added',name); saveState(); openTaskDetail(taskId); }
 function removeDoc(taskId,idx){ const t=state.tasks.find(x=>x.id===taskId); const d=t.docs[idx]; t.docs.splice(idx,1); logHistory(t,'Document Removed',d.name); saveState(); openTaskDetail(taskId); }
 function reassignTask(taskId){ const t=state.tasks.find(x=>x.id===taskId); const svc=serviceById(t.serviceId); const rule=ruleFor(svc.id); const allowed=rule?[...rule.primaries,...rule.secondaries]:state.staff.map(s=>s.id);
@@ -1184,13 +1368,43 @@ function expandServiceLeaves(serviceId, rootServiceId, guard){
     tasks.forEach(t=>{ if(t.linkedServiceId){ out.push(...expandServiceLeaves(t.linkedServiceId, rootServiceId, new Set(guard))); } else { out.push({ serviceTaskId:t.id, serviceId, rootServiceId, name:t.name, slaHours:t.slaHours, role:t.role }); } });
     return out;
 }
+// Dependency-aware expansion: returns leaf tasks with runtime temp-ids and remapped deps.
+// Linked-service nodes are spliced in: a dependency on a linked node maps to that node's END
+// (leaf) tasks; the linked service's START tasks inherit the linked node's predecessors.
+function expandServiceGraph(serviceId, rootServiceId, guard){
+    guard=guard||new Set(); if(guard.has(serviceId))return {tasks:[],startIds:[],endIds:[]}; guard.add(serviceId);
+    const stasks=state.serviceTasks.filter(t=>t.serviceId===serviceId);
+    const result=[]; const map={}; // serviceTaskId -> {startIds:[],endIds:[]}
+    stasks.forEach(t=>{
+        if(t.linkedServiceId){
+            const sub=expandServiceGraph(t.linkedServiceId, rootServiceId, new Set(guard));
+            sub.tasks.forEach(x=>result.push(x));
+            map[t.id]={ startIds:sub.startIds.slice(), endIds:sub.endIds.slice() };
+        } else {
+            const tempId=uid('tmp');
+            result.push({ tempId, serviceTaskId:t.id, serviceId, rootServiceId, name:t.name, slaHours:t.slaHours, role:t.role, deps:[] });
+            map[t.id]={ startIds:[tempId], endIds:[tempId] };
+        }
+    });
+    // wire dependencies: each task's START nodes depend on each predecessor's END nodes
+    stasks.forEach(t=>{
+        const myStarts=(map[t.id]||{startIds:[]}).startIds;
+        (t.dependsOn||[]).forEach(d=>{ const depEnds=(map[d]||{endIds:[]}).endIds;
+            myStarts.forEach(sid=>{ const r=result.find(x=>x.tempId===sid); if(r)depEnds.forEach(e=>{ if(!r.deps.includes(e))r.deps.push(e); }); }); });
+    });
+    // overall starts = tasks with no deps; overall ends = tasks not referenced as a dep
+    const referenced=new Set(); result.forEach(r=>r.deps.forEach(d=>referenced.add(d)));
+    const startIds=result.filter(r=>!r.deps.length).map(r=>r.tempId);
+    const endIds=result.filter(r=>!referenced.has(r.tempId)).map(r=>r.tempId);
+    return { tasks:result, startIds, endIds };
+}
 VIEWS.initiate=function(){
     setTimeout(()=>refreshInitiatePreview(),0);
     return `<div class="page-title">Initiate Service Request</div>
       <div class="page-sub">Raise a new request for a client service. May be raised by Self, Manager, Admin, or External (helpdesk/complaint).</div>
       <div class="card-clean"><div class="card-body"><form id="initForm">
         <div class="form-row">
-          <div class="form-group col-md-4"><label>Service</label><select class="form-control" name="serviceId" onchange="refreshInitiatePreview()">${clientServices().map(s=>`<option value="${s.id}">${s.name} (SLA ${s.slaHours}h)</option>`).join('')}</select></div>
+          <div class="form-group col-md-4"><label>Service</label><select class="form-control" name="serviceId" onchange="refreshInitiatePreview()">${clientServices().map(s=>`<option value="${s.id}">${s.name} (SLA ${formatSla(s.slaHours)})</option>`).join('')}</select></div>
           <div class="form-group col-md-4"><label>Applicant / Beneficiary</label><input class="form-control" name="applicant"></div>
           <div class="form-group col-md-2"><label>Reference</label><input class="form-control" name="reference" value="REQ-${new Date().getFullYear()}-${Math.floor(Math.random()*900+100)}"></div>
           <div class="form-group col-md-2"><label>Source</label><select class="form-control" name="source" onchange="refreshInitiatePreview()"><option value="self">Self</option><option value="manager">Manager</option><option value="admin">Admin</option><option value="external">External</option></select></div>
@@ -1204,18 +1418,48 @@ VIEWS.initiate=function(){
 };
 let _initDocs=[];
 function addInitDoc(type){ const name=prompt(type==='link'?'URL/title:':'File name:'); if(!name)return; _initDocs.push({name,type}); $('#initDocList').html(_initDocs.map((d,i)=>`<span class="doc-chip"><i class="fas fa-${d.type==='link'?'link':'file'}"></i>${d.name}</span>`).join('')); }
+function fallbackAssignee(role){ return (state.staff.find(s=>s.role===role)||state.staff[0]).id; }
 function refreshInitiatePreview(){ const f=$('#initForm')[0]; if(!f)return; const svc=serviceById(f.serviceId.value); if(!svc)return; const useSmart=$('#useSmartAssign').is(':checked');
-    const leaves=expandServiceLeaves(svc.id,svc.id); let cursor=new Date();
-    const rows=leaves.map(lf=>{ const aId=useSmart?(autoAssign(lf.serviceId)||(state.staff.find(s=>s.role===lf.role)||state.staff[0]).id):((state.staff.find(s=>s.role===lf.role)||state.staff[0]).id); const due=computeDueDate(cursor,lf.slaHours,aId);
-      return `<tr><td>${serviceById(lf.serviceId).name}${lf.serviceId!==svc.id?' <span class="linked-badge">🔗</span>':''}</td><td>${lf.name}</td><td>${avatarHtml(aId,'sm')} ${staffById(aId).name}</td><td>${lf.slaHours}h</td><td>${fmtDateTime(due)}</td></tr>`; });
-    $('#initPreview').html(`<table class="table table-sm compact mb-0"><thead><tr><th>Service</th><th>Task</th><th>Assignee</th><th>SLA</th><th>Est. Due</th></tr></thead><tbody>${rows.join('')}</tbody></table>`);
+    const g=expandServiceGraph(svc.id,svc.id); const startSet=new Set(g.startIds); let cursor=new Date();
+    const rows=g.tasks.map(lf=>{ const aId=useSmart?(autoAssign(lf.serviceId)||fallbackAssignee(lf.role)):fallbackAssignee(lf.role); const due=computeDueDate(cursor,lf.slaHours,aId); const willStart=startSet.has(lf.tempId);
+      return `<tr><td>${serviceById(lf.serviceId).name}${lf.serviceId!==svc.id?' <span class="linked-badge">🔗</span>':''}</td><td>${lf.name}</td><td>${avatarHtml(aId,'sm')} ${staffById(aId).name}</td><td>${formatSla(lf.slaHours)}</td><td>${willStart?statusIcon('Ready')+' Ready':statusIcon('Pending')+' Pending'}</td><td>${willStart?fmtDateTime(due):'<span class="help-text">on activation</span>'}</td></tr>`; });
+    $('#initPreview').html(`<div class="help-text mb-1">Only start tasks activate immediately (🔔 Ready). The rest wait in the pipeline (🔒 Pending) and auto-activate as predecessors complete.</div><table class="table table-sm compact mb-0"><thead><tr><th>Service</th><th>Task</th><th>Will Assign To</th><th>SLA</th><th>State</th><th>Due</th></tr></thead><tbody>${rows.join('')}</tbody></table>`);
 }
 function createRequest(){ const f=$('#initForm')[0]; const svc=serviceById(f.serviceId.value); const useSmart=$('#useSmartAssign').is(':checked'); const source=f.source.value; const reqId=uid('sr');
-    state.serviceRequests.push({id:reqId,serviceId:svc.id,applicant:f.applicant.value||'(Unknown)',reference:f.reference.value,startedAt:new Date().toISOString(),status:'In Progress',initiatedBy:source==='external'?null:currentUserId,source,docs:[..._initDocs],chat:[]});
-    const leaves=expandServiceLeaves(svc.id,svc.id);
-    leaves.forEach(lf=>{ const aId=useSmart?(autoAssign(lf.serviceId)||(state.staff.find(s=>s.role===lf.role)||state.staff[0]).id):((state.staff.find(s=>s.role===lf.role)||state.staff[0]).id); const due=computeDueDate(new Date(),lf.slaHours,aId);
-      const nt={id:uid('k'),requestId:reqId,serviceId:lf.serviceId,rootServiceId:svc.id,serviceTaskId:lf.serviceTaskId,assignedTo:aId,status:'New',currentStep:1,dueAt:due.toISOString(),timeLog:[],totalSeconds:0,isRunning:false,importantNotes:[],docs:[],history:[]}; logHistory(nt,'Created','Initiated via '+source); state.tasks.push(nt); });
+    state.serviceRequests.push({id:reqId,serviceId:svc.id,applicant:f.applicant.value||'(Unknown)',reference:f.reference.value,startedAt:new Date().toISOString(),status:'In Progress',initiatedBy:source==='external'?null:currentUserId,source,docs:[..._initDocs],chat:[],autoAssign:useSmart});
+    const g=expandServiceGraph(svc.id,svc.id);
+    const idMap={}; g.tasks.forEach(lf=>idMap[lf.tempId]=uid('k'));
+    const startSet=new Set(g.startIds);
+    g.tasks.forEach(lf=>{ const realId=idMap[lf.tempId]; const deps=lf.deps.map(d=>idMap[d]); const isStart=startSet.has(lf.tempId);
+        const nt={id:realId,requestId:reqId,serviceId:lf.serviceId,rootServiceId:svc.id,serviceTaskId:lf.serviceTaskId,assignedTo:null,status:'Pending',currentStep:1,dueAt:null,deps,timeLog:[],totalSeconds:0,isRunning:false,adjustments:[],importantNotes:[],docs:[],history:[]};
+        logHistory(nt,'Created','Initiated via '+source);
+        state.tasks.push(nt);
+        if(isStart) activateTask(nt, useSmart);
+    });
     _initDocs=[]; saveState(); setActiveView('dashboard');
+}
+// Activate a task: assign (if not already), set due date, mark Ready (status 'New'), notify.
+function activateTask(t, useSmart){
+    if(t.status!=='Pending' && t.status!=='New') return;
+    const stk=serviceTaskById(t.serviceTaskId); const role=stk?stk.role:'Officer';
+    if(!t.assignedTo){ const useS=(useSmart!==undefined)?useSmart:(requestById(t.requestId)||{}).autoAssign; t.assignedTo = useS!==false ? (autoAssign(t.serviceId)||fallbackAssignee(role)) : fallbackAssignee(role); }
+    const dur=stk?(stk.slaHours||0):0;
+    t.dueAt=computeDueDate(new Date(),dur,t.assignedTo).toISOString();
+    t.status='New';
+    logHistory(t,'Activated','Predecessors complete → assigned to '+staffById(t.assignedTo).name);
+}
+// After a task completes, activate any Pending task whose deps are all complete.
+function cascadeActivation(reqId){
+    let changed=true;
+    while(changed){ changed=false;
+        state.tasks.filter(t=>t.requestId===reqId&&t.status==='Pending').forEach(t=>{
+            const deps=(t.deps||[]).map(id=>state.tasks.find(x=>x.id===id)).filter(Boolean);
+            if(deps.every(d=>d.status==='Completed')){ activateTask(t); changed=true; }
+        });
+    }
+    // request completion check
+    const all=tasksForRequest(reqId);
+    if(all.length && all.every(t=>t.status==='Completed')){ const r=requestById(reqId); if(r&&r.status!=='Completed'){ r.status='Completed'; } }
 }
 
 /* ====================== MANAGER CONSOLE ====================== */
@@ -1224,7 +1468,7 @@ VIEWS.manager=function(){
     const deptStaff=state.staff.filter(s=>currentRole==='admin'||s.department===dept);
     let tasks=state.tasks.filter(t=>deptStaff.some(s=>s.id===t.assignedTo));
     if(fm!=='ALL')tasks=tasks.filter(t=>t.assignedTo===fm); if(fs!=='ALL')tasks=tasks.filter(t=>t.serviceId===fs||t.rootServiceId===fs);
-    const totalCost=tasks.reduce((a,t)=>a+taskCost(t),0); const breaches=tasks.filter(t=>t.status!=='Completed'&&new Date(t.dueAt)<new Date());
+    const totalCost=tasks.reduce((a,t)=>a+taskCost(t),0); const breaches=tasks.filter(t=>isOverdue(t));
     setTimeout(()=>drawManagerChart(tasks,deptStaff),50);
     return `<div class="page-title">Manager Console</div><div class="page-sub">Department: <b>${currentRole==='admin'?'All':dept}</b></div>
       <div class="filter-bar"><div class="form-row align-items-end">
@@ -1241,7 +1485,7 @@ VIEWS.manager=function(){
       <div class="row">
         <div class="col-md-7 mb-3"><div class="card-clean"><div class="card-header">Team Workload</div><div class="card-body p-0"><table class="table compact mb-0">
           <thead><tr><th>Staff</th><th>Active</th><th>Overdue</th><th>Tracked</th><th>Cost</th><th>Capacity</th></tr></thead>
-          <tbody>${deptStaff.map(s=>{const ts=tasks.filter(t=>t.assignedTo===s.id);const act=ts.filter(t=>t.status!=='Completed').length;const over=ts.filter(t=>t.status!=='Completed'&&new Date(t.dueAt)<new Date()).length;const tracked=ts.reduce((a,t)=>a+(t.totalSeconds||0)/3600,0);const cost=ts.reduce((a,t)=>a+taskCost(t),0);const cap=weeklyCapacity(s.id);const pct=cap.available>0?Math.min(150,cap.assigned/cap.available*100):0;const col=cap.assigned>cap.available?'#d9534f':pct>75?'#f0ad4e':'#0ea35a';
+          <tbody>${deptStaff.map(s=>{const ts=tasks.filter(t=>t.assignedTo===s.id);const act=ts.filter(t=>t.status!=='Completed').length;const over=ts.filter(t=>isOverdue(t)).length;const tracked=ts.reduce((a,t)=>a+(t.totalSeconds||0)/3600,0);const cost=ts.reduce((a,t)=>a+taskCost(t),0);const cap=weeklyCapacity(s.id);const pct=cap.available>0?Math.min(150,cap.assigned/cap.available*100):0;const col=cap.assigned>cap.available?'#d9534f':pct>75?'#f0ad4e':'#0ea35a';
             return `<tr><td>${avatarHtml(s,'sm')} ${s.name}<br><small class="help-text">${s.role}</small></td><td>${act}</td><td>${over>0?`<span class="badge badge-danger">${over}</span>`:'0'}</td><td>${tracked.toFixed(1)}h</td><td>${currencyFmt(cost)}</td><td>${gaugeSvg(pct,col)}</td></tr>`;}).join('')}</tbody>
         </table></div></div></div>
         <div class="col-md-5 mb-3"><div class="card-clean h-100"><div class="card-header">Cost by Member</div><div class="card-body" style="height:300px"><canvas id="mgrCostChart"></canvas></div></div></div>
@@ -1279,8 +1523,8 @@ VIEWS.exceptions=function(){
 /* ====================== REPORTS ====================== */
 VIEWS.reports=function(){
     const all=state.tasks; const total=all.length; const completed=all.filter(t=>t.status==='Completed'); const onTime=completed.filter(t=>t.completedAt&&new Date(t.completedAt)<=new Date(t.dueAt)).length;
-    const compliance=completed.length?Math.round(onTime/completed.length*100):0; const overdue=all.filter(t=>t.status!=='Completed'&&new Date(t.dueAt)<new Date()).length; const totalCost=all.reduce((a,t)=>a+taskCost(t),0);
-    const bySvc={}; all.forEach(t=>{const n=serviceById(t.rootServiceId||t.serviceId).name;bySvc[n]=bySvc[n]||{total:0,done:0,over:0,cost:0};bySvc[n].total++;if(t.status==='Completed')bySvc[n].done++;if(t.status!=='Completed'&&new Date(t.dueAt)<new Date())bySvc[n].over++;bySvc[n].cost+=taskCost(t);});
+    const compliance=completed.length?Math.round(onTime/completed.length*100):0; const overdue=all.filter(t=>isOverdue(t)).length; const totalCost=all.reduce((a,t)=>a+taskCost(t),0);
+    const bySvc={}; all.forEach(t=>{const n=serviceById(t.rootServiceId||t.serviceId).name;bySvc[n]=bySvc[n]||{total:0,done:0,over:0,cost:0};bySvc[n].total++;if(t.status==='Completed')bySvc[n].done++;if(isOverdue(t))bySvc[n].over++;bySvc[n].cost+=taskCost(t);});
     const byStaff=state.staff.map(s=>{const ts=tasksForUser(s.id);return{s,total:ts.length,done:ts.filter(x=>x.status==='Completed').length,cost:ts.reduce((a,t)=>a+taskCost(t),0),tracked:ts.reduce((a,t)=>a+(t.totalSeconds||0)/3600,0)};});
     return `<div class="page-title">Reports</div><div class="page-sub">SLA performance, productivity, and direct cost.</div>
       <div class="row mb-3"><div class="col-md-3"><div class="stat-card"><div class="label">SLA Compliance</div><div class="value">${compliance}%</div></div></div>
