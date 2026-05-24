@@ -127,12 +127,43 @@
     .client-tag { background:#dcefe9; color:#0a7a37; border-radius:4px; padding:2px 7px; font-size:0.7rem; font-weight:600; }
     .modal-fullscreen-on .modal-dialog { max-width:98vw; width:98vw; margin:1vh auto; }
     .modal-fullscreen-on .modal-dialog .modal-content { min-height:96vh; }
+    #menuToggle { display:none; background:none; border:none; font-size:1.3rem; color:var(--sidebar-bg); margin-right:8px; }
+    .sidebar-backdrop { display:none; }
+    @media (max-width: 768px) {
+        #menuToggle { display:inline-block; }
+        .topbar { flex-wrap:wrap; }
+        .topbar .brand { font-size:1rem; }
+        .sidebar { position:fixed; top:0; left:0; bottom:0; z-index:1050; width:230px; transform:translateX(-100%); transition:transform .2s ease; overflow-y:auto; padding-top:14px; }
+        body.sidebar-open .sidebar { transform:translateX(0); box-shadow:2px 0 12px rgba(0,0,0,0.3); }
+        .sidebar-backdrop { position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:1040; }
+        body.sidebar-open .sidebar-backdrop { display:block; }
+        .main { max-width:100vw !important; padding:12px; }
+        .card-clean .card-body.p-0 { overflow-x:auto; }
+        .main table.compact { min-width:540px; }
+        .matrix-table, .workload-grid { min-width:640px; }
+        .row > [class*="col-"] { margin-bottom:8px; }
+        .modal-dialog { margin:0.4rem; }
+        .modal-xl, .modal-lg { max-width:calc(100vw - 0.8rem); }
+        .timer-display { font-size:1.2rem; }
+        .page-title { font-size:1.1rem; }
+        .gauge-card svg { width:104px; }
+        .filter-bar .form-row > [class*="col-"] { margin-bottom:6px; }
+        #taskModalFooter .btn, #genericModalFooter .btn { margin-bottom:4px; }
+    }
+    @media print {
+        .sidebar, .topbar, .filter-bar, #genericModalFooter, .card-footer { display:none !important; }
+        .main { max-width:100% !important; }
+        .card-clean { break-inside:avoid; }
+    }
 </style>
 </head>
 <body>
 
 <div class="topbar">
-    <div class="brand"><i class="fas fa-landmark"></i> GovServe Pro <span class="text-muted" style="font-size:0.75rem;font-weight:normal" id="orgNameLabel"></span></div>
+    <div class="d-flex align-items-center">
+      <button id="menuToggle" onclick="toggleSidebar()" title="Menu"><i class="fas fa-bars"></i></button>
+      <div class="brand"><i class="fas fa-landmark"></i> GovServe Pro <span class="text-muted" style="font-size:0.75rem;font-weight:normal" id="orgNameLabel"></span></div>
+    </div>
     <div class="d-flex align-items-center">
         <span class="text-muted small mr-2">View as:</span>
         <select class="form-control form-control-sm mr-3" id="roleSwitcher" style="width:auto">
@@ -171,6 +202,7 @@
     </div>
     <div class="main" id="mainContent"></div>
 </div>
+<div class="sidebar-backdrop" onclick="toggleSidebar(false)"></div>
 
 <div class="modal fade" id="genericModal" tabindex="-1">
     <div class="modal-dialog modal-lg modal-dialog-scrollable">
@@ -496,7 +528,8 @@ function refreshNavVisibility(){ $('.sidebar [data-roles]').each(function(){ con
 function setActiveView(view){ $('.sidebar .nav-link').removeClass('active'); $('.sidebar .nav-link[data-view="'+view+'"]').addClass('active'); renderView(view); }
 function renderCurrentView(){ renderView(_currentView); }
 function renderView(view){ _currentView=view; applyTheme(); const fn=VIEWS[view]; const html=fn?fn():'<div class="alert alert-warning">View not implemented.</div>'; $('#mainContent').html(view==='dashboard'?`<div class="dashboard-scope">${html}</div>`:html); }
-$('.sidebar').on('click','.nav-link',function(){ setActiveView($(this).data('view')); });
+$('.sidebar').on('click','.nav-link',function(){ setActiveView($(this).data('view')); if(window.innerWidth<=768)toggleSidebar(false); });
+function toggleSidebar(force){ const open=(force===undefined)?!document.body.classList.contains('sidebar-open'):force; document.body.classList.toggle('sidebar-open',open); }
 
 /* --- mermaid diagram builder for a service --- */
 function buildServiceMermaid(serviceId, highlightTaskId){
@@ -530,6 +563,66 @@ function renderMermaidInto(wrap,def,id){
     catch(e){ try{ const r=mermaid.render(id,def); if(r&&r.then)r.then(res=>{wrap.innerHTML=(res&&res.svg)||res;}).catch(err=>{wrap.innerHTML='<div class="alert alert-danger small">'+(err.message||err)+'</div>';}); }catch(e2){ wrap.innerHTML='<div class="alert alert-danger small">'+(e2.message||e2)+'</div>'; } }
 }
 try{ if(typeof mermaid!=='undefined') mermaid.initialize({startOnLoad:false,theme:'default',securityLevel:'loose',flowchart:{curve:'basis',useMaxWidth:true,htmlLabels:true}}); }catch(e){}
+
+/* --- expanded master diagram: inline linked services as labeled subgraphs --- */
+function buildExpandedMermaid(rootServiceId, highlightServiceTaskId){
+    const tasksRoot=state.serviceTasks.filter(t=>t.serviceId===rootServiceId); if(!tasksRoot.length)return '';
+    const lines=['flowchart LR']; const ctr={n:0}; const roleNodes={}; const hl=[]; const esc=s=>(s||'').replace(/"/g,'&quot;');
+    function emit(serviceId, guard){
+        const tasks=state.serviceTasks.filter(t=>t.serviceId===serviceId); const map={};
+        tasks.forEach(t=>{
+            if(t.linkedServiceId && !guard.has(t.linkedServiceId)){
+                const sgId='SG'+(ctr.n++);
+                lines.push(`subgraph ${sgId}["🔗 ${esc(serviceById(t.linkedServiceId)?.name||'')} · SLA ${formatSla(serviceById(t.linkedServiceId)?.slaHours||0)}"]`);
+                const sub=emit(t.linkedServiceId, new Set([...guard,t.linkedServiceId]));
+                lines.push('end');
+                map[t.id]={start:sub.startNodes, end:sub.endNodes};
+            } else {
+                const nid='T'+(ctr.n++); const dur=taskDuration(t);
+                lines.push(`${nid}["${esc(t.name)}<br/><small>${formatSla(dur)} · ${esc(t.role)}</small>"]`);
+                (roleNodes[t.role]=roleNodes[t.role]||[]).push(nid);
+                if(highlightServiceTaskId && t.id===highlightServiceTaskId)hl.push(nid);
+                map[t.id]={start:[nid], end:[nid]};
+            }
+        });
+        tasks.forEach(t=>{ const myStart=(map[t.id]||{start:[]}).start; (t.dependsOn||[]).forEach(d=>{ const depEnd=(map[d]||{end:[]}).end; depEnd.forEach(e=>myStart.forEach(s=>lines.push(`${e} --> ${s}`))); }); });
+        const startTasks=tasks.filter(t=>!(t.dependsOn||[]).length);
+        const endTasks=tasks.filter(t=>!tasks.some(o=>(o.dependsOn||[]).includes(t.id)));
+        const startNodes=[]; startTasks.forEach(t=>startNodes.push(...(map[t.id]||{start:[]}).start));
+        const endNodes=[]; endTasks.forEach(t=>endNodes.push(...(map[t.id]||{end:[]}).end));
+        return {startNodes,endNodes};
+    }
+    lines.push('START((Start))'); lines.push('ENDX((End))');
+    const top=emit(rootServiceId, new Set([rootServiceId]));
+    top.startNodes.forEach(n=>lines.push(`START --> ${n}`));
+    top.endNodes.forEach(n=>lines.push(`${n} --> ENDX`));
+    Object.entries(roleNodes).forEach(([role,ids])=>{ const c=roleColor(role); lines.push(`classDef role_${c.slice(1)} fill:${c},stroke:#333,color:#fff;`); lines.push(`class ${ids.join(',')} role_${c.slice(1)};`); });
+    lines.push('classDef terminal fill:#1f3a5f,stroke:#1f3a5f,color:#fff;'); lines.push('class START,ENDX terminal;');
+    if(hl.length){ lines.push('classDef hl fill:#ffd54f,stroke:#e67e22,color:#333,stroke-width:3px;'); lines.push(`class ${hl.join(',')} hl;`); }
+    return lines.join('\n');
+}
+// Unified renderer used by designer + task popup; respects the Expanded/Collapsed toggle.
+let _diagExpanded=true;
+function renderServiceFlow(wrapId, serviceId, highlightServiceTaskId){
+    const w=document.getElementById(wrapId); if(!w)return;
+    const def=_diagExpanded?buildExpandedMermaid(serviceId,highlightServiceTaskId):buildServiceMermaid(serviceId,highlightServiceTaskId);
+    if(!def){ w.innerHTML='<div class="help-text">No tasks yet.</div>'; return; }
+    renderMermaidInto(w,def,'flow_'+wrapId+'_'+Date.now());
+}
+function toggleDiagram(){ _diagExpanded=!_diagExpanded; renderCurrentView(); if($('#taskModal').hasClass('show')&&_currentTaskId)openTaskDetail(_currentTaskId); }
+
+/* --- request progress + counts --- */
+function requestProgress(reqId){ const ts=tasksForRequest(reqId); const total=ts.length; const done=ts.filter(t=>t.status==='Completed').length; return {done,total,pct:total?Math.round(done/total*100):0}; }
+function serviceTaskCount(serviceId, guard){ guard=guard||new Set(); if(guard.has(serviceId))return {own:0,total:0}; guard.add(serviceId);
+    const tasks=state.serviceTasks.filter(t=>t.serviceId===serviceId); let own=0,total=0;
+    tasks.forEach(t=>{ if(t.linkedServiceId){ const sub=serviceTaskCount(t.linkedServiceId,new Set(guard)); total+=sub.total; } else { own++; total++; } });
+    return {own, total};
+}
+// levels for a flattened graph (tasks have tempId + deps[])
+function graphLevels(tasks){ const byId=Object.fromEntries(tasks.map(t=>[t.tempId,t])); const memo={};
+    function lv(id,seen){ if(memo[id]!==undefined)return memo[id]; if(seen.has(id))return 0; seen.add(id); const t=byId[id]; const d=(t.deps||[]).filter(x=>byId[x]); const v=d.length?Math.max(...d.map(x=>lv(x,seen)))+1:0; seen.delete(id); return memo[id]=v; }
+    tasks.forEach(t=>lv(t.tempId,new Set())); return memo;
+}
 
 const VIEWS={};
 
@@ -595,7 +688,7 @@ VIEWS.dashboard=function(){
             <tbody>${state.serviceRequests.map(r=>{ const ts=tasksForRequest(r.id); const done=ts.filter(t=>t.status==='Completed').length; const pct=ts.length?Math.round(done/ts.length*100):0;
               return `<tr><td><a href="javascript:" onclick="openRequestFlow('${r.id}')">${r.reference}</a></td><td>${serviceById(r.serviceId).name}</td><td>${r.applicant}</td>
                 <td><span class="source-badge source-${r.source||'admin'}">${(r.source||'admin').toUpperCase()}</span></td>
-                <td><div class="progress progress-thin"><div class="progress-bar bg-success" style="width:${pct}%"></div></div><span class="help-text">${done}/${ts.length}</span></td>
+                <td><div class="progress progress-thin"><div class="progress-bar bg-success" style="width:${pct}%"></div></div><span class="help-text">${pct}% · ${done}/${ts.length}</span></td>
                 <td>${currencyFmt(requestCost(r.id))}</td></tr>`; }).join('')}</tbody>
           </table></div></div></div>
         <div class="col-md-5 mb-3"><div class="card-clean"><div class="card-header">SLA Breaches</div><div class="card-body">
@@ -701,7 +794,7 @@ function openDesigner(serviceId){ _designerServiceId=serviceId; setActiveView('d
 VIEWS.designer=function(){
     const id=_designerServiceId; if(!id||!serviceById(id)) return '<div class="alert alert-warning">No service selected. Go to <a href="javascript:" onclick="setActiveView(\'catalog\')">Service Catalog</a>.</div>';
     const svc=serviceById(id); const v=slaValidation(id);
-    setTimeout(()=>{ const w=document.getElementById('designerFlow'); if(w){ const def=buildServiceMermaid(id); if(def)renderMermaidInto(w,def,'dz_'+Date.now()); else w.innerHTML='<div class="alert alert-warning mb-0">No tasks yet — add one to begin.</div>'; } },60);
+    setTimeout(()=>renderServiceFlow('designerFlow', id),60);
     const levels=taskLevels(id);
     const tasks=state.serviceTasks.filter(t=>t.serviceId===id).sort((a,b)=>(levels[a.id]||0)-(levels[b.id]||0)||a.name.localeCompare(b.name));
     return `
@@ -727,8 +820,9 @@ VIEWS.designer=function(){
       <div class="row">
         <div class="col-lg-7 mb-3">
           <div class="card-clean h-100">
-            <div class="card-header d-flex justify-content-between"><span>Workflow Diagram</span>
-              <span><button class="btn btn-sm btn-outline-info" onclick="openFlowFullScreen('${id}')"><i class="fas fa-expand"></i> Full screen</button></span></div>
+            <div class="card-header d-flex justify-content-between align-items-center flex-wrap"><span>Workflow Diagram <span class="badge badge-secondary">${(()=>{const c=serviceTaskCount(id);return c.total+' task'+(c.total===1?'':'s')+(c.total!==c.own?' incl. linked':'');})()}</span></span>
+              <span><button class="btn btn-sm btn-outline-secondary" onclick="toggleDiagram()"><i class="fas fa-${_diagExpanded?'compress':'expand-arrows-alt'}"></i> ${_diagExpanded?'Collapsed view':'Expanded view'}</button>
+              <button class="btn btn-sm btn-outline-info" onclick="openFlowFullScreen('${id}')"><i class="fas fa-expand"></i> Full screen</button></span></div>
             <div class="card-body"><div class="flow-diagram-wrap" id="designerFlow" style="min-height:300px"></div>
               <div class="help-text mt-2">🔗 double-bordered = a linked reusable service · node color = responsible role · numbers = SLA hours</div>
             </div>
@@ -847,10 +941,11 @@ function detachLinked(taskId){
     saveState(); renderCurrentView();
 }
 function openFlowFullScreen(serviceId){
-    const svc=serviceById(serviceId); const v=slaValidation(serviceId);
-    showModal('Workflow — '+svc.name,`<div class="mb-2"><span class="badge badge-info">SLA ${formatSla(svc.slaHours)}</span> <span class="badge badge-${v.valid?'success':'danger'}">Critical path ${formatSla(v.cp)}</span>
-      <span class="help-text ml-2">color = role · 🔗 double-border = linked service</span></div><div id="flowFull"></div>`,[{text:'Close',cls:'btn-secondary',dismiss:true}],'modal-xl');
-    setTimeout(()=>{ const w=document.getElementById('flowFull'); const def=buildServiceMermaid(serviceId); if(w&&def)renderMermaidInto(w,def,'ff_'+Date.now()); },120);
+    const svc=serviceById(serviceId); const v=slaValidation(serviceId); const c=serviceTaskCount(serviceId);
+    showModal('Workflow — '+svc.name,`<div class="mb-2"><span class="badge badge-info">SLA ${formatSla(svc.slaHours)}</span> <span class="badge badge-${v.valid?'success':'danger'}">Critical path ${formatSla(v.cp)}</span> <span class="badge badge-secondary">${c.total} tasks${c.total!==c.own?' incl. linked':''}</span>
+      <button class="btn btn-sm btn-outline-secondary ml-2" onclick="_diagExpanded=!_diagExpanded;openFlowFullScreen('${serviceId}')"><i class="fas fa-${_diagExpanded?'compress':'expand-arrows-alt'}"></i> ${_diagExpanded?'Collapsed':'Expanded'} view</button>
+      <span class="help-text ml-2">color = role · grouped box = linked service</span></div><div id="flowFull"></div>`,[{text:'Close',cls:'btn-secondary',dismiss:true}],'modal-xl');
+    setTimeout(()=>renderServiceFlow('flowFull',serviceId),140);
 }
 
 /* ====================== ORG SETTINGS ====================== */
@@ -1189,6 +1284,7 @@ VIEWS.mywork=function(){
     const overdue=tasks.filter(t=>isOverdue(t)).length;
     const doneWk=tasks.filter(t=>t.status==='Completed'&&t.completedAt&&isThisWeek(t.completedAt)).length;
     const readyNotStarted=tasks.filter(t=>t.status==='New').length;
+    const myDone=tasks.filter(t=>t.status==='Completed').length; const myTotal=tasks.length; const myPct=myTotal?Math.round(myDone/myTotal*100):0;
     const capColor=cap.assigned>cap.available?'#d9534f':capPct>75?'#f0ad4e':'#0ea35a';
     return `
       <div class="d-flex justify-content-between align-items-center mb-2">
@@ -1197,10 +1293,11 @@ VIEWS.mywork=function(){
           <button class="btn btn-sm btn-${viewMode==='list'?'primary':'outline-primary'}" onclick="window._mwView='list';renderCurrentView()"><i class="fas fa-list"></i> List</button></div>
       </div>
       <div class="row mb-3">
-        <div class="col-md-3 col-6 mb-2">${gaugeCard('Weekly Capacity',capPct,capColor,cap.assigned.toFixed(1)+'h / '+cap.available.toFixed(1)+'h')}</div>
-        <div class="col-md-3 col-6 mb-2">${numCard('Open Tasks',open,'fa-folder-open','#17a2b8')}</div>
-        <div class="col-md-3 col-6 mb-2">${numCard('Due Today',dueToday,'fa-hourglass-half',dueToday?'#f0ad4e':'#888')}</div>
-        <div class="col-md-3 col-6 mb-2">${numCard('Done This Week',doneWk,'fa-check-circle','#0ea35a')}</div>
+        <div class="col-md col-6 mb-2">${gaugeCard('Weekly Capacity',capPct,capColor,cap.assigned.toFixed(1)+'h / '+cap.available.toFixed(1)+'h')}</div>
+        <div class="col-md col-6 mb-2">${gaugeCard('My Completion',myPct,myPct>=100?'#0ea35a':'#17a2b8',myDone+' / '+myTotal+' tasks')}</div>
+        <div class="col-md col-6 mb-2">${numCard('Open Tasks',open,'fa-folder-open','#17a2b8')}</div>
+        <div class="col-md col-6 mb-2">${numCard('Due Today',dueToday,'fa-hourglass-half',dueToday?'#f0ad4e':'#888')}</div>
+        <div class="col-md col-6 mb-2">${numCard('Done This Week',doneWk,'fa-check-circle','#0ea35a')}</div>
       </div>
       ${overdue?`<div class="alert alert-danger py-2"><i class="fas fa-exclamation-circle"></i> You have <b>${overdue}</b> overdue task(s).</div>`:''}
       ${readyNotStarted?`<div class="alert alert-info py-2"><i class="fas fa-bell"></i> <b>${readyNotStarted}</b> task(s) are <b>Ready</b> but not started — open one and click <b>Start</b> (or just begin working; time tracks automatically).</div>`:''}
@@ -1213,17 +1310,19 @@ VIEWS.mywork=function(){
 function renderKanban(tasks){
     const cols=[{k:'New'},{k:'In Progress'},{k:'On Hold'},{k:'Blocked'},{k:'Overdue'},{k:'Completed'}];
     return `<div class="kanban-board">${cols.map(c=>{ const items=tasks.filter(t=>effectiveStatus(t)===c.k);
-      return `<div class="kanban-col"><h6>${c.k} <span class="ct">${items.length}</span></h6>${items.map(t=>{ const r=requestById(t.requestId);const sla=slaStatus(t);const cls=sla.cls==='sla-red'?'overdue':sla.cls==='sla-amber'?'amber':'';
+      return `<div class="kanban-col"><h6>${statusIcon(c.k)} ${c.k} <span class="ct">${items.length}</span></h6>${items.map(t=>{ const r=requestById(t.requestId);const sla=slaStatus(t);const cls=sla.cls==='sla-red'?'overdue':sla.cls==='sla-amber'?'amber':'';const p=requestProgress(t.requestId);
         return `<div class="kanban-card ${cls}" onclick="openTaskDetail('${t.id}')"><h6>${runningTaskName(t)}</h6><div class="meta">${r.reference} • ${r.applicant}</div>
           <div class="meta mt-1"><i class="far fa-clock"></i> ${fmtDate(t.dueAt)} <span class="sla-pill ${sla.cls} ml-1">${sla.text}</span></div>
-          <div class="meta mt-1"><i class="fas fa-coins"></i> ${currencyFmt(taskCost(t))}</div></div>`; }).join('')||'<div class="help-text text-center py-2">—</div>'}</div>`; }).join('')}</div>`;
+          <div class="meta mt-1"><i class="fas fa-coins"></i> ${currencyFmt(taskCost(t))}</div>
+          <div class="meta mt-1" title="Request progress">Request ${p.pct}% (${p.done}/${p.total})<div class="progress progress-thin mt-1"><div class="progress-bar bg-success" style="width:${p.pct}%"></div></div></div></div>`; }).join('')||'<div class="help-text text-center py-2">—</div>'}</div>`; }).join('')}</div>`;
 }
 function renderTaskList(tasks){ if(!tasks.length)return '<div class="text-muted p-3">No tasks.</div>';
     return `<div class="card-clean"><div class="card-body p-0"><table class="table compact mb-0">
-      <thead><tr><th>Task</th><th>Service / Ref</th><th>Status</th><th>Due</th><th>SLA</th><th>Tracked</th><th>Cost</th><th></th></tr></thead>
-      <tbody>${tasks.map(t=>{const r=requestById(t.requestId);const sla=slaStatus(t);return `<tr><td><b>${runningTaskName(t)}</b></td><td>${serviceById(t.serviceId).name}<br><small class="help-text">${r.reference}</small></td>
-        <td><span class="badge badge-${effectiveStatus(t)==='Overdue'?'danger':effectiveStatus(t)==='Completed'?'success':'info'}">${effectiveStatus(t)}</span></td>
-        <td>${fmtDateTime(t.dueAt)}</td><td><span class="sla-pill ${sla.cls}">${sla.text}</span></td><td>${((t.totalSeconds||0)/3600).toFixed(2)}h</td><td>${currencyFmt(taskCost(t))}</td>
+      <thead><tr><th>Task</th><th>Service / Ref</th><th>Status</th><th>Request Progress</th><th>Due</th><th>SLA</th><th>Cost</th><th></th></tr></thead>
+      <tbody>${tasks.map(t=>{const r=requestById(t.requestId);const sla=slaStatus(t);const p=requestProgress(t.requestId);return `<tr><td><b>${runningTaskName(t)}</b></td><td>${serviceById(t.serviceId).name}<br><small class="help-text">${r.reference}</small></td>
+        <td>${statusIcon(effectiveStatus(t))} <span class="badge badge-${effectiveStatus(t)==='Overdue'?'danger':effectiveStatus(t)==='Completed'?'success':'info'}">${effectiveStatus(t)}</span></td>
+        <td style="min-width:120px">${p.pct}% <small class="help-text">(${p.done}/${p.total})</small><div class="progress progress-thin"><div class="progress-bar bg-success" style="width:${p.pct}%"></div></div></td>
+        <td>${t.dueAt?fmtDateTime(t.dueAt):'<span class="help-text">—</span>'}</td><td><span class="sla-pill ${sla.cls}">${sla.text}</span></td><td>${currencyFmt(taskCost(t))}</td>
         <td><button class="btn btn-sm btn-primary" onclick="openTaskDetail('${t.id}')"><i class="fas fa-tasks"></i> Open</button></td></tr>`;}).join('')}</tbody>
     </table></div></div>`;
 }
@@ -1256,10 +1355,16 @@ function openTaskDetail(taskId){
             <b>Initiated by:</b> ${r.initiatedBy?staffById(r.initiatedBy).name:'External/System'} <span class="source-badge source-${r.source||'admin'}">${(r.source||'admin').toUpperCase()}</span></p></div>
           <div class="col-md-5"><div class="card-clean"><div class="card-body p-2">
             <div class="d-flex justify-content-between"><span class="help-text">Tracked</span><b>${((t.totalSeconds||0)/3600).toFixed(2)}h</b></div>
-            <div class="d-flex justify-content-between"><span class="help-text">Cost so far</span><b>${currencyFmt(taskCost(t))}</b></div></div></div></div>
+            <div class="d-flex justify-content-between"><span class="help-text">Cost so far</span><b>${currencyFmt(taskCost(t))}</b></div>
+            <div class="mt-2"><span class="help-text">Request progress (${(()=>{const p=requestProgress(t.requestId);return p.done+'/'+p.total;})()})</span>
+              <div class="progress progress-thin"><div class="progress-bar bg-success" style="width:${requestProgress(t.requestId).pct}%"></div></div>
+              <div class="text-right"><b>${requestProgress(t.requestId).pct}%</b></div></div></div></div></div>
         </div></div>
         <div class="tab-pane fade" id="tb-w">
-          <div class="help-text mb-2">Full workflow of <b>${ownerSvc.name}</b> — your current task is highlighted. Color = responsible role, numbers = SLA hours.</div>
+          <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap">
+            <div class="help-text">Master workflow of <b>${rootSvc.name}</b> — your current task is highlighted. Linked services shown as grouped boxes. ${(()=>{const c=serviceTaskCount(rootSvc.id);return '<span class="badge badge-secondary">'+c.total+' tasks</span>';})()}</div>
+            <button class="btn btn-sm btn-outline-secondary" onclick="toggleDiagram()"><i class="fas fa-${_diagExpanded?'compress':'expand-arrows-alt'}"></i> ${_diagExpanded?'Collapsed view':'Expanded view'}</button>
+          </div>
           <div class="modal-diagram flow-diagram-wrap" id="taskFlow" style="min-height:240px"><div class="text-center text-muted py-3"><i class="fas fa-spinner fa-spin"></i></div></div>
         </div>
         <div class="tab-pane fade" id="tb-doc">
@@ -1295,7 +1400,7 @@ function openTaskDetail(taskId){
     refreshTimerButtons(t);
     if(_timerInterval){clearInterval(_timerInterval);_timerInterval=null;}
     if(t.isRunning)startTimerTick();
-    setTimeout(()=>{ const w=document.getElementById('taskFlow'); if(w){ const def=buildServiceMermaid(t.serviceId,t.serviceTaskId); if(def)renderMermaidInto(w,def,'tf_'+Date.now()); else w.innerHTML='<div class="help-text">No workflow.</div>'; } },200);
+    setTimeout(()=>renderServiceFlow('taskFlow', t.rootServiceId, t.serviceTaskId),200);
     $('#taskModal').modal('show');
 }
 function renderChat(r){ if(!(r.chat||[]).length)return '<div class="help-text text-center py-3">No messages yet. Start the conversation.</div>';
@@ -1420,10 +1525,15 @@ let _initDocs=[];
 function addInitDoc(type){ const name=prompt(type==='link'?'URL/title:':'File name:'); if(!name)return; _initDocs.push({name,type}); $('#initDocList').html(_initDocs.map((d,i)=>`<span class="doc-chip"><i class="fas fa-${d.type==='link'?'link':'file'}"></i>${d.name}</span>`).join('')); }
 function fallbackAssignee(role){ return (state.staff.find(s=>s.role===role)||state.staff[0]).id; }
 function refreshInitiatePreview(){ const f=$('#initForm')[0]; if(!f)return; const svc=serviceById(f.serviceId.value); if(!svc)return; const useSmart=$('#useSmartAssign').is(':checked');
-    const g=expandServiceGraph(svc.id,svc.id); const startSet=new Set(g.startIds); let cursor=new Date();
-    const rows=g.tasks.map(lf=>{ const aId=useSmart?(autoAssign(lf.serviceId)||fallbackAssignee(lf.role)):fallbackAssignee(lf.role); const due=computeDueDate(cursor,lf.slaHours,aId); const willStart=startSet.has(lf.tempId);
-      return `<tr><td>${serviceById(lf.serviceId).name}${lf.serviceId!==svc.id?' <span class="linked-badge">🔗</span>':''}</td><td>${lf.name}</td><td>${avatarHtml(aId,'sm')} ${staffById(aId).name}</td><td>${formatSla(lf.slaHours)}</td><td>${willStart?statusIcon('Ready')+' Ready':statusIcon('Pending')+' Pending'}</td><td>${willStart?fmtDateTime(due):'<span class="help-text">on activation</span>'}</td></tr>`; });
-    $('#initPreview').html(`<div class="help-text mb-1">Only start tasks activate immediately (🔔 Ready). The rest wait in the pipeline (🔒 Pending) and auto-activate as predecessors complete.</div><table class="table table-sm compact mb-0"><thead><tr><th>Service</th><th>Task</th><th>Will Assign To</th><th>SLA</th><th>State</th><th>Due</th></tr></thead><tbody>${rows.join('')}</tbody></table>`);
+    const g=expandServiceGraph(svc.id,svc.id); const startSet=new Set(g.startIds); const levels=graphLevels(g.tasks);
+    // sort into true execution order (dependency level), then by service for readability
+    const ordered=g.tasks.slice().sort((a,b)=>(levels[a.tempId]||0)-(levels[b.tempId]||0)|| a.name.localeCompare(b.name));
+    let lastLevel=-1; const rows=[];
+    ordered.forEach(lf=>{ const aId=useSmart?(autoAssign(lf.serviceId)||fallbackAssignee(lf.role)):fallbackAssignee(lf.role); const willStart=startSet.has(lf.tempId); const lvl=levels[lf.tempId]||0;
+      if(lvl!==lastLevel){ const peers=ordered.filter(x=>(levels[x.tempId]||0)===lvl).length; rows.push(`<tr class="table-light"><td colspan="6" class="font-weight-bold">Step ${lvl+1}${peers>1?` <span class="badge badge-info">${peers} in parallel</span>`:''}</td></tr>`); lastLevel=lvl; }
+      rows.push(`<tr><td class="text-center">${lvl+1}</td><td>${serviceById(lf.serviceId).name}${lf.serviceId!==svc.id?' <span class="linked-badge">🔗</span>':''}</td><td>${lf.name}</td><td>${avatarHtml(aId,'sm')} ${staffById(aId).name}</td><td>${formatSla(lf.slaHours)}</td><td>${willStart?statusIcon('Ready')+' Ready':statusIcon('Pending')+' Pending'}</td></tr>`); });
+    const c=serviceTaskCount(svc.id);
+    $('#initPreview').html(`<div class="help-text mb-1">Listed in true execution order (by dependency level). Tasks in the same step run in parallel. Only Step-1 tasks activate immediately (🔔 Ready); the rest are 🔒 Pending until predecessors complete. <b>${c.total} tasks total${c.total!==c.own?' (incl. linked services)':''}.</b></div><table class="table table-sm compact mb-0"><thead><tr><th>Step</th><th>Service</th><th>Task</th><th>Will Assign To</th><th>SLA</th><th>State</th></tr></thead><tbody>${rows.join('')}</tbody></table>`);
 }
 function createRequest(){ const f=$('#initForm')[0]; const svc=serviceById(f.serviceId.value); const useSmart=$('#useSmartAssign').is(':checked'); const source=f.source.value; const reqId=uid('sr');
     state.serviceRequests.push({id:reqId,serviceId:svc.id,applicant:f.applicant.value||'(Unknown)',reference:f.reference.value,startedAt:new Date().toISOString(),status:'In Progress',initiatedBy:source==='external'?null:currentUserId,source,docs:[..._initDocs],chat:[],autoAssign:useSmart});
@@ -1522,21 +1632,72 @@ VIEWS.exceptions=function(){
 
 /* ====================== REPORTS ====================== */
 VIEWS.reports=function(){
-    const all=state.tasks; const total=all.length; const completed=all.filter(t=>t.status==='Completed'); const onTime=completed.filter(t=>t.completedAt&&new Date(t.completedAt)<=new Date(t.dueAt)).length;
-    const compliance=completed.length?Math.round(onTime/completed.length*100):0; const overdue=all.filter(t=>isOverdue(t)).length; const totalCost=all.reduce((a,t)=>a+taskCost(t),0);
+    const fl=window._rpt||{dept:'ALL',person:'ALL',service:'ALL',source:'ALL',from:'',to:''};
+    const departments=[...new Set(state.staff.map(s=>s.department))];
+    // filter tasks
+    let all=state.tasks.filter(t=>{
+        const s=staffById(t.assignedTo);
+        if(fl.dept!=='ALL' && (!s||s.department!==fl.dept))return false;
+        if(fl.person!=='ALL' && t.assignedTo!==fl.person)return false;
+        if(fl.service!=='ALL' && t.rootServiceId!==fl.service && t.serviceId!==fl.service)return false;
+        if(fl.source!=='ALL'){ const r=requestById(t.requestId); if(!r||(r.source||'admin')!==fl.source)return false; }
+        if(fl.from){ const r=requestById(t.requestId); if(r&&r.startedAt.slice(0,10)<fl.from)return false; }
+        if(fl.to){ const r=requestById(t.requestId); if(r&&r.startedAt.slice(0,10)>fl.to)return false; }
+        return true;
+    });
+    const total=all.length; const completed=all.filter(t=>t.status==='Completed');
+    const onTime=completed.filter(t=>t.completedAt&&new Date(t.completedAt)<=new Date(t.dueAt)).length;
+    const late=completed.length-onTime;
+    const compliance=completed.length?Math.round(onTime/completed.length*100):0;
+    const overdue=all.filter(t=>isOverdue(t)).length; const totalCost=all.reduce((a,t)=>a+taskCost(t),0);
+    const avgHrs=completed.length?(completed.reduce((a,t)=>a+(t.totalSeconds||0)/3600,0)/completed.length):0;
     const bySvc={}; all.forEach(t=>{const n=serviceById(t.rootServiceId||t.serviceId).name;bySvc[n]=bySvc[n]||{total:0,done:0,over:0,cost:0};bySvc[n].total++;if(t.status==='Completed')bySvc[n].done++;if(isOverdue(t))bySvc[n].over++;bySvc[n].cost+=taskCost(t);});
-    const byStaff=state.staff.map(s=>{const ts=tasksForUser(s.id);return{s,total:ts.length,done:ts.filter(x=>x.status==='Completed').length,cost:ts.reduce((a,t)=>a+taskCost(t),0),tracked:ts.reduce((a,t)=>a+(t.totalSeconds||0)/3600,0)};});
-    return `<div class="page-title">Reports</div><div class="page-sub">SLA performance, productivity, and direct cost.</div>
-      <div class="row mb-3"><div class="col-md-3"><div class="stat-card"><div class="label">SLA Compliance</div><div class="value">${compliance}%</div></div></div>
-        <div class="col-md-3"><div class="stat-card info"><div class="label">Total Tasks</div><div class="value">${total}</div></div></div>
-        <div class="col-md-3"><div class="stat-card danger"><div class="label">Overdue</div><div class="value">${overdue}</div></div></div>
-        <div class="col-md-3"><div class="stat-card purple"><div class="label">Total Cost</div><div class="value">${currencyFmt(totalCost)}</div></div></div></div>
-      <div class="row"><div class="col-md-6"><div class="card-clean mb-3"><div class="card-header">By Service</div><div class="card-body p-0"><table class="table compact mb-0">
-        <thead><tr><th>Service</th><th>Total</th><th>Done</th><th>Overdue</th><th>Cost</th></tr></thead><tbody>${Object.entries(bySvc).map(([n,d])=>`<tr><td>${n}</td><td>${d.total}</td><td>${d.done}</td><td>${d.over}</td><td>${currencyFmt(d.cost)}</td></tr>`).join('')}</tbody></table></div></div></div>
-        <div class="col-md-6"><div class="card-clean mb-3"><div class="card-header">By Staff</div><div class="card-body p-0"><table class="table compact mb-0">
-        <thead><tr><th>Staff</th><th>Total</th><th>Done</th><th>Tracked</th><th>Cost</th></tr></thead><tbody>${byStaff.map(s=>`<tr><td>${avatarHtml(s.s,'sm')} ${s.s.name}</td><td>${s.total}</td><td>${s.done}</td><td>${s.tracked.toFixed(1)}h</td><td>${currencyFmt(s.cost)}</td></tr>`).join('')}</tbody></table></div></div></div></div>
-      <div class="card-clean"><div class="card-header">Export</div><div class="card-body"><button class="btn btn-outline-success" onclick="alert('Excel export — prototype stub')"><i class="fas fa-file-excel"></i> Excel</button> <button class="btn btn-outline-danger" onclick="alert('PDF export — prototype stub')"><i class="fas fa-file-pdf"></i> PDF</button></div></div>`;
+    const byDept={}; departments.forEach(dp=>byDept[dp]={total:0,done:0,over:0,cost:0,onTime:0,doneAll:0});
+    all.forEach(t=>{const dp=staffById(t.assignedTo).department; if(!byDept[dp])byDept[dp]={total:0,done:0,over:0,cost:0,onTime:0,doneAll:0}; byDept[dp].total++; if(t.status==='Completed'){byDept[dp].done++;byDept[dp].doneAll++; if(t.completedAt&&new Date(t.completedAt)<=new Date(t.dueAt))byDept[dp].onTime++;} if(isOverdue(t))byDept[dp].over++; byDept[dp].cost+=taskCost(t);});
+    const staffPool=fl.dept!=='ALL'?state.staff.filter(s=>s.department===fl.dept):state.staff;
+    const byStaff=staffPool.map(s=>{const ts=all.filter(t=>t.assignedTo===s.id);return{s,total:ts.length,done:ts.filter(x=>x.status==='Completed').length,cost:ts.reduce((a,t)=>a+taskCost(t),0),tracked:ts.reduce((a,t)=>a+(t.totalSeconds||0)/3600,0)};}).filter(x=>x.total>0);
+    setTimeout(()=>drawReportCharts(byDept,bySvc),50);
+    const filtered=(fl.dept!=='ALL'||fl.person!=='ALL'||fl.service!=='ALL'||fl.source!=='ALL'||fl.from||fl.to);
+    return `<div class="page-title">Reports</div><div class="page-sub">SLA performance, productivity, and direct cost. Apply filters, then export — exports honor the active filters.</div>
+      <div class="filter-bar"><div class="form-row align-items-end">
+        <div class="form-group col-md-2 mb-1"><label class="small">Department</label><select class="form-control form-control-sm" onchange="rptSet('dept',this.value)"><option value="ALL">All</option>${departments.map(d=>`<option ${fl.dept===d?'selected':''}>${d}</option>`).join('')}</select></div>
+        <div class="form-group col-md-2 mb-1"><label class="small">Person</label><select class="form-control form-control-sm" onchange="rptSet('person',this.value)"><option value="ALL">All</option>${state.staff.map(s=>`<option value="${s.id}" ${fl.person===s.id?'selected':''}>${s.name}</option>`).join('')}</select></div>
+        <div class="form-group col-md-2 mb-1"><label class="small">Service</label><select class="form-control form-control-sm" onchange="rptSet('service',this.value)"><option value="ALL">All</option>${state.services.map(s=>`<option value="${s.id}" ${fl.service===s.id?'selected':''}>${s.name}</option>`).join('')}</select></div>
+        <div class="form-group col-md-2 mb-1"><label class="small">Source</label><select class="form-control form-control-sm" onchange="rptSet('source',this.value)"><option value="ALL">All</option>${['self','manager','admin','external'].map(s=>`<option value="${s}" ${fl.source===s?'selected':''}>${s}</option>`).join('')}</select></div>
+        <div class="form-group col-md-2 mb-1"><label class="small">From</label><input type="date" class="form-control form-control-sm" value="${fl.from}" onchange="rptSet('from',this.value)"></div>
+        <div class="form-group col-md-2 mb-1"><label class="small">To</label><input type="date" class="form-control form-control-sm" value="${fl.to}" onchange="rptSet('to',this.value)"></div>
+      </div><div class="text-right"><button class="btn btn-sm btn-outline-secondary" onclick="window._rpt=null;renderCurrentView()"><i class="fas fa-times"></i> Clear Filters</button> ${filtered?'<span class="badge badge-info ml-2">Filtered view</span>':''}</div></div>
+      <div class="row mb-3">
+        <div class="col-md-3 col-6 mb-2"><div class="stat-card"><div class="label">SLA Compliance</div><div class="value">${compliance}%</div></div></div>
+        <div class="col-md-3 col-6 mb-2"><div class="stat-card info"><div class="label">Tasks (Done)</div><div class="value">${total} <small style="font-size:0.9rem">(${completed.length})</small></div></div></div>
+        <div class="col-md-3 col-6 mb-2"><div class="stat-card danger"><div class="label">Overdue</div><div class="value">${overdue}</div></div></div>
+        <div class="col-md-3 col-6 mb-2"><div class="stat-card purple"><div class="label">Direct Cost</div><div class="value">${currencyFmt(totalCost)}</div></div></div>
+      </div>
+      <div class="row mb-3">
+        <div class="col-md-3 col-6 mb-2"><div class="stat-card warn"><div class="label">On-time / Late</div><div class="value" style="font-size:1.3rem">${onTime} / ${late}</div></div></div>
+        <div class="col-md-3 col-6 mb-2"><div class="stat-card"><div class="label">Avg time / completed</div><div class="value" style="font-size:1.3rem">${avgHrs.toFixed(1)}h</div></div></div>
+        <div class="col-md-6 mb-2"><div class="card-clean h-100"><div class="card-body" style="height:120px"><canvas id="rptDeptChart"></canvas></div></div></div>
+      </div>
+      <div class="row">
+        <div class="col-md-6"><div class="card-clean mb-3"><div class="card-header">By Department</div><div class="card-body p-0"><table class="table compact mb-0">
+          <thead><tr><th>Dept</th><th>Tasks</th><th>Done</th><th>On-time</th><th>Overdue</th><th>Cost</th></tr></thead>
+          <tbody>${Object.entries(byDept).filter(([n,d])=>d.total>0).map(([n,d])=>`<tr><td>${n}</td><td>${d.total}</td><td>${d.done}</td><td>${d.doneAll?Math.round(d.onTime/d.doneAll*100):0}%</td><td>${d.over}</td><td>${currencyFmt(d.cost)}</td></tr>`).join('')||'<tr><td colspan="6" class="text-center text-muted">No data.</td></tr>'}</tbody></table></div></div></div>
+        <div class="col-md-6"><div class="card-clean mb-3"><div class="card-header">By Service</div><div class="card-body p-0"><table class="table compact mb-0">
+          <thead><tr><th>Service</th><th>Total</th><th>Done</th><th>Overdue</th><th>Cost</th></tr></thead><tbody>${Object.entries(bySvc).map(([n,d])=>`<tr><td>${n}</td><td>${d.total}</td><td>${d.done}</td><td>${d.over}</td><td>${currencyFmt(d.cost)}</td></tr>`).join('')||'<tr><td colspan="5" class="text-center text-muted">No data.</td></tr>'}</tbody></table></div></div></div>
+      </div>
+      <div class="card-clean mb-3"><div class="card-header">By Staff</div><div class="card-body p-0"><table class="table compact mb-0">
+        <thead><tr><th>Staff</th><th>Dept</th><th>Tasks</th><th>Done</th><th>Tracked</th><th>Cost</th></tr></thead><tbody>${byStaff.map(s=>`<tr><td>${avatarHtml(s.s,'sm')} ${s.s.name}</td><td>${s.s.department}</td><td>${s.total}</td><td>${s.done}</td><td>${s.tracked.toFixed(1)}h</td><td>${currencyFmt(s.cost)}</td></tr>`).join('')||'<tr><td colspan="6" class="text-center text-muted">No data.</td></tr>'}</tbody></table></div></div>
+      <div class="card-clean"><div class="card-header">Export ${filtered?'<span class="help-text">(current filters applied)</span>':''}</div><div class="card-body">
+        <button class="btn btn-outline-success" onclick="alert('Excel export of the ${total} filtered tasks — prototype stub')"><i class="fas fa-file-excel"></i> Excel</button>
+        <button class="btn btn-outline-danger" onclick="window.print()"><i class="fas fa-file-pdf"></i> Print / PDF</button>
+        <button class="btn btn-outline-primary" onclick="alert('Schedule this filtered report — prototype stub')"><i class="fas fa-calendar"></i> Schedule</button>
+      </div></div>`;
 };
+function rptSet(k,v){ window._rpt=window._rpt||{dept:'ALL',person:'ALL',service:'ALL',source:'ALL',from:'',to:''}; window._rpt[k]=v; renderCurrentView(); }
+function drawReportCharts(byDept,bySvc){ if(typeof Chart==='undefined')return; const ctx=document.getElementById('rptDeptChart'); if(!ctx)return; if(_charts.rptDept)try{_charts.rptDept.destroy();}catch(e){}
+    const labels=Object.keys(byDept).filter(d=>byDept[d].total>0);
+    _charts.rptDept=new Chart(ctx,{type:'bar',data:{labels,datasets:[{label:'Cost',data:labels.map(d=>Math.round(byDept[d].cost*100)/100),backgroundColor:'#9b59b6'}]},options:{plugins:{legend:{display:false},title:{display:true,text:'Cost by Department'}},maintainAspectRatio:false,scales:{y:{beginAtZero:true,ticks:{callback:v=>currencyFmt(v)}}}}});
+}
 
 /* ====================== REQUEST FLOW POPUP ====================== */
 function openRequestFlow(reqId){
