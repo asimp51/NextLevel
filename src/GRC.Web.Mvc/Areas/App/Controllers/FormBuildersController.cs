@@ -467,8 +467,8 @@ namespace GRC.Web.Areas.App.Controllers
 
                 //}
                 ChatMessageContentPart imagePart;
-                imagePart = ChatMessageContentPart.CreateImageMessageContentPart(
-                    new Uri(IMAGE_PATH), ImageChatMessageContentPartDetail.High);
+                imagePart = ChatMessageContentPart.CreateImagePart(
+                    new Uri(IMAGE_PATH), ChatImageDetailLevel.High);
                 ChatCompletion completion = chatClient.CompleteChat(
                 // System messages represent instructions or other guidance about how the assistant should behave
                 //new SystemChatMessage("You are a helpful assistant that talks like a pirate."),
@@ -476,7 +476,7 @@ namespace GRC.Web.Areas.App.Controllers
                 //new UserChatMessage("Hi, can you help me?"),
                 //// Assistant messages in a request represent conversation history for responses
                 //new AssistantChatMessage("Arrr! Of course, me hearty! What can I do for ye?"),
-                new UserChatMessage(imagePart, ChatMessageContentPart.CreateTextMessageContentPart(QUESTION))
+                new UserChatMessage(imagePart, ChatMessageContentPart.CreateTextPart(QUESTION))
             );
 
 

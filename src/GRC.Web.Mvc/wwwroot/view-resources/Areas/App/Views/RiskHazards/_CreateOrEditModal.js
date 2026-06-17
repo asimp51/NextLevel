@@ -231,44 +231,35 @@
                 })();
             }
 
-            var name;
             $(document).on("click", ".AIbutton", function (e) {
                 var activity = $("#riskActivity").val();
                 e.stopImmediatePropagation();
                 if (typeof HazAI !== 'undefined') { HazAI.show(app.localize('ZakiIsThinking'), app.localize('AIGeneratingHazards')); } else { abp.ui.setBusy("#" + modalId); }
-                var source = new EventSource(abp.appPath + "App/RiskHazards/GetSuggestions?Activityname=" + activity);
 
-                source.onmessage = function (event) {
-                    if (event.data == "stopC" || event.data == 'stopC') {
-                        if (typeof HazAI !== 'undefined') { HazAI.hide(); } else { abp.ui.clearBusy("#" + modalId); }
-                        source.close();
-                        return;
+                abp.ajax({
+                    url: abp.appPath + 'App/RiskHazards/GetSuggestions',
+                    type: 'GET',
+                    data: { Activityname: activity }
+                }).done(function (response) {
+                    if (response.success && response.items && response.items.length > 0) {
+                        response.items.forEach(function (item, idx) {
+                            if (idx > 0) {
+                                $("#addHazard10").trigger("click");
+                            }
+                            var fieldName = "Repeated[" + idx + "][description]";
+                            var fields = document.getElementsByName(fieldName);
+                            if (fields.length > 0) {
+                                fields[0].value = $.trim(item);
+                            }
+                        });
+                    } else if (!response.success) {
+                        abp.message.error(response.message || app.localize('AIGenerationFailed'));
                     }
-
-                    if (typeof HazAI !== 'undefined') { HazAI.onChunk(event.data); }
-
-                    if ($.isNumeric(event.data))
-                        name = "Repeated[" + (parseInt(event.data) - 1) + "][description]";
-                    if ($.isNumeric(event.data) && event.data != "1" && event.data != ' "') {
-                        $("#addHazard10").trigger("click");
-                        if (!$.isNumeric(event.data) && event.data != ".") {
-                            document.getElementsByName(name)[0].value += event.data;
-                        }
-                    } else {
-                        if (event.data == "1" || event.data == "." || event.data == "stopC" || event.data == 'stopC') {
-                            // skip
-                        } else {
-                            if (document.getElementsByName(name)[0].value != "")
-                                document.getElementsByName(name)[0].value += event.data;
-                            else
-                                document.getElementsByName(name)[0].value = $.trim(event.data);
-                        }
-                    }
-                };
-                source.onerror = function () {
+                }).fail(function () {
+                    abp.message.error(app.localize('AIGenerationFailed') || 'AI generation failed. Please try again.');
+                }).always(function () {
                     if (typeof HazAI !== 'undefined') { HazAI.hide(); } else { abp.ui.clearBusy("#" + modalId); }
-                    source.close();
-                };
+                });
             });
 
 }

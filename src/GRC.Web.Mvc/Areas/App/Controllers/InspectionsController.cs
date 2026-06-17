@@ -906,7 +906,7 @@ namespace GRC.Web.Areas.App.Controllers
                 Logger.Error($"JSON Parse Error: {jsonEx.Message}");
                 return Json(new { success = false, message = $"Failed to parse AI response: {jsonEx.Message}" });
             }
-            catch (RequestFailedException rfEx)
+            catch (ClientResultException rfEx)
             {
                 Logger.Error($"Azure OpenAI Error: {rfEx.Message}");
                 return Json(new { success = false, message = $"Azure OpenAI Error: {rfEx.Message}" });
@@ -985,7 +985,7 @@ namespace GRC.Web.Areas.App.Controllers
                 Logger.Error($"JSON Parse Error in SuggestQuestions: {jsonEx.Message}");
                 return Json(new { success = false, message = $"Failed to parse AI response: {jsonEx.Message}" });
             }
-            catch (RequestFailedException rfEx)
+            catch (ClientResultException rfEx)
             {
                 Logger.Error($"Azure OpenAI Error in SuggestQuestions: {rfEx.Message}");
                 return Json(new { success = false, message = $"Azure OpenAI Error: {rfEx.Message}" });

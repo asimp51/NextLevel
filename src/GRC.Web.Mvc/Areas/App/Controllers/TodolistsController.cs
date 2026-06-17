@@ -440,6 +440,8 @@ IWebHostEnvironment hostingEnvironment, IAbpSession session, IHttpContextAccesso
 
             return PartialView("_GetPrioritizeModal");
         }
+        [Produces("text/event-stream")]
+        [HttpGet]
         public async Task GetPriority()
         {
 
@@ -474,7 +476,7 @@ IWebHostEnvironment hostingEnvironment, IAbpSession session, IHttpContextAccesso
 
             var aiPromptPriority = L("AIPriorityPrompt") + " " + string.Join(",", getTodolistForViewDto.Select(c => new { c.Description, c.PriorityName, c.DueDate }));
 
-            ResultCollection<StreamingChatCompletionUpdate> completionUpdates = chatClient.CompleteChatStreaming(
+            var completionUpdates = chatClient.CompleteChatStreaming(
               new UserChatMessage(aiPromptPriority)
           );
 
@@ -517,6 +519,8 @@ IWebHostEnvironment hostingEnvironment, IAbpSession session, IHttpContextAccesso
             return File(bytes, getApplicationCommentsForViewDto.ApplicationComments.ContentType, getApplicationCommentsForViewDto.ApplicationComments.FileName);
         }
 
+        [Produces("text/event-stream")]
+        [HttpGet]
         public async Task GetActionPlan(string Task)
         {
 
@@ -550,7 +554,7 @@ IWebHostEnvironment hostingEnvironment, IAbpSession session, IHttpContextAccesso
 
             var aiPromptActionPlan = L("AIActionPlanPrompt") + " " + Task + ".";
 
-            ResultCollection<StreamingChatCompletionUpdate> completionUpdates = chatClient.CompleteChatStreaming(
+            var completionUpdates = chatClient.CompleteChatStreaming(
               new UserChatMessage(aiPromptActionPlan)
           );
 

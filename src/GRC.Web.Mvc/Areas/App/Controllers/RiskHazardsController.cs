@@ -1103,39 +1103,72 @@ namespace GRC.Web.Areas.App.Controllers
 
 
         /// <summary>
-        /// Streams AI-generated risk suggestions for an activity
+        /// Generates AI risk suggestions for an activity and returns JSON
         /// </summary>
-        public async Task GetSuggestions(string Activityname)
+        [HttpGet]
+        public async Task<JsonResult> GetSuggestions(string Activityname)
         {
-            var response = Response;
-            response.Headers.Add("Content-Type", "text/event-stream");
-            string FinishReason = "stop";
-
-            // Call service - returns IEnumerable<StreamingChatCompletionUpdate>
-            IEnumerable<StreamingChatCompletionUpdate> completionUpdates =
-                _azureOpenAIService.GetRiskSuggestionsStreaming(Activityname);
-
-            // Streaming loop
-            foreach (StreamingChatCompletionUpdate completionUpdate in completionUpdates)
+            try
             {
-                if (completionUpdate.FinishReason == ChatFinishReason.Stop || completionUpdate.FinishReason == ChatFinishReason.Length)
-                {
-                    await response.WriteAsync($"data: {FinishReason}C\n\n");
-                    await response.Body.FlushAsync();
-                    await response.CompleteAsync();
-                }
-                else
-                {
-                    foreach (ChatMessageContentPart contentPart in completionUpdate.ContentUpdate)
+                string endpoint = _appConfiguration["AzureOpenAI:EndPoint"];
+                string key = _appConfiguration["AzureOpenAI:Key"];
+                string deploymentName = _appConfiguration["AzureOpenAI:DeploymentName"] ?? "NextLevelAIDeployment";
+
+                if (string.IsNullOrEmpty(endpoint) || string.IsNullOrEmpty(key))
+                    return Json(new { success = false, message = "Azure OpenAI is not configured" });
+
+                var chatClient = new ChatClient(
+                    credential: new ApiKeyCredential(key),
+                    model: deploymentName,
+                    options: new OpenAIClientOptions
                     {
-                        if (!string.IsNullOrWhiteSpace(contentPart.Text))
-                        {
-                            await response.WriteAsync($"data: {contentPart.Text}\n\n");
-                            await response.Body.FlushAsync();
-                        }
-                    }
-                }
+                        Endpoint = new Uri(endpoint),
+                        NetworkTimeout = TimeSpan.FromMinutes(25)
+                    });
+
+                var messages = new ChatMessage[]
+                {
+                    new SystemChatMessage(L("AI_System_RiskManagementExpert")),
+                    new UserChatMessage(L("AI_Example_User_RiskIdentification")),
+                    new AssistantChatMessage(L("AI_Example_Assistant_RiskIdentification")),
+                    new UserChatMessage(string.Format(L("AI_Query_IdentifyRisks"), Activityname))
+                };
+
+                ChatCompletion completion = await chatClient.CompleteChatAsync(messages);
+
+                if (completion?.Content == null || completion.Content.Count == 0)
+                    return Json(new { success = false, message = "No response from AI" });
+
+                var text = completion.Content[0].Text;
+                var items = ParseNumberedList(text);
+
+                return Json(new { success = true, items = items });
             }
+            catch (ClientResultException ex)
+            {
+                Logger.Error($"Azure OpenAI Error: {ex.Message}");
+                return Json(new { success = false, message = $"Azure OpenAI Error: {ex.Message}" });
+            }
+            catch (Exception ex)
+            {
+                Logger.Error($"AI Suggestion Error: {ex.Message}", ex);
+                return Json(new { success = false, message = $"Error: {ex.Message}" });
+            }
+        }
+
+        private List<string> ParseNumberedList(string text)
+        {
+            var items = new List<string>();
+            if (string.IsNullOrWhiteSpace(text)) return items;
+            foreach (var line in text.Split('\n'))
+            {
+                var trimmed = line.Trim();
+                if (string.IsNullOrWhiteSpace(trimmed)) continue;
+                var match = System.Text.RegularExpressions.Regex.Match(trimmed, @"^\d+[\.\)\:\s]\s*(.+)");
+                if (match.Success)
+                    items.Add(match.Groups[1].Value.Trim());
+            }
+            return items;
         }
 
         // ========================================
@@ -1144,6 +1177,8 @@ namespace GRC.Web.Areas.App.Controllers
         /// <summary>
         /// Streams AI-generated control suggestions for a risk
         /// </summary>
+        [Produces("text/event-stream")]
+        [HttpGet]
         public async Task GetControlSuggestions(string riskName, string riskDescription)
         {
             var response = Response;
@@ -1183,6 +1218,8 @@ namespace GRC.Web.Areas.App.Controllers
         /// <summary>
         /// Streams worst case scenario analysis for a hazard
         /// </summary>
+        [Produces("text/event-stream")]
+        [HttpGet]
         public async Task GetReason(string Hazard, string Activity)
         {
             var response = Response;
@@ -1222,6 +1259,8 @@ namespace GRC.Web.Areas.App.Controllers
         /// <summary>
         /// Streams contingency plan for a hazard
         /// </summary>
+        [Produces("text/event-stream")]
+        [HttpGet]
         public async Task GetPlan(string Hazard, string Activity)
         {
             var response = Response;
@@ -1261,6 +1300,8 @@ namespace GRC.Web.Areas.App.Controllers
         /// <summary>
         /// Streams cause suggestions (threats) for a hazard
         /// </summary>
+        [Produces("text/event-stream")]
+        [HttpGet]
         public async Task GetCauses(string Hazard, string Activity)
         {
             var response = Response;
@@ -1300,6 +1341,8 @@ namespace GRC.Web.Areas.App.Controllers
         /// <summary>
         /// Streams consequence suggestions for a hazard
         /// </summary>
+        [Produces("text/event-stream")]
+        [HttpGet]
         public async Task GetConsequences(string Hazard, string Activity)
         {
             var response = Response;
@@ -1339,6 +1382,8 @@ namespace GRC.Web.Areas.App.Controllers
         /// <summary>
         /// Streams post-event mitigation suggestions for a hazard
         /// </summary>
+        [Produces("text/event-stream")]
+        [HttpGet]
         public async Task GetPostEventMitigation(string Hazard, string Activity, string Controls)
         {
             var response = Response;

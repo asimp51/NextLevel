@@ -155,8 +155,27 @@
             //});
             $(document).on("click", ".AIbutton", function (e) {
                 abp.ui.setBusy("#" + modalId);
-                debugger
                 e.stopImmediatePropagation();
+                abp.ajax({
+                    url: abp.appPath + 'App/RiskHazards/GetSuggestions',
+                    type: 'GET',
+                    data: { Activityname: $("#riskActivity").val() }
+                }).done(function (response) {
+                    if (response.success && response.items && response.items.length > 0) {
+                        response.items.forEach(function (item, idx) {
+                            if (idx > 0) { $("#addHazard10").trigger("click"); }
+                            var fields = document.getElementsByName("Repeated[" + idx + "][description]");
+                            if (fields.length > 0) { fields[0].value = $.trim(item); }
+                        });
+                    } else if (!response.success) {
+                        abp.message.error(response.message || app.localize('AIGenerationFailed'));
+                    }
+                }).fail(function () {
+                    abp.message.error(app.localize('AIGenerationFailed') || 'AI generation failed.');
+                }).always(function () {
+                    abp.ui.clearBusy("#" + modalId);
+                });
+                /* old repeater re-init kept as reference
                 $.ajax({
                     method: 'POST',
                     url: abp.appPath + "App/RiskHazards/GetSuggestions",
@@ -165,7 +184,6 @@
                     data: { id: $("#riskActivityId").val(), Activityname: $("#riskActivity").val() },
                     success: function (response) {
                         abp.ui.clearBusy();
-
                         $("#RiskHazardInformationsForm").html("")
                         $("#RiskHazardInformationsForm").html(response)
                         $('#kt_repeater_2').repeater({
@@ -253,9 +271,7 @@
                         });
 
                     }
-                }).always(function () {
-                    abp.ui.clearBusy("#" + modalId);
-                });;
+                }); */
             });
 
         };

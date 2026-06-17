@@ -325,7 +325,7 @@ namespace GRC.Web.Areas.App.Controllers
             };
 
             // Get streaming response
-            ResultCollection<StreamingChatCompletionUpdate> completionUpdates = chatClient.CompleteChatStreaming(messages);
+            var completionUpdates = chatClient.CompleteChatStreaming(messages);
 
             foreach (StreamingChatCompletionUpdate completionUpdate in completionUpdates)
             {

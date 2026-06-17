@@ -922,6 +922,8 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
 
+        [Produces("text/event-stream")]
+        [HttpGet]
         public async Task GetSuggestions(string Activityname)
         {
             var response = Response;
@@ -961,7 +963,7 @@ namespace GRC.Web.Areas.App.Controllers
             //    // Other properties can be set here as needed
             //};
 
-            ResultCollection<StreamingChatCompletionUpdate> completionUpdates = chatClient.CompleteChatStreaming(
+            var completionUpdates = chatClient.CompleteChatStreaming(
               // System messages represent instructions or other guidance about how the assistant should behave
               //new SystemChatMessage("You are a helpful assistant that talks like a pirate."),
               //// User messages represent user input, whether historical or the most recen tinput
@@ -1036,6 +1038,8 @@ namespace GRC.Web.Areas.App.Controllers
 
             return PartialView("_GetActionPlanModal");
         }
+        [Produces("text/event-stream")]
+        [HttpGet]
         public async Task GetActionPlan(string Task)
         {
 
@@ -1067,7 +1071,7 @@ namespace GRC.Web.Areas.App.Controllers
             //ChatMessage[] messages =
 
 
-            ResultCollection<StreamingChatCompletionUpdate> completionUpdates = chatClient.CompleteChatStreaming(
+            var completionUpdates = chatClient.CompleteChatStreaming(
               //                new UserChatMessage(@"Please generate an action plan list for: " + Task + @". 
               //Requirements:
               //- Exactly 8 steps
@@ -1108,6 +1112,8 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
 
+        [Produces("text/event-stream")]
+        [HttpGet]
         public async Task GetObjective(string Strategy)
         {
 
@@ -1139,7 +1145,7 @@ namespace GRC.Web.Areas.App.Controllers
             //ChatMessage[] messages =
 
 
-            ResultCollection<StreamingChatCompletionUpdate> completionUpdates = chatClient.CompleteChatStreaming(
+            var completionUpdates = chatClient.CompleteChatStreaming(
 
               new UserChatMessage("Create objective list of 4 (titles only ) for the following Strategic goal " + Strategy + ".")
           );
@@ -1182,6 +1188,8 @@ namespace GRC.Web.Areas.App.Controllers
 
             return PartialView("_GetKeyResultModal");
         }
+        [Produces("text/event-stream")]
+        [HttpGet]
         public async Task GetKeyResults(string obj)
         {
 
@@ -1213,7 +1221,7 @@ namespace GRC.Web.Areas.App.Controllers
             //ChatMessage[] messages =
 
 
-            ResultCollection<StreamingChatCompletionUpdate> completionUpdates = chatClient.CompleteChatStreaming(
+            var completionUpdates = chatClient.CompleteChatStreaming(
 
               new UserChatMessage("Suggest 4 key results without number and asterisks for the following objective: " + obj)
           );

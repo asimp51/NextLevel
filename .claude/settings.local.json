@@ -26,7 +26,20 @@
       "Bash(dotnet nuget:*)",
       "Bash(nuget list:*)",
       "Bash(dotnet package:*)",
-      "Bash(dotnet restore:*)"
+      "Bash(dotnet restore:*)",
+      "WebFetch(domain:fb.nexlabai.com)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(npx tsc:*)",
+      "Bash(npm install:*)",
+      "Bash(echo \"Exit code: $?\")",
+      "Bash(npm run:*)",
+      "Bash(ls:*)",
+      "Bash(wc:*)",
+      "Bash(sed 's/.*public class //')",
+      "Bash(sed 's/ :.*//')",
+      "Bash(find:*)",
+      "Bash(python3:*)"
     ],
     "deny": [],
     "ask": []

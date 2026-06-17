@@ -163,6 +163,8 @@ namespace GRC.Web.Areas.App.Controllers
         }
 
 
+        [Produces("text/event-stream")]
+        [HttpGet]
         public async Task GetEvents()
         {
             var response = Response;
@@ -387,6 +389,8 @@ namespace GRC.Web.Areas.App.Controllers
 
             return PartialView("_GetSummaryModal");
         }
+        [Produces("text/event-stream")]
+        [HttpGet]
         public async Task GetSummary(string Hazard, string Inherent, string Residual, string Trend, string Control, string Task)
         {
 
@@ -425,7 +429,7 @@ namespace GRC.Web.Areas.App.Controllers
                           L("ControlEffectiveness") + ": " + Control.Trim() + ", " +
                           L("OpenTasks") + ": " + Task.Trim() + ".";
 
-            ResultCollection<StreamingChatCompletionUpdate> completionUpdates = chatClient.CompleteChatStreaming(
+            var completionUpdates = chatClient.CompleteChatStreaming(
             new UserChatMessage(aiPrompt)
         );
 
