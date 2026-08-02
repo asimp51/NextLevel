@@ -473,7 +473,7 @@ const CONDITIONS = [
     sky:{ day:["#242C3C","#3A4256","#5C6274"], night:["#080C16","#141A2A","#2A3042"] },
     hours:[["Now",27,90],["16:00",26,95],["17:00",26,85],["18:00",25,70],["19:00",25,55],["20:00",25,40],["21:00",26,30],["22:00",26,20]],
     days:[["Today",31,25,"storm"],["Thu",30,25,"storm"],["Fri",32,26,"rain"],["Sat",33,26,"cloud"],["Sun",32,25,"rain"]],
-    sun:["06:58","19:22"], now:15.4,
+    sun:["06:58","19:22"], now:15.4, moonPos:.22,
     detail:{ wind:24, gust:47, dir:212, dirName:"SSW", humidity:88, dew:25, pressure:1004, trend:-3,
              uv:1, uvWord:"Low", vis:2.4, visWord:"Reduced by rain", aqi:58, aqiWord:"Moderate" },
     note:"Lightning within 8 km"
@@ -482,9 +482,9 @@ const CONDITIONS = [
     id:"rain", label:"Heavy rain", place:"Bergen", region:"Norway",
     phrase:"Heavy rain", temp:9, feels:6, hi:11, lo:7,
     sky:{ day:["#3E5268","#657C95","#93A6B7"], night:["#0B121C","#1A2736","#334458"] },
-    hours:[["Now",9,95],["16:00",9,90],["17:00",8,88],["18:00",8,75],["19:00",8,60],["20:00",7,55],["21:00",7,45],["22:00",7,40]],
+    hours:[["Now",9,95],["12:00",9,90],["13:00",10,88],["14:00",10,80],["15:00",10,72],["16:00",9,60],["17:00",9,52],["18:00",8,45]],
     days:[["Today",11,7,"rain"],["Thu",10,6,"rain"],["Fri",12,8,"rain"],["Sat",13,9,"cloud"],["Sun",12,8,"rain"]],
-    sun:["05:41","21:36"], now:15.4,
+    sun:["05:41","21:36"], now:11.2, moonPos:.78,
     detail:{ wind:31, gust:58, dir:248, dirName:"WSW", humidity:94, dew:8, pressure:996, trend:-6,
              uv:1, uvWord:"Low", vis:5.1, visWord:"Rain haze", aqi:14, aqiWord:"Good" },
     note:"18 mm expected today"
@@ -493,9 +493,9 @@ const CONDITIONS = [
     id:"snow", label:"Snow showers", place:"Sapporo", region:"Japan",
     phrase:"Snow showers", temp:-4, feels:-9, hi:-2, lo:-8,
     sky:{ day:["#596882","#7C8CA6","#AFBDD0"], night:["#101626","#232E46","#43506C"] },
-    hours:[["Now",-4,80],["16:00",-4,85],["17:00",-5,80],["18:00",-5,70],["19:00",-6,60],["20:00",-6,50],["21:00",-7,45],["22:00",-7,35]],
+    hours:[["Now",-4,80],["10:00",-4,85],["11:00",-3,82],["12:00",-2,75],["13:00",-2,70],["14:00",-3,66],["15:00",-4,60],["16:00",-5,52]],
     days:[["Today",-2,-8,"snow"],["Thu",-1,-7,"snow"],["Fri",0,-5,"cloud"],["Sat",1,-4,"snow"],["Sun",-1,-6,"snow"]],
-    sun:["06:48","16:12"], now:15.4,
+    sun:["06:48","16:12"], now:9.6, moonPos:.30,
     detail:{ wind:17, gust:29, dir:315, dirName:"NW", humidity:81, dew:-7, pressure:1012, trend:2,
              uv:1, uvWord:"Low", vis:1.8, visWord:"Snow reduces range", aqi:22, aqiWord:"Good" },
     note:"12 cm accumulating"
@@ -504,9 +504,9 @@ const CONDITIONS = [
     id:"clear", label:"Clear sky", place:"Marrakech", region:"Morocco",
     phrase:"Clear and dry", temp:31, feels:29, hi:34, lo:18,
     sky:{ day:["#0E5CB4","#2E8BD6","#7FC4EC"], night:["#050818","#101836","#28325A"] },
-    hours:[["Now",31,0],["16:00",32,0],["17:00",31,0],["18:00",29,0],["19:00",26,0],["20:00",24,0],["21:00",22,0],["22:00",21,0]],
+    hours:[["Now",31,0],["11:00",32,0],["12:00",33,0],["13:00",34,0],["14:00",34,0],["15:00",33,0],["16:00",32,0],["17:00",30,0]],
     days:[["Today",34,18,"sun"],["Thu",35,19,"sun"],["Fri",36,20,"sun"],["Sat",33,19,"cloud"],["Sun",31,17,"sun"]],
-    sun:["07:12","18:44"], now:15.4,
+    sun:["07:12","18:44"], now:10.4, moonPos:.18,
     detail:{ wind:11, gust:19, dir:78, dirName:"ENE", humidity:21, dew:6, pressure:1018, trend:1,
              uv:9, uvWord:"Very high", vis:24, visWord:"Exceptional", aqi:41, aqiWord:"Good" },
     note:"No precipitation for 5 days"
@@ -515,9 +515,9 @@ const CONDITIONS = [
     id:"cloudy", label:"Overcast", place:"Dublin", region:"Ireland",
     phrase:"Overcast", temp:12, feels:10, hi:14, lo:9,
     sky:{ day:["#47546A","#75849A","#A5B0BE"], night:["#0C1119","#1B2230","#333C4C"] },
-    hours:[["Now",12,20],["16:00",12,25],["17:00",12,30],["18:00",11,25],["19:00",11,20],["20:00",10,15],["21:00",10,15],["22:00",9,10]],
+    hours:[["Now",12,20],["14:00",13,25],["15:00",14,30],["16:00",13,28],["17:00",13,25],["18:00",12,20],["19:00",11,18],["20:00",10,15]],
     days:[["Today",14,9,"cloud"],["Thu",13,8,"cloud"],["Fri",15,10,"rain"],["Sat",16,11,"sun"],["Sun",14,10,"cloud"]],
-    sun:["06:02","20:51"], now:15.4,
+    sun:["06:02","20:51"], now:13.0, moonPos:.74,
     detail:{ wind:22, gust:36, dir:265, dirName:"W", humidity:76, dew:8, pressure:1009, trend:-1,
              uv:2, uvWord:"Low", vis:14, visWord:"Good", aqi:29, aqiWord:"Good" },
     note:"Cloud base at 700 m"
@@ -526,9 +526,9 @@ const CONDITIONS = [
     id:"fog", label:"Fog", place:"San Francisco", region:"California",
     phrase:"Dense fog", temp:14, feels:13, hi:16, lo:12,
     sky:{ day:["#535A62","#7E868E","#B2B8BD"], night:["#0E1114","#1E2328","#39404A"] },
-    hours:[["Now",14,10],["16:00",14,10],["17:00",14,15],["18:00",13,20],["19:00",13,25],["20:00",13,25],["21:00",12,30],["22:00",12,30]],
+    hours:[["Now",14,10],["09:00",14,10],["10:00",14,15],["11:00",15,15],["12:00",16,12],["13:00",16,10],["14:00",16,10],["15:00",15,15]],
     days:[["Today",16,12,"fog"],["Thu",17,12,"fog"],["Fri",19,13,"sun"],["Sat",18,13,"cloud"],["Sun",16,12,"fog"]],
-    sun:["06:35","20:12"], now:15.4,
+    sun:["06:35","20:12"], now:8.4, moonPos:.86,
     detail:{ wind:14, gust:24, dir:282, dirName:"WNW", humidity:96, dew:13, pressure:1015, trend:0,
              uv:2, uvWord:"Low", vis:0.4, visWord:"Dense — drive with care", aqi:35, aqiWord:"Good" },
     note:"Marine layer through morning"
@@ -617,6 +617,10 @@ function render(){
 
   document.getElementById("place").textContent = c.place;
   document.getElementById("region").textContent = c.region;
+  /* the status bar shows local time, so the clock, the hourly labels
+     and the position of the sun in the sky all agree */
+  document.getElementById("clock").textContent =
+    Math.floor(c.now) + ":" + String(Math.round((c.now % 1) * 60)).padStart(2, "0");
   document.getElementById("temp").innerHTML = conv(c.temp) + "<sup>°</sup>";
   document.getElementById("phrase").textContent = c.phrase;
   document.getElementById("feels").textContent =
@@ -731,10 +735,12 @@ function drawSpark(c){
 /* ---------- daylight arc ---------- */
 function drawArc(p){
   const svg = document.getElementById("arc");
-  const W = 300, H = 82, y0 = 66;
+  const W = 300, H = 82, y0 = 66, cx = W/2, cy = -34;
   svg.setAttribute("viewBox","0 0 "+W+" "+H);
-  const x = 10 + p * (W - 20);
-  const y = y0 - Math.sin(p * Math.PI) * 50;
+  /* sit the marker on the same quadratic curve the arc is drawn with */
+  const u = 1 - p;
+  const x = u*u*10 + 2*u*p*cx + p*p*(W - 10);
+  const y = u*u*y0 + 2*u*p*cy + p*p*y0;
   svg.innerHTML =
     '<path d="M10 '+y0+' Q '+(W/2)+' -34 '+(W-10)+' '+y0+'" fill="none" '+
       'stroke="#fff" stroke-opacity=".28" stroke-width="1.5" stroke-dasharray="3 5"/>'+
@@ -769,6 +775,101 @@ const sky = (function(){
   new ResizeObserver(resize).observe(cv);
 
   const rnd = (a,b) => a + Math.random() * (b - a);
+  const TAU = Math.PI * 2;
+
+  /* ---------- colour helpers ---------- */
+  const hex = h => [1,3,5].map(i => parseInt(h.substr(i,2),16));
+  const mix = (a,b,t) => a.map((v,i) => Math.round(v + (b[i]-v) * t));
+  const rgba = (c,a) => "rgba("+c[0]+","+c[1]+","+c[2]+","+a+")";
+  const SUN_LOW = hex("#FFAE55"), SUN_HIGH = hex("#FFF8DC");
+  const HALO_LOW = hex("#FF8A3D"), HALO_HIGH = hex("#FFE49B");
+
+  /* how much of the sun/moon survives the weather in front of it */
+  const SKY_VIS = { clear:1, snow:.50, cloudy:.42, rain:.26, fog:.36, thunderstorm:.16 };
+
+  /* ---------- snowflake crystals, pre-rendered once ---------- */
+  let flakeSprites = [];
+  function makeFlakeSprite(){
+    const R = 22, pad = 4, s = (R + pad) * 2;
+    const c = document.createElement("canvas"); c.width = c.height = s;
+    const x = c.getContext("2d");
+    x.translate(s/2, s/2);
+    x.strokeStyle = "#FFFFFF"; x.lineCap = "round"; x.lineJoin = "round";
+    x.lineWidth = 2.4;
+    const branches = 2 + Math.floor(Math.random() * 2);   /* 2 or 3 per arm */
+    const spread = rnd(.62, .86);                          /* branch angle    */
+    const tipBar = Math.random() < .5;                     /* some have a cap */
+    for (let a = 0; a < 6; a++){
+      x.save(); x.rotate(a * Math.PI / 3);
+      x.beginPath(); x.moveTo(0, 0); x.lineTo(0, -R); x.stroke();
+      for (let b = 1; b <= branches; b++){
+        const at = R * (.30 + (.58 / branches) * b);       /* distance along arm */
+        const len = R * (.34 - .07 * b);
+        x.beginPath();
+        x.moveTo(0, -at); x.lineTo( len * spread, -at - len);
+        x.moveTo(0, -at); x.lineTo(-len * spread, -at - len);
+        x.stroke();
+      }
+      if (tipBar){
+        x.beginPath(); x.moveTo(-R * .13, -R * .93); x.lineTo(R * .13, -R * .93); x.stroke();
+      }
+      x.restore();
+    }
+    /* hexagonal core */
+    x.beginPath();
+    for (let a = 0; a < 6; a++){
+      const ang = a * Math.PI / 3 - Math.PI / 2, rr = R * .17;
+      const px = Math.cos(ang) * rr, py = Math.sin(ang) * rr;
+      a ? x.lineTo(px, py) : x.moveTo(px, py);
+    }
+    x.closePath(); x.stroke();
+    return c;
+  }
+
+  /* ---------- the moon, drawn once with a real terminator ---------- */
+  let moonSprite = null;
+  function makeMoonSprite(){
+    const R = 46, pad = 2, s = (R + pad) * 2, cx = s/2, cy = s/2;
+    const c = document.createElement("canvas"); c.width = c.height = s;
+    const x = c.getContext("2d");
+    x.fillStyle = "#EDF1FA";
+    x.beginPath(); x.arc(cx, cy, R, 0, TAU); x.fill();
+    /* maria */
+    x.fillStyle = "rgba(178,190,214,.50)";
+    [[.30,-.30,.21],[-.30,.16,.17],[.08,.42,.13],[.44,.20,.10],[-.10,-.46,.09]]
+      .forEach(k => { x.beginPath(); x.arc(cx + k[0]*R, cy + k[1]*R, k[2]*R, 0, TAU); x.fill(); });
+    /* soft limb darkening */
+    const lg = x.createRadialGradient(cx + R*.28, cy - R*.28, R*.2, cx, cy, R);
+    lg.addColorStop(0, "rgba(255,255,255,.28)");
+    lg.addColorStop(1, "rgba(120,134,164,.30)");
+    x.fillStyle = lg; x.beginPath(); x.arc(cx, cy, R, 0, TAU); x.fill();
+    /* terminator — erase an offset disc, leaving a waxing gibbous */
+    x.globalCompositeOperation = "destination-out";
+    const tg = x.createRadialGradient(cx - R*.56, cy - R*.16, R*.70, cx - R*.56, cy - R*.16, R*1.02);
+    tg.addColorStop(0, "rgba(0,0,0,1)"); tg.addColorStop(1, "rgba(0,0,0,.55)");
+    x.fillStyle = tg;
+    x.beginPath(); x.arc(cx - R*.56, cy - R*.16, R*1.02, 0, TAU); x.fill();
+    return c;
+  }
+
+  /* ---------- where the sun or moon sits in the sky ---------- */
+  function celestial(){
+    const toH = s => { const p = s.split(":"); return +p[0] + (+p[1])/60; };
+    let p;
+    if (m === "night") p = cond.moonPos != null ? cond.moonPos : .5;
+    else {
+      const rise = toH(cond.sun[0]), set = toH(cond.sun[1]);
+      p = (cond.now - rise) / (set - rise);
+    }
+    p = Math.max(.04, Math.min(.96, p));
+    /* bias the body away from the middle of the screen so it never sits
+       squarely behind the temperature readout */
+    const off = p - .5;
+    const bias = Math.sign(off) * Math.pow(Math.abs(off) * 2, .55);
+    return { p:p, alt: Math.sin(p * Math.PI),
+             x: W * (.5 + .40 * bias),
+             y: H * .44 - Math.sin(p * Math.PI) * H * .30 };
+  }
 
   function build(){
     if (!cond) return;
@@ -795,10 +896,18 @@ const sky = (function(){
       }
     }
     if (id === "snow"){
-      for (let i = 0; i < 190; i++){
-        const z = rnd(.3, 1);
-        flakes.push({ x: rnd(0, W), y: rnd(-H, H), z:z, r: 1 + z * 2.2,
-          v: 26 + z * 46, ph: rnd(0, 6.28), sw: rnd(10, 34) });
+      if (!flakeSprites.length)
+        flakeSprites = [0,0,0,0,0].map(makeFlakeSprite);
+      for (let i = 0; i < 170; i++){
+        const z = rnd(.22, 1);
+        const crystal = z > .54;                    /* near flakes read as crystals */
+        flakes.push({
+          x: rnd(0, W), y: rnd(-H, H), z:z, crystal:crystal,
+          r: crystal ? 3.4 + (z - .54) * 16 : .8 + z * 1.9,
+          v: 20 + z * 46, ph: rnd(0, TAU), sw: rnd(10, 36),
+          rot: rnd(0, TAU), spin: rnd(-.7, .7),
+          sp: flakeSprites[Math.floor(Math.random() * flakeSprites.length)]
+        });
       }
     }
 
@@ -845,39 +954,60 @@ const sky = (function(){
 
     /* --- stars --- */
     if (m === "night"){
+      ctx.fillStyle = "#EAF0FF";
       for (const s of stars){
         const tw = .55 + .45 * Math.sin(tSec * s.sp + s.ph);
-        ctx.globalAlpha = s.a * (still ? .8 : tw);
-        ctx.fillStyle = "#EAF0FF";
-        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.2832); ctx.fill();
+        ctx.globalAlpha = s.a * (still ? .8 : tw) * (id === "clear" ? 1 : .5);
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, TAU); ctx.fill();
       }
       ctx.globalAlpha = 1;
-      if (id === "clear"){
-        /* moon */
-        const mx = W * .74, my = H * .17;
-        const mg = ctx.createRadialGradient(mx, my, 4, mx, my, 92);
-        mg.addColorStop(0, "rgba(226,235,255,.42)"); mg.addColorStop(1, "rgba(226,235,255,0)");
-        ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(mx, my, 92, 0, 6.2832); ctx.fill();
-        ctx.fillStyle = "#E6ECFA";
-        ctx.beginPath(); ctx.arc(mx, my, 25, 0, 6.2832); ctx.fill();
-        ctx.fillStyle = "rgba(190,201,222,.55)";
-        [[8,-7,5],[-9,5,4],[3,10,3]].forEach(c2 => {
-          ctx.beginPath(); ctx.arc(mx + c2[0], my + c2[1], c2[2], 0, 6.2832); ctx.fill();
-        });
-      }
     }
 
-    /* --- sun --- */
-    if (id === "clear" && m === "day"){
-      const sx = W * .74, sy = H * .16;
-      const pulse = still ? 1 : 1 + .035 * Math.sin(tSec * .9);
-      const sg = ctx.createRadialGradient(sx, sy, 6, sx, sy, 170 * pulse);
-      sg.addColorStop(0, "rgba(255,246,214,.95)");
-      sg.addColorStop(.16, "rgba(255,230,160,.42)");
-      sg.addColorStop(1, "rgba(255,224,150,0)");
-      ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sx, sy, 170 * pulse, 0, 6.2832); ctx.fill();
-      ctx.fillStyle = "#FFF8DC";
-      ctx.beginPath(); ctx.arc(sx, sy, 26, 0, 6.2832); ctx.fill();
+    /* --- sun by day, moon by night — both ride the daylight arc, --- */
+    /* --- and both are drawn before the clouds so weather passes in front --- */
+    const cel = celestial();
+    const vis = SKY_VIS[id] != null ? SKY_VIS[id] : 1;
+    const pulse = still ? 1 : 1 + .03 * Math.sin(tSec * .8);
+
+    if (m === "night"){
+      if (!moonSprite) moonSprite = makeMoonSprite();
+      const R = 27, gR = (104 + (1 - cel.alt) * 44) * pulse;
+      const mg = ctx.createRadialGradient(cel.x, cel.y, R * .55, cel.x, cel.y, gR);
+      mg.addColorStop(0,  "rgba(214,226,255," + (.34 * vis).toFixed(3) + ")");
+      mg.addColorStop(.34,"rgba(190,208,250," + (.13 * vis).toFixed(3) + ")");
+      mg.addColorStop(1,  "rgba(190,208,250,0)");
+      ctx.fillStyle = mg;
+      ctx.beginPath(); ctx.arc(cel.x, cel.y, gR, 0, TAU); ctx.fill();
+      ctx.globalAlpha = Math.min(1, vis * 1.6);
+      ctx.drawImage(moonSprite, cel.x - R, cel.y - R, R * 2, R * 2);
+      ctx.globalAlpha = 1;
+    } else {
+      /* a low sun is bigger, redder and hazier than a high one */
+      const w = Math.pow(cel.alt, .6);
+      const core = mix(SUN_LOW, SUN_HIGH, w);
+      const halo = mix(HALO_LOW, HALO_HIGH, w);
+      const R = 30 - cel.alt * 6;
+      const gR = (152 + (1 - cel.alt) * 95) * pulse * (id === "fog" ? 1.4 : 1);
+      const sg = ctx.createRadialGradient(cel.x, cel.y, R * .35, cel.x, cel.y, gR);
+      sg.addColorStop(0,  rgba(core, (.92 * vis).toFixed(3)));
+      sg.addColorStop(.13,rgba(halo, (.46 * vis).toFixed(3)));
+      sg.addColorStop(.40,rgba(halo, (.15 * vis).toFixed(3)));
+      sg.addColorStop(1,  rgba(halo, 0));
+      ctx.fillStyle = sg;
+      ctx.beginPath(); ctx.arc(cel.x, cel.y, gR, 0, TAU); ctx.fill();
+      /* through cloud, snow or fog there is no disc — only a bright patch */
+      if (vis > .6){
+        ctx.fillStyle = rgba(core, 1);
+        ctx.beginPath(); ctx.arc(cel.x, cel.y, R, 0, TAU); ctx.fill();
+      }
+      /* morning and evening sun lay a warm band across the sky */
+      if (cel.alt < .6){
+        const band = ctx.createLinearGradient(0, cel.y - 70, 0, cel.y + 140);
+        band.addColorStop(0,  rgba(halo, 0));
+        band.addColorStop(.42,rgba(halo, (.17 * (1 - cel.alt) * vis).toFixed(3)));
+        band.addColorStop(1,  rgba(halo, 0));
+        ctx.fillStyle = band; ctx.fillRect(0, cel.y - 70, W, 210);
+      }
     }
 
     /* --- clouds --- */
@@ -926,15 +1056,25 @@ const sky = (function(){
 
     /* --- snow --- */
     if (flakes.length){
-      ctx.fillStyle = "#FFFFFF";
       for (const f of flakes){
         if (!still){
           f.y += f.v * dt;
           f.x += Math.sin(tSec * .8 + f.ph) * f.sw * dt;
-          if (f.y > H + 8){ f.y = -8; f.x = rnd(0, W); }
+          f.rot += f.spin * dt;
+          if (f.y > H + 16){ f.y = -16; f.x = rnd(0, W); }
+          if (f.x < -20) f.x = W + 20; else if (f.x > W + 20) f.x = -20;
         }
-        ctx.globalAlpha = .35 + f.z * .55;
-        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.2832); ctx.fill();
+        if (f.crystal){
+          ctx.save();
+          ctx.globalAlpha = .28 + f.z * .60;
+          ctx.translate(f.x, f.y); ctx.rotate(f.rot);
+          ctx.drawImage(f.sp, -f.r, -f.r, f.r * 2, f.r * 2);
+          ctx.restore();
+        } else {
+          ctx.globalAlpha = .22 + f.z * .48;
+          ctx.fillStyle = "#FFFFFF";
+          ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, TAU); ctx.fill();
+        }
       }
       ctx.globalAlpha = 1;
     }
@@ -1014,15 +1154,8 @@ const sky = (function(){
 })();
 
 /* ============================================================
-   CLOCK + BOOT
+   BOOT
    ============================================================ */
-function tick(){
-  const d = new Date();
-  document.getElementById("clock").textContent =
-    d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0");
-}
-tick(); setInterval(tick, 15000);
-
 /* unit toggle lives on the temperature itself */
 const tempEl = document.getElementById("temp");
 tempEl.setAttribute("role", "button");
