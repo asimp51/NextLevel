@@ -1,0 +1,1049 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Skyward - a mobile weather screen with canvas-animated skies and day/night themes.">
+<meta name="theme-color" content="#12161F">
+</head>
+<body>
+<title>Skyward — Animated Weather</title>
+
+<style>
+/* ============================================================
+   TOKENS
+   ============================================================ */
+:root{
+  /* page / "desk" around the device — neutrals biased slate-blue */
+  --page:#E4E7EC;
+  --page-2:#D3D8E0;
+  --ink:#1A1F29;
+  --ink-2:#5A6373;
+  --ink-3:#8A93A2;
+  --rule:rgba(26,31,41,.14);
+  --card:rgba(255,255,255,.72);
+  --card-line:rgba(26,31,41,.10);
+  --focus:#2E6FD6;
+  --shadow:0 30px 70px -20px rgba(16,22,34,.45), 0 4px 14px rgba(16,22,34,.14);
+
+  /* in-device: always light ink over a scrimmed sky */
+  --sky-ink:#FFFFFF;
+  --sky-ink-2:rgba(255,255,255,.76);
+  --sky-ink-3:rgba(255,255,255,.52);
+  --glass:rgba(255,255,255,.13);
+  --glass-line:rgba(255,255,255,.20);
+  --glass-strong:rgba(255,255,255,.20);
+
+  /* semantic — reserved, never used as decoration */
+  --good:#4FB286;
+  --warn:#E8A33D;
+  --crit:#E05252;
+
+  --font-display:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --font-num:ui-monospace,SFMono-Regular,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+  --font-ui:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+
+  --r:18px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --page:#0D1017; --page-2:#141922;
+    --ink:#E9ECF2; --ink-2:#A2AAB8; --ink-3:#6C7484;
+    --rule:rgba(233,236,242,.14);
+    --card:rgba(255,255,255,.05);
+    --card-line:rgba(255,255,255,.10);
+    --focus:#7FB0F5;
+    --shadow:0 40px 90px -24px rgba(0,0,0,.8), 0 2px 10px rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"]{
+  --page:#0D1017; --page-2:#141922;
+  --ink:#E9ECF2; --ink-2:#A2AAB8; --ink-3:#6C7484;
+  --rule:rgba(233,236,242,.14);
+  --card:rgba(255,255,255,.05);
+  --card-line:rgba(255,255,255,.10);
+  --focus:#7FB0F5;
+  --shadow:0 40px 90px -24px rgba(0,0,0,.8), 0 2px 10px rgba(0,0,0,.5);
+}
+:root[data-theme="light"]{
+  --page:#E4E7EC; --page-2:#D3D8E0;
+  --ink:#1A1F29; --ink-2:#5A6373; --ink-3:#8A93A2;
+  --rule:rgba(26,31,41,.14);
+  --card:rgba(255,255,255,.72);
+  --card-line:rgba(26,31,41,.10);
+  --focus:#2E6FD6;
+  --shadow:0 30px 70px -20px rgba(16,22,34,.45), 0 4px 14px rgba(16,22,34,.14);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:var(--font-ui);
+  color:var(--ink);
+  background:
+    radial-gradient(1100px 700px at 78% 8%, var(--page-2), transparent 60%),
+    var(--page);
+  min-height:100dvh;
+  -webkit-font-smoothing:antialiased;
+}
+:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:6px}
+
+/* ============================================================
+   STAGE
+   ============================================================ */
+.stage{
+  min-height:100dvh;
+  display:grid;
+  grid-template-columns:minmax(260px,300px) auto;
+  gap:clamp(28px,5vw,72px);
+  align-items:center;
+  justify-content:center;
+  padding:clamp(20px,4vw,56px);
+}
+
+/* ---------- control panel ---------- */
+.panel{display:flex;flex-direction:column;gap:26px;max-width:300px}
+.brand{display:flex;flex-direction:column;gap:8px}
+.brand h1{
+  font-family:var(--font-display);
+  font-size:34px;line-height:1;margin:0;font-weight:400;letter-spacing:-.01em;
+}
+.brand .sub{
+  font-size:13px;line-height:1.55;color:var(--ink-2);margin:0;max-width:34ch;
+}
+.legend{
+  font-family:var(--font-ui);font-size:10px;font-weight:600;
+  letter-spacing:.15em;text-transform:uppercase;color:var(--ink-3);
+  display:flex;align-items:center;gap:10px;
+}
+.legend::after{content:"";flex:1;height:1px;background:var(--rule)}
+
+.conds{display:flex;flex-direction:column;gap:4px;margin:0;padding:0;list-style:none}
+.cond{
+  display:flex;align-items:center;gap:12px;width:100%;
+  padding:9px 12px;border-radius:12px;border:1px solid transparent;
+  background:transparent;color:var(--ink-2);cursor:pointer;
+  font-family:var(--font-ui);font-size:13.5px;text-align:left;
+  transition:background .18s, color .18s, border-color .18s;
+}
+.cond:hover{background:var(--card);color:var(--ink)}
+.cond[aria-pressed="true"]{
+  background:var(--card);border-color:var(--card-line);color:var(--ink);font-weight:600;
+}
+.swatch{
+  width:26px;height:26px;border-radius:8px;flex:none;
+  border:1px solid var(--card-line);
+}
+.cond .place{margin-left:auto;font-family:var(--font-num);font-size:11px;color:var(--ink-3);letter-spacing:.02em}
+
+.seg{display:flex;gap:2px;padding:3px;border:1px solid var(--card-line);background:var(--card);border-radius:12px}
+.seg button{
+  flex:1;padding:8px 6px;border:0;border-radius:9px;background:transparent;cursor:pointer;
+  font-family:var(--font-ui);font-size:12px;font-weight:600;color:var(--ink-2);
+  letter-spacing:.03em;transition:background .16s,color .16s;
+}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--page)}
+.note{font-size:11.5px;line-height:1.6;color:var(--ink-3);margin:0}
+
+/* ============================================================
+   DEVICE
+   ============================================================ */
+.device{
+  position:relative;width:390px;height:844px;flex:none;
+  border-radius:52px;padding:11px;
+  background:linear-gradient(160deg,#3B4250,#171A21 42%,#2B313C);
+  box-shadow:var(--shadow);
+  justify-self:center;
+}
+.device::after{ /* side button */
+  content:"";position:absolute;right:-2px;top:212px;width:3px;height:78px;
+  border-radius:0 3px 3px 0;background:linear-gradient(#4A515F,#20242C);
+}
+.screen{
+  position:relative;width:100%;height:100%;border-radius:42px;overflow:hidden;
+  background:#12161F;isolation:isolate;
+}
+#sky{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scrim{
+  position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(to bottom,rgba(8,11,18,.52) 0%,rgba(8,11,18,0) 26%,rgba(8,11,18,.10) 52%,rgba(8,11,18,.62) 100%);
+}
+.flash{position:absolute;inset:0;pointer-events:none;background:#DDE6FF;opacity:0;mix-blend-mode:screen}
+
+/* ---------- status bar ---------- */
+.status{
+  position:absolute;top:0;left:0;right:0;height:52px;z-index:4;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 30px;color:var(--sky-ink);
+  font-family:var(--font-num);font-size:13px;font-weight:600;letter-spacing:.02em;
+}
+.status .icons{display:flex;align-items:center;gap:6px;opacity:.9}
+.notch{
+  position:absolute;top:11px;left:50%;transform:translateX(-50%);
+  width:104px;height:29px;border-radius:16px;background:#0A0C11;z-index:5;
+}
+
+/* ---------- scrollable app content ---------- */
+.app{
+  position:absolute;inset:0;z-index:3;overflow-y:auto;overflow-x:hidden;
+  padding:60px 20px 96px;color:var(--sky-ink);
+  scrollbar-width:none;
+  display:flex;flex-direction:column;gap:14px;
+}
+.app::-webkit-scrollbar{display:none}
+
+/* ---------- hero readout ---------- */
+.hero{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 0 6px;text-align:center}
+.place{
+  font-family:var(--font-display);font-size:27px;line-height:1.15;margin:0;font-weight:400;
+  text-wrap:balance;text-shadow:0 1px 20px rgba(6,9,16,.4);
+}
+.region{
+  font-family:var(--font-ui);font-size:10px;font-weight:600;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--sky-ink-3);margin:2px 0 0;
+}
+.readout{display:flex;align-items:flex-start;gap:14px;margin-top:6px}
+.rail{
+  width:14px;align-self:stretch;margin-top:16px;margin-bottom:22px;
+  background:repeating-linear-gradient(
+    to bottom,
+    var(--sky-ink-3) 0 1px,
+    transparent 1px 9px);
+  -webkit-mask-image:linear-gradient(to bottom,transparent,#000 22%,#000 78%,transparent);
+  mask-image:linear-gradient(to bottom,transparent,#000 22%,#000 78%,transparent);
+}
+.rail.r2{transform:scaleX(-1)}
+.temp{
+  font-family:var(--font-num);font-variant-numeric:tabular-nums;
+  font-size:96px;line-height:.92;font-weight:300;letter-spacing:-.05em;
+  text-shadow:0 2px 34px rgba(6,9,16,.45);
+}
+.temp sup{font-size:30px;font-weight:400;vertical-align:top;top:.42em;position:relative;letter-spacing:0}
+.phrase{
+  font-family:var(--font-display);font-size:17px;font-style:italic;margin:6px 0 0;
+  color:var(--sky-ink);
+}
+.feels{
+  font-family:var(--font-num);font-size:12px;color:var(--sky-ink-2);margin:5px 0 0;letter-spacing:.01em;
+  font-variant-numeric:tabular-nums;
+}
+
+/* ---------- glass card ---------- */
+.card{
+  background:var(--glass);
+  border:1px solid var(--glass-line);
+  border-radius:var(--r);
+  backdrop-filter:blur(16px) saturate(140%);
+  -webkit-backdrop-filter:blur(16px) saturate(140%);
+  padding:14px 16px;
+}
+.card-head{
+  display:flex;align-items:center;gap:8px;
+  font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--sky-ink-3);margin-bottom:12px;
+}
+.card-head .val{margin-left:auto;font-family:var(--font-num);letter-spacing:.04em;color:var(--sky-ink-2)}
+
+/* ---------- hourly ---------- */
+.hourly{padding-bottom:10px}
+.hour-wrap{position:relative;margin:0 -4px}
+#spark{display:block;width:100%;height:44px;margin-bottom:-6px;overflow:visible}
+.hours{
+  display:flex;gap:0;overflow-x:auto;scrollbar-width:none;padding:0 2px;
+}
+.hours::-webkit-scrollbar{display:none}
+.hr{
+  flex:none;width:52px;display:flex;flex-direction:column;align-items:center;gap:7px;
+}
+.hr .t{font-family:var(--font-num);font-size:15px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.hr .h{font-family:var(--font-num);font-size:10.5px;color:var(--sky-ink-3);letter-spacing:.04em}
+.hr.now .h{color:var(--sky-ink);font-weight:700}
+.pop{width:22px;height:3px;border-radius:2px;background:var(--sky-ink-3);overflow:hidden}
+.pop i{display:block;height:100%;border-radius:2px;background:#8FC7F5}
+
+/* ---------- 5 day ---------- */
+.days{display:flex;flex-direction:column;gap:2px}
+.day{display:grid;grid-template-columns:44px 22px 30px 1fr 30px;align-items:center;gap:10px;padding:7px 0}
+.day + .day{border-top:1px solid rgba(255,255,255,.10)}
+.day .name{font-family:var(--font-ui);font-size:13px;font-weight:600}
+.day .glyph{opacity:.9}
+.day .lo,.day .hi{
+  font-family:var(--font-num);font-size:13px;font-variant-numeric:tabular-nums;text-align:right;
+}
+.day .lo{color:var(--sky-ink-3)}
+.track{position:relative;height:4px;border-radius:3px;background:rgba(255,255,255,.20)}
+.track i{
+  position:absolute;top:0;height:100%;border-radius:3px;
+  background:linear-gradient(90deg,#7FB6E8,#F2C86B);
+}
+.track .pin{
+  position:absolute;top:50%;width:7px;height:7px;border-radius:50%;
+  transform:translate(-50%,-50%);background:#fff;
+  box-shadow:0 0 0 2px rgba(20,26,38,.45);
+}
+
+/* ---------- sun arc ---------- */
+.arc-wrap{position:relative}
+#arc{display:block;width:100%;height:82px;overflow:visible}
+.arc-foot{
+  display:flex;justify-content:space-between;
+  font-family:var(--font-num);font-size:11.5px;color:var(--sky-ink-2);
+  letter-spacing:.03em;margin-top:2px;font-variant-numeric:tabular-nums;
+}
+
+/* ---------- details grid ---------- */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{
+  background:var(--glass);border:1px solid var(--glass-line);border-radius:16px;
+  backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);
+  padding:12px 13px;display:flex;flex-direction:column;gap:7px;min-height:96px;
+}
+.tile .lab{font-size:9.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--sky-ink-3)}
+.tile .big{
+  font-family:var(--font-num);font-size:23px;font-variant-numeric:tabular-nums;
+  letter-spacing:-.03em;line-height:1;
+}
+.tile .big small{font-size:12px;letter-spacing:0;color:var(--sky-ink-2);margin-left:2px}
+.tile .foot{font-size:11px;color:var(--sky-ink-2);margin-top:auto;line-height:1.4}
+.meter{height:4px;border-radius:3px;background:rgba(255,255,255,.20);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:3px;background:var(--sky-ink)}
+.seg-meter{display:flex;gap:3px;height:5px}
+.seg-meter span{flex:1;border-radius:2px;background:rgba(255,255,255,.20)}
+.chip{
+  align-self:flex-start;display:inline-flex;align-items:center;gap:5px;
+  padding:2px 7px;border-radius:20px;font-size:10.5px;font-weight:600;
+  background:rgba(255,255,255,.16);
+}
+.chip::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.compass{position:relative;width:40px;height:40px;align-self:center;margin:2px 0}
+.compass svg{width:100%;height:100%;display:block}
+
+/* ---------- bottom dock inside device ---------- */
+.dock{
+  position:absolute;left:0;right:0;bottom:0;height:74px;z-index:6;
+  display:flex;align-items:center;justify-content:center;gap:26px;
+  padding-bottom:12px;color:var(--sky-ink-2);
+  background:linear-gradient(to top,rgba(8,11,18,.55),transparent);
+  pointer-events:none;
+}
+.dock .bar{
+  position:absolute;bottom:9px;left:50%;transform:translateX(-50%);
+  width:126px;height:5px;border-radius:4px;background:rgba(255,255,255,.55);
+}
+
+/* ---------- mobile ---------- */
+@media (max-width:920px){
+  .stage{
+    grid-template-columns:1fr;gap:0;padding:0;align-items:stretch;
+  }
+  .device{
+    width:100%;height:100dvh;max-height:none;border-radius:0;padding:0;
+    background:none;box-shadow:none;
+  }
+  .device::after{display:none}
+  .screen{border-radius:0}
+  .notch{display:none}
+  .status{display:none}
+  .app{padding:calc(env(safe-area-inset-top,12px) + 18px) 18px 150px}
+  .dock{height:auto;background:linear-gradient(to top,rgba(8,11,18,.72) 60%,transparent);padding:14px 0 calc(env(safe-area-inset-bottom,10px) + 14px)}
+  .dock .bar{display:none}
+  .panel{
+    position:fixed;left:0;right:0;bottom:0;z-index:9;max-width:none;
+    gap:0;padding:10px 12px calc(env(safe-area-inset-bottom,10px) + 10px);
+  }
+  .brand,.legend,.note{display:none}
+  .conds{
+    flex-direction:row;gap:6px;overflow-x:auto;scrollbar-width:none;
+    padding:6px;border-radius:16px;
+    background:rgba(12,16,24,.55);
+    backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);
+    border:1px solid rgba(255,255,255,.14);
+  }
+  .conds::-webkit-scrollbar{display:none}
+  .cond{flex:none;padding:7px 12px 7px 8px;color:rgba(255,255,255,.66);font-size:12.5px;white-space:nowrap}
+  .cond:hover{background:rgba(255,255,255,.10);color:#fff}
+  .cond[aria-pressed="true"]{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.2);color:#fff}
+  .cond .place{display:none}
+  .swatch{width:18px;height:18px;border-radius:6px}
+  .seg{
+    position:fixed;top:calc(env(safe-area-inset-top,10px) + 10px);right:12px;z-index:9;
+    background:rgba(12,16,24,.5);border-color:rgba(255,255,255,.16);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);width:auto;
+  }
+  .seg button{color:rgba(255,255,255,.7);padding:6px 10px;font-size:11px}
+  .seg button[aria-pressed="true"]{background:rgba(255,255,255,.9);color:#12161F}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms !important;transition-duration:.001ms !important}
+}
+</style>
+
+<div class="stage">
+
+  <aside class="panel">
+    <div class="brand">
+      <h1>Skyward</h1>
+      <p class="sub">A weather screen where the sky is the interface. Pick a condition to change the scene — the animation, the palette and the readings all follow.</p>
+    </div>
+
+    <div class="legend">Conditions</div>
+    <ul class="conds" id="conds"></ul>
+
+    <div class="legend">Sky</div>
+    <div class="seg" id="themeSeg" role="group" aria-label="Sky and interface theme">
+      <button type="button" data-theme="light" aria-pressed="false">Day</button>
+      <button type="button" data-theme="dark" aria-pressed="false">Night</button>
+      <button type="button" data-theme="auto" aria-pressed="true">Auto</button>
+    </div>
+
+    <p class="note">Day and night change the sky itself, not just the chrome. Motion pauses automatically when your system asks for reduced motion.</p>
+  </aside>
+
+  <div class="device">
+    <div class="screen">
+      <canvas id="sky" aria-hidden="true"></canvas>
+      <div class="scrim" aria-hidden="true"></div>
+      <div class="flash" id="flash" aria-hidden="true"></div>
+      <div class="notch" aria-hidden="true"></div>
+
+      <div class="status" aria-hidden="true">
+        <span id="clock">9:41</span>
+        <span class="icons">
+          <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+          <svg width="25" height="12" viewBox="0 0 25 12" fill="none" stroke="currentColor"><rect x=".7" y=".7" width="20" height="10.6" rx="3" opacity=".5"/><rect x="2.4" y="2.4" width="15" height="7.2" rx="1.6" fill="currentColor" stroke="none"/><path d="M22.6 4v4c1.1-.4 1.6-1 1.6-2s-.5-1.6-1.6-2z" fill="currentColor" stroke="none"/></svg>
+        </span>
+      </div>
+
+      <main class="app" id="app">
+
+        <header class="hero">
+          <h2 class="place" id="place">Kuala Lumpur</h2>
+          <p class="region" id="region">Malaysia</p>
+          <div class="readout">
+            <div class="rail" aria-hidden="true"></div>
+            <div class="temp" id="temp">27<sup>°</sup></div>
+            <div class="rail r2" aria-hidden="true"></div>
+          </div>
+          <p class="phrase" id="phrase">Thunderstorm</p>
+          <p class="feels" id="feels">Feels like 32°  ·  H 31°  L 25°</p>
+        </header>
+
+        <section class="card hourly" aria-labelledby="h-hourly">
+          <div class="card-head"><span id="h-hourly">Next 8 hours</span><span class="val" id="hourlyNote"></span></div>
+          <div class="hour-wrap">
+            <svg id="spark" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <div class="hours" id="hours"></div>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="h-daily">
+          <div class="card-head"><span id="h-daily">5-day outlook</span><span class="val" id="rangeNote"></span></div>
+          <div class="days" id="days"></div>
+        </section>
+
+        <section class="card arc-wrap" aria-labelledby="h-sun">
+          <div class="card-head"><span id="h-sun">Daylight</span><span class="val" id="dayLen"></span></div>
+          <svg id="arc" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <div class="arc-foot"><span id="sunrise">05:52</span><span id="sunset">18:04</span></div>
+        </section>
+
+        <section class="grid" id="grid" aria-label="Current conditions in detail"></section>
+
+      </main>
+
+      <div class="dock" aria-hidden="true"><span class="bar"></span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ============================================================
+   DATA — six conditions, each its own city and readings
+   ============================================================ */
+const CONDITIONS = [
+  {
+    id:"thunderstorm", label:"Thunderstorm", place:"Kuala Lumpur", region:"Malaysia",
+    phrase:"Thunderstorm", temp:27, feels:32, hi:31, lo:25,
+    sky:{ day:["#242C3C","#3A4256","#5C6274"], night:["#080C16","#141A2A","#2A3042"] },
+    hours:[["Now",27,90],["16:00",26,95],["17:00",26,85],["18:00",25,70],["19:00",25,55],["20:00",25,40],["21:00",26,30],["22:00",26,20]],
+    days:[["Today",31,25,"storm"],["Thu",30,25,"storm"],["Fri",32,26,"rain"],["Sat",33,26,"cloud"],["Sun",32,25,"rain"]],
+    sun:["06:58","19:22"], now:15.4,
+    detail:{ wind:24, gust:47, dir:212, dirName:"SSW", humidity:88, dew:25, pressure:1004, trend:-3,
+             uv:1, uvWord:"Low", vis:2.4, visWord:"Reduced by rain", aqi:58, aqiWord:"Moderate" },
+    note:"Lightning within 8 km"
+  },
+  {
+    id:"rain", label:"Heavy rain", place:"Bergen", region:"Norway",
+    phrase:"Heavy rain", temp:9, feels:6, hi:11, lo:7,
+    sky:{ day:["#3E5268","#657C95","#93A6B7"], night:["#0B121C","#1A2736","#334458"] },
+    hours:[["Now",9,95],["16:00",9,90],["17:00",8,88],["18:00",8,75],["19:00",8,60],["20:00",7,55],["21:00",7,45],["22:00",7,40]],
+    days:[["Today",11,7,"rain"],["Thu",10,6,"rain"],["Fri",12,8,"rain"],["Sat",13,9,"cloud"],["Sun",12,8,"rain"]],
+    sun:["05:41","21:36"], now:15.4,
+    detail:{ wind:31, gust:58, dir:248, dirName:"WSW", humidity:94, dew:8, pressure:996, trend:-6,
+             uv:1, uvWord:"Low", vis:5.1, visWord:"Rain haze", aqi:14, aqiWord:"Good" },
+    note:"18 mm expected today"
+  },
+  {
+    id:"snow", label:"Snow showers", place:"Sapporo", region:"Japan",
+    phrase:"Snow showers", temp:-4, feels:-9, hi:-2, lo:-8,
+    sky:{ day:["#596882","#7C8CA6","#AFBDD0"], night:["#101626","#232E46","#43506C"] },
+    hours:[["Now",-4,80],["16:00",-4,85],["17:00",-5,80],["18:00",-5,70],["19:00",-6,60],["20:00",-6,50],["21:00",-7,45],["22:00",-7,35]],
+    days:[["Today",-2,-8,"snow"],["Thu",-1,-7,"snow"],["Fri",0,-5,"cloud"],["Sat",1,-4,"snow"],["Sun",-1,-6,"snow"]],
+    sun:["06:48","16:12"], now:15.4,
+    detail:{ wind:17, gust:29, dir:315, dirName:"NW", humidity:81, dew:-7, pressure:1012, trend:2,
+             uv:1, uvWord:"Low", vis:1.8, visWord:"Snow reduces range", aqi:22, aqiWord:"Good" },
+    note:"12 cm accumulating"
+  },
+  {
+    id:"clear", label:"Clear sky", place:"Marrakech", region:"Morocco",
+    phrase:"Clear and dry", temp:31, feels:29, hi:34, lo:18,
+    sky:{ day:["#0E5CB4","#2E8BD6","#7FC4EC"], night:["#050818","#101836","#28325A"] },
+    hours:[["Now",31,0],["16:00",32,0],["17:00",31,0],["18:00",29,0],["19:00",26,0],["20:00",24,0],["21:00",22,0],["22:00",21,0]],
+    days:[["Today",34,18,"sun"],["Thu",35,19,"sun"],["Fri",36,20,"sun"],["Sat",33,19,"cloud"],["Sun",31,17,"sun"]],
+    sun:["07:12","18:44"], now:15.4,
+    detail:{ wind:11, gust:19, dir:78, dirName:"ENE", humidity:21, dew:6, pressure:1018, trend:1,
+             uv:9, uvWord:"Very high", vis:24, visWord:"Exceptional", aqi:41, aqiWord:"Good" },
+    note:"No precipitation for 5 days"
+  },
+  {
+    id:"cloudy", label:"Overcast", place:"Dublin", region:"Ireland",
+    phrase:"Overcast", temp:12, feels:10, hi:14, lo:9,
+    sky:{ day:["#47546A","#75849A","#A5B0BE"], night:["#0C1119","#1B2230","#333C4C"] },
+    hours:[["Now",12,20],["16:00",12,25],["17:00",12,30],["18:00",11,25],["19:00",11,20],["20:00",10,15],["21:00",10,15],["22:00",9,10]],
+    days:[["Today",14,9,"cloud"],["Thu",13,8,"cloud"],["Fri",15,10,"rain"],["Sat",16,11,"sun"],["Sun",14,10,"cloud"]],
+    sun:["06:02","20:51"], now:15.4,
+    detail:{ wind:22, gust:36, dir:265, dirName:"W", humidity:76, dew:8, pressure:1009, trend:-1,
+             uv:2, uvWord:"Low", vis:14, visWord:"Good", aqi:29, aqiWord:"Good" },
+    note:"Cloud base at 700 m"
+  },
+  {
+    id:"fog", label:"Fog", place:"San Francisco", region:"California",
+    phrase:"Dense fog", temp:14, feels:13, hi:16, lo:12,
+    sky:{ day:["#535A62","#7E868E","#B2B8BD"], night:["#0E1114","#1E2328","#39404A"] },
+    hours:[["Now",14,10],["16:00",14,10],["17:00",14,15],["18:00",13,20],["19:00",13,25],["20:00",13,25],["21:00",12,30],["22:00",12,30]],
+    days:[["Today",16,12,"fog"],["Thu",17,12,"fog"],["Fri",19,13,"sun"],["Sat",18,13,"cloud"],["Sun",16,12,"fog"]],
+    sun:["06:35","20:12"], now:15.4,
+    detail:{ wind:14, gust:24, dir:282, dirName:"WNW", humidity:96, dew:13, pressure:1015, trend:0,
+             uv:2, uvWord:"Low", vis:0.4, visWord:"Dense — drive with care", aqi:35, aqiWord:"Good" },
+    note:"Marine layer through morning"
+  }
+];
+
+const GLYPH = {
+  sun:'<circle cx="9" cy="9" r="4"/><g stroke-linecap="round"><path d="M9 1v1.6M9 15.4V17M1 9h1.6M15.4 9H17M3.3 3.3l1.1 1.1M13.6 13.6l1.1 1.1M14.7 3.3l-1.1 1.1M4.4 13.6l-1.1 1.1"/></g>',
+  cloud:'<path d="M5.2 14h7.6a3.4 3.4 0 0 0 .4-6.8A5 5 0 0 0 3.8 8.4 2.9 2.9 0 0 0 5.2 14z"/>',
+  rain:'<path d="M5.2 11.5h7.6a3.2 3.2 0 0 0 .4-6.4A4.8 4.8 0 0 0 3.9 6.3 2.7 2.7 0 0 0 5.2 11.5z"/><g stroke-linecap="round"><path d="M6 13.6l-.8 2.6M9 13.6l-.8 2.6M12 13.6l-.8 2.6"/></g>',
+  storm:'<path d="M5.2 10.6h7.6a3.2 3.2 0 0 0 .4-6.4A4.8 4.8 0 0 0 3.9 5.4 2.7 2.7 0 0 0 5.2 10.6z"/><path d="M9.6 12.2L7.2 15.6h2L8 18.2l3.4-4h-2.2l1.2-2z" stroke-linejoin="round"/>',
+  snow:'<path d="M5.2 11.2h7.6a3.2 3.2 0 0 0 .4-6.4A4.8 4.8 0 0 0 3.9 6 2.7 2.7 0 0 0 5.2 11.2z"/><g stroke-linecap="round"><path d="M6 14.2v2M5.1 14.7l1.8 1M6.9 14.7l-1.8 1M12 14.2v2M11.1 14.7l1.8 1M12.9 14.7l-1.8 1"/></g>',
+  fog:'<path d="M5.4 9.4h7.2a3 3 0 0 0 .4-6A4.6 4.6 0 0 0 4.1 4.7 2.6 2.6 0 0 0 5.4 9.4z"/><g stroke-linecap="round"><path d="M3 12.4h12M4.6 15.2h9.4"/></g>'
+};
+const glyph = (k,size)=>'<svg class="glyph" width="'+size+'" height="'+size+'" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4">'+(GLYPH[k]||GLYPH.cloud)+'</svg>';
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const root = document.documentElement;
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+let current = CONDITIONS[0];
+let unit = "C";
+
+const mode = () => {
+  const t = root.getAttribute("data-theme");
+  if (t === "dark" || t === "light") return t === "dark" ? "night" : "day";
+  return matchMedia("(prefers-color-scheme: dark)").matches ? "night" : "day";
+};
+const conv = c => unit === "C" ? Math.round(c) : Math.round(c * 9/5 + 32);
+const t = c => conv(c) + "°";
+
+/* ============================================================
+   PANEL
+   ============================================================ */
+const condList = document.getElementById("conds");
+CONDITIONS.forEach(c => {
+  const li = document.createElement("li");
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "cond"; b.dataset.id = c.id;
+  b.setAttribute("aria-pressed", String(c.id === current.id));
+  b.innerHTML = '<span class="swatch" data-sw="'+c.id+'"></span><span>'+c.label+'</span><span class="place">'+c.place.split(" ")[0]+'</span>';
+  b.addEventListener("click", () => select(c.id));
+  li.appendChild(b); condList.appendChild(li);
+});
+
+const themeSeg = document.getElementById("themeSeg");
+themeSeg.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const v = b.dataset.theme;
+  if (v === "auto") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", v);
+  syncTheme();
+});
+function syncTheme(){
+  const v = root.getAttribute("data-theme") || "auto";
+  themeSeg.querySelectorAll("button").forEach(b =>
+    b.setAttribute("aria-pressed", String(b.dataset.theme === v)));
+  paintSwatches();
+  sky.setScene(current, mode());
+}
+new MutationObserver(syncTheme).observe(root, {attributes:true, attributeFilter:["data-theme"]});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", syncTheme);
+
+function paintSwatches(){
+  const m = mode();
+  document.querySelectorAll("[data-sw]").forEach(el => {
+    const c = CONDITIONS.find(x => x.id === el.dataset.sw);
+    el.style.background = "linear-gradient(150deg,"+c.sky[m][0]+","+c.sky[m][2]+")";
+  });
+}
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+function select(id){
+  current = CONDITIONS.find(c => c.id === id) || CONDITIONS[0];
+  document.querySelectorAll(".cond").forEach(b =>
+    b.setAttribute("aria-pressed", String(b.dataset.id === current.id)));
+  render();
+  sky.setScene(current, mode());
+  document.getElementById("app").scrollTo({top:0, behavior:"smooth"});
+}
+
+function render(){
+  const c = current, d = c.detail;
+
+  document.getElementById("place").textContent = c.place;
+  document.getElementById("region").textContent = c.region;
+  document.getElementById("temp").innerHTML = conv(c.temp) + "<sup>°</sup>";
+  document.getElementById("phrase").textContent = c.phrase;
+  document.getElementById("feels").textContent =
+    "Feels like " + t(c.feels) + "   ·   H " + t(c.hi) + "  L " + t(c.lo);
+  document.getElementById("hourlyNote").textContent = c.note;
+
+  /* hourly strip + ambient temperature curve (single series, no legend) */
+  const hours = document.getElementById("hours");
+  hours.innerHTML = c.hours.map((h,i) =>
+    '<div class="hr'+(i===0?" now":"")+'">'+
+      '<span class="t">'+t(h[1])+'</span>'+
+      '<span class="pop"><i style="width:'+h[2]+'%"></i></span>'+
+      '<span class="h">'+(i===0?"NOW":h[0])+'</span>'+
+    '</div>').join("");
+  drawSpark(c);
+
+  /* 5-day min–max range bars */
+  const lows = c.days.map(x=>x[2]), his = c.days.map(x=>x[1]);
+  const min = Math.min.apply(null,lows), max = Math.max.apply(null,his);
+  const span = Math.max(1, max - min);
+  document.getElementById("rangeNote").textContent = t(min) + " → " + t(max);
+  document.getElementById("days").innerHTML = c.days.map((day,i) => {
+    const l = (day[2]-min)/span*100, w = (day[1]-day[2])/span*100;
+    const pin = i === 0
+      ? '<span class="pin" style="left:'+(((c.temp-min)/span)*100).toFixed(1)+'%"></span>' : '';
+    return '<div class="day">'+
+      '<span class="name">'+day[0]+'</span>'+
+      '<span class="glyph">'+glyph(day[3],18)+'</span>'+
+      '<span class="lo">'+t(day[2])+'</span>'+
+      '<span class="track"><i style="left:'+l.toFixed(1)+'%;width:'+Math.max(w,4).toFixed(1)+'%"></i>'+pin+'</span>'+
+      '<span class="hi">'+t(day[1])+'</span>'+
+    '</div>';
+  }).join("");
+
+  /* daylight arc */
+  document.getElementById("sunrise").textContent = "↑ " + c.sun[0];
+  document.getElementById("sunset").textContent = c.sun[1] + " ↓";
+  const toH = s => { const p = s.split(":"); return +p[0] + (+p[1])/60; };
+  const rise = toH(c.sun[0]), set = toH(c.sun[1]);
+  const len = set - rise;
+  document.getElementById("dayLen").textContent =
+    Math.floor(len) + "h " + Math.round((len%1)*60) + "m";
+  drawArc(Math.min(1, Math.max(0, (c.now - rise) / len)));
+
+  /* detail tiles */
+  const uvSegs = Array.from({length:11}, (_,i) =>
+    '<span style="background:'+(i < d.uv
+      ? (d.uv<=2?"var(--good)":d.uv<=7?"var(--warn)":"var(--crit)")
+      : "rgba(255,255,255,.20)")+'"></span>').join("");
+  const aqiColor = d.aqi <= 50 ? "var(--good)" : d.aqi <= 100 ? "var(--warn)" : "var(--crit)";
+  const arrow = d.dir + 180;
+
+  document.getElementById("grid").innerHTML = [
+    tile("Wind", '<div class="big">'+d.wind+'<small>km/h</small></div>'+
+      '<div class="compass">'+
+        '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor">'+
+          '<circle cx="20" cy="20" r="17" stroke-width="1" opacity=".28"/>'+
+          '<g opacity=".45" stroke-width="1" stroke-linecap="round">'+
+            '<path d="M20 3v3M20 34v3M3 20h3M34 20h3"/></g>'+
+          '<g transform="rotate('+arrow+' 20 20)">'+
+            '<path d="M20 7l5.5 15L20 18.6 14.5 22z" fill="currentColor" stroke="none"/></g>'+
+        '</svg></div>'+
+      '<div class="foot">From '+d.dirName+' · gusting '+d.gust+'</div>'),
+
+    tile("Humidity", '<div class="big">'+d.humidity+'<small>%</small></div>'+
+      '<div class="meter"><i style="width:'+d.humidity+'%"></i></div>'+
+      '<div class="foot">Dew point '+t(d.dew)+'</div>'),
+
+    tile("UV index", '<div class="big">'+d.uv+'</div>'+
+      '<div class="seg-meter">'+uvSegs+'</div>'+
+      '<div class="foot">'+d.uvWord+(d.uv>=6?" — cover up between 11:00 and 15:00":"")+'</div>'),
+
+    tile("Visibility", '<div class="big">'+d.vis+'<small>km</small></div>'+
+      '<div class="meter"><i style="width:'+Math.min(100, d.vis/25*100).toFixed(0)+'%"></i></div>'+
+      '<div class="foot">'+d.visWord+'</div>'),
+
+    tile("Pressure", '<div class="big">'+d.pressure+'<small>hPa</small></div>'+
+      '<div class="meter"><i style="width:'+(((d.pressure-970)/70)*100).toFixed(0)+'%"></i></div>'+
+      '<div class="foot">'+(d.trend>0?"Rising ":d.trend<0?"Falling ":"Steady ")+
+        (d.trend?Math.abs(d.trend)+" hPa in 3h":"over 3h")+'</div>'),
+
+    tile("Air quality", '<div class="big">'+d.aqi+'</div>'+
+      '<span class="chip" style="color:'+aqiColor+'">'+d.aqiWord+'</span>'+
+      '<div class="foot">US AQI, updated 20 min ago</div>')
+  ].join("");
+}
+const tile = (lab, body) => '<div class="tile"><span class="lab">'+lab+'</span>'+body+'</div>';
+
+/* ---------- hourly sparkline (single series → no legend needed) ---------- */
+function drawSpark(c){
+  const svg = document.getElementById("spark");
+  const n = c.hours.length, W = n * 52, H = 44;
+  const vals = c.hours.map(h => h[1]);
+  const mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
+  const sp = Math.max(1, mx - mn);
+  const pts = vals.map((v,i) => [26 + i*52, H - 8 - ((v-mn)/sp) * (H - 20)]);
+  const path = pts.map((p,i) => (i?"L":"M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+  svg.setAttribute("viewBox","0 0 "+W+" "+H);
+  svg.style.width = W + "px";
+  svg.innerHTML =
+    '<defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1">'+
+      '<stop offset="0" stop-color="#fff" stop-opacity=".30"/>'+
+      '<stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>'+
+    '<path d="'+path+' L '+pts[n-1][0]+' '+H+' L '+pts[0][0]+' '+H+' Z" fill="url(#sg)"/>'+
+    '<path d="'+path+'" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="2" '+
+      'stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>'+
+    '<circle cx="'+pts[0][0]+'" cy="'+pts[0][1].toFixed(1)+'" r="4" fill="#fff"/>'+
+    '<circle cx="'+pts[0][0]+'" cy="'+pts[0][1].toFixed(1)+'" r="7.5" fill="none" stroke="#fff" stroke-opacity=".45"/>';
+  document.getElementById("hours").style.minWidth = W + "px";
+}
+
+/* ---------- daylight arc ---------- */
+function drawArc(p){
+  const svg = document.getElementById("arc");
+  const W = 300, H = 82, y0 = 66;
+  svg.setAttribute("viewBox","0 0 "+W+" "+H);
+  const x = 10 + p * (W - 20);
+  const y = y0 - Math.sin(p * Math.PI) * 50;
+  svg.innerHTML =
+    '<path d="M10 '+y0+' Q '+(W/2)+' -34 '+(W-10)+' '+y0+'" fill="none" '+
+      'stroke="#fff" stroke-opacity=".28" stroke-width="1.5" stroke-dasharray="3 5"/>'+
+    '<path d="M10 '+y0+' Q '+(W/2)+' -34 '+(W-10)+' '+y0+'" fill="none" '+
+      'stroke="#fff" stroke-opacity=".8" stroke-width="2" stroke-linecap="round" '+
+      'pathLength="100" stroke-dasharray="100" stroke-dashoffset="'+(100 - p*100).toFixed(1)+'"/>'+
+    '<line x1="6" y1="'+y0+'" x2="'+(W-6)+'" y2="'+y0+'" stroke="#fff" stroke-opacity=".22"/>'+
+    '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="11" fill="#F5C978" opacity=".22"/>'+
+    '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="5.5" fill="#F7D08A"/>';
+}
+
+/* ============================================================
+   SKY — canvas engine
+   ============================================================ */
+const sky = (function(){
+  const cv = document.getElementById("sky");
+  const ctx = cv.getContext("2d");
+  const flash = document.getElementById("flash");
+  let W = 0, H = 0, dpr = 1;
+  let cond = null, m = "day", stops = ["#222","#333","#444"];
+  let drops = [], flakes = [], clouds = [], stars = [], bands = [], bolt = null;
+  let nextStrike = 0, last = 0, raf = 0, tSec = 0;
+
+  function resize(){
+    const r = cv.getBoundingClientRect();
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = Math.max(1, r.width); H = Math.max(1, r.height);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    build();
+  }
+  new ResizeObserver(resize).observe(cv);
+
+  const rnd = (a,b) => a + Math.random() * (b - a);
+
+  function build(){
+    if (!cond) return;
+    const id = cond.id;
+    drops = []; flakes = []; clouds = []; stars = []; bands = [];
+
+    /* clouds — layered soft blobs, drifting */
+    const cloudCount = {thunderstorm:7, rain:6, snow:5, cloudy:8, fog:3, clear:2}[id];
+    const cloudAlpha = {thunderstorm:.30, rain:.28, snow:.30, cloudy:.34, fog:.18, clear:.14}[id];
+    for (let i = 0; i < cloudCount; i++){
+      clouds.push({
+        x: rnd(-80, W + 80), y: rnd(-30, H * .45),
+        r: rnd(70, 170), a: cloudAlpha * rnd(.55, 1.1), v: rnd(3, 12) * (id === "cloudy" ? 1.4 : 1)
+      });
+    }
+
+    /* precipitation */
+    if (id === "thunderstorm" || id === "rain"){
+      const n = id === "thunderstorm" ? 420 : 300;
+      for (let i = 0; i < n; i++){
+        const z = rnd(.35, 1);
+        drops.push({ x: rnd(-W*.4, W*1.2), y: rnd(-H, H), z:z,
+          v: (id==="thunderstorm" ? 900 : 700) * z, len: rnd(12, 26) * z });
+      }
+    }
+    if (id === "snow"){
+      for (let i = 0; i < 190; i++){
+        const z = rnd(.3, 1);
+        flakes.push({ x: rnd(0, W), y: rnd(-H, H), z:z, r: 1 + z * 2.2,
+          v: 26 + z * 46, ph: rnd(0, 6.28), sw: rnd(10, 34) });
+      }
+    }
+
+    /* night sky */
+    if (m === "night"){
+      for (let i = 0; i < 130; i++){
+        stars.push({ x: rnd(0, W), y: rnd(0, H * .62), r: rnd(.4, 1.35),
+          a: rnd(.25, .95), ph: rnd(0, 6.28), sp: rnd(.6, 2.2) });
+      }
+    }
+
+    /* fog bands */
+    if (id === "fog"){
+      for (let i = 0; i < 7; i++){
+        bands.push({ y: rnd(H*.25, H*.98), h: rnd(60, 150),
+          x: rnd(-W, 0), v: rnd(6, 20), a: rnd(.10, .26) });
+      }
+    }
+    nextStrike = tSec + rnd(.6, 2.2);
+  }
+
+  function setScene(c, mm){
+    cond = c; m = mm; stops = c.sky[mm];
+    bolt = null; flash.style.opacity = 0;
+    build();
+    if (reduced.matches){ cancelAnimationFrame(raf); raf = 0; frame(0, true); }
+    else if (!raf){ last = performance.now(); raf = requestAnimationFrame(loop); }
+  }
+
+  function loop(now){
+    raf = requestAnimationFrame(loop);
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    tSec += dt;
+    frame(dt, false);
+  }
+
+  function frame(dt, still){
+    /* --- gradient sky --- */
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, stops[0]); g.addColorStop(.55, stops[1]); g.addColorStop(1, stops[2]);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+    const id = cond.id;
+
+    /* --- stars --- */
+    if (m === "night"){
+      for (const s of stars){
+        const tw = .55 + .45 * Math.sin(tSec * s.sp + s.ph);
+        ctx.globalAlpha = s.a * (still ? .8 : tw);
+        ctx.fillStyle = "#EAF0FF";
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.2832); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      if (id === "clear"){
+        /* moon */
+        const mx = W * .74, my = H * .17;
+        const mg = ctx.createRadialGradient(mx, my, 4, mx, my, 92);
+        mg.addColorStop(0, "rgba(226,235,255,.42)"); mg.addColorStop(1, "rgba(226,235,255,0)");
+        ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(mx, my, 92, 0, 6.2832); ctx.fill();
+        ctx.fillStyle = "#E6ECFA";
+        ctx.beginPath(); ctx.arc(mx, my, 25, 0, 6.2832); ctx.fill();
+        ctx.fillStyle = "rgba(190,201,222,.55)";
+        [[8,-7,5],[-9,5,4],[3,10,3]].forEach(c2 => {
+          ctx.beginPath(); ctx.arc(mx + c2[0], my + c2[1], c2[2], 0, 6.2832); ctx.fill();
+        });
+      }
+    }
+
+    /* --- sun --- */
+    if (id === "clear" && m === "day"){
+      const sx = W * .74, sy = H * .16;
+      const pulse = still ? 1 : 1 + .035 * Math.sin(tSec * .9);
+      const sg = ctx.createRadialGradient(sx, sy, 6, sx, sy, 170 * pulse);
+      sg.addColorStop(0, "rgba(255,246,214,.95)");
+      sg.addColorStop(.16, "rgba(255,230,160,.42)");
+      sg.addColorStop(1, "rgba(255,224,150,0)");
+      ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sx, sy, 170 * pulse, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = "#FFF8DC";
+      ctx.beginPath(); ctx.arc(sx, sy, 26, 0, 6.2832); ctx.fill();
+    }
+
+    /* --- clouds --- */
+    for (const c of clouds){
+      if (!still){ c.x += c.v * dt; if (c.x - c.r > W + 60) c.x = -c.r - rnd(20, 120); }
+      const tint = m === "night" ? "255,255,255" : (id === "thunderstorm" ? "228,232,242" : "255,255,255");
+      const cg = ctx.createRadialGradient(c.x, c.y, c.r * .12, c.x, c.y, c.r);
+      cg.addColorStop(0, "rgba("+tint+","+c.a.toFixed(3)+")");
+      cg.addColorStop(.55, "rgba("+tint+","+(c.a*.42).toFixed(3)+")");
+      cg.addColorStop(1, "rgba("+tint+",0)");
+      ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, 6.2832); ctx.fill();
+    }
+
+    /* --- fog bands --- */
+    if (id === "fog"){
+      for (const b of bands){
+        if (!still){ b.x += b.v * dt; if (b.x > W) b.x = -W * 1.1; }
+        const y = b.y + (still ? 0 : Math.sin(tSec * .3 + b.y) * 6);
+        const fg = ctx.createLinearGradient(b.x, 0, b.x + W, 0);
+        fg.addColorStop(0, "rgba(226,230,234,0)");
+        fg.addColorStop(.5, "rgba(226,230,234,"+b.a.toFixed(3)+")");
+        fg.addColorStop(1, "rgba(226,230,234,0)");
+        ctx.fillStyle = fg; ctx.fillRect(b.x, y, W, b.h);
+      }
+    }
+
+    /* --- rain --- */
+    if (drops.length){
+      const wind = id === "thunderstorm" ? -.34 : -.17;
+      ctx.lineCap = "round";
+      for (const d of drops){
+        if (!still){
+          d.y += d.v * dt; d.x += d.v * wind * dt;
+          if (d.y > H + 30){ d.y = -30 - rnd(0, 200); d.x = rnd(-W*.35, W*1.2); }
+        }
+        ctx.globalAlpha = .16 + d.z * .40;
+        ctx.strokeStyle = m === "night" ? "#B9C9E4" : "#DCE7F5";
+        ctx.lineWidth = d.z * 1.5;
+        ctx.beginPath();
+        ctx.moveTo(d.x, d.y);
+        ctx.lineTo(d.x + d.len * wind * 1.5, d.y + d.len);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    /* --- snow --- */
+    if (flakes.length){
+      ctx.fillStyle = "#FFFFFF";
+      for (const f of flakes){
+        if (!still){
+          f.y += f.v * dt;
+          f.x += Math.sin(tSec * .8 + f.ph) * f.sw * dt;
+          if (f.y > H + 8){ f.y = -8; f.x = rnd(0, W); }
+        }
+        ctx.globalAlpha = .35 + f.z * .55;
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.2832); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    /* --- lightning --- */
+    if (id === "thunderstorm" && !still && !reduced.matches){
+      if (tSec > nextStrike){
+        strike();
+        nextStrike = tSec + rnd(2.4, 6.5);
+      }
+      if (bolt){
+        const age = tSec - bolt.born;
+        if (age > bolt.life){ bolt = null; }
+        else {
+          const a = Math.pow(1 - age / bolt.life, 1.6);
+          ctx.save();
+          ctx.globalAlpha = a;
+          ctx.strokeStyle = "#F2F5FF";
+          ctx.shadowColor = "#9FB6FF"; ctx.shadowBlur = 26;
+          ctx.lineCap = "round"; ctx.lineJoin = "round";
+          for (const seg of bolt.paths){
+            ctx.lineWidth = seg.w;
+            ctx.beginPath();
+            ctx.moveTo(seg.pts[0][0], seg.pts[0][1]);
+            for (let i = 1; i < seg.pts.length; i++) ctx.lineTo(seg.pts[i][0], seg.pts[i][1]);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+      }
+    }
+  }
+
+  function strike(){
+    const paths = [];
+    const main = []; let x = rnd(W * .15, W * .85), y = -10;
+    const endY = rnd(H * .5, H * .8);
+    while (y < endY){
+      main.push([x, y]);
+      y += rnd(16, 34);
+      x += rnd(-24, 20);
+    }
+    main.push([x, endY]);
+    paths.push({pts: main, w: rnd(1.8, 3)});
+    /* forks */
+    const forks = Math.floor(rnd(1, 4));
+    for (let f = 0; f < forks; f++){
+      const i = Math.floor(rnd(2, main.length - 2));
+      let fx = main[i][0], fy = main[i][1];
+      const pts = [[fx, fy]];
+      const steps = Math.floor(rnd(2, 5));
+      const dir = Math.random() < .5 ? -1 : 1;
+      for (let s = 0; s < steps; s++){
+        fx += dir * rnd(10, 30); fy += rnd(14, 28);
+        pts.push([fx, fy]);
+      }
+      paths.push({pts: pts, w: rnd(.8, 1.6)});
+    }
+    bolt = { paths: paths, born: tSec, life: rnd(.28, .46) };
+
+    /* screen flash — two quick pulses */
+    flash.style.transition = "none"; flash.style.opacity = rnd(.30, .55);
+    requestAnimationFrame(() => {
+      flash.style.transition = "opacity 90ms linear"; flash.style.opacity = .04;
+      setTimeout(() => {
+        flash.style.transition = "none"; flash.style.opacity = rnd(.18, .40);
+        requestAnimationFrame(() => {
+          flash.style.transition = "opacity 420ms cubic-bezier(.4,0,.6,1)";
+          flash.style.opacity = 0;
+        });
+      }, 110);
+    });
+  }
+
+  reduced.addEventListener("change", () => setScene(cond, m));
+  return { setScene: setScene, resize: resize };
+})();
+
+/* ============================================================
+   CLOCK + BOOT
+   ============================================================ */
+function tick(){
+  const d = new Date();
+  document.getElementById("clock").textContent =
+    d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0");
+}
+tick(); setInterval(tick, 15000);
+
+/* unit toggle lives on the temperature itself */
+const tempEl = document.getElementById("temp");
+tempEl.setAttribute("role", "button");
+tempEl.setAttribute("tabindex", "0");
+tempEl.title = "Switch to Fahrenheit";
+tempEl.style.cursor = "pointer";
+function toggleUnit(){
+  unit = unit === "C" ? "F" : "C";
+  tempEl.title = "Switch to " + (unit === "C" ? "Fahrenheit" : "Celsius");
+  render();
+}
+tempEl.addEventListener("click", toggleUnit);
+tempEl.addEventListener("keydown", e => {
+  if (e.key === "Enter" || e.key === " "){ e.preventDefault(); toggleUnit(); }
+});
+
+paintSwatches();
+render();
+sky.setScene(current, mode());
+syncTheme();
+})();
+</script>
+</body>
+</html>
